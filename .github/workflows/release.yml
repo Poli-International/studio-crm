@@ -2,7 +2,7 @@
 # installed packages inside, so a studio unzips it and double-clicks the starter.
 # Every ZIP is unpacked and started here, without any Node.js on the PATH, before
 # it is published. Runs on pull requests (build and test only) and on a version
-# tag (build, test, publish to the GitHub release). Once a week it crawls every
+# tag (build, test, publish to the GitHub release). A manual run crawls every
 # embedded tool, without packing anything.
 name: Ready-to-run downloads
 
@@ -11,8 +11,6 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * 1'   # Mondays: every tool, changed or not
 
 permissions:
   contents: write
@@ -46,7 +44,7 @@ jobs:
   # public/tools, so a new tool is crawled without touching this file. A release
   # crawls only the tools changed since the last release tag (all of them when
   # public/tools/shared or the crawler changed): the autoclave tool alone takes
-  # about 70 minutes and held every release. The weekly run crawls them all.
+  # about 70 minutes and held every release. A manual run crawls them all.
   tool-list:
     name: List the tools
     runs-on: ubuntu-latest

@@ -1601,7 +1601,7 @@
  "Client Record": "Kundenakte",
  "Client Since:": "Kunde seit:",
  "Clients on file": "Erfasste Kunden",
- "Completed payments, refunds left out": "Abgeschlossene Zahlungen, ohne Erstattungen",
+ "Completed payments, minus refunds": "Abgeschlossene Zahlungen, abzüglich Erstattungen",
  "Contact person": "Ansprechpartner",
  "Date of Birth:": "Geburtsdatum:",
  "Default minimum stock level": "Standard-Mindestbestand",

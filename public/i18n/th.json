@@ -1601,7 +1601,7 @@
  "Client Record": "ข้อมูลลูกค้า",
  "Client Since:": "เป็นลูกค้าตั้งแต่:",
  "Clients on file": "ลูกค้าในระบบ",
- "Completed payments, refunds left out": "การชำระเงินที่เสร็จแล้ว ไม่รวมการคืนเงิน",
+ "Completed payments, minus refunds": "การชำระเงินที่เสร็จแล้ว หักการคืนเงิน",
  "Contact person": "ผู้ติดต่อ",
  "Date of Birth:": "วันเกิด:",
  "Default minimum stock level": "ระดับสต็อกขั้นต่ำเริ่มต้น",

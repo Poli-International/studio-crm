@@ -5,7 +5,7 @@ import path from 'path';
 import { createRequire } from 'module';
 import { zipSync, strToU8 } from 'fflate';
 import { newer, assetName, unpack } from '../src/update.js';
-import { needLevel } from '../src/access.js';
+import { needOf } from '../src/access.js';
 
 const { apply } = createRequire(import.meta.url)('../scripts/apply-update.cjs');
 
@@ -69,7 +69,7 @@ describe('updates', () => {
   });
 
   it('only an administrator may check or start an update', () => {
-    expect(needLevel('GET', '/api/admin/update')).toBe('admin');
-    expect(needLevel('POST', '/api/admin/update')).toBe('admin');
+    expect(needOf('GET', '/api/admin/update')).toEqual(['admin']);
+    expect(needOf('POST', '/api/admin/update')).toEqual(['admin']);
   });
 });

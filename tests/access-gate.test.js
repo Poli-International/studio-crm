@@ -3,43 +3,18 @@ import express from 'express';
 import Database from 'better-sqlite3';
 import http from 'node:http';
 import fs from 'node:fs';
-import { installAccess, needLevel, cleanPath, isLocalRequest } from '../src/access.js';
+import { installAccess, cleanPath, isLocalRequest } from '../src/access.js';
 
 // Express answers /API/Clients and /api/clients/ like /api/clients. The level check once judged the
-// address as typed, so capitals or a final slash passed for a page. These tests keep the two in step.
-describe('an address written another way needs the same level', () => {
-  const src = ['server.js', 'src/access.js', 'src/update.js', 'src/assessment.js'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  const paths = new Set();
-  for (const m of src.matchAll(/app\.(?:get|post|put|patch|delete)\(\s*(\[[^\]]+\]|'[^']+')/g)) for (const p of m[1].matchAll(/'([^']+)'/g)) if (p[1].startsWith('/')) paths.add(p[1]);
-
-  it('finds the routes', () => expect(paths.size).toBeGreaterThan(100));
-
-  it('capitals, a final slash, a number with letters after it', () => {
-    const wrong = [];
-    for (const route of paths) {
-      const plain = route.replace(/:[A-Za-z_]+/g, '7');
-      const forms = [plain.toUpperCase(), plain + '/', '/' + plain.slice(1, 2).toUpperCase() + plain.slice(2), route.replace(/:[A-Za-z_]+/g, '7abc')];
-      for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
-        for (const form of forms) if (needLevel(method, form) !== needLevel(method, plain)) wrong.push(`${method} ${form}: ${needLevel(method, form)}, but ${plain}: ${needLevel(method, plain)}`);
-      }
-    }
-    expect(wrong).toEqual([]);
-  });
-
+// address as typed, so capitals or a final slash passed for a page. Since 1.0.48 the check sits on the
+// route Express chose, so it cannot judge another address than the one served (tested on a running
+// server below). cleanPath is still what the gate in front of every route looks at.
+describe('the address the gate looks at', () => {
   it('cleanPath', () => {
     expect(cleanPath('/API/Clients/')).toBe('/api/clients');
     expect(cleanPath('/api/staff//')).toBe('/api/staff');
     expect(cleanPath('/')).toBe('/');
     expect(cleanPath('')).toBe('/');
-  });
-
-  it('the team, the stations and the settings stay with administrators however the address is written', () => {
-    for (const [method, path] of [['PATCH', '/api/staff/3abc'], ['POST', '/api/staff/'], ['POST', '/API/STAFF'], ['PATCH', '/api/professionals/3%20'],
-      ['PATCH', '/api/stations/2x'], ['POST', '/api/stations/'], ['PUT', '/api/app-data/poli_studio_profile/'], ['PUT', '/API/app-data/poli_kiosk_exit_pin'],
-      ['POST', '/API/access/staff-login'], ['POST', '/Api/Admin/start-empty'], ['PUT', '/API/settings']]) expect(needLevel(method, path), `${method} ${path}`).toBe('admin');
-    expect(needLevel('POST', '/api/staff/assign-shift')).toBe('rota');
-    expect(needLevel('GET', '/API/financial')).toBe('finance');
-    expect(needLevel('POST', '/API/clients')).toBe('clients');
   });
 });
 
@@ -72,7 +47,7 @@ describe('the gate and the level check on a running server', () => {
     const req = http.request({ host: '127.0.0.1', port, method, path, headers: { host: `127.0.0.1:${port}`, ...(data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}), ...(cookie ? { cookie } : {}), ...headers } }, (res) => {
       let text = '';
       res.on('data', (d) => { text += d; });
-      res.on('end', () => resolve({ status: res.statusCode, text, cookie: (res.headers['set-cookie'] || [''])[0].split(';')[0], acao: res.headers['access-control-allow-origin'] }));
+      res.on('end', () => resolve({ status: res.statusCode, text, cookie: (res.headers['set-cookie'] || [''])[0].split(';')[0], acao: res.headers['access-control-allow-origin'], headers: res.headers }));
     });
     req.on('error', reject);
     req.end(data);
@@ -89,6 +64,13 @@ describe('the gate and the level check on a running server', () => {
     app.post(['/api/staff', '/api/professionals'], ok);
     app.patch('/api/staff/:id', ok);
     app.post('/api/admin/start-empty', ok);
+    app.get('/api/clients/:id/profile', ok);
+    app.delete('/api/clients/:id', ok);
+    app.get('/api/staff/commissions', ok);
+    app.get('/api/financials/margin-calculator', ok);
+    app.get('/api/accounting/export/sage', ok);
+    app.get('/api/something-new', ok);            // a route someone adds and forgets to put in the table
+    app.post('/api/something-new', ok);
     app.get('/', (req, res) => res.send('the CRM'));
     await new Promise((r) => { server = app.listen(0, '127.0.0.1', r); });
     port = server.address().port;
@@ -119,8 +101,9 @@ describe('the gate and the level check on a running server', () => {
     expect(page.text).toContain('This studio has no password yet');
   });
 
+  let admin, desk, kiosk;
   it('with logins: a limited login and a kiosk tablet stay limited, however the address is written', async () => {
-    const admin = (await call('POST', '/api/access/password', { body: { next: 'studio-pass-1' } })).cookie;
+    admin = (await call('POST', '/api/access/password', { body: { next: 'studio-pass-1' } })).cookie;
     expect(admin).toMatch(/^studio_session=/);
     // not signed in: the sign-in answers, nothing else does (also not the routes under /api/access)
     expect((await call('GET', '/api/clients')).status).toBe(401);
@@ -130,8 +113,8 @@ describe('the gate and the level check on a running server', () => {
 
     expect((await call('POST', '/api/access/staff-login', { cookie: admin, body: { staff_id: 3, level: 'front_desk', password: 'front-desk-1' } })).status).toBe(200);
     expect((await call('POST', '/api/access/kiosk-password', { cookie: admin, body: { password: 'kiosk-1' } })).status).toBe(200);
-    const desk = (await call('POST', '/api/access/login', { body: { staff_id: 3, password: 'front-desk-1' } })).cookie;
-    const kiosk = (await call('POST', '/api/kiosk/login', { body: { password: 'kiosk-1', name: 'Stand' } })).cookie;
+    desk = (await call('POST', '/api/access/login', { body: { staff_id: 3, password: 'front-desk-1' } })).cookie;
+    kiosk = (await call('POST', '/api/kiosk/login', { body: { password: 'kiosk-1', name: 'Stand' } })).cookie;
 
     expect((await call('GET', '/api/clients', { cookie: desk })).status).toBe(200);
     expect((await call('POST', '/api/clients', { cookie: desk, body: {} })).status).toBe(201);
@@ -144,5 +127,46 @@ describe('the gate and the level check on a running server', () => {
     }
     // the Front desk login is still a Front desk login
     expect(JSON.parse((await call('GET', '/api/access', { cookie: desk })).text).level).toBe('front_desk');
+  });
+
+  it('Front desk reads clients with their medical answers, never the money reports, however the address is written', async () => {
+    for (const path of ['/api/clients/4/profile', '/API/Clients/4/Profile/', '/api/clients/']) expect((await call('GET', path, { cookie: desk })).status, `Front desk GET ${path}`).toBe(200);
+    for (const path of ['/api/staff/commissions', '/API/staff/commissions/', '/api/financials/margin-calculator', '/Api/Financials/Margin-Calculator',
+      '/api/accounting/export/sage', '/API/ACCOUNTING/EXPORT/SAGE/']) expect((await call('GET', path, { cookie: desk })).status, `Front desk GET ${path}`).toBe(403);
+    expect((await call('GET', '/api/staff/commissions', { cookie: admin })).status).toBe(200);
+  });
+
+  it('deleting needs the right to delete as well as the area', async () => {
+    expect((await call('DELETE', '/api/clients/4', { cookie: desk })).status).toBe(403);
+    expect((await call('DELETE', '/API/clients/4/', { cookie: desk })).status).toBe(403);
+    expect((await call('DELETE', '/api/clients/4', { cookie: admin })).status).toBe(201);   // the stand-in route answers 201 to a change
+  });
+
+  it('a route nobody put in the table is refused to everyone but an administrator', async () => {
+    for (const [method, path] of [['GET', '/api/something-new'], ['GET', '/API/Something-New/'], ['POST', '/api/something-new']]) {
+      expect((await call(method, path, { cookie: desk, body: {} })).status, `Front desk ${method} ${path}`).toBe(403);
+      expect((await call(method, path, { cookie: kiosk, body: {} })).status, `Kiosk ${method} ${path}`).toBe(403);
+    }
+    expect((await call('GET', '/api/something-new', { cookie: admin })).status).toBe(200);
+    expect((await call('POST', '/api/something-new', { cookie: admin, body: {} })).status).toBe(201);
+  });
+
+  it('every answer carries the security headers: pages, sign-in page, data', async () => {
+    for (const r of [await call('GET', '/', { cookie: admin }), await call('GET', '/'), await call('GET', '/api/clients', { cookie: admin }), await call('GET', '/api/financial', { cookie: desk })]) {
+      expect(r.headers['x-content-type-options']).toBe('nosniff');
+      expect(r.headers['x-frame-options']).toBe('SAMEORIGIN');
+      expect(r.headers['referrer-policy']).toBe('same-origin');
+      expect(r.headers['content-security-policy']).toContain("frame-ancestors 'self'");
+      expect(r.headers['content-security-policy']).toContain("object-src 'none'");
+      expect(r.headers['content-security-policy']).toContain("base-uri 'self'");
+      expect(r.headers['x-powered-by']).toBeUndefined();
+    }
+  });
+
+  // last: it locks this test's address
+  it('wrong passwords lock that login, even with the right password afterwards', async () => {
+    for (let i = 0; i < 5; i++) expect((await call('POST', '/api/access/login', { body: { staff_id: 3, password: 'guess-' + i } })).status).toBe(401);
+    expect((await call('POST', '/api/access/login', { body: { staff_id: 3, password: 'front-desk-1' } })).status).toBe(429);
+    expect((await call('POST', '/API/access/login/', { body: { staff_id: 3, password: 'front-desk-1' } })).status).toBe(429);
   });
 });

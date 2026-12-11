@@ -13,7 +13,7 @@ Si vous avez téléchargé le code source, installez Node.js 22 ou une version p
 
 **Mettre à jour :** quand une nouvelle version sort, le numéro de version en bas du menu indique **mise à jour disponible**. Ouvrez **Paramètres**, **Mises à jour**, puis cliquez sur **Mettre à jour** (un administrateur seulement). Le CRM télécharge la nouvelle version, sauvegarde la base de données dans `storage/backups`, essaie la nouvelle version sur une copie de vos données, puis seulement l'installe et redémarre tout seul ; la page se recharge. Vos données restent dans les dossiers `data` et `storage` et ne sont jamais déplacées. Si quelque chose ne va pas, rien n'est changé et l'ancienne version continue de tourner. La version précédente est gardée dans le dossier caché `.update/previous`. Les versions antérieures à 1.0.12 se mettent à jour une fois à la main : téléchargez le nouveau ZIP, décompressez-le dans un nouveau dossier et copiez vos dossiers `data` et `storage` de l'ancien dossier vers le nouveau.
 
-Pour utiliser un port différent, définissez `PORT` dans un fichier `.env` (copiez `.env.example`). Définissez aussi `STUDIO_MANAGER_EMAIL` à cet endroit, afin que les alertes vous soient adressées.
+Pour utiliser un port différent, définissez `PORT` dans un fichier `.env` (copiez `.env.example`).
 
 ## Premier lancement : données de démonstration
 

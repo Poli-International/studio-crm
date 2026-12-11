@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import Database from 'better-sqlite3';
 import express from 'express';
 import { HEALTH_COLUMN, HEALTH_QUESTION, MUST_PASS_STAYS, asksAboutHealth, PRACTICAL, installAssessment, questionVisible, trialGate } from '../src/assessment.js';
-import { needLevel } from '../src/access.js';
+import { needOf } from '../src/access.js';
 
 // A studio on a throwaway database, as server.js installs it.
 let base, server, sqlite, country = '';
@@ -48,8 +48,8 @@ describe('no health status anywhere in the assessment', () => {
     expect(asksAboutHealth('Un cliente con una infección: ¿qué hace?', 'infected')).toBe(false);
   });
   it('only an administrator reaches the assessment', () => {
-    expect(needLevel('GET', '/api/assessment/candidates')).toBe('admin');
-    expect(needLevel('POST', '/api/assessment/candidates/1/items')).toBe('admin');
+    expect(needOf('GET', '/api/assessment/candidates')).toEqual(['admin']);
+    expect(needOf('POST', '/api/assessment/candidates/:id/items')).toEqual(['admin']);
   });
 });
 

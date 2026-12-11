@@ -6,6 +6,13 @@ export const paymentAmount = (x) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
+// What a record adds to a total: a payment counts up, a refund counts down (a refund is saved with an amount above 0).
+export const signedAmount = (f) => {
+  const n = Number((f || {}).amount);
+  if (!Number.isFinite(n)) return 0;
+  return f.type === 'refund' ? -Math.abs(n) : n;
+};
+
 export function paymentError(b) {
   if (paymentAmount(b.amount) === null) return 'The amount must be a number above 0';
   if (typeof b.method !== 'string' || !b.method.trim()) return 'Say how it was paid';

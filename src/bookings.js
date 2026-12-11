@@ -1,6 +1,7 @@
 // The rules for a booking, with no Express in it: server.js calls these from the appointment routes.
 export const STATUSES = ['scheduled', 'confirmed', 'completed', 'cancelled', 'no-show'];
 const FREE = ['cancelled', 'no-show'];            // these do not block the time
+export const blocksTime = (status) => !FREE.includes(status);
 const NOBODY = 'unassigned professional';          // the name the server gives a booking with no artist
 const DEFAULT_MINUTES = 60;                        // the length of a booking that has none
 

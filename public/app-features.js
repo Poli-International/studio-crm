@@ -1,5 +1,8 @@
 // An amount in the studio's own currency (Settings); a plain number when the settings script is not loaded.
 const studioMoney = (n) => (window.StudioSettings ? window.StudioSettings.format(Number(n) || 0) : (Number(n) || 0).toFixed(2));
+// what a payment record adds to a total: a refund counts down (as signedAmount in src/payments.js on the server)
+const isRefund = (p) => p.type === "refund";
+const signedPayment = (p) => (isRefund(p) ? -1 : 1) * Math.abs(Number(p.amount) || 0);
 
 // A save button outside a form (forms are guarded in js/01-boot.js): while one save is running, another tap does nothing.
 window.oneAtATime = function (fn) {
@@ -2530,7 +2533,7 @@ async function openMarginCalculatorModal() {
         const m = await ledgerJson('/api/financials/margin-calculator');
         if (!m.payments_recorded && !m.procedures_logged) { ledgerList(body, [], 'Nothing to calculate yet: no payments and no supplies are recorded.'); return; }
         ledgerList(body, [
-            ledgerRow('Payments recorded', 'Completed payments, refunds left out', ledgerMoney(m.payments_recorded)),
+            ledgerRow('Payments recorded', 'Completed payments, minus refunds', ledgerMoney(m.payments_recorded)),
             ledgerRow('Supplies logged as used', m.procedures_logged + ' procedures' + (m.items_without_cost ? ' · ' + m.items_without_cost + ' items have no cost in stock and are not counted' : ''), ledgerMoney(m.supplies_used_cost)),
             ledgerRow('Difference', 'Before rent, wages and artist shares', ledgerMoney(m.difference))
         ], '');
@@ -3383,8 +3386,9 @@ async function renderFinanceSummary() {
     const money = studioMoney;
     const set = (id, value, sub) => { el('fin-' + id).textContent = value; el('fin-' + id + '-sub').textContent = sub; };
     if (Array.isArray(payments)) {
-        const paid = payments.filter((p) => p.status === 'completed' && p.type !== 'refund' && String(p.transaction_date || '').slice(0, 7) === month);
-        set('paid', money(paid.reduce((t, p) => t + Number(p.amount || 0), 0)), paid.length + ' ' + pdfLabel(paid.length === 1 ? 'payment' : 'payments'));
+        const inMonth = payments.filter((p) => p.status === 'completed' && String(p.transaction_date || '').slice(0, 7) === month);
+        const paid = inMonth.filter((p) => !isRefund(p));   // counted as payments; a refund is taken off the sum
+        set('paid', money(inMonth.reduce((t, p) => t + signedPayment(p), 0)), paid.length + ' ' + pdfLabel(paid.length === 1 ? 'payment' : 'payments'));
     } else set('paid', '—', pdfLabel('Administrators only'));
     const list = Array.isArray(appts) ? appts : [];
     const open = list.filter((a) => a.status !== 'completed' && a.status !== 'cancelled');
@@ -3429,7 +3433,7 @@ async function renderClientsTable() {
         // signed waivers and consent forms signed on the tablet alike
         const signed = waivers.filter((w) => w.client_id === c.id && w.status !== "revoked").length
             + forms.filter((f) => Number(f.client_id) === Number(c.id) && f.signed).length;
-        const spent = payments.filter((p) => p.client_id === c.id && p.status === "completed" && p.type !== "refund").reduce((t, p) => t + Number(p.amount || 0), 0);
+        const spent = payments.filter((p) => p.client_id === c.id && p.status === "completed").reduce((t, p) => t + signedPayment(p), 0);   // refunds taken off
         const health = [c.allergies, c.medical_history].filter(flagged).map(escapeHtml).join(", ");
         // nothing written down is not "none": it showed a green "None Recorded"
         const healthKnown = [c.allergies, c.medical_history].some((v) => v && String(v).trim());
@@ -3576,9 +3580,10 @@ async function renderDashboardKpis() {
     const today = new Date().toLocaleDateString("en-CA");
     const money = studioMoney;
 
-    const paidToday = list(payments).filter((p) => String(p.transaction_date || "").slice(0, 10) === today && p.status === "completed" && p.type !== "refund");
+    const today_ = list(payments).filter((p) => String(p.transaction_date || "").slice(0, 10) === today && p.status === "completed");
+    const paidToday = today_.filter((p) => !isRefund(p));
     const apptsToday = list(appts).filter((a) => a.datetime && new Date(a.datetime).toLocaleDateString("en-CA") === today);
-    set("kpi-revenue-value", money(paidToday.reduce((t, p) => t + Number(p.amount || 0), 0)));
+    set("kpi-revenue-value", money(today_.reduce((t, p) => t + signedPayment(p), 0)));   // refunds taken off
     set("kpi-revenue-badge", paidToday.length + " payments");
     set("kpi-revenue-sub", apptsToday.length + " appointments today");
 
@@ -5486,10 +5491,26 @@ function refreshAppointmentViews() {
     if (typeof renderStationStripAndSessions === "function") renderStationStripAndSessions();
 }
 
+// The artist or the station is already booked then (the server answered 409): ask, true only on a yes.
+async function askBookAnyway(res) {
+    const c = ((await res.json().catch(() => null)) || {}).conflict || {};
+    const w = c.with || {};
+    const asked = pdfLabel(c.same === "station" ? "{0} is already booked at that time: {1}, {2}. Book anyway?" : "{0} already has an appointment at that time: {1}, {2}. Book anyway?")
+        .replace("{0}", c.same === "station" ? w.station : w.staff_name).replace("{1}", w.client_name)
+        .replace("{2}", new Date(w.datetime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
+    return window.confirm(asked);
+}
+
 async function setAppointmentStatus(id, status) {
     let appt = null;
     try {
-        const res = await fetch("/api/appointments/" + id + "/status", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+        const send = (extra) => fetch("/api/appointments/" + id + "/status", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ status }, extra)) });
+        let res = await send();
+        // a cancelled or no-show appointment set back takes its time again: ask if someone was booked there since
+        if (res.status === 409) {
+            if (!(await askBookAnyway(res))) return;
+            res = await send({ force: true });
+        }
         if (!res.ok) throw new Error("HTTP " + res.status);
         appt = await res.json().catch(() => null);
     } catch (e) { showStudioToast("Could not save: the server did not answer"); return; }
@@ -5613,12 +5634,7 @@ async function handleSaveNewAppointment(event) {
         let res = await send();
         if (res.status === 409) {
             // the artist or the station is already booked then: ask, and book anyway only on a yes
-            const c = ((await res.json().catch(() => null)) || {}).conflict || {};
-            const w = c.with || {};
-            const asked = pdfLabel(c.same === "station" ? "{0} is already booked at that time: {1}, {2}. Book anyway?" : "{0} already has an appointment at that time: {1}, {2}. Book anyway?")
-                .replace("{0}", c.same === "station" ? w.station : w.staff_name).replace("{1}", w.client_name)
-                .replace("{2}", new Date(w.datetime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
-            if (!window.confirm(asked)) return;
+            if (!(await askBookAnyway(res))) return;
             res = await send({ force: true });
         }
         if (!res.ok) throw new Error("HTTP " + res.status);

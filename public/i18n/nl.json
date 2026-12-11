@@ -1601,7 +1601,7 @@
  "Client Record": "Klantdossier",
  "Client Since:": "Klant sinds:",
  "Clients on file": "Geregistreerde klanten",
- "Completed payments, refunds left out": "Voltooide betalingen, zonder terugbetalingen",
+ "Completed payments, minus refunds": "Voltooide betalingen, minus terugbetalingen",
  "Contact person": "Contactpersoon",
  "Date of Birth:": "Geboortedatum:",
  "Default minimum stock level": "Standaard minimumvoorraad",

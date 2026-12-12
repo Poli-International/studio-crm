@@ -101,7 +101,7 @@ The **Tip Calculator** splits a tip 80% artist, 15% apprentice, 5% desk and reco
 
 ## Compliance records
 
-The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave Vault** lists sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.
+The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave records** list sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.
 
 ## Poli tools
 

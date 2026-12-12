@@ -101,7 +101,7 @@ A **Calculadora de gorjetas** divide uma gorjeta em 80% artista, 15% aprendiz, 5
 
 ## Registos de conformidade
 
-A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. O **Registo do autoclave** lista os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.
+A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. Os **Registos de autoclave** listam os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.
 
 ## Ferramentas Poli
 

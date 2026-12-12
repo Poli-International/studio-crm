@@ -101,7 +101,7 @@ Le **Calculateur de pourboire** répartit un pourboire à 80 % artiste, 15 % app
 
 ## Registres de conformité
 
-La **liste de clôture** enregistre les tâches effectuées, le responsable, le numéro de cycle d'autoclave et vos notes. Le **Registre d'autoclave** répertorie les cycles de stérilisation, et le tableau de bord signale les stocks dépassant leur date d'expiration. Ce sont vos propres registres : vérifiez les règles de votre autorité sanitaire locale quant à ce que vous devez conserver.
+La **liste de clôture** enregistre les tâches effectuées, le responsable, le numéro de cycle d'autoclave et vos notes. Les **Registres d'autoclave** répertorient les cycles de stérilisation, et le tableau de bord signale les stocks dépassant leur date d'expiration. Ce sont vos propres registres : vérifiez les règles de votre autorité sanitaire locale quant à ce que vous devez conserver.
 
 ## Outils Poli
 

@@ -1813,9 +1813,9 @@ class StudioKeyboardShortcutManager {
         this.register('Alt+O', () => {
             if (typeof openSterileAuditModal === 'function') {
                 openSterileAuditModal();
-                this.showToast('Alt + O: Opened Sterile Medical Audit');
+                this.showToast('Alt + O: Opened Expiry dates');
             }
-        }, 'Open Sterile Medical Audit & Expiration Vault');
+        }, 'Open Expiry dates');
 
         this.register('Alt+C', () => {
             if (typeof openClientDirectoryModal === 'function') {

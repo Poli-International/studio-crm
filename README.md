@@ -1,6 +1,6 @@
 # Studio CRM
 
-**The free studio management app for tattoo and piercing studios.** Clients, consent forms signed on a tablet, appointments and deposits, stock and lots, compliance records, and 31 studio tools, in 8 languages. It runs on one computer in your studio, and your data never leaves it.
+**The free studio management app for tattoo and piercing studios.** Clients, consent forms signed on a tablet, appointments and deposits, stock and lots, compliance records, and 37 studio tools, in 8 languages. It runs on one computer in your studio, and your data never leaves it.
 
 [**Download**](#download) · [User guide](docs/USER-GUIDE.md) · [Try the online demo](https://poliinternational.com/studio-crm/#demo-start) · [Releases](https://github.com/Poli-International/studio-crm/releases)
 
@@ -77,7 +77,7 @@ Payments this month, deposits held, what is still to collect, and sessions compl
 
 Autoclave cycle log, station sanitisation checklist, signed forms and a sterile lot audit, with expired and soon-to-expire lots flagged on the dashboard.
 
-### 31 studio tools built in
+### 37 studio tools built in
 
 The [Poli International tools](https://poliinternational.com/tools/), inside the CRM: consent form builder, aftercare schedules, tattoo price estimator, gauge converter, stencil calculator, autoclave calculator, medication interaction checker, ink mixer, booth rent vs commission, and more.
 

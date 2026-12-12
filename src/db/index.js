@@ -29,7 +29,8 @@ try {
 // (users, staff, inventory...): nothing reads them, they are left as they are.
 // Columns added after a database may already exist. CREATE TABLE IF NOT EXISTS will not add them, so each is
 // applied here when missing.
-const columnMigrations = [['documents', 'content', 'TEXT']];
+// keep_until (1.0.50): the date the signed forms of an erased client are removed (src/erase.js)
+const columnMigrations = [['documents', 'content', 'TEXT'], ['documents', 'keep_until', 'TEXT']];
 
 const tableInitStatements = [
   `CREATE TABLE IF NOT EXISTS activity_logs (
@@ -63,6 +64,7 @@ const tableInitStatements = [
     file_type TEXT,
     file_size INTEGER,
     content TEXT,
+    keep_until TEXT,
     uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`
 ];

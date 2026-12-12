@@ -146,6 +146,84 @@ function restoreClientById(id, name, fromProfile) {
 }
 window.restoreClientById = restoreClientById;
 
+// "Erase this person's data" (1.0.50): an archived client, administrators only. The window says what goes, what is
+// kept without the name and what is kept until a date; the server does it (POST /api/clients/:id/erase).
+const sameTypedName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function openEraseClientModal() {
+    const data = currentActiveProfileClient;
+    const client = data && (data.client || data);
+    if (!client || !client.archived) return;
+    // signed forms are kept 3 years after the last one by default, never before today
+    const day = (t) => new Date(t).toLocaleDateString('sv');
+    const today = day(Date.now());
+    const signed = [].concat((data.consent_forms || []).map((f) => f.saved_at), (data.waivers || []).map((w) => w.signed_at))
+        .map((d) => Date.parse(String(d || '').replace(' ', 'T'))).filter((t) => !isNaN(t));
+    let keep = today;
+    if (signed.length) {
+        const d = new Date(Math.max(...signed));
+        d.setFullYear(d.getFullYear() + 3);
+        if (day(d) > today) keep = day(d);
+    }
+    document.getElementById('client-erase-name').textContent = client.name || '';
+    const date = document.getElementById('client-erase-keep-until');
+    date.min = today;
+    date.value = keep;
+    document.getElementById('client-erase-typed').value = '';
+    document.getElementById('client-erase-btn').disabled = true;
+    forceShowModal('client-erase-modal-overlay');
+    document.getElementById('client-erase-typed').focus();
+}
+window.openEraseClientModal = openEraseClientModal;
+
+function eraseNameTyped() {
+    const client = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
+    document.getElementById('client-erase-btn').disabled = !client || !sameTypedName(document.getElementById('client-erase-typed').value, client.name);
+}
+window.eraseNameTyped = eraseNameTyped;
+
+function closeEraseClientModal() { forceHideModal('client-erase-modal-overlay'); }
+window.closeEraseClientModal = closeEraseClientModal;
+
+async function confirmEraseClient() {
+    const client = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
+    if (!client) return;
+    const btn = document.getElementById('client-erase-btn');
+    btn.disabled = true;
+    let res, data = {};
+    try {
+        res = await fetch(`/api/clients/${client.id}/erase`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: document.getElementById('client-erase-typed').value, keep_forms_until: document.getElementById('client-erase-keep-until').value }) });
+        data = await res.json().catch(() => ({}));
+    } catch (e) {
+        btn.disabled = false;
+        return showStudioToast(pdfLabel('Could not erase: the server did not answer'));
+    }
+    if (!res.ok) { btn.disabled = false; return showStudioToast(pdfLabel(data.error || 'Could not erase: the server did not answer')); }
+    eraseBrowserCopies(client);
+    closeEraseClientModal();
+    closeClientProfileModal();
+    populatePeopleSelects();
+    showStudioToast(pdfLabel('Data erased'));
+}
+window.confirmEraseClient = confirmEraseClient;
+
+// What this browser saved by itself that names the person (prepared aftercare emails, tip records, quick notes).
+// Other computers keep theirs.
+function eraseBrowserCopies(client) {
+    const words = [client.name, client.email].map((w) => String(w || '').trim()).filter((w) => w.length > 1)
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
+    if (!words.length) return;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+    for (const key of ['studio_aftercare_dispatches', 'studio_tip_records', 'studio_activity_logs']) {
+        try {
+            const list = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!Array.isArray(list)) continue;
+            const left = list.filter((r) => !re.test(JSON.stringify(r)));
+            if (left.length < list.length) localStorage.setItem(key, JSON.stringify(left));
+        } catch (e) { /* not this browser's list */ }
+    }
+}
+
 let showArchivedClients = false;
 function toggleArchivedClients() {
     showArchivedClients = !showArchivedClients;
@@ -211,6 +289,8 @@ function renderClientProfileHeader(data) {
     }
     const archiveBtn = document.getElementById('client-profile-delete-btn');
     if (archiveBtn) archiveBtn.innerHTML = `<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-${client.archived ? 'refresh' : 'trash'}></use></svg> ${escapeHtml(pdfLabel(client.archived ? 'Restore' : 'Archive'))}`;
+    const eraseBtn = document.getElementById('client-profile-erase-btn');
+    if (eraseBtn) eraseBtn.style.display = client.archived && window.screenAllowed && window.screenAllowed('settings') ? '' : 'none';   // administrators
 
     if (avatarEl) {
         const savedPhoto = client.photo;   // a file on the CRM computer since 1.0.47, no longer kept in this browser
@@ -3074,12 +3154,39 @@ window.resetStudioPricesToRecommended = resetStudioPricesToRecommended;
 // 11. SAVE ACTIONS (3)
 // =========================================================================
 
+// Settings, Category Reorder Thresholds (1.0.50): one line per category rule, the studio's default level, a new rule.
+// The same settings the Inventory screen's Category Thresholds window writes; reorderAt() reads them.
+function renderCategoryThresholdGrid(settings) {
+    const grid = document.getElementById('settings-category-thresholds-grid');
+    if (!grid) return;
+    const map = (((settings || window.StudioSettings.get()).inventory) || {}).categoryThresholds || {};
+    grid.innerHTML = Object.keys(map).sort().map((name) => `<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ti-panel, #111827);padding:0.6rem 0.85rem;border-radius:8px;border:1px solid var(--ti-line, #374151);font-size:0.85rem;font-weight:700;color:var(--ti-text, #F3F4F6);">
+        <span>${escapeHtml(name)}</span>
+        <input type="number" min="0" max="999" data-category-threshold="${escapeHtml(name)}" value="${Number(map[name]) || 0}" aria-label="${escapeHtml(name)}" style="width:80px;padding:0.4rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line2, #4B5563);border-radius:6px;color:var(--ti-green, #34D399);font-weight:800;text-align:center;">
+    </label>`).join('');
+}
+window.renderCategoryThresholdGrid = renderCategoryThresholdGrid;
+
 function saveCategoryThresholdSettings() {
-    if (typeof window.handleSaveCategorySetting === 'function') {
-        window.handleSaveCategorySetting();
-    } else {
-        showStudioToast('Inventory category stock thresholds saved');
-    }
+    const thresholds = {};
+    document.querySelectorAll('#settings-category-thresholds-grid [data-category-threshold]').forEach((el) => {
+        const n = parseInt(el.value, 10);
+        if (n >= 0) thresholds[el.dataset.categoryThreshold] = n;
+    });
+    const nameEl = document.getElementById('settings-new-cat-name');
+    const numEl = document.getElementById('settings-new-cat-threshold');
+    const name = ((nameEl && nameEl.value) || '').trim();
+    const n = parseInt(numEl && numEl.value, 10);
+    if (name && n >= 0) thresholds[name] = n;
+    const patch = { categoryThresholds: thresholds };
+    const global = parseInt((document.getElementById('settings-global-reorder-threshold') || {}).value, 10);
+    if (global >= 0) patch.reorderThreshold = global;
+    const r = window.StudioSettings.save({ inventory: patch });
+    if (!r.ok) return showStudioToast('Could not save: the server did not answer');
+    if (nameEl) nameEl.value = '';
+    if (numEl) numEl.value = '';
+    renderCategoryThresholdGrid(r.settings);
+    showStudioToast('Category threshold saved');
 }
 window.saveCategoryThresholdSettings = saveCategoryThresholdSettings;
 
@@ -3344,7 +3451,9 @@ window.saveBackupFolder = saveBackupFolder;
 // =========================================================================
 
 function addNewCategoryThresholdFromSettings() {
-    forceShowModal('category-settings-modal-overlay');
+    const name = ((document.getElementById('settings-new-cat-name') || {}).value || '').trim();
+    if (!name || !(parseInt((document.getElementById('settings-new-cat-threshold') || {}).value, 10) >= 0)) return showStudioToast('Enter a category name and a number');
+    saveCategoryThresholdSettings();
 }
 window.addNewCategoryThresholdFromSettings = addNewCategoryThresholdFromSettings;
 

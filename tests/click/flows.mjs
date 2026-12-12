@@ -806,7 +806,10 @@ await flow('CSV: a blank cell is left blank, never filled in or written over an 
   const at = 'http://127.0.0.1:' + csv.address().port;
   try {
     await post('/api/sync/config', { clientsUrl: at + '/clients.csv', inventoryUrl: at + '/inventory.csv', enabled: false });
-    const run = await post('/api/sync/trigger', {});
+    // the previous flow restarts the CRM with the sync on, and that run (to a closed port) can still be going on a
+    // busy computer: the server rightly refuses a second run at the same time, so wait for the first to end
+    let run;
+    await eventually(async () => { run = await post('/api/sync/trigger', {}); return run.status !== 'already_running'; }, 'the sync started by the previous flow never ended', 30);
     check(run.success, 'the sync from the test CSV failed: ' + JSON.stringify(run).slice(0, 160));
     const c = (await api('/api/clients')).find((x) => x.name === 'Sync Blank Client');
     check(c && !c.dob && !c.allergies && !c.phone && !c.email && !c.medical_history, 'the sync filled in what the CSV left blank: ' + JSON.stringify(c));
@@ -2102,7 +2105,8 @@ await flow('Plain names: no technical name of round 2 is left on the screens', a
   const left = OLD.filter((w) => seen.includes(w));
   check(!left.length, 'technical names left: ' + left.join(', '));
   check(['Studio overview', 'Healing follow-ups', 'Session lengths', 'Check expiry dates (Alt+O)', 'Import clients from a CSV file'].every((w) => seen.includes(w)), 'a new name is missing');
-  await eventually(async () => /Expired: \d+ sterile items? (is|are) past (its|their) expiry date\./.test((await text('#sterile-widget-alert-msg')) || ''),
+  // earlier flows may have used up the expired demo stock: then it says there is none, also in plain words
+  await eventually(async () => /^\s*(Expired: \d+ sterile items? (is|are) past (its|their) expiry date\.|Expiring soon: |No expired lots: )/.test((await text('#sterile-widget-alert-msg')) || ''),
     async () => 'the expiry warning does not read as a sentence: ' + await text('#sterile-widget-alert-msg'));
 });
 

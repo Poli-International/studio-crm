@@ -199,10 +199,12 @@ describe('photos on the running CRM', () => {
         works.push({ id: top + i, client_id: ids[i % ids.length], client_name: 'Old photo', title: 'Old photo ' + i, category: 'Tattoo Session', date: '2026-01-01', artist: '', image_url: jpeg(b), notes: '', description: '', tags: [] });
       }
       put('clientTattooWork', works);
-      const clients = get('clients');
+      // before 1.0.49 the clients were a block in app_state too: put them back there, as a studio from then has them
+      const clients = sq.prepare('SELECT data FROM clients ORDER BY id').all().map((r) => JSON.parse(r.data));
       const c = clients.find((x) => x.id === ids[2]);
       c.photo = c.avatar = c.avatar_url = jpeg(inlineProfile);
-      put('clients', clients);
+      sq.prepare('INSERT INTO app_state (key, value, updated_at) VALUES (?, ?, ?)').run('clients', JSON.stringify(clients), new Date().toISOString());
+      sq.exec('DELETE FROM clients');
       const appData = get('appData');
       appData['client_photo_' + ids[3]] = jpeg(browserProfile);
       put('appData', appData);

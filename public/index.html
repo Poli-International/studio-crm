@@ -294,7 +294,7 @@
                   <span style="font-size:1.25rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flask></use></svg></span>
                   <div>
                     <h4 style="margin:0;font-size:0.95rem;font-weight:800;color:var(--ti-alert-ink, #F87171);display:flex;align-items:center;gap:6px;">
-                      Sterile Medical Audit & Expiration Warnings
+                      Expiry dates
                       <span id="sterile-widget-hotkey-badge" style="font-size:0.68rem;background:rgba(239,68,68,0.2);color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.4);padding:1px 6px;border-radius:6px;font-weight:700;font-family:monospace;">Alt + O</span>
                     </h4>
                     <p style="margin:2px 0 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Tracking needle cartridges, pigment lots & medical disposables nearing or past expiration.</p>
@@ -356,10 +356,10 @@
                 <div>
                   <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
                     <h3 style="margin:0;font-size:1.3rem;font-weight:800;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:8px;">
-                      <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Studio Operations Command Stream
+                      <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Activity
                     </h3>
                     <span id="live-status-pill" class="live-status-pill-badge" style="display:inline-flex;align-items:center;background:rgba(16, 185, 129, 0.15);color:var(--ti-green, #34D399);border:1px solid rgba(16, 185, 129, 0.3);padding:3px 8px;border-radius:20px;font-size:0.75rem;font-weight:600;">
-                      <span class="pulse-dot"></span> LIVE SSE STREAM
+                      <span class="pulse-dot"></span> Live
                     </span>
                   </div>
                   <p style="margin:0;color:var(--ti-muted, #9CA3AF);font-size:0.82rem;">Real-time feed of client check-ins, payments, autoclaves & stock audits.</p>
@@ -406,7 +406,7 @@
 
             <!-- Exportable Daily Events Stream Table for Test Assertions -->
             <div style="margin-top:1.5rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:12px;padding:1rem;">
-              <h4 style="margin:0 0 0.75rem 0;font-size:0.9rem;font-weight:800;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;">Daily Events Stream Log</h4>
+              <h4 style="margin:0 0 0.75rem 0;font-size:0.9rem;font-weight:800;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;">Today's activity</h4>
               <div style="overflow-x:auto;">
                 <table id="summary-events-table" style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:left;">
                   <thead>
@@ -852,11 +852,11 @@
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);display:flex;flex-direction:column;justify-content:space-between;">
                 <div>
                   <div style="font-size:1.5rem;margin-bottom:8px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg></div>
-                  <h3 style="margin:0 0 6px 0;font-size:1.1rem;font-weight:800;color:var(--ti-blue-ink, #60A5FA);">Autoclave Vault</h3>
+                  <h3 style="margin:0 0 6px 0;font-size:1.1rem;font-weight:800;color:var(--ti-blue-ink, #60A5FA);">Autoclave records</h3>
                   <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Digital sterilisation autoclave cycle logbook, biological spore indicator tracking & batch verification.</p>
                 </div>
                 <button onclick="openAutoclaveVaultModal()" style="width:100%;padding:0.5rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-weight:800;font-size:0.82rem;cursor:pointer;">
-                  Open Autoclave Vault
+                  Open autoclave records
                 </button>
               </div>
 
@@ -910,7 +910,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
               <div>
                 <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Studio Finance, POS & Split Accounting
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Finance
                 </h2>
                 <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Payment tracking, deposit ledgers, artist commissions, procedure margins & tax rates.</p>
               </div>
@@ -970,7 +970,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
               <div>
                 <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-wrench></use></svg> Poli Studio Tools Suite & Body Canvas Planners
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-wrench></use></svg> Tools
                 </h2>
                 <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Integrated calculators, piercing anatomy planners, tattoo pricing, gallery & form builder.</p>
               </div>
@@ -1820,8 +1820,8 @@ docker compose up -d</pre>
                 <div style="display:flex;align-items:center;gap:12px;">
                     <div style="width:40px;height:40px;border-radius:10px;background:rgba(245, 158, 11, 0.2);color:var(--ti-gold, #FBBF24);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg></div>
                     <div>
-                        <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Sync Conflict Resolution Engine</h3>
-                        <div style="font-size:0.82rem;color:var(--ti-muted, #9CA3AF);">A queued offline log entry collided with progressed server state</div>
+                        <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Two changes to the same record</h3>
+                        <div style="font-size:0.82rem;color:var(--ti-muted, #9CA3AF);">A change saved while this device was offline meets a newer change made on another device</div>
                     </div>
                 </div>
                 <button type="button" onclick="closeConflictResolutionModal()" style="background:transparent;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.6rem;cursor:pointer;line-height:1;">&times;</button>
@@ -3105,7 +3105,7 @@ docker compose up -d</pre>
 
                 <!-- Aggregated Event Summary Table -->
                 <div>
-                    <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;font-weight:700;color:var(--ti-text2, #D1D5DB);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Aggregated Daily Events Stream</h4>
+                    <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;font-weight:700;color:var(--ti-text2, #D1D5DB);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Today's activity</h4>
                     <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;overflow:hidden;">
                         <table id="daily-summary-modal-events-table" style="width:100%;border-collapse:collapse;font-size:0.85rem;" class="data-table">
                             <thead>
@@ -4694,8 +4694,8 @@ docker compose up -d</pre>
             <div style="display:flex;align-items:center;gap:10px;">
                 <span style="font-size:1.3rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chat></use></svg></span>
                 <div>
-                    <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Studio Team Messenger (M-Board)</h3>
-                    <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #94A3B8);">Instant floor coordination, sterilization alerts & artist updates</p>
+                    <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Team messages</h3>
+                    <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #94A3B8);">Messages for the team: sterilization alerts and artist updates</p>
                 </div>
             </div>
             <button onclick="closeTeamMessengerModal()" style="background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.5rem;cursor:pointer;">&times;</button>
@@ -4725,8 +4725,8 @@ docker compose up -d</pre>
             <div style="display:flex;align-items:center;gap:10px;">
                 <span style="font-size:1.3rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bot></use></svg></span>
                 <div>
-                    <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Automated Multi-Session Scheduler Engine</h3>
-                    <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #94A3B8);">Conflict-free slot allocator, deposit installment tracking & milestone planning</p>
+                    <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Multi-session planner</h3>
+                    <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #94A3B8);">Books the sessions of a large piece without double bookings, with deposit instalments and milestones</p>
                 </div>
             </div>
             <button onclick="closeAutoSchedulerModal()" style="background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.5rem;cursor:pointer;">&times;</button>
@@ -4756,9 +4756,9 @@ docker compose up -d</pre>
         <div id="quick-table-export-modal-body" style="padding:20px;overflow-y:auto;flex:1;">
             <label style="display:block;font-size:0.8rem;color:var(--ti-muted, #94A3B8);margin-bottom:6px;font-weight:600;">Select Target Table Dataset:</label>
             <select id="quick-export-target-select" style="width:100%;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;padding:10px 14px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;margin-bottom:16px;">
-                <option value="summary-events-table">Daily Events Stream (summary-events-table)</option>
-                <option value="session-duration-breakdown-table">Session Duration Breakdown (session-duration-breakdown-table)</option>
-                <option value="shift-roster-table">Staff Shift Roster (shift-roster-table)</option>
+                <option value="summary-events-table">Today's activity</option>
+                <option value="session-duration-breakdown-table">Session Duration Breakdown</option>
+                <option value="shift-roster-table">Staff Shift Roster</option>
                 <option value="inventory-catalog-table">Inventory & Supply Stock Catalog</option>
             </select>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;">

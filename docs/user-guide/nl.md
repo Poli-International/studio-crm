@@ -101,7 +101,7 @@ De **Fooicalculator** verdeelt een fooi 80% artiest, 15% leerling, 5% balie en r
 
 ## Compliancedossiers
 
-De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggevende, het autoclaafcyclusnummer en uw notities. Het **Autoclaafregister** toont sterilisatiecycli, en het dashboard waarschuwt voor voorraad die de vervaldatum heeft overschreden. Dit zijn uw eigen dossiers: controleer de regels van uw lokale gezondheidsautoriteit over wat u moet bewaren.
+De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggevende, het autoclaafcyclusnummer en uw notities. De **Autoclaafregistraties** tonen sterilisatiecycli, en het dashboard waarschuwt voor voorraad die de vervaldatum heeft overschreden. Dit zijn uw eigen dossiers: controleer de regels van uw lokale gezondheidsautoriteit over wat u moet bewaren.
 
 ## Poli-tools
 

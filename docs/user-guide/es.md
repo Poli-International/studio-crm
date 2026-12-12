@@ -101,7 +101,7 @@ La **Calculadora de propinas** reparte una propina 80% artista, 15% aprendiz, 5%
 
 ## Registros de cumplimiento
 
-La **lista de cierre** registra qué tareas se hicieron, el supervisor, el número de ciclo del autoclave y sus notas. El **Registro del autoclave** enumera los ciclos de esterilización, y el panel principal avisa sobre el stock pasado su fecha de caducidad. Estos son sus propios registros: consulte las normas de su autoridad sanitaria local sobre lo que debe conservar.
+La **lista de cierre** registra qué tareas se hicieron, el supervisor, el número de ciclo del autoclave y sus notas. Los **Registros de autoclave** enumeran los ciclos de esterilización, y el panel principal avisa sobre el stock pasado su fecha de caducidad. Estos son sus propios registros: consulte las normas de su autoridad sanitaria local sobre lo que debe conservar.
 
 ## Herramientas Poli
 

@@ -613,7 +613,7 @@
         const queue = getPendingQueue();
         if (queue.length === 0) {
             fetchActivityLogs();
-            showSyncQueueToast('<strong>Activity Stream Refreshed:</strong> Queue clean and in sync!');
+            showSyncQueueToast('<strong>Activity refreshed:</strong> nothing is waiting to be saved.');
             return;
         }
         flushPendingLogsQueue();
@@ -743,7 +743,7 @@
             sseReconnectAttempts = 0; // Reset attempts on successful connection
             const pill = document.getElementById('live-status-pill');
             if (pill) {
-                pill.innerHTML = '<span class="pulse-dot"></span> LIVE SSE STREAM';
+                pill.innerHTML = '<span class="pulse-dot"></span> Live';
                 pill.style.background = 'rgba(16, 185, 129, 0.15)';
                 pill.style.color = '#34D399';
             }

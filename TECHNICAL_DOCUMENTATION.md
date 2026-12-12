@@ -102,7 +102,7 @@ The UI is a persistent two-pane layout: a left sidebar with **exactly 8 destinat
 - Four KPI cards: Today's Revenue, Station Capacity, Active Clients, Stock Alerts
 - Sterile medical audit warning summary (`#sterile-audit-warning-summary-widget`) with expired / expiring ≤30 days / compliant counts and an alert preview
 - Station floor live status strip (`#station-floor-strip`)
-- Studio Operations Command Stream (`#tab-activity`) with an SSE live feed
+- Activity (`#tab-activity`) with an SSE live feed
 
 **Backup warning toast** (`#database-backup-warning-toast`) appears when the cloud snapshot backup is overdue (>6 hours), with a "Run Instant Cloud Snapshot Backup" action (`triggerInstantDatabaseSnapshot()`) and a dismiss action (`dismissBackupWarningToast()`).
 
@@ -434,6 +434,12 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 ---
 
 ## Version History
+
+### 1.0.52
+
+**Plain names on the screens; the tools' help pages from the site.**
+- **Plain names** (audit D3, names approved by Patrick 2026-12-12): Studio Operations Command Stream -> Activity, LIVE SSE STREAM -> Live (the reconnecting state is unchanged), Daily Events Stream Log and Aggregated Daily Events Stream -> Today's activity, Sync Conflict Resolution Engine -> Two changes to the same record, Automated Multi-Session Scheduler Engine -> Multi-session planner, Studio Team Messenger (M-Board) -> Team messages, Sterile Medical Audit & Expiration Warnings -> Expiry dates (also the Alt + O shortcut), Studio Finance, POS & Split Accounting -> Finance (same as its menu button), Poli Studio Tools Suite & Body Canvas Planners -> Tools, Autoclave Vault -> Autoclave records; the export choices no longer show their table ids. 7 languages (NotebookLM + Jev + a full read); 18 old keys out of each `public/i18n/<lang>.json`, 16 in. The guide's autoclave sentence follows, in 8 languages.
+- **Tool help pages:** 49 `documentation-<lang>.html` files of 12 tools copied from the site, where the October 2026 translation pass had replaced English and older wording; text only.
 
 ### 1.0.51
 

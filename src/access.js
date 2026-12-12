@@ -22,11 +22,21 @@ export const cleanPath = (p) => String(p || '').replace(/[A-Z]/g, (c) => c.toLow
 // came through no proxy, and was not sent by another website's page. A studio without a password
 // answers such requests and no others.
 const LOCAL_NAME = /^(localhost|127(\.\d{1,3}){3}|\[::1\])(:\d+)?$/i;
+const isLoopback = (a) => a === '::1' || /^(::ffff:)?127(\.\d{1,3}){3}$/.test(String(a || ''));
 export function isLocalRequest({ remoteAddress, host, origin, forwarded } = {}) {
-  const loopback = remoteAddress === '::1' || /^(::ffff:)?127(\.\d{1,3}){3}$/.test(String(remoteAddress || ''));
+  const loopback = isLoopback(remoteAddress);
   if (!loopback || forwarded || !LOCAL_NAME.test(String(host || ''))) return false;
   if (origin === undefined) return true;   // no page sent it (or the CRM's own page, reading)
   try { return new URL(origin).host.toLowerCase() === String(host).toLowerCase(); } catch (e) { return false; }   // "null", or another site's page
+}
+
+// The address wrong passwords are counted by. Behind a Cloudflare Tunnel every visitor arrives from this computer
+// (cloudflared runs here), so one stranger locked out every phone and the studio PC itself (tunnel test, 2026-12-12).
+// The visitor's own address is the one Cloudflare sends in Cf-Connecting-Ip; it is believed only from this
+// computer, so a device on the studio network cannot choose the address it is counted by.
+// ponytail: Cloudflare only; another proxy on this computer (nginx, Caddy) still counts everyone as one address.
+export function visitorAddress({ remoteAddress, ip, cfConnectingIp } = {}) {
+  return isLoopback(remoteAddress) && cfConnectingIp ? String(cfConnectingIp) : ip;
 }
 const NO_PASSWORD_ERROR = 'This studio has no password, so the CRM only opens on the computer it runs on. Create a studio password there (Settings) to use other devices.';
 
@@ -277,7 +287,9 @@ const SECURITY_HEADERS = {
 
 export function installAccess(app, sqlite, getStaff = () => []) {
   app.disable('x-powered-by');
-  app.use((req, res, next) => { res.set(SECURITY_HEADERS); next(); });
+  // Data answers are never stored on the way: a Cloudflare "Cache Everything" rule in front of the CRM would
+  // otherwise keep client records at Cloudflare. Photos say "private" themselves (a cache on the way skips them).
+  app.use((req, res, next) => { res.set(SECURITY_HEADERS); if (/^\/api(\/|$)/i.test(req.path)) res.set('Cache-Control', 'no-store'); next(); });
 
   // The level check sits on each /api route, declared from here on: Express has already chosen the route, so
   // the check judges exactly the route that answers (capitals, a final slash or "3abc" change nothing). Its
@@ -320,6 +332,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   let access = read();                 // { salt, hash } or null
   const setting = (key) => { const row = sqlite.prepare('SELECT value FROM app_state WHERE key = ?').get(key); return row ? row.value : null; };
   const setSetting = (key, value) => sqlite.prepare('INSERT OR REPLACE INTO app_state (key, value, updated_at) VALUES (?, ?, ?)').run(key, String(value), new Date().toISOString());
+  let idleMinutes = Number(setting('studioIdleMinutes')) || 0;   // the idle lock (0 = off)
   // a studio that already had a password or skipped has made its first-start choice
   const chosen = () => !!access || setting('studioAccessChosen') === 'yes';
   // sha256(token) -> { expiry, staffId, level, kiosk }. Staff sign in again after a restart; kiosk tablets on a
@@ -368,7 +381,16 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     const found = (req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).find(([name]) => name === COOKIE);
     return found ? found[1] : '';
   };
-  const session = (req) => { const s = sessions.get(keyOf(tokenOf(req))); return s && s.expiry > Date.now() ? s : null; };
+  // The idle lock is held here as well as in the open page: a phone whose browser was closed was otherwise signed
+  // in for 30 days (tunnel test, 2026-12-12). A kiosk tablet on its stand is never signed out for waiting.
+  const session = (req) => {
+    const k = keyOf(tokenOf(req));
+    const s = sessions.get(k);
+    if (!s || s.expiry <= Date.now()) return null;
+    if (idleMinutes && s.level !== 'kiosk' && Date.now() - (s.lastUse || 0) > idleMinutes * 60000) { sessions.delete(k); return null; }
+    s.lastUse = Date.now();
+    return s;
+  };
   const signedIn = (req) => !!session(req);
   // without staff logins everyone who is in may do everything, as before
   const levelOf = (req) => {
@@ -378,11 +400,15 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   };
   // The kiosk password: separate from the studio password, so a tablet on a stand never holds the studio's.
   const kioskAccess = () => { try { return JSON.parse(setting('kioskAccess') || 'null'); } catch (e) { return null; } };
+  // https: directly (the studio's own certificate), or through a tunnel on this computer that says the visitor
+  // came over https. Then the cookie is Secure: a browser never sends it over plain http.
+  const overHttps = (req) => req.secure || (isLoopback(req.socket.remoteAddress) && String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https');
+  const addressOf = (req) => visitorAddress({ remoteAddress: req.socket.remoteAddress, ip: req.ip, cfConnectingIp: req.headers['cf-connecting-ip'] });
   const startSession = (req, res, who = {}) => {
     const token = crypto.randomBytes(32).toString('hex');
-    sessions.set(keyOf(token), { expiry: Date.now() + SESSION_DAYS * 86400000, staffId: who.staffId || null, level: who.level || 'admin', kiosk: who.kiosk || null });
+    sessions.set(keyOf(token), { expiry: Date.now() + SESSION_DAYS * 86400000, lastUse: Date.now(), staffId: who.staffId || null, level: who.level || 'admin', kiosk: who.kiosk || null });
     if (who.level === 'kiosk') saveKioskSessions();
-    res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${req.secure ? '; Secure' : ''}`);
+    res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${overHttps(req) ? '; Secure' : ''}`);
   };
 
   // What a device that has not signed in may reach while a password is set: the sign-in itself, and the
@@ -520,13 +546,14 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     const minutes = Number((req.body || {}).minutes);
     if (![0, 5, 10, 15, 30].includes(minutes)) return res.status(400).json({ error: 'Choose off, 5, 10, 15 or 30 minutes' });
     setSetting('studioIdleMinutes', minutes);
+    idleMinutes = minutes;
     res.json({ ok: true, idleMinutes: minutes });
   });
 
   app.post('/api/access/login', (req, res) => {
     const body = req.body || {};
     const entry = body.staff_id && loginsOn() ? logins()[body.staff_id] : null;
-    const keys = ['address:' + req.ip, entry ? 'login:' + Number(body.staff_id) : 'login:studio'];
+    const keys = ['address:' + addressOf(req), entry ? 'login:' + Number(body.staff_id) : 'login:studio'];
     if (lockedOut(keys, res)) return;
     const ok = entry ? checkHash(body.password, entry) : matches(body.password);
     if (!ok) {
@@ -556,7 +583,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
 
   // A tablet signs in as a kiosk: it can then only receive forms and send them back signed.
   app.post('/api/kiosk/login', (req, res) => {
-    const keys = ['address:' + req.ip, 'login:kiosk'];
+    const keys = ['address:' + addressOf(req), 'login:kiosk'];
     if (lockedOut(keys, res)) return;
     const entry = kioskAccess();
     if (!entry || !checkHash((req.body || {}).password, entry)) {

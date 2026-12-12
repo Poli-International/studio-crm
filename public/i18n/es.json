@@ -1601,7 +1601,7 @@
  "Client Record": "Ficha del cliente",
  "Client Since:": "Cliente desde:",
  "Clients on file": "Clientes registrados",
- "Completed payments, refunds left out": "Pagos completados, sin reembolsos",
+ "Completed payments, minus refunds": "Pagos completados, menos reembolsos",
  "Contact person": "Persona de contacto",
  "Date of Birth:": "Fecha de nacimiento:",
  "Default minimum stock level": "Stock mínimo predeterminado",

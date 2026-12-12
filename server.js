@@ -4,8 +4,8 @@ import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 import fs from 'fs';
 import { formatMoney } from './src/money.js';
-import { STATUSES, toTimestamp, findClash } from './src/bookings.js';
-import { paymentError, paymentAmount } from './src/payments.js';
+import { STATUSES, toTimestamp, findClash, blocksTime } from './src/bookings.js';
+import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
 import { studioDay } from './src/studio-day.js';
 import { db, safeDbQuery, sqlite } from './src/db/index.js';
 import { startHttps, studioAddress } from './src/https.js';
@@ -1395,7 +1395,7 @@ app.get('/api/clients/:id/profile', (req, res) => {
   const clientApps = appointments.filter(a => mine(a, 'client') || (!a.client_id && sameName(a.client_name)));
   const clientWaivers = waivers.filter(w => mine(w, 'client_name'));
   const clientWork = clientTattooWork.filter(w => mine(w, 'client_name'));
-  const totalSpend = financial.filter(f => mine(f, 'client_name') && f.type !== 'refund').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+  const totalSpend = financial.filter(f => mine(f, 'client_name')).reduce((sum, t) => sum + signedAmount(t), 0);   // refunds taken off
 
   const assignedStaff = staff.find(s => s.id === parseInt(clientObj.assigned_staff_id, 10));
 
@@ -1701,6 +1701,9 @@ app.patch('/api/appointments/:id/status', (req, res) => {
   const targetApp = appointments.find(a => a.id === parseInt(req.params.id));
   if (!targetApp) return res.status(404).json({ error: 'Appointment not found' });
   if (!STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'The status must be one of: ' + STATUSES.join(', ') });
+  // a cancelled or no-show appointment that comes back takes its time again: someone may have been booked there since
+  const clash = !blocksTime(targetApp.status) && blocksTime(req.body.status) && findClash({ ...targetApp, status: req.body.status }, appointments);
+  if (clash && req.body.force !== true) return res.status(409).json(clashAnswer(clash));
   targetApp.status = req.body.status;
   logActivity({
     category: 'appointment',
@@ -2025,11 +2028,11 @@ app.get('/api/accounting/export/quickbooks', (req, res) => {
   (financial || []).forEach((f, idx) => {
     const trnsId = `TRNS-QB-${f.id || idx + 1}`;
     const dateStr = f.transaction_date || studioDay();
-    const amount = (parseFloat(f.amount) || 0).toFixed(2);
-    const memo = `POS Payment - ${f.client_name || 'Client'} (${f.method || 'Card'})`;
+    const amount = signedAmount(f).toFixed(2);   // a refund takes the cash out again: negative
+    const memo = `${f.type === 'refund' ? 'POS Refund' : 'POS Payment'} - ${f.client_name || 'Client'} (${f.method || 'Card'})`;
 
     rows += `TRNS,${trnsId},PAYMENT,${dateStr},1000 - Primary Studio Operating Cash,${amount},POS-${f.id},${memo}\n`;
-    rows += `SPL,${trnsId}-SPL,PAYMENT,${dateStr},4000 - Tattoo & Body Art Service Revenue,-${amount},POS-${f.id},Service Revenue Split\n`;
+    rows += `SPL,${trnsId}-SPL,PAYMENT,${dateStr},4000 - Tattoo & Body Art Service Revenue,${(-Number(amount)).toFixed(2)},POS-${f.id},Service Revenue Split\n`;
     rows += `ENDTRNS\n`;
   });
 
@@ -2044,14 +2047,14 @@ app.get('/api/accounting/export/sage', (req, res) => {
 
   (financial || []).forEach((f, idx) => {
     const dateStr = f.transaction_date || studioDay();
-    const amount = parseFloat(f.amount) || 0;
+    const amount = Math.abs(signedAmount(f));
     const ref = `SAGE-POS-${f.id || idx + 1}`;
     const client = f.client_name || 'Walk-in Client';
+    const cols = (debit) => (debit ? `${amount.toFixed(2)},0.00` : `0.00,${amount.toFixed(2)}`);
+    const refund = f.type === 'refund';   // the other way round: cash goes out, revenue goes down
 
-    // Debit Cash
-    csv += `"${dateStr}","${ref}","1000","Primary Studio Operating Cash",${amount.toFixed(2)},0.00,"${ref}","Tattoo Service Payment","${client}"\n`;
-    // Credit Revenue
-    csv += `"${dateStr}","${ref}","4000","Tattoo Service Revenue",0.00,${amount.toFixed(2)},"${ref}","Revenue Recognition","${client}"\n`;
+    csv += `"${dateStr}","${ref}","1000","Primary Studio Operating Cash",${cols(!refund)},"${ref}","${refund ? 'Tattoo Service Refund' : 'Tattoo Service Payment'}","${client}"\n`;
+    csv += `"${dateStr}","${ref}","4000","Tattoo Service Revenue",${cols(refund)},"${ref}","${refund ? 'Revenue Reversal' : 'Revenue Recognition'}","${client}"\n`;
   });
 
   res.setHeader('Content-Type', 'text/csv');
@@ -4084,7 +4087,7 @@ app.post('/api/sync/config', (req, res) => {
 app.get('/api/staff/commissions', (req, res) => {
   const report = staff.map(s => {
     const artistTransactions = financial.filter(f => Number(f.staff_id) === Number(s.id));
-    const grossRevenue = artistTransactions.reduce((sum, f) => sum + f.amount, 0);
+    const grossRevenue = artistTransactions.reduce((sum, f) => sum + signedAmount(f), 0);   // a refund was counted as income
     const splitPercent = s.role === 'artist' ? 60 : (s.role === 'piercer' ? 50 : (s.role === 'apprentice' ? 40 : 100));
     const artistCommission = (grossRevenue * splitPercent) / 100;
     const studioShare = grossRevenue - artistCommission;
@@ -4982,7 +4985,7 @@ app.post('/api/compliance/sanitization-logs', (req, res) => {
 
 // 6. Procedure Supply Overhead Margin & Studio Profitability Calculator
 app.get('/api/financials/margin-calculator', (req, res) => {
-  const paid = financial.filter((f) => f.status === 'completed' && f.type !== 'refund').reduce((t, f) => t + Number(f.amount || 0), 0);
+  const paid = financial.filter((f) => f.status === 'completed').reduce((t, f) => t + signedAmount(f), 0);   // refunds taken off
   let supplies = 0;
   let unpriced = 0;
   procedureConsumptions.forEach((log) => (log.items || []).forEach((item) => {

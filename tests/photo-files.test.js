@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { photosToFiles, PHOTO_NAME } from '../src/photo-files.js';
-import { needLevel } from '../src/access.js';
+import { needOf } from '../src/access.js';
 
 // Photos as files (1.0.47, audit B4). Photos used to live inside the lists that are rewritten whole into the
 // database after every write: 100 photos made every desk wait five seconds. They are files in storage/photos
@@ -59,7 +59,7 @@ describe('photosToFiles', () => {
   });
 
   it('a photo is for the people signed in to the CRM, not for a kiosk tablet', () => {
-    expect(needLevel('GET', '/api/photos/' + 'a'.repeat(32) + '.jpg')).toBe('any');
+    expect(needOf('GET', '/api/photos/:name')).toEqual(['any']);   // 'any' is never a kiosk tablet
   });
 });
 

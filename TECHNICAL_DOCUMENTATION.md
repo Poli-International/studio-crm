@@ -358,12 +358,11 @@ The real application runs on the studio's own computer:
 
 If you downloaded the source code instead, install Node.js 22 or newer, then run `npm install` once and `npm start`. Docker users: `docker compose up -d`.
 
-To update, download the new ZIP, unzip it to a new folder, and copy your `data` folder from the old folder into the new one.
+To update, download the new ZIP, unzip it to a new folder, and copy your `data` and `storage` folders from the old folder into the new one (since 1.0.47 the photos are in `storage`).
 
 Optional environment settings (in a `.env` file copied from `.env.example`):
 
 - `PORT` - change the listening port.
-- `STUDIO_MANAGER_EMAIL` - address for alerts.
 - `SQLITE_DB_PATH` - override the database file location (default `data/studio_crm.sqlite`).
 
 ### Online demo behaviour
@@ -414,9 +413,9 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 - **Output escaping**: user-supplied strings rendered into the profile modal are passed through `escapeHtml(...)` before insertion, including client name, email, phone, allergies, medical history, emergency contact, preferred style, appointment service type, date, time, staff name, status, note author, author role, category and note body. Appointment and client objects passed into `generateClientAppointmentReceiptPDF` are serialised with `JSON.stringify(...).replace(/"/g, '&quot;')` before being placed in inline handlers.
 - **API scoping**: the demo `fetch` wrapper only intercepts same-origin requests whose path begins with `/api/`; everything else is forwarded to the real `fetch`.
 - **Waiver integrity**: a waiver will not save without both a client and a signature.
-- **Studio password** (asked for at the first start, can be skipped): scrypt hash in the database, an HttpOnly SameSite=Lax session cookie, five wrong tries then a 30 second wait. An empty `reset-password.txt` in the data folder removes it, and all staff logins, at the next start.
+- **Studio password** (asked for at the first start, can be skipped): scrypt hash in the database, an HttpOnly SameSite=Lax session cookie. Five wrong passwords in a row lock the network address and the login (a staff member, the studio password, the kiosk password) for 30 seconds; each new lock lasts twice as long, up to 15 minutes; a right password, or 24 hours without a wrong one, starts again from 30 seconds (since 1.0.48). An empty `reset-password.txt` in the data folder removes it, and all staff logins, at the next start.
 - **Idle lock** (optional): a device with no pointer, key, touch or wheel input (inside the embedded tools too) for the chosen minutes signs out and reloads to the sign-in page. It runs in the page; the session cookie on the server is what protects the data. The tablet kiosk is excluded.
-- **Staff logins and levels** (optional, on once anyone has a login; the studio password stays first on the sign-in list and signs in as administrator; what each role may do: see 1.0.22, Roles): each login is a scrypt hash in `app_state.staffLogins`. `needLevel(method, path)` in `src/access.js` decides the lowest level for every `/api/` request and the server answers 403 below it; hiding Finance and Settings in the sidebar is only a convenience.
+- **Staff logins and levels** (optional, on once anyone has a login; the studio password stays first on the sign-in list and signs in as administrator; what each role may do: see 1.0.22, Roles): each login is a scrypt hash in `app_state.staffLogins`. `ROUTE_RULES` in `src/access.js` declares, per group of routes, who may read and who may change them; the check sits on each `/api/` route and the server answers 403 below it (since 1.0.48: a route missing from the table is for administrators only). Hiding Finance and Settings in the sidebar is only a convenience.
 
 | Level | May do |
 |---|---|
@@ -435,6 +434,18 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 ---
 
 ## Version History
+
+### 1.0.48
+
+**Permissions refused by default, a stronger sign-in lock, security headers, refunds taken off the totals.**
+- **Permissions** (audit B10 and the class behind B1): `needLevel()`, which matched addresses with patterns, is replaced by one table, `ROUTE_RULES` in `src/access.js`: per group of routes, who may read (GET) and who may change (POST, PUT, PATCH) them; DELETE needs the area AND the right to delete (`remove` overrides the area: a payment is removed with Money and reports). `installAccess()` wraps `app.get/post/put/patch/delete` for every `/api` route declared after it, so the check runs on the route Express chose: capitals, a final slash or a number with letters after it can no longer reach a route under another route's check. A route that is not in the table is for administrators only, and logs a warning at start-up. Pages keep the page rule (`pageNeed()`): the CRM itself is closed to a kiosk tablet.
+- **What changed for a login:** reading stays open to every signed-in person except money and the administrator's areas (Patrick, 2026-12-12: Front desk keeps reading the clients' medical answers and waivers). The money reads that still exist need Money and reports: `GET /api/financial`, `/api/financials/margin-calculator`, `/api/staff/commissions`, `/api/accounting/export/*` (the four addresses named in B10 were deleted in 1.0.46). Deleting needs the area too: a role with Delete but without Stock can no longer delete stock, and deleting a payment needs Money and reports (it needed Delete only). Administrators, Front desk and Staff as shipped see no change.
+- **Sign-in lock** (B14): `makeLock()` counts wrong passwords per address and per login; see Security above. Kept in memory: a restart clears it. A lock per login means someone on the studio network can keep a login locked by typing wrong passwords for it; the longest lock is 15 minutes, and the other logins are not affected.
+- **Security headers** (B16), on every answer: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: same-origin`, `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`; `X-Powered-By` removed. They stop another website showing the CRM in a frame of its own page, a browser guessing a file's type, the CRM's address leaking to other sites, plugins, and a `<base>` tag or a form sending elsewhere. They do not stop a script written into a page: the screens have hundreds of `onclick="..."` and `style="..."` attributes, so `script-src` without `'unsafe-inline'` would break them. Escaping what each screen shows remains that guard.
+- **Refunds are taken off** instead of left out: `signedAmount()` in `src/payments.js` (and `signedPayment()` on the screens) counts a refund down in the client's total spent, the margin, the Finance summary, today's takings and the clients list. The commissions and the QuickBooks and Sage exports counted a refund as income: a refund is now a negative amount in QuickBooks, and a cash credit with a revenue debit in Sage. No screen records a refund yet.
+- **Bookings:** setting a cancelled or no-show appointment back to a status that takes time (`PATCH /api/appointments/:id/status`) is checked for a clash (409 with the appointment in the way; `force: true` books anyway); the screen asks "Book anyway?" as for a new booking.
+- **Removed from the guides, the README and `.env.example`:** `STUDIO_MANAGER_EMAIL` (read by nothing since 1.0.46) and the PostgreSQL settings (read by nothing).
+- **Tests:** `tests/access-levels.test.js` (every route in the table, every rule a route that exists, what each route needs), `tests/access-gate.test.js` (a running server: an undeclared route, money reads and deleting in capitals and with a final slash, the headers, the lock), `tests/login-lock.test.js`, `tests/foundations-1048.test.js` (the real `server.js`: refunds, the exports, the clash on a status change, the removed setting).
 
 ### 1.0.47
 

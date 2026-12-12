@@ -34,13 +34,13 @@ const NONE_TITLE = "This studio has no password yet";
 const NONE_TEXT = "Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.";
 // The words of the pages below, in the CRM's languages (translations not checked by native speakers).
 const WORDS = {
-  fr: {"This studio is protected by a password.":"Ce studio est protégé par un mot de passe.","Studio password":"Mot de passe du studio","Who are you?":"Qui êtes-vous ?","Your password":"Votre mot de passe","Sign in":"Se connecter","Could not sign in":"Connexion impossible","The server did not answer":"Le serveur n'a pas répondu","Wrong password":"Mot de passe incorrect","Too many wrong passwords. Wait half a minute and try again.":"Trop de mots de passe incorrects. Attendez une demi-minute et réessayez.","Welcome to Studio CRM":"Bienvenue dans Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Créez le mot de passe du studio. Chaque ordinateur, tablette et téléphone le demandera une fois avant d'ouvrir le CRM, pour que personne d'autre sur votre réseau ne puisse voir ou modifier vos clients.","Studio password (at least 8 characters)":"Mot de passe du studio (8 caractères minimum)","The same password again":"Le même mot de passe une deuxième fois","Create password and open the CRM":"Créer le mot de passe et ouvrir le CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continuer sans mot de passe : le CRM ne s'ouvrira alors que sur cet ordinateur (vous pourrez en définir un plus tard dans les Paramètres)","The two passwords are not the same":"Les deux mots de passe ne sont pas identiques","Could not save":"Enregistrement impossible","Use at least 8 characters":"Utilisez au moins 8 caractères","This studio has no password yet":"Ce studio n'a pas encore de mot de passe","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Sans mot de passe du studio, le CRM ne s'ouvre que sur l'ordinateur où il est installé. Sur cet ordinateur, ouvrez le CRM, allez dans les Paramètres et créez le mot de passe du studio. Connectez-vous ensuite ici avec ce mot de passe."},
-  de: {"This studio is protected by a password.":"Dieses Studio ist durch ein Passwort geschützt.","Studio password":"Studio-Passwort","Who are you?":"Wer sind Sie?","Your password":"Ihr Passwort","Sign in":"Anmelden","Could not sign in":"Anmeldung nicht möglich","The server did not answer":"Der Server hat nicht geantwortet","Wrong password":"Falsches Passwort","Too many wrong passwords. Wait half a minute and try again.":"Zu viele falsche Passwörter. Warten Sie eine halbe Minute und versuchen Sie es erneut.","Welcome to Studio CRM":"Willkommen bei Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Legen Sie das Studio-Passwort an. Jeder Computer, jedes Tablet und jedes Telefon fragt einmal danach, bevor es das CRM öffnet, damit niemand sonst in Ihrem Netzwerk Ihre Kunden sehen oder ändern kann.","Studio password (at least 8 characters)":"Studio-Passwort (mindestens 8 Zeichen)","The same password again":"Dasselbe Passwort noch einmal","Create password and open the CRM":"Passwort anlegen und CRM öffnen","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Ohne Passwort fortfahren: Das CRM lässt sich dann nur auf diesem Computer öffnen (Sie können später in den Einstellungen eines festlegen)","The two passwords are not the same":"Die beiden Passwörter sind nicht gleich","Could not save":"Speichern nicht möglich","Use at least 8 characters":"Verwenden Sie mindestens 8 Zeichen","This studio has no password yet":"Dieses Studio hat noch kein Passwort","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Ohne Studio-Passwort lässt sich das CRM nur auf dem Computer öffnen, auf dem es läuft. Öffnen Sie das CRM auf diesem Computer, gehen Sie zu den Einstellungen und legen Sie das Studio-Passwort an. Melden Sie sich danach hier damit an."},
-  es: {"This studio is protected by a password.":"Este estudio está protegido con una contraseña.","Studio password":"Contraseña del estudio","Who are you?":"¿Quién es usted?","Your password":"Su contraseña","Sign in":"Entrar","Could not sign in":"No se pudo entrar","The server did not answer":"El servidor no respondió","Wrong password":"Contraseña incorrecta","Too many wrong passwords. Wait half a minute and try again.":"Demasiadas contraseñas incorrectas. Espere medio minuto y vuelva a intentarlo.","Welcome to Studio CRM":"Bienvenido a Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Cree la contraseña del estudio. Cada ordenador, tableta y teléfono la pedirá una vez antes de abrir el CRM, para que nadie más en su red pueda ver o cambiar sus clientes.","Studio password (at least 8 characters)":"Contraseña del estudio (al menos 8 caracteres)","The same password again":"La misma contraseña otra vez","Create password and open the CRM":"Crear la contraseña y abrir el CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continuar sin contraseña: el CRM solo se abrirá entonces en este ordenador (puede establecer una más tarde en Ajustes)","The two passwords are not the same":"Las dos contraseñas no coinciden","Could not save":"No se pudo guardar","Use at least 8 characters":"Use al menos 8 caracteres","This studio has no password yet":"Este estudio aún no tiene contraseña","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Sin contraseña del estudio, el CRM solo se abre en el ordenador en el que está instalado. En ese ordenador, abra el CRM, vaya a Ajustes y cree la contraseña del estudio. Después, entre aquí con ella."},
-  it: {"This studio is protected by a password.":"Questo studio è protetto da una password.","Studio password":"Password dello studio","Who are you?":"Chi siete?","Your password":"La vostra password","Sign in":"Accedi","Could not sign in":"Accesso non riuscito","The server did not answer":"Il server non ha risposto","Wrong password":"Password errata","Too many wrong passwords. Wait half a minute and try again.":"Troppe password errate. Attendete mezzo minuto e riprovate.","Welcome to Studio CRM":"Benvenuti in Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Create la password dello studio. Ogni computer, tablet e telefono la chiederà una volta prima di aprire il CRM, così nessun altro sulla vostra rete potrà vedere o modificare i vostri clienti.","Studio password (at least 8 characters)":"Password dello studio (almeno 8 caratteri)","The same password again":"La stessa password di nuovo","Create password and open the CRM":"Crea la password e apri il CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continua senza password: il CRM si aprirà allora solo su questo computer (potete impostarla più tardi nelle Impostazioni)","The two passwords are not the same":"Le due password non coincidono","Could not save":"Salvataggio non riuscito","Use at least 8 characters":"Usate almeno 8 caratteri","This studio has no password yet":"Questo studio non ha ancora una password","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Senza la password dello studio, il CRM si apre solo sul computer su cui è installato. Su quel computer aprite il CRM, andate nelle Impostazioni e create la password dello studio. Poi accedete qui con quella password."},
-  nl: {"This studio is protected by a password.":"Deze studio is beveiligd met een wachtwoord.","Studio password":"Studiowachtwoord","Who are you?":"Wie bent u?","Your password":"Uw wachtwoord","Sign in":"Aanmelden","Could not sign in":"Aanmelden mislukt","The server did not answer":"De server gaf geen antwoord","Wrong password":"Verkeerd wachtwoord","Too many wrong passwords. Wait half a minute and try again.":"Te veel verkeerde wachtwoorden. Wacht een halve minuut en probeer het opnieuw.","Welcome to Studio CRM":"Welkom bij Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Maak het studiowachtwoord aan. Elke computer, tablet en telefoon vraagt er één keer om voordat het CRM opent, zodat niemand anders op uw netwerk uw klanten kan zien of wijzigen.","Studio password (at least 8 characters)":"Studiowachtwoord (minstens 8 tekens)","The same password again":"Hetzelfde wachtwoord nog een keer","Create password and open the CRM":"Wachtwoord aanmaken en CRM openen","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Doorgaan zonder wachtwoord: het CRM opent dan alleen op deze computer (u kunt er later een instellen in Instellingen)","The two passwords are not the same":"De twee wachtwoorden zijn niet hetzelfde","Could not save":"Opslaan mislukt","Use at least 8 characters":"Gebruik minstens 8 tekens","This studio has no password yet":"Deze studio heeft nog geen wachtwoord","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Zonder studiowachtwoord opent het CRM alleen op de computer waarop het draait. Open het CRM op die computer, ga naar Instellingen en maak het studiowachtwoord aan. Meld u daarna hier daarmee aan."},
-  pt: {"This studio is protected by a password.":"Este estúdio está protegido por uma palavra-passe.","Studio password":"Palavra-passe do estúdio","Who are you?":"Quem é?","Your password":"A sua palavra-passe","Sign in":"Entrar","Could not sign in":"Não foi possível entrar","The server did not answer":"O servidor não respondeu","Wrong password":"Palavra-passe errada","Too many wrong passwords. Wait half a minute and try again.":"Demasiadas palavras-passe erradas. Aguarde meio minuto e tente de novo.","Welcome to Studio CRM":"Bem-vindo ao Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Crie a palavra-passe do estúdio. Cada computador, tablet e telemóvel vai pedi-la uma vez antes de abrir o CRM, para que mais ninguém na sua rede possa ver ou alterar os seus clientes.","Studio password (at least 8 characters)":"Palavra-passe do estúdio (pelo menos 8 caracteres)","The same password again":"A mesma palavra-passe outra vez","Create password and open the CRM":"Criar a palavra-passe e abrir o CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continuar sem palavra-passe: o CRM só abrirá então neste computador (pode definir uma mais tarde nas Definições)","The two passwords are not the same":"As duas palavras-passe não são iguais","Could not save":"Não foi possível guardar","Use at least 8 characters":"Use pelo menos 8 caracteres","This studio has no password yet":"Este estúdio ainda não tem palavra-passe","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Sem palavra-passe do estúdio, o CRM só abre no computador onde está instalado. Nesse computador, abra o CRM, vá às Definições e crie a palavra-passe do estúdio. Depois, entre aqui com ela."},
-  th: {"This studio is protected by a password.":"สตูดิโอนี้ป้องกันด้วยรหัสผ่าน","Studio password":"รหัสผ่านสตูดิโอ","Who are you?":"คุณคือใคร?","Your password":"รหัสผ่านของคุณ","Sign in":"เข้าสู่ระบบ","Could not sign in":"เข้าสู่ระบบไม่ได้","The server did not answer":"เซิร์ฟเวอร์ไม่ตอบสนอง","Wrong password":"รหัสผ่านไม่ถูกต้อง","Too many wrong passwords. Wait half a minute and try again.":"ใส่รหัสผ่านผิดหลายครั้งเกินไป รอครึ่งนาทีแล้วลองใหม่","Welcome to Studio CRM":"ยินดีต้อนรับสู่ Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"สร้างรหัสผ่านสตูดิโอ คอมพิวเตอร์ แท็บเล็ต และโทรศัพท์ทุกเครื่องจะถามรหัสนี้หนึ่งครั้งก่อนเปิด CRM เพื่อไม่ให้คนอื่นในเครือข่ายของคุณเห็นหรือแก้ไขข้อมูลลูกค้าได้","Studio password (at least 8 characters)":"รหัสผ่านสตูดิโอ (อย่างน้อย 8 ตัวอักษร)","The same password again":"รหัสผ่านเดิมอีกครั้ง","Create password and open the CRM":"สร้างรหัสผ่านและเปิด CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"ดำเนินการต่อโดยไม่มีรหัสผ่าน: CRM จะเปิดได้เฉพาะบนคอมพิวเตอร์เครื่องนี้เท่านั้น (ตั้งรหัสผ่านภายหลังได้ในการตั้งค่า)","The two passwords are not the same":"รหัสผ่านทั้งสองไม่ตรงกัน","Could not save":"บันทึกไม่ได้","Use at least 8 characters":"ใช้อย่างน้อย 8 ตัวอักษร","This studio has no password yet":"สตูดิโอนี้ยังไม่มีรหัสผ่าน","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"หากไม่มีรหัสผ่านสตูดิโอ CRM จะเปิดได้เฉพาะบนคอมพิวเตอร์ที่ติดตั้งโปรแกรมเท่านั้น ให้เปิด CRM บนคอมพิวเตอร์เครื่องนั้น ไปที่การตั้งค่า แล้วสร้างรหัสผ่านสตูดิโอ จากนั้นจึงเข้าสู่ระบบที่นี่ด้วยรหัสผ่านนั้น"},
+  fr: {"This studio is protected by a password.":"Ce studio est protégé par un mot de passe.","Studio password":"Mot de passe du studio","Who are you?":"Qui êtes-vous ?","Your password":"Votre mot de passe","Sign in":"Se connecter","Could not sign in":"Connexion impossible","The server did not answer":"Le serveur n'a pas répondu","Wrong password":"Mot de passe incorrect","Too many wrong passwords. Wait half a minute and try again.":"Trop de mots de passe incorrects. Attendez une demi-minute et réessayez.","Too many wrong passwords. Wait a few minutes and try again.":"Trop de mots de passe incorrects. Attendez quelques minutes et réessayez.","Welcome to Studio CRM":"Bienvenue dans Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Créez le mot de passe du studio. Chaque ordinateur, tablette et téléphone le demandera une fois avant d'ouvrir le CRM, pour que personne d'autre sur votre réseau ne puisse voir ou modifier vos clients.","Studio password (at least 8 characters)":"Mot de passe du studio (8 caractères minimum)","The same password again":"Le même mot de passe une deuxième fois","Create password and open the CRM":"Créer le mot de passe et ouvrir le CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continuer sans mot de passe : le CRM ne s'ouvrira alors que sur cet ordinateur (vous pourrez en définir un plus tard dans les Paramètres)","The two passwords are not the same":"Les deux mots de passe ne sont pas identiques","Could not save":"Enregistrement impossible","Use at least 8 characters":"Utilisez au moins 8 caractères","This studio has no password yet":"Ce studio n'a pas encore de mot de passe","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Sans mot de passe du studio, le CRM ne s'ouvre que sur l'ordinateur où il est installé. Sur cet ordinateur, ouvrez le CRM, allez dans les Paramètres et créez le mot de passe du studio. Connectez-vous ensuite ici avec ce mot de passe."},
+  de: {"This studio is protected by a password.":"Dieses Studio ist durch ein Passwort geschützt.","Studio password":"Studio-Passwort","Who are you?":"Wer sind Sie?","Your password":"Ihr Passwort","Sign in":"Anmelden","Could not sign in":"Anmeldung nicht möglich","The server did not answer":"Der Server hat nicht geantwortet","Wrong password":"Falsches Passwort","Too many wrong passwords. Wait half a minute and try again.":"Zu viele falsche Passwörter. Warten Sie eine halbe Minute und versuchen Sie es erneut.","Too many wrong passwords. Wait a few minutes and try again.":"Zu viele falsche Passwörter. Warten Sie ein paar Minuten und versuchen Sie es erneut.","Welcome to Studio CRM":"Willkommen bei Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Legen Sie das Studio-Passwort an. Jeder Computer, jedes Tablet und jedes Telefon fragt einmal danach, bevor es das CRM öffnet, damit niemand sonst in Ihrem Netzwerk Ihre Kunden sehen oder ändern kann.","Studio password (at least 8 characters)":"Studio-Passwort (mindestens 8 Zeichen)","The same password again":"Dasselbe Passwort noch einmal","Create password and open the CRM":"Passwort anlegen und CRM öffnen","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Ohne Passwort fortfahren: Das CRM lässt sich dann nur auf diesem Computer öffnen (Sie können später in den Einstellungen eines festlegen)","The two passwords are not the same":"Die beiden Passwörter sind nicht gleich","Could not save":"Speichern nicht möglich","Use at least 8 characters":"Verwenden Sie mindestens 8 Zeichen","This studio has no password yet":"Dieses Studio hat noch kein Passwort","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Ohne Studio-Passwort lässt sich das CRM nur auf dem Computer öffnen, auf dem es läuft. Öffnen Sie das CRM auf diesem Computer, gehen Sie zu den Einstellungen und legen Sie das Studio-Passwort an. Melden Sie sich danach hier damit an."},
+  es: {"This studio is protected by a password.":"Este estudio está protegido con una contraseña.","Studio password":"Contraseña del estudio","Who are you?":"¿Quién es usted?","Your password":"Su contraseña","Sign in":"Entrar","Could not sign in":"No se pudo entrar","The server did not answer":"El servidor no respondió","Wrong password":"Contraseña incorrecta","Too many wrong passwords. Wait half a minute and try again.":"Demasiadas contraseñas incorrectas. Espere medio minuto y vuelva a intentarlo.","Too many wrong passwords. Wait a few minutes and try again.":"Demasiadas contraseñas incorrectas. Espere unos minutos y vuelva a intentarlo.","Welcome to Studio CRM":"Bienvenido a Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Cree la contraseña del estudio. Cada ordenador, tableta y teléfono la pedirá una vez antes de abrir el CRM, para que nadie más en su red pueda ver o cambiar sus clientes.","Studio password (at least 8 characters)":"Contraseña del estudio (al menos 8 caracteres)","The same password again":"La misma contraseña otra vez","Create password and open the CRM":"Crear la contraseña y abrir el CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continuar sin contraseña: el CRM solo se abrirá entonces en este ordenador (puede establecer una más tarde en Ajustes)","The two passwords are not the same":"Las dos contraseñas no coinciden","Could not save":"No se pudo guardar","Use at least 8 characters":"Use al menos 8 caracteres","This studio has no password yet":"Este estudio aún no tiene contraseña","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Sin contraseña del estudio, el CRM solo se abre en el ordenador en el que está instalado. En ese ordenador, abra el CRM, vaya a Ajustes y cree la contraseña del estudio. Después, entre aquí con ella."},
+  it: {"This studio is protected by a password.":"Questo studio è protetto da una password.","Studio password":"Password dello studio","Who are you?":"Chi siete?","Your password":"La vostra password","Sign in":"Accedi","Could not sign in":"Accesso non riuscito","The server did not answer":"Il server non ha risposto","Wrong password":"Password errata","Too many wrong passwords. Wait half a minute and try again.":"Troppe password errate. Attendete mezzo minuto e riprovate.","Too many wrong passwords. Wait a few minutes and try again.":"Troppe password errate. Attendete qualche minuto e riprovate.","Welcome to Studio CRM":"Benvenuti in Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Create la password dello studio. Ogni computer, tablet e telefono la chiederà una volta prima di aprire il CRM, così nessun altro sulla vostra rete potrà vedere o modificare i vostri clienti.","Studio password (at least 8 characters)":"Password dello studio (almeno 8 caratteri)","The same password again":"La stessa password di nuovo","Create password and open the CRM":"Crea la password e apri il CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continua senza password: il CRM si aprirà allora solo su questo computer (potete impostarla più tardi nelle Impostazioni)","The two passwords are not the same":"Le due password non coincidono","Could not save":"Salvataggio non riuscito","Use at least 8 characters":"Usate almeno 8 caratteri","This studio has no password yet":"Questo studio non ha ancora una password","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Senza la password dello studio, il CRM si apre solo sul computer su cui è installato. Su quel computer aprite il CRM, andate nelle Impostazioni e create la password dello studio. Poi accedete qui con quella password."},
+  nl: {"This studio is protected by a password.":"Deze studio is beveiligd met een wachtwoord.","Studio password":"Studiowachtwoord","Who are you?":"Wie bent u?","Your password":"Uw wachtwoord","Sign in":"Aanmelden","Could not sign in":"Aanmelden mislukt","The server did not answer":"De server gaf geen antwoord","Wrong password":"Verkeerd wachtwoord","Too many wrong passwords. Wait half a minute and try again.":"Te veel verkeerde wachtwoorden. Wacht een halve minuut en probeer het opnieuw.","Too many wrong passwords. Wait a few minutes and try again.":"Te veel verkeerde wachtwoorden. Wacht een paar minuten en probeer het opnieuw.","Welcome to Studio CRM":"Welkom bij Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Maak het studiowachtwoord aan. Elke computer, tablet en telefoon vraagt er één keer om voordat het CRM opent, zodat niemand anders op uw netwerk uw klanten kan zien of wijzigen.","Studio password (at least 8 characters)":"Studiowachtwoord (minstens 8 tekens)","The same password again":"Hetzelfde wachtwoord nog een keer","Create password and open the CRM":"Wachtwoord aanmaken en CRM openen","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Doorgaan zonder wachtwoord: het CRM opent dan alleen op deze computer (u kunt er later een instellen in Instellingen)","The two passwords are not the same":"De twee wachtwoorden zijn niet hetzelfde","Could not save":"Opslaan mislukt","Use at least 8 characters":"Gebruik minstens 8 tekens","This studio has no password yet":"Deze studio heeft nog geen wachtwoord","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Zonder studiowachtwoord opent het CRM alleen op de computer waarop het draait. Open het CRM op die computer, ga naar Instellingen en maak het studiowachtwoord aan. Meld u daarna hier daarmee aan."},
+  pt: {"This studio is protected by a password.":"Este estúdio está protegido por uma palavra-passe.","Studio password":"Palavra-passe do estúdio","Who are you?":"Quem é?","Your password":"A sua palavra-passe","Sign in":"Entrar","Could not sign in":"Não foi possível entrar","The server did not answer":"O servidor não respondeu","Wrong password":"Palavra-passe errada","Too many wrong passwords. Wait half a minute and try again.":"Demasiadas palavras-passe erradas. Aguarde meio minuto e tente de novo.","Too many wrong passwords. Wait a few minutes and try again.":"Demasiadas palavras-passe erradas. Aguarde alguns minutos e tente de novo.","Welcome to Studio CRM":"Bem-vindo ao Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"Crie a palavra-passe do estúdio. Cada computador, tablet e telemóvel vai pedi-la uma vez antes de abrir o CRM, para que mais ninguém na sua rede possa ver ou alterar os seus clientes.","Studio password (at least 8 characters)":"Palavra-passe do estúdio (pelo menos 8 caracteres)","The same password again":"A mesma palavra-passe outra vez","Create password and open the CRM":"Criar a palavra-passe e abrir o CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"Continuar sem palavra-passe: o CRM só abrirá então neste computador (pode definir uma mais tarde nas Definições)","The two passwords are not the same":"As duas palavras-passe não são iguais","Could not save":"Não foi possível guardar","Use at least 8 characters":"Use pelo menos 8 caracteres","This studio has no password yet":"Este estúdio ainda não tem palavra-passe","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"Sem palavra-passe do estúdio, o CRM só abre no computador onde está instalado. Nesse computador, abra o CRM, vá às Definições e crie a palavra-passe do estúdio. Depois, entre aqui com ela."},
+  th: {"This studio is protected by a password.":"สตูดิโอนี้ป้องกันด้วยรหัสผ่าน","Studio password":"รหัสผ่านสตูดิโอ","Who are you?":"คุณคือใคร?","Your password":"รหัสผ่านของคุณ","Sign in":"เข้าสู่ระบบ","Could not sign in":"เข้าสู่ระบบไม่ได้","The server did not answer":"เซิร์ฟเวอร์ไม่ตอบสนอง","Wrong password":"รหัสผ่านไม่ถูกต้อง","Too many wrong passwords. Wait half a minute and try again.":"ใส่รหัสผ่านผิดหลายครั้งเกินไป รอครึ่งนาทีแล้วลองใหม่","Too many wrong passwords. Wait a few minutes and try again.":"ใส่รหัสผ่านผิดหลายครั้งเกินไป รอไม่กี่นาทีแล้วลองใหม่","Welcome to Studio CRM":"ยินดีต้อนรับสู่ Studio CRM","Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.":"สร้างรหัสผ่านสตูดิโอ คอมพิวเตอร์ แท็บเล็ต และโทรศัพท์ทุกเครื่องจะถามรหัสนี้หนึ่งครั้งก่อนเปิด CRM เพื่อไม่ให้คนอื่นในเครือข่ายของคุณเห็นหรือแก้ไขข้อมูลลูกค้าได้","Studio password (at least 8 characters)":"รหัสผ่านสตูดิโอ (อย่างน้อย 8 ตัวอักษร)","The same password again":"รหัสผ่านเดิมอีกครั้ง","Create password and open the CRM":"สร้างรหัสผ่านและเปิด CRM","Continue without a password: the CRM will then open only on this computer (you can set one later in Settings)":"ดำเนินการต่อโดยไม่มีรหัสผ่าน: CRM จะเปิดได้เฉพาะบนคอมพิวเตอร์เครื่องนี้เท่านั้น (ตั้งรหัสผ่านภายหลังได้ในการตั้งค่า)","The two passwords are not the same":"รหัสผ่านทั้งสองไม่ตรงกัน","Could not save":"บันทึกไม่ได้","Use at least 8 characters":"ใช้อย่างน้อย 8 ตัวอักษร","This studio has no password yet":"สตูดิโอนี้ยังไม่มีรหัสผ่าน","Without a studio password, the CRM opens only on the computer it runs on. On that computer, open the CRM, go to Settings and create the studio password. Then sign in here with it.":"หากไม่มีรหัสผ่านสตูดิโอ CRM จะเปิดได้เฉพาะบนคอมพิวเตอร์ที่ติดตั้งโปรแกรมเท่านั้น ให้เปิด CRM บนคอมพิวเตอร์เครื่องนั้น ไปที่การตั้งค่า แล้วสร้างรหัสผ่านสตูดิโอ จากนั้นจึงเข้าสู่ระบบที่นี่ด้วยรหัสผ่านนั้น"},
 };
 const WORDS_JSON = JSON.stringify(WORDS);
 
@@ -177,36 +177,126 @@ export const BUILT_IN_ROLES = [
 ];
 // shared data that is studio settings: only an administrator may change it
 const ADMIN_DATA = /^(studio_vat_config|studio_remote_sync_config|studio_scheduled_reports|poli_studio_profile|poli_studio_logo|poli_benchmark_studio_rates_v1|poli_kiosk_exit_pin|poli_pdf_generator_settings|poli_builder_theme_customization)$/;
+const appDataNeed = (req) => {
+  const key = String(((req || {}).params || {}).key || '');
+  if (ADMIN_DATA.test(key)) return 'admin';
+  return /^poli_form_builder_autosave/.test(key) ? 'forms' : 'any';     // the consent form designs
+};
 
-// What a request needs: 'kiosk' (a kiosk tablet may do it), 'any' (any signed-in person), one of the
-// PERMISSIONS, or 'admin'. Checked on the server, so hiding a button is not the only guard.
-export function needLevel(method, apiPath) {
-  apiPath = cleanPath(apiPath);
-  // pages and their files hold no studio data (that is all behind /api); only the CRM itself is closed to a kiosk
-  if (!apiPath.startsWith('/api/')) return ['/', '/index.html'].includes(apiPath) ? 'any' : 'kiosk';
-  if (['/api/access', '/api/access/logout', '/api/kiosk/next', '/api/kiosk/submit', '/api/scanner/scan'].includes(apiPath)) return 'kiosk'; // a tablet's form may scan
-  if (['/api/access/login', '/api/access/people'].includes(apiPath)) return 'any';
-  const write = method !== 'GET' && method !== 'HEAD';
-  if (/^\/api\/(access|admin|database|assessment)\//.test(apiPath)) return 'admin';           // password, logins, roles, backups, empty studio, new-artist assessment
-  if (write && /import/.test(apiPath)) return 'admin';                              // CSV imports
-  if (write && /^\/api\/(staff|professionals)(\/[^/]+)?$/.test(apiPath) && apiPath !== '/api/staff/assign-shift') return 'admin'; // the team itself ("3abc" reaches person 3 too)
-  if (write && /^\/api\/(settings|sync)/.test(apiPath)) return 'admin';             // settings, CSV sync
-  if (write && /^\/api\/stations(\/[^/]+)?$/.test(apiPath)) return 'admin';              // adding, renaming the stations
-  const data = apiPath.match(/^\/api\/app-data\/(.+)$/);
-  if (data && write && ADMIN_DATA.test(decodeURIComponent(data[1]))) return 'admin';
-  if (method === 'DELETE') return 'delete';                                       // deleting anything else
-  if (!write && /^\/api\/(financial|financials|accounting|staff\/commissions)/.test(apiPath)) return 'finance'; // money reports, the ledger and its exports
-  if (write && /^\/api\/(accounting|financials|financial\/(payment-methods|tip-split))/.test(apiPath)) return 'finance';
-  if (data && write && /^poli_form_builder_autosave/.test(decodeURIComponent(data[1]))) return 'forms'; // the consent form designs
-  if (write && /^\/api\/(aftercare-templates|aftercare\/templates)/.test(apiPath)) return 'forms';      // the aftercare sheets
-  if (write && /^\/api\/inventory/.test(apiPath)) return 'stock';                    // stock, suppliers, orders
-  if (write && /^\/api\/(compliance|sterilization|autoclave|vault)/.test(apiPath)) return 'compliance';
-  if (write && /^\/api\/staff\/(assign-shift|monthly-schedule)/.test(apiPath)) return 'rota';
-  if (write && /^\/api\/(clients|appointments|waivers|disclaimers|financial|receipts|body-maps|consent-forms|client-portal|reminders|aftercare|gallery|flash|kiosk\/(send|cancel))/.test(apiPath)) return 'clients';
-  return 'any';                                                                     // clocking in, messages, the activity log
+// Who may use each route of the CRM: one line per group of routes. `read` is for GET; `write` for POST, PUT
+// and PATCH; DELETE needs `remove` when given, otherwise `write` together with the area 'delete' (an
+// administrator's routes need nothing more). A level is 'kiosk' (a kiosk tablet may do it too), 'any' (any
+// signed-in person), 'admin', or one of the PERMISSIONS a role is given in Settings, Roles.
+// A route that is not in this table is for administrators only (tests/access-levels.test.js lists it).
+// Reading stays open to every signed-in person except money and the administrator's areas (Patrick,
+// 2026-10-19; confirmed 2026-12-12: Front desk keeps reading the clients' medical answers and waivers).
+export const ROUTE_RULES = [
+  { area: 'Signing in', read: 'any', write: 'any', routes: ['/api/access/login', '/api/access/people', '/api/kiosk/login'] },
+  { area: 'A kiosk tablet: its sign-in state, its form, a scan into the form', read: 'kiosk', write: 'kiosk',
+    routes: ['/api/access', '/api/access/logout', '/api/kiosk/next', '/api/kiosk/submit', '/api/scanner/scan'] },
+  { area: 'The password, logins, roles, backups, the empty studio, updates, imports, CSV sync, new artists', read: 'admin', write: 'admin',
+    routes: ['/api/access/idle', '/api/access/kiosk-password', '/api/access/password', '/api/access/roles', '/api/access/skip', '/api/access/staff-login',
+      '/api/admin/start-empty', '/api/admin/update', '/api/database/backup-folder', '/api/database/create-snapshot', '/api/database/snapshot-status',
+      '/api/clients/import-csv', '/api/inventory/import-csv', '/api/sync/config', '/api/sync/trigger',
+      '/api/assessment/candidates', '/api/assessment/candidates/:id', '/api/assessment/candidates/:id/decision', '/api/assessment/candidates/:id/items',
+      '/api/assessment/candidates/:id/start-trial', '/api/assessment/questions', '/api/assessment/questions/:id', '/api/assessment/rules', '/api/assessment/trials'] },
+  { area: 'The team and the stations', read: 'any', write: 'admin', routes: ['/api/staff', '/api/staff/:id', '/api/stations', '/api/stations/:id'] },
+  { area: 'Money: the ledger, the margin, the commissions, the accounting exports', read: 'finance', write: 'clients', remove: 'finance',
+    routes: ['/api/financial', '/api/financial/:id', '/api/financials/margin-calculator', '/api/staff/commissions', '/api/accounting/export/quickbooks', '/api/accounting/export/sage'] },
+  { area: 'Clients and bookings: clients, appointments, waivers, signed forms, work photos, gallery, flash, sending a form to a tablet', read: 'any', write: 'clients',
+    routes: ['/api/clients', '/api/clients/:id', '/api/clients/:id/aftercare', '/api/clients/:id/consent-forms', '/api/clients/:id/id-check', '/api/clients/:id/photo',
+      '/api/clients/:id/profile', '/api/clients/:id/restore', '/api/clients/:id/staff-notes', '/api/clients/:id/staff-notes/:noteId', '/api/clients/:id/tattoo-work',
+      '/api/clients/:id/tattoo-work/:workId', '/api/appointments', '/api/appointments/:id', '/api/appointments/:id/status', '/api/appointments/propose-slots',
+      '/api/waivers', '/api/consent-forms', '/api/consent-forms/:id', '/api/consent-forms/:id/scans/:n', '/api/kiosk/send', '/api/kiosk/cancel',
+      '/api/gallery', '/api/gallery/:id', '/api/gallery-pairs', '/api/gallery-pairs/:id', '/api/flash', '/api/flash/:id', '/api/flash/:id/claim',
+      '/api/flash/:id/release', '/api/flash-order', '/api/flash-sheets', '/api/flash-sheets/:id'] },
+  { area: 'Stock and suppliers', read: 'any', write: 'stock',
+    routes: ['/api/inventory', '/api/inventory/:id', '/api/inventory/import-history', '/api/inventory/purchase-orders', '/api/inventory/purchase-orders/:po_number/status',
+      '/api/inventory/send-po-email', '/api/inventory/sterile-audit', '/api/inventory/suppliers', '/api/inventory/suppliers/:id', '/api/inventory/suppliers/:id/purchase-orders',
+      '/api/inventory/suppliers/:id/timeline', '/api/inventory/suppliers/:id/timeline/:logId', '/api/inventory/sync-status', '/api/inventory/usage-heatmap'] },
+  { area: 'Sterilization and compliance', read: 'any', write: 'compliance',
+    routes: ['/api/compliance', '/api/compliance/autoclave-logs', '/api/compliance/sanitization-logs'] },
+  { area: 'The shift rota', read: 'any', write: 'rota', routes: ['/api/staff/assign-shift', '/api/staff/monthly-schedule', '/api/staff/monthly-schedule/:id', '/api/staff/shifts'] },
+  { area: 'Consent form designs and aftercare sheets', read: 'any', write: 'forms', routes: ['/api/aftercare/templates', '/api/aftercare/templates/:id'] },
+  { area: 'The shared data of the screens (studio settings in it: administrators; form designs: Forms)', read: 'any', write: appDataNeed, routes: ['/api/app-data', '/api/app-data/:key'] },
+  { area: 'Everyone at work: clocking in, station status, messages, the activity feed, photos, the scanner, the tablets list', read: 'any', write: 'any',
+    routes: ['/api/staff/:id/shift', '/api/staff/:id/clients', '/api/stations/:id/status', '/api/messages', '/api/messages/:id', '/api/activity-logs',
+      '/api/activity-logs/:id', '/api/activity-logs/stream', '/api/photos/:name', '/api/scanner/devices', '/api/kiosk/devices', '/api/kiosk/addresses',
+      '/api/studio-meta', '/api/sync/status'] },
+];
+const RULE_OF = new Map(ROUTE_RULES.flatMap((g) => g.routes.map((r) => [r, g])));
+
+// What a route needs, as a list: every level in it must be allowed. `req` is only read for the shared data's key.
+export function needOf(method, route, req) {
+  const g = RULE_OF.get(route);
+  if (!g) return ['admin'];
+  const level = (x) => (typeof x === 'function' ? x(req) : x);
+  if (method === 'GET' || method === 'HEAD') return [level(g.read)];
+  const write = level(g.write);
+  if (method !== 'DELETE' || write === 'admin') return [write];
+  return [level(g.remove || write), 'delete'];
 }
 
+// Pages and their files hold no studio data (that is all behind /api): only the CRM itself is closed to a kiosk tablet.
+export const pageNeed = (p) => (['/', '/index.html'].includes(cleanPath(p)) ? 'any' : 'kiosk');
+
+// The sign-in lock (B14): wrong passwords are counted per network address AND per login (a staff member, the
+// studio password, the kiosk password). Five in a row lock both for half a minute; each new lock lasts twice
+// as long as the one before, up to a quarter of an hour; a right password, or a day without a wrong one,
+// starts again from half a minute. Kept in memory: a restart clears it.
+export const LOCK = { tries: 5, first: 30000, longest: 15 * 60000, forget: 24 * 3600000 };
+export function makeLock(now = Date.now) {
+  const seen = new Map();   // key -> { count, locks, until, last }
+  return {
+    waitFor: (keys) => Math.max(0, ...keys.map((k) => ((seen.get(k) || {}).until || 0) - now())),
+    fail(keys) {
+      for (const k of keys) {
+        const e = seen.get(k) || { count: 0, locks: 0, until: 0, last: 0 };
+        if (now() - e.last > LOCK.forget) e.locks = 0;
+        e.last = now();
+        if (++e.count >= LOCK.tries) { e.count = 0; e.until = now() + Math.min(LOCK.longest, LOCK.first * 2 ** e.locks); e.locks++; }
+        seen.set(k, e);
+      }
+    },
+    succeed: (keys) => keys.forEach((k) => seen.delete(k)),
+  };
+}
+
+// The headers every answer carries (B16). They stop: another website showing the CRM inside a frame of its own
+// page (to trick a click), a browser guessing a file's type, the CRM's address being sent to other sites in
+// the Referer, plugins, and a <base> tag or a form sending to another site. They do NOT stop a script written
+// into a page: the screens still have hundreds of onclick="..." and style="..." attributes, so a strict
+// Content-Security-Policy (script-src without 'unsafe-inline') would break them. Every screen escapes what it
+// shows, and that remains the guard against a client name with HTML in it.
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'same-origin',
+  'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+};
+
 export function installAccess(app, sqlite, getStaff = () => []) {
+  app.disable('x-powered-by');
+  app.use((req, res, next) => { res.set(SECURITY_HEADERS); next(); });
+
+  // The level check sits on each /api route, declared from here on: Express has already chosen the route, so
+  // the check judges exactly the route that answers (capitals, a final slash or "3abc" change nothing). Its
+  // need comes from ROUTE_RULES; a route that is not there is for administrators only.
+  for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+    const declare = app[method].bind(app);
+    app[method] = (route, ...handlers) => {
+      if (handlers.length && Array.isArray(route)) { route.forEach((r) => app[method](r, ...handlers)); return app; }   // each address its own check
+      if (!handlers.length || typeof route !== 'string' || !/^\/api/i.test(route)) return declare(route, ...handlers);   // app.get('a setting'), pages
+      const verb = method.toUpperCase();
+      if (!RULE_OF.has(route)) console.warn(`Studio CRM: ${verb} ${route} is not in ROUTE_RULES (src/access.js): administrators only.`);
+      return declare(route, (req, res, next) => {
+        const have = levelOf(req);
+        if (needOf(req.method === 'HEAD' ? 'GET' : verb, route, req).every((need) => allowed(have, need))) return next();
+        res.status(403).json({ error: `Your level (${have === 'kiosk' ? 'Kiosk tablet' : roleOf(have).name}) cannot do this. Ask an administrator.`, level: have });
+      }, ...handlers);
+    };
+  }
+
   sqlite.exec('CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
   const read = () => {
     const row = sqlite.prepare("SELECT value FROM app_state WHERE key = 'studioAccess'").get();
@@ -259,7 +349,14 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     return need !== 'admin' && roleOf(role).perms.includes(need);
   };
   const checkHash = (password, entry) => { const given = hashOf(password, Buffer.from(entry.salt, 'hex')); const stored = Buffer.from(entry.hash, 'hex'); return given.length === stored.length && crypto.timingSafeEqual(given, stored); };
-  const failures = new Map();          // address -> { count, until }
+  const lock = makeLock();
+  // answers 429 while the address or the login is locked; the first lock is half a minute, later ones longer
+  const lockedOut = (keys, res) => {
+    const wait = lock.waitFor(keys);
+    if (!wait) return false;
+    res.status(429).json({ error: wait > LOCK.first ? 'Too many wrong passwords. Wait a few minutes and try again.' : 'Too many wrong passwords. Wait half a minute and try again.' });
+    return true;
+  };
 
   const matches = (password) => {
     if (!access) return false;
@@ -315,15 +412,15 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     res.status(401).set('Cache-Control', 'no-store').type('html').send(LOGIN_PAGE);
   });
 
-  // The level check: before every route.
+  // Pages: the CRM itself is closed to a kiosk tablet. The /api routes check their own level (above).
   app.use((req, res, next) => {
     const p = cleanPath(req.path);
-    const need = needLevel(req.method, p);
     const have = levelOf(req);
-    // a kiosk tablet that wanders to a CRM page (the home page, an old bookmark) goes back to its own page
-    if (have === 'kiosk' && !p.startsWith('/api/') && req.method === 'GET' && (p === '/index.html' || !/\.[a-z0-9]+$/i.test(p)) && !p.startsWith('/tools/') && p !== '/kiosk') return res.redirect('/kiosk');
     if (have === 'kiosk') req.kioskSession = session(req);   // the tablet's own name lives here: see kioskOf() in server.js
-    if (allowed(have, need)) return next();
+    if (p === '/api' || p.startsWith('/api/')) return next();
+    // a kiosk tablet that wanders to a CRM page (the home page, an old bookmark) goes back to its own page
+    if (have === 'kiosk' && req.method === 'GET' && (p === '/index.html' || !/\.[a-z0-9]+$/i.test(p)) && !p.startsWith('/tools/') && p !== '/kiosk') return res.redirect('/kiosk');
+    if (allowed(have, pageNeed(p))) return next();
     res.status(403).json({ error: `Your level (${have === 'kiosk' ? 'Kiosk tablet' : roleOf(have).name}) cannot do this. Ask an administrator.`, level: have });
   });
 
@@ -427,19 +524,16 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   });
 
   app.post('/api/access/login', (req, res) => {
-    const who = req.ip;
-    const fail = failures.get(who) || { count: 0, until: 0 };
-    if (fail.until > Date.now()) return res.status(429).json({ error: 'Too many wrong passwords. Wait half a minute and try again.' });
     const body = req.body || {};
     const entry = body.staff_id && loginsOn() ? logins()[body.staff_id] : null;
+    const keys = ['address:' + req.ip, entry ? 'login:' + Number(body.staff_id) : 'login:studio'];
+    if (lockedOut(keys, res)) return;
     const ok = entry ? checkHash(body.password, entry) : matches(body.password);
     if (!ok) {
-      fail.count++;
-      if (fail.count >= 5) { fail.until = Date.now() + 30000; fail.count = 0; }
-      failures.set(who, fail);
+      lock.fail(keys);
       return res.status(401).json({ error: 'Wrong password' });
     }
-    failures.delete(who);
+    lock.succeed(keys);
     startSession(req, res, entry ? { staffId: Number(body.staff_id), level: entry.level } : { level: 'admin' });
     res.json({ ok: true });
   });
@@ -462,17 +556,14 @@ export function installAccess(app, sqlite, getStaff = () => []) {
 
   // A tablet signs in as a kiosk: it can then only receive forms and send them back signed.
   app.post('/api/kiosk/login', (req, res) => {
-    const who = req.ip;
-    const fail = failures.get(who) || { count: 0, until: 0 };
-    if (fail.until > Date.now()) return res.status(429).json({ error: 'Too many wrong passwords. Wait half a minute and try again.' });
+    const keys = ['address:' + req.ip, 'login:kiosk'];
+    if (lockedOut(keys, res)) return;
     const entry = kioskAccess();
     if (!entry || !checkHash((req.body || {}).password, entry)) {
-      fail.count++;
-      if (fail.count >= 5) { fail.until = Date.now() + 30000; fail.count = 0; }
-      failures.set(who, fail);
+      lock.fail(keys);
       return res.status(401).json({ error: entry ? 'Wrong password' : 'No kiosk password is set: an administrator sets one in Settings' });
     }
-    failures.delete(who);
+    lock.succeed(keys);
     // the sign-in belongs to this tablet's name: it cannot then ask for a form waiting on another tablet
     startSession(req, res, { level: 'kiosk', kiosk: String((req.body || {}).name || '').trim().slice(0, 40) || 'Kiosk' });
     res.json({ ok: true });

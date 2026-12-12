@@ -3901,8 +3901,9 @@ async function runAutomatedCsvSync(triggeredBy = 'Automated Schedule') {
   try {
     // 1. Sync Clients CSV if URL is configured
     if (syncState.clientsUrl && syncState.clientsUrl.trim().startsWith('http')) {
+      // no time limit kept a run "already running" for ever when the address stopped answering (2026-12-13)
       const res = await fetch(syncState.clientsUrl.trim(), {
-        headers: { 'User-Agent': 'Studio-CRM-Sync/1.0' }
+        headers: { 'User-Agent': 'Studio-CRM-Sync/1.0' }, signal: AbortSignal.timeout(60000)
       });
       if (!res.ok) {
         throw new Error(`Failed to fetch Clients CSV (${res.status} ${res.statusText})`);
@@ -3974,7 +3975,7 @@ async function runAutomatedCsvSync(triggeredBy = 'Automated Schedule') {
     // 2. Sync Inventory CSV if URL is configured
     if (syncState.inventoryUrl && syncState.inventoryUrl.trim().startsWith('http')) {
       const res = await fetch(syncState.inventoryUrl.trim(), {
-        headers: { 'User-Agent': 'Studio-CRM-Sync/1.0' }
+        headers: { 'User-Agent': 'Studio-CRM-Sync/1.0' }, signal: AbortSignal.timeout(60000)
       });
       if (!res.ok) {
         throw new Error(`Failed to fetch Inventory CSV (${res.status} ${res.statusText})`);

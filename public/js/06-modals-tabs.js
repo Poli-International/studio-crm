@@ -346,7 +346,7 @@
             if (freshQueue.length !== queue.length) {
                 const prunedCount = queue.length - freshQueue.length;
                 savePendingQueue(freshQueue);
-                showSyncQueueToast(`<strong>Queue Maintenance:</strong> Pruned ${prunedCount} stale offline log(s) older than 24h.`);
+                showSyncQueueToast(prunedCount === 1 ? 'Removed 1 unsent entry older than 24 hours.' : `Removed ${prunedCount} unsent entries older than 24 hours.`);
                 if (typeof renderActivityFeed === 'function') renderActivityFeed();
                 if (typeof renderD3ActivityChart === 'function') renderD3ActivityChart();
             }
@@ -433,7 +433,7 @@
     function retrySinglePendingLog(logId, event) {
         if (event) event.stopPropagation();
         if (!navigator.onLine) {
-            showSyncQueueToast('<strong>Network Offline:</strong> Reconnect internet to retry sync.', true);
+            showSyncQueueToast('<strong>Offline:</strong> <span>Reconnect to the internet, then click Retry.</span>', true);
             return;
         }
 
@@ -446,7 +446,7 @@
         }
 
         const item = queue[itemIndex];
-        showSyncQueueToast(`<strong>Retrying Log Sync...</strong> Processing "${escapeHtml(item.title)}".`, false);
+        showSyncQueueToast(`<strong>Sending again:</strong> "${escapeHtml(item.title)}".`, false);
 
         fetch('/api/activity-logs', {
             method: 'POST',
@@ -480,7 +480,7 @@
                 currentQueue[idx].syncErrorMsg = err.message || 'API request failed';
                 savePendingQueue(currentQueue);
             }
-            showSyncQueueToast(`<strong>Sync Failed:</strong> ${escapeHtml(err.message || 'Server error')}. Click 'Retry' on the entry to attempt again.`, true);
+            showSyncQueueToast(`<strong>Not saved:</strong> ${escapeHtml(err.message || 'Server error')}. <span>Click Retry to try again.</span>`, true);
             if (typeof renderActivityFeed === 'function') renderActivityFeed();
             updateSyncStatusIndicatorUI();
         });
@@ -541,7 +541,7 @@
                         });
                         savePendingQueue(latestQueue);
 
-                        showSyncQueueToast(`<strong>Sync Collision:</strong> Offline entry collided with server state. Opening Conflict Resolver...`, true);
+                        showSyncQueueToast(`<strong>Two changes to the same record:</strong> <span>choose which one to keep.</span>`, true);
                         if (conflicts.length > 0 && conflicts[0].localEntry) {
                             openConflictResolutionModal(conflicts[0].localEntry, conflicts[0].serverEntry || conflicts[0].localEntry, conflicts[0].localEntry.id);
                         }
@@ -592,13 +592,13 @@
         isSyncingBulk = false;
 
         if (totalSyncedCount > 0 && !encounteredError) {
-            showSyncQueueToast(`<strong>Bulk Sync Complete!</strong> Pushed ${totalSyncedCount} offline activity log(s) in batch-retry chunks of ${BATCH_SIZE}.`);
+            showSyncQueueToast(totalSyncedCount === 1 ? 'Saved 1 entry made while offline.' : `Saved ${totalSyncedCount} entries made while offline.`);
             fetchActivityLogs();
         } else if (totalSyncedCount > 0 && encounteredError) {
             showSyncQueueToast(`<strong>Partial Sync (${totalSyncedCount} synced):</strong> Batch retry stopped due to error: ${escapeHtml(lastErrorMessage)}. Remaining entries queued for retry.`, true);
             fetchActivityLogs();
         } else if (encounteredError) {
-            showSyncQueueToast(`<strong>Sync Failed:</strong> ${escapeHtml(lastErrorMessage)}. Entries highlighted for retry.`, true);
+            showSyncQueueToast(`<strong>Not saved:</strong> ${escapeHtml(lastErrorMessage)}. <span>The entries are marked so you can try again.</span>`, true);
         }
 
         if (typeof renderActivityFeed === 'function') renderActivityFeed();
@@ -653,7 +653,7 @@
         if (showRetryBtn && (pendingCount > 0 || !navigator.onLine)) {
             retryBtnHtml = `
                 <button onclick="triggerManualSync()" style="background:var(--ti-blue, #3B82F6);color:#FFF;border:none;padding:5px 12px;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(59,130,246,0.4);transition:all 0.15s ease;" onmouseover="this.style.background='#2563EB'" onmouseout="this.style.background='#3B82F6'" title="Click to trigger forced server synchronization">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Retry Sync
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Retry
                 </button>
             `;
         }

@@ -4720,26 +4720,25 @@ async function showDemoDataBanner() {
     const bar = document.createElement("div");
     bar.id = "demo-data-banner";
     bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--ti-blue-deep, #1E3A8A);border:1px solid var(--ti-blue, #3B82F6);color:var(--ti-blue-ink, #DBEAFE);border-radius:12px;padding:12px 16px;margin-bottom:1rem;";
-    bar.innerHTML = '<span>You are looking at demo data. Clear it before you enter real clients.</span>' +
-        '<button type="button" id="demo-data-clear-btn" style="padding:8px 14px;background:var(--ti-text, #F8FAFC);color:var(--ti-blue-deep, #1E3A8A);border:none;border-radius:8px;font-weight:800;cursor:pointer;">Start with an empty studio</button>';
+    // 1.0.55: "Set up my studio" opens the set-up in five steps (js/first-setup.js); its last step clears the demo
+    const btn = "padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;";
+    bar.innerHTML = '<span>You are looking at demo data. When you are ready, set up your studio: it clears the demo.</span>' +
+        '<span style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="first-setup-btn" style="' + btn + 'background:var(--ti-text, #F8FAFC);color:var(--ti-blue-deep, #1E3A8A);border:none;">Set up my studio</button>' +
+        '<button type="button" id="demo-look-around-btn" style="' + btn + 'background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-text, #F8FAFC);">Look around first</button></span>';
     dash.prepend(bar);
-    document.getElementById("demo-data-clear-btn").addEventListener("click", startEmptyStudio);
+    document.getElementById("first-setup-btn").addEventListener("click", () => window.openFirstSetup());
+    document.getElementById("demo-look-around-btn").addEventListener("click", () => bar.remove());   // back at the next start
 }
-async function startEmptyStudio() {
-    if (!window.confirm("Delete all demo clients, appointments, payments, stock, gallery and logs? Services, templates and settings are kept. This cannot be undone.")) return;
-    try {
-        const r = await fetch("/api/admin/start-empty", { method: "POST" });
-        if (!r.ok) throw new Error();
-        const { removedKeys } = await r.json();
-        (removedKeys || []).forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-            const k = localStorage.key(i);
-            if (/^(studio_(ba_pairs|tip_records|sanitization_logs|aftercare_dispatches|before_after_gallery|portal_pinned_notes|activity_logs)|client_photo_)/.test(k)) localStorage.removeItem(k);
-        }
-    } catch (e) { showStudioToast("Could not save: the server did not answer"); return; }
-    window.location.reload();
+// after /api/admin/start-empty: this browser forgets its own copies of the demo too
+function clearDemoFromBrowser(removedKeys) {
+    (removedKeys || []).forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (/^(studio_(ba_pairs|tip_records|sanitization_logs|aftercare_dispatches|before_after_gallery|portal_pinned_notes|activity_logs)|client_photo_)/.test(k)) localStorage.removeItem(k);
+    }
 }
-window.startEmptyStudio = startEmptyStudio;
+window.clearDemoFromBrowser = clearDemoFromBrowser;
 document.addEventListener("DOMContentLoaded", showDemoDataBanner);
 
 // Aftercare email: the template only sets the subject; the studio writes the instructions.

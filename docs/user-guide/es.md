@@ -17,7 +17,7 @@ Para usar un puerto distinto, defina `PORT` en un archivo `.env` (copie `.env.ex
 
 ## Primer inicio: datos de demostración
 
-Una instalación nueva se abre con clientes, citas, stock y personal de demostración, para que pueda probar cada pantalla. Cuando esté listo para el trabajo real, haga clic en **Empezar con un estudio vacío** en el panel principal. Esto elimina los registros de demostración y conserva la lista de servicios, categorías, plantillas, estaciones y ajustes. Esto no se puede deshacer.
+Una instalación nueva se abre con clientes, citas, stock y personal de demostración, para que pueda probar cada pantalla. Cuando esté listo para el trabajo real, haga clic en **Configurar mi estudio** en el panel principal. Cinco breves pasos le piden los datos de su estudio, la moneda, sus puestos, su equipo, y una contraseña del estudio y una segunda carpeta de copias de seguridad (ambas pueden esperar). Luego se eliminan los registros de demostración; se conservan la lista de servicios, categorías y plantillas. Esto no se puede deshacer.
 
 ## Idioma
 

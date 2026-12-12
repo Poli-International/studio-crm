@@ -17,7 +17,7 @@ To use a different port, set `PORT` in a `.env` file (copy `.env.example`).
 
 ## First run: demo data
 
-A new install opens with demo clients, appointments, stock and staff, so you can try every screen. When you are ready for real work, click **Start with an empty studio** on the Dashboard. It deletes the demo records and keeps the service list, categories, templates, stations and settings. This cannot be undone.
+A new install opens with demo clients, appointments, stock and staff, so you can try every screen. When you are ready for real work, click **Set up my studio** on the Dashboard. Five short steps ask for your studio details, the currency, your stations, your team, and a studio password and a second backup folder (both can wait). Then the demo records are deleted; the service list, categories and templates are kept. This cannot be undone.
 
 ## Language
 

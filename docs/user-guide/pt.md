@@ -17,7 +17,7 @@ Para usar uma porta diferente, defina `PORT` num ficheiro `.env` (copie `.env.ex
 
 ## Primeira utilização: dados de demonstração
 
-Uma nova instalação abre com clientes, marcações, stock e equipa de demonstração, para que possa experimentar todos os ecrãs. Quando estiver pronto para o trabalho real, clique em **Começar com um estúdio vazio** no Dashboard. Isto elimina os registos de demonstração e mantém a lista de serviços, categorias, modelos, estações e definições. Esta ação não pode ser desfeita.
+Uma nova instalação abre com clientes, marcações, stock e equipa de demonstração, para que possa experimentar todos os ecrãs. Quando estiver pronto para o trabalho real, clique em **Configurar o meu estúdio** no Dashboard. Cinco passos curtos pedem os dados do seu estúdio, a moeda, os seus postos, a sua equipa e uma palavra-passe do estúdio e uma segunda pasta de cópia de segurança (ambas podem esperar). Depois os registos de demonstração são eliminados; a lista de serviços, as categorias e os modelos são mantidos. Esta ação não pode ser desfeita.
 
 ## Idioma
 

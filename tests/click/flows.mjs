@@ -1543,10 +1543,16 @@ await flow('Updates: the menu says an update is out, Settings says what it is, a
 });
 
 // Last, because it deletes the demo studio: the first thing a real studio does.
-await flow('Start with an empty studio, then add the first client, staff member and appointment', async () => {
-  await b.clickText('Start with an empty studio');
-  await sleep(1500);
-  check((await api('/api/clients')).length === 0, 'the demo clients were not cleared');
+await flow('Set up my studio with a name only, then add the first client, staff member and appointment', async () => {
+  // 1.0.55: the banner's "Set up my studio" replaced "Start with an empty studio"; every step but the name can stay as it is
+  await b.clickText('Set up my studio');
+  await b.type('#first-setup-name', 'Flow Ink Studio');
+  for (let i = 0; i < 4; i++) await b.clickText('Next', '#first-setup-overlay');
+  await b.clickText('Clear the demo and start my studio', '#first-setup-overlay');
+  await eventually(async () => (await api('/api/clients')).length === 0, 'the demo clients were not cleared', 10);
+  await eventually(async () => b.evaluate(`document.readyState === 'complete' && !document.getElementById('first-setup-overlay')`).catch(() => false), 'the CRM did not open after the set-up', 10);
+  await b.goto(url);   // the set-up reloads the page itself: start from a fully loaded one, as every flow does
+  check(!(await b.evaluate(`!!document.getElementById('first-setup-btn')`)), 'the set-up is still offered after the demo was cleared');
   await b.clickText('Clients');
   await b.clickText('New Client');
   await b.type('#new-client-name', 'First Client');
@@ -1630,6 +1636,79 @@ await flow('Start with an empty studio, then add the first client, staff member 
   await b.clickText('Compliance');
   await pressOn('openAutoclaveVaultModal()');
   await eventually(async () => (await text('#autoclave-vault-modal-body')).includes('No autoclave cycles recorded yet'), 'the autoclave vault shows a cycle nobody ran');
+});
+
+// 1.0.55 (audit D8): the demo studio offers a set-up in five steps; every answer lands where Settings keeps it,
+// what the server refuses (a folder) is said before the demo is cleared, and Back keeps what was typed.
+await flow('Set up my studio: five steps save the studio, currency, stations, team, password and backup folder, then the demo is gone', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 8);
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-setup-backup-'));
+  const inSetup = (t) => b.clickText(t, '#first-setup-overlay');
+  const msg = () => text('#first-setup-msg');
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => { location.reload(); return true; })`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('first-setup-btn')`), 'the demo studio does not offer the set-up', 15);
+    // Look around first: the banner goes, and comes back at the next start
+    await b.clickText('Look around first');
+    check(!(await b.evaluate(`!!document.getElementById('demo-data-banner')`)), 'Look around first left the banner');
+    await b.evaluate(`(() => { location.reload(); return true; })()`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('first-setup-btn')`), 'the banner did not come back at the next start', 15);
+    const demoClients = (await api('/api/clients')).length;
+
+    await b.clickText('Set up my studio');
+    await inSetup('Next');
+    await eventually(async () => (await msg()).includes('Give the studio a name'), 'the set-up went on without a studio name');
+    await b.type('#first-setup-name', 'Setup Test Studio');
+    await b.type('#first-setup-phone', '555-0199');
+    const country = await b.evaluate(`(() => { const s = document.getElementById('first-setup-country'); s.selectedIndex = s.options.length - 1; return s.value; })()`);
+    await inSetup('Next');
+    await b.evaluate(`document.getElementById('first-setup-currency').value = 'EUR'`);
+    await inSetup('Next');
+    await b.type('[data-station="0"]', 'Front chair');
+    await b.type('[data-station="1"]', 'Piercing room');
+    await inSetup('+ Add a station');
+    await b.type('[data-station="2"]', 'Back room');
+    await inSetup('Next');
+    await b.type('#first-setup-owner', 'Olga Owner');
+    await inSetup('+ Add a person');
+    await b.type('[data-person="0"]', 'Pia Piercer');
+    await b.evaluate(`document.querySelector('[data-role="0"]').value = 'piercer'`);
+    await inSetup('Back');
+    await inSetup('Next');
+    check(await b.evaluate(`document.getElementById('first-setup-owner').value === 'Olga Owner' && document.querySelector('[data-person="0"]').value === 'Pia Piercer'`), 'Back lost what was typed');
+    await inSetup('Next');
+    // the last step: what is wrong is said, and the demo is still there
+    await b.type('#first-setup-password', 'setup-pass-123');
+    await b.type('#first-setup-password2', 'setup-pass-124');
+    await inSetup('Clear the demo and start my studio');
+    await eventually(async () => (await msg()).includes('not the same'), 'two different passwords were accepted');
+    await b.type('#first-setup-password2', 'setup-pass-123');
+    await b.type('#first-setup-folder', 'not-a-full-path');
+    await inSetup('Clear the demo and start my studio');
+    await eventually(async () => (await msg()).includes('full path'), async () => 'a folder that is not a full path was accepted: ' + await msg(), 10);
+    check((await api('/api/clients')).length === demoClients, 'the demo was cleared although the set-up stopped');
+    await b.type('#first-setup-folder', folder);
+    await inSetup('Clear the demo and start my studio');
+    await eventually(async () => b.evaluate(`document.readyState === 'complete' && !document.getElementById('first-setup-overlay') && !document.getElementById('first-setup-btn')`).catch(() => false), async () => 'the set-up did not finish: ' + await msg().catch(() => ''), 15);
+
+    check((await api('/api/clients')).length === 0, 'the demo clients are still there');
+    const profile = JSON.parse((await api('/api/app-data')).poli_studio_profile || '{}');
+    check(profile.studioName === 'Setup Test Studio' && profile.studioPhone === '555-0199' && profile.studioCountry === country, 'the studio details were not saved: ' + JSON.stringify(profile).slice(0, 200));
+    check(profile.currency && profile.currency.code === 'EUR', 'the currency was not saved: ' + JSON.stringify(profile.currency));
+    const stations = (await api('/api/stations')).map((st) => st.name);
+    check(stations.join() === 'Front chair,Piercing room,Back room', 'the stations are not the ones typed: ' + stations.join());
+    const staff = await api('/api/staff');
+    check(staff.length === 2 && staff.some((p) => p.name === 'Olga Owner' && p.role === 'manager') && staff.some((p) => p.name === 'Pia Piercer' && p.role === 'piercer'), 'the team is not the one typed: ' + staff.map((p) => p.name + '/' + p.role).join());
+    check((await api('/api/access')).passwordSet, 'the studio password was not set');
+    check((await fetch(fresh.url + 'api/clients').then((r) => r.status)) === 401, 'the new password does not protect the data');
+    check((await api('/api/database/snapshot-status')).copyTo === folder, 'the backup folder was not saved');
+    await b.clickText('Settings');
+    await eventually(async () => b.evaluate(`document.getElementById('studio-details-name').value === 'Setup Test Studio'`), 'Settings does not show the studio name from the set-up');
+  } finally {
+    await fresh.stop();
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 // After everything else: while it runs, the studio is locked.

@@ -21,6 +21,7 @@ import { PHOTO_NAME, isPhotoData, countPhotos, photosToFiles, copyPhotos } from 
 import { mergeMedicalInto } from './src/utils/crm-utils.js';
 import { RECORD_TABLES, recordTables } from './src/record-tables.js';
 import { reorderAt } from './src/stock.js';
+import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -1282,6 +1283,80 @@ app.delete('/api/clients/:id', (req, res) => {
   res.json({ success: true, client });
 });
 
+// "Erase this person's data" (1.0.50): administrators only (no line in ROUTE_RULES), an archived client only, with
+// their name typed. Gone: the client (contact details, ID check, health and staff notes), their work and photo files,
+// upcoming appointments, the scan copies in storage/scans, a kiosk form waiting for them. Kept with "Erased client" for
+// the name: past appointments, payments, stock use, activity lines, team messages. Kept until the date the studio
+// chose, linked to nobody, found by DOC ID: signed forms and waivers. Client numbers are reused (the highest + 1),
+// so nothing kept may keep theirs.
+app.post('/api/clients/:id/erase', (req, res) => {
+  const id = Number(req.params.id);
+  const client = clients.find((c) => c.id === id);
+  if (!client) return res.status(404).json({ error: 'Client not found' });
+  if (!client.archived) return res.status(409).json({ error: 'Archive the client first.' });
+  const b = req.body || {};
+  if (!nameIs(client.name)(b.name)) return res.status(400).json({ error: "Type the client's name exactly as it is shown." });
+  const keepUntil = String(b.keep_forms_until || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(keepUntil) || Number.isNaN(Date.parse(keepUntil))) {
+    return res.status(400).json({ error: 'Choose the date until which the signed forms are kept.' });
+  }
+
+  const theirs = belongsTo(client);
+  const same = nameIs(client.name);
+  const named = mentions([client.name, client.email]);
+  const photos = photosIn([client, clientTattooWork.filter(theirs)]);
+  const drop = (list, test) => { for (let i = list.length - 1; i >= 0; i--) if (test(list[i])) list.splice(i, 1); };
+  const now = Date.now();
+  drop(clients, (c) => c === client);
+  drop(clientTattooWork, theirs);
+  drop(appointments, (a) => theirs(a) && Date.parse(a.datetime || a.date) > now);
+  for (const list of [appointments, financial, procedureConsumptions]) list.filter(theirs).forEach(scrubRecord);
+  for (const w of waivers.filter(theirs)) { delete w.client_id; w.keep_until = keepUntil; w.erased = true; }
+  for (const [k, item] of kioskQueue) if (Number(item.clientId) === id) kioskQueue.delete(k);
+  for (const m of teamMessages) if (named.has(m.text)) m.text = named.swap(m.text);
+  for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
+
+  const forms = sqlite.prepare("SELECT id, uploaded_at FROM documents WHERE entity_type = 'client' AND entity_id = ?").all(id);
+  sqlite.transaction(() => {
+    sqlite.prepare("UPDATE documents SET entity_type = 'erased_client', entity_id = NULL, keep_until = ? WHERE entity_type = 'client' AND entity_id = ?").run(keepUntil, id);
+    // ponytail: reads every activity line once; a studio's years of lines are a few MB
+    const line = sqlite.prepare('UPDATE activity_logs SET title = ?, details = ? WHERE id = ?');
+    for (const r of sqlite.prepare('SELECT id, title, details FROM activity_logs').all()) {
+      if (named.has(r.title) || named.has(r.details)) line.run(named.swap(r.title), '', r.id);
+    }
+    // the lists set aside at the 1.0.49 move (src/record-tables.js): the person leaves them too
+    for (const row of sqlite.prepare("SELECT key, value FROM app_state WHERE key LIKE '%before_tables'").all()) {
+      let list;
+      try { list = JSON.parse(row.value); } catch (e) { continue; }
+      if (!Array.isArray(list)) continue;
+      const left = list.filter((r) => !(r && [r.name, r.client_name, r.client].some(same)));
+      if (left.length < list.length) sqlite.prepare('UPDATE app_state SET value = ? WHERE key = ?').run(JSON.stringify(left), row.key);
+    }
+    removeExpiredForms(sqlite, waivers, studioDay());   // a date of today: the forms go now
+    saveAll();
+  })();
+
+  // files only once the database no longer points at them
+  const scanDir = path.join(STORAGE_DIR, 'scans');
+  removeFiles(scanDir, scanFilesOf(scanDir, forms.map((f) => docIdFor(f.id, f.uploaded_at))));
+  const still = photosIn(Object.values(PERSISTED).map(([get]) => get()));
+  const unused = [...photos].filter((n) => !still.has(n) && !sqlite.prepare('SELECT 1 FROM documents WHERE instr(content, ?) > 0').get(n));
+  removeFiles(PHOTO_DIR, unused);
+  if (backupConfig.copyTo) removeFiles(path.join(backupConfig.copyTo, 'photos'), unused);
+
+  const formsGone = keepUntil <= studioDay();
+  logActivity({ category: 'client', action: 'CLIENT_ERASED', title: 'Client data erased',
+    details: formsGone ? 'Their signed forms were removed too.' : `Their signed forms are kept until ${keepUntil}.`, badgeColor: 'red' });
+  compactDatabase();
+  res.json({ ok: true, forms_kept_until: formsGone ? null : keepUntil, erased_name: ERASED });
+});
+
+// A deleted record stays readable in the database file's free space until the file is rebuilt
+function compactDatabase() {
+  try { sqlite.exec('VACUUM'); sqlite.pragma('wal_checkpoint(TRUNCATE)'); }
+  catch (e) { console.warn('[erase] the database file could not be rebuilt: ' + e.message); }
+}
+
 app.post('/api/clients/:id/restore', (req, res) => {
   const client = clients.find(c => c.id === parseInt(req.params.id));
   if (!client) return res.status(404).json({ error: 'Client not found' });
@@ -1362,6 +1437,14 @@ app.get('/api/consent-forms/:id', (req, res) => {
   res.json({ id: row.id, docId: docIdFor(row.id, row.uploaded_at), client_id: row.entity_id, name: row.description, saved_at: row.uploaded_at, ...content });
 });
 
+// A record is a client's by their number, or by their exact name on records that carry no number. A name that
+// merely contains theirs belongs to somebody else; a record kept after an Erase belongs to nobody.
+const nameIs = (name) => { const n = String(name || '').trim().toLowerCase(); return (v) => !!n && String(v || '').trim().toLowerCase() === n; };
+function belongsTo(client) {
+  const same = nameIs(client.name);
+  return (r) => !r.erased && (r.client_id ? parseInt(r.client_id, 10) === client.id : same(r.client_name) || same(r.client));
+}
+
 app.get('/api/clients/:id/profile', (req, res) => {
   const clientId = parseInt(req.params.id, 10);
   const clientObj = clients.find(c => c.id === clientId);
@@ -1369,16 +1452,11 @@ app.get('/api/clients/:id/profile', (req, res) => {
     return res.status(404).json({ error: 'Client not found' });
   }
 
-  // By id, or by the exact name on records that carry no id. A name that merely
-  // contains this one belongs to somebody else.
-  const clientNameLower = (clientObj.name || '').trim().toLowerCase();
-  const sameName = (v) => !!clientNameLower && String(v || '').trim().toLowerCase() === clientNameLower;
-  const mine = (r, nameField) => (r.client_id ? parseInt(r.client_id, 10) === clientId : sameName(r[nameField]));
-
-  const clientApps = appointments.filter(a => mine(a, 'client') || (!a.client_id && sameName(a.client_name)));
-  const clientWaivers = waivers.filter(w => mine(w, 'client_name'));
-  const clientWork = clientTattooWork.filter(w => mine(w, 'client_name'));
-  const totalSpend = financial.filter(f => mine(f, 'client_name')).reduce((sum, t) => sum + signedAmount(t), 0);   // refunds taken off
+  const mine = belongsTo(clientObj);
+  const clientApps = appointments.filter(mine);
+  const clientWaivers = waivers.filter(mine);
+  const clientWork = clientTattooWork.filter(mine);
+  const totalSpend = financial.filter(mine).reduce((sum, t) => sum + signedAmount(t), 0);   // refunds taken off
 
   const assignedStaff = staff.find(s => s.id === parseInt(clientObj.assigned_staff_id, 10));
 
@@ -4938,6 +5016,8 @@ function copyBackupOut(file) {
 
 async function dailyBackup() {
   const today = studioDay();
+  // the signed forms of erased clients whose date has come (src/erase.js)
+  if (removeExpiredForms(sqlite, waivers, today)) { saveAll(); compactDatabase(); }
   let names = [];
   try { names = fs.readdirSync(BACKUP_DIR); } catch (e) {}
   if (names.some((n) => n.startsWith(`auto_${today}_`))) return;

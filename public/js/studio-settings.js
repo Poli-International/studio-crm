@@ -278,6 +278,7 @@
       if (f[2] === 'checkbox') el.checked = !!v; else el.value = v;
     });
     fillGrids(s);
+    if (window.renderCategoryThresholdGrid) window.renderCategoryThresholdGrid(s);   // app-features.js
     showSampleBanner(s.sample);
     syncDepositMode();
   }

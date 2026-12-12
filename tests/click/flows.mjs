@@ -338,6 +338,58 @@ await flow('Edit client saves the change; Archive hides the client, Restore brin
   await eventually(async () => (await text('#clients-table-tbody')).includes('Flow Client'), 'Back to clients does not show the client');
 });
 
+await flow('Erase data: an archived client only, after their name is typed; this browser forgets them too', async () => {
+  const c = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Erase Flow Person', email: 'erase.flow@example.com' }) }).then(r => r.json())`);
+  await b.evaluate(`localStorage.setItem('studio_tip_records', JSON.stringify([{ client: 'Erase Flow Person', amount: 5 }, { client: 'Someone Else', amount: 7 }]))`);
+  await b.clickText('Clients');
+  await press('.client-directory-row', 'Erase Flow Person', 'View Profile');
+  await eventually(async () => (await text('#client-profile-name')).includes('Erase Flow Person'), 'the profile did not open');
+  check((await b.evaluate(`getComputedStyle(document.getElementById('client-profile-erase-btn')).display`)) === 'none', 'Erase data shows on a client who is not archived');
+  await b.evaluate(`closeClientProfileModal()`);
+  await b.evaluate(`fetch('/api/clients/${c.id}', { method: 'DELETE' })`);
+  await b.clickText('Archived clients');
+  await eventually(async () => (await text('#clients-table-tbody')).includes('Erase Flow Person'), 'Archived clients does not show the client');
+  await press('.client-directory-row', 'Erase Flow Person', 'View Profile');
+  await b.clickText('Erase data', '#client-profile-modal-overlay');
+  check((await b.evaluate(`document.getElementById('client-erase-keep-until').value`)) === (await b.evaluate(`new Date().toLocaleDateString('sv')`)), 'with no signed forms the date is not today');
+  check(await b.evaluate(`document.getElementById('client-erase-btn').disabled`), 'Erase can be pressed before the name is typed');
+  await b.type('#client-erase-typed', 'Erase Flow');
+  check(await b.evaluate(`document.getElementById('client-erase-btn').disabled`), 'Erase can be pressed with half the name');
+  await b.type('#client-erase-typed', 'erase flow person');
+  check(!(await b.evaluate(`document.getElementById('client-erase-btn').disabled`)), 'Erase stays off after the name is typed');
+  await b.clickText('Erase', '#client-erase-modal-overlay');
+  await eventually(async () => !(await api('/api/clients?archived=1')).some((x) => x.name === 'Erase Flow Person'), 'the client was not erased');
+  const tips = JSON.parse(await b.evaluate(`localStorage.getItem('studio_tip_records')`));
+  check(tips.length === 1 && tips[0].client === 'Someone Else', 'this browser still keeps the erased client in its tip records');
+  check((await b.evaluate(`getComputedStyle(document.getElementById('client-erase-modal-overlay')).display`)) === 'none', 'the Erase window stays open');
+  await b.clickText('Back to clients');
+});
+
+await flow('Settings: the category reorder levels are listed, changed, added and saved', async () => {
+  const before = await b.evaluate(`localStorage.getItem('poli_studio_profile')`);
+  try {
+    await b.evaluate(`StudioSettings.save({ inventory: { categoryThresholds: { Inks: 4 } } })`);
+    await b.evaluate(`openVatSettingsModal()`);
+    await eventually(async () => (await b.evaluate(`(document.querySelector('[data-category-threshold="Inks"]') || {}).value`)) === '4', 'the card does not list the Inks rule');
+    await b.type('[data-category-threshold="Inks"]', '6');
+    await b.type('#settings-new-cat-name', 'Disposables');
+    await b.type('#settings-new-cat-threshold', '12');
+    await b.type('#settings-global-reorder-threshold', '9');
+    await b.clickText('Save Category Thresholds');
+    const inv = await b.evaluate(`StudioSettings.get().inventory`);
+    check(inv.categoryThresholds.Inks === 6 && inv.categoryThresholds.Disposables === 12, 'the levels were not saved: ' + JSON.stringify(inv.categoryThresholds));
+    check(inv.reorderThreshold === 9, 'the default level was not saved: ' + inv.reorderThreshold);
+    check((await b.evaluate(`(document.querySelector('[data-category-threshold="Disposables"]') || {}).value`)) === '12', 'the new rule is not listed after saving');
+    check((await b.evaluate(`document.getElementById('settings-new-cat-name').value`)) === '', 'the new rule stays in the add field');
+    await b.type('#settings-new-cat-name', 'Gloves');
+    await b.type('#settings-new-cat-threshold', '3');
+    await b.clickText('Add Category Rule');
+    check((await b.evaluate(`StudioSettings.get().inventory.categoryThresholds.Gloves`)) === 3, 'Add Category Rule did not add the rule');
+  } finally {
+    await b.evaluate(`localStorage.setItem('poli_studio_profile', ${JSON.stringify(before)} || '{}')`);
+  }
+});
+
 await flow('Staff: add, edit, select and remove a team member', async () => {
   await b.clickText('Staff Login');
   await eventually(async () => (await text('#staff-list-body')).includes('Select'), 'the staff list is empty');

@@ -105,6 +105,8 @@ Sur l'écran **Finances**, **Pour votre comptable** télécharge un mois de paie
 
 La **liste de clôture** enregistre les tâches effectuées, le responsable, le numéro de cycle d'autoclave et vos notes. Les **Registres d'autoclave** répertorient les cycles de stérilisation, et le tableau de bord signale les stocks dépassant leur date d'expiration. Ce sont vos propres registres : vérifiez les règles de votre autorité sanitaire locale quant à ce que vous devez conserver.
 
+Le **Registre des incidents** (sur l'écran Conformité) enregistre une piqûre d'aiguille ou blessure par objet tranchant, une réaction du client telle qu'une allergie ou un évanouissement, ou une réclamation : la date et l'heure, le client et le membre du personnel, ce qui s'est passé, ce qui a été fait et tout suivi éventuel. Les entrées sont conservées telles qu'elles ont été saisies, comme dans un registre papier : pour en corriger une, enregistrez une nouvelle entrée. Exportez le registre au format CSV ou PDF pour un inspecteur ou votre assurance.
+
 ## Outils Poli
 
 L'écran **Outils** ouvre les outils Poli International (calendriers de soins post-acte, créateur de formulaire de consentement, convertisseur de calibre, estimateur de prix et plus) à l'intérieur du CRM.

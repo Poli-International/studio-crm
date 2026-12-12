@@ -105,6 +105,8 @@ On the **Finance** screen, **For your accountant** downloads one month of comple
 
 The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave records** list sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.
 
+The **Incident log** (on the Compliance screen) records a needlestick or sharps injury, a client reaction such as an allergy or fainting, or a complaint: the date and time, the client and staff member, what happened, what was done and any follow-up. Entries are kept as written, like a paper log: to correct one, record a new entry. Export the log as CSV or PDF for an inspector or your insurance.
+
 ## Poli tools
 
 The **Tools** screen opens the Poli International tools (aftercare schedules, consent form builder, gauge converter, price estimator and more) inside the CRM.

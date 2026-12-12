@@ -105,6 +105,8 @@ Nella schermata **Finanze**, **Per il vostro commercialista** scarica un mese di
 
 La **checklist di chiusura** registra quali attività sono state svolte, il supervisore, il numero di ciclo dell'autoclave e le vostre note. I **Registri autoclave** elencano i cicli di sterilizzazione, e la Dashboard avvisa sulle scorte oltre la data di scadenza. Questi sono i vostri registri: verificate le regole della vostra autorità sanitaria locale su cosa dovete conservare.
 
+Il **Registro degli incidenti** (nella schermata Conformità) registra una puntura d'ago o lesione da oggetto tagliente, una reazione del cliente come un'allergia o uno svenimento, oppure un reclamo: la data e l'ora, il cliente e il membro dello staff, cosa è successo, cosa è stato fatto ed eventuale follow-up. Le voci vengono conservate così come sono state scritte, come in un registro cartaceo: per correggerne una, registrate una nuova voce. Esportate il registro in formato CSV o PDF per un ispettore o per la vostra assicurazione.
+
 ## Strumenti Poli
 
 La schermata **Strumenti** apre gli strumenti Poli International (calendari di aftercare, generatore di moduli di consenso, convertitore di calibro, preventivatore prezzi e altro) all'interno del CRM.

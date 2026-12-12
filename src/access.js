@@ -233,6 +233,7 @@ export const ROUTE_RULES = [
     routes: ['/api/staff/:id/shift', '/api/staff/:id/clients', '/api/stations/:id/status', '/api/messages', '/api/messages/:id', '/api/activity-logs',
       '/api/activity-logs/:id', '/api/activity-logs/stream', '/api/photos/:name', '/api/scanner/devices', '/api/kiosk/devices', '/api/kiosk/addresses',
       '/api/studio-meta', '/api/sync/status'] },
+  { area: 'The incident log: everyone signed in records and reads; nothing is changed or removed', read: 'any', write: 'any', routes: ['/api/incidents'] },
 ];
 const RULE_OF = new Map(ROUTE_RULES.flatMap((g) => g.routes.map((r) => [r, g])));
 

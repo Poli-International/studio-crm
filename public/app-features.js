@@ -5177,7 +5177,9 @@ function studioIdentity() {
     return { name: p.studioName || "", address: p.studioAddress || "", email: p.studioEmail || "", phone: p.studioPhone || "" };
 }
 function csvCell(v) {
-    const s = v == null ? "" : String(v);
+    let s = v == null ? "" : String(v);
+    // text a spreadsheet would run as a formula (a note starting "=HYPERLINK(") stays text; a negative number stays a number
+    if (typeof v === "string" && /^[=+@\t\r]|^-(?![\d.])/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 function downloadCsv(filename, head, rows) {

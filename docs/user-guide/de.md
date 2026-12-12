@@ -105,6 +105,8 @@ Auf dem Bildschirm **Finanzen** lädt **Für Ihre Buchhaltung** einen Monat abge
 
 Die **Abschluss-Checkliste** erfasst, welche Punkte erledigt wurden, den Verantwortlichen, die Autoklav-Zyklusnummer und Ihre Notizen. Die **Autoklav-Aufzeichnungen** listen Sterilisationszyklen auf, und das Dashboard warnt vor Lagerbestand nach Ablaufdatum. Dies sind Ihre eigenen Aufzeichnungen: Prüfen Sie die Vorschriften Ihrer lokalen Gesundheitsbehörde, was Sie aufbewahren müssen.
 
+Das **Vorfallprotokoll** (auf dem Bildschirm Compliance) erfasst eine Nadelstich- oder Schnittverletzung, eine Kundenreaktion wie eine Allergie oder Ohnmacht oder eine Beschwerde: Datum und Uhrzeit, den Kunden und die Person aus dem Team, was passiert ist, was unternommen wurde und jede etwaige Nachverfolgung. Einträge bleiben so, wie sie geschrieben wurden, wie in einem Papierregister: Zum Korrigieren erfassen Sie einen neuen Eintrag. Exportieren Sie das Protokoll als CSV oder PDF für einen Prüfer oder Ihre Versicherung.
+
 ## Poli-Tools
 
 Der Bildschirm **Werkzeuge** öffnet die Poli-International-Tools (Nachsorgepläne, Einverständnisformular-Generator, Gauge-Umrechner, Preisschätzer und mehr) innerhalb des CRM.

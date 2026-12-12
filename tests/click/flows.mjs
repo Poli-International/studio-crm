@@ -2092,6 +2092,46 @@ await flow('Kiosk: every kind of answer the client gives (medical boxes, yes/no,
   }
 });
 
+// 2026-12-13: on a 768 px tablet (iPad held upright) the closed Live Studio Feed covered the right 318 px of every
+// screen: on screens up to 768 px the panel is full width, but closing it only moved it 450 px off the edge.
+await flow('Tablet 768 px: the closed activity panel is fully off the screen, and opens fully on it', async () => {
+  await b.goto(url);
+  const where = () => b.evaluate(`(() => { const r = document.getElementById('activity-drawer').getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), W: innerWidth }; })()`);
+  try {
+    for (const [w, h] of [[768, 1024], [600, 960]]) {
+      await b.viewport(w, h); await sleep(600);
+      await eventually(async () => { const p = await where(); return p.left >= p.W; }, async () => `at ${w} px the closed panel shows on the screen: ` + JSON.stringify(await where()));
+      await b.evaluate(`toggleActivityDrawer()`);
+      await eventually(async () => { const p = await where(); return p.left === 0 && p.right === p.W; }, async () => `at ${w} px the open panel does not fill the screen: ` + JSON.stringify(await where()));
+      await b.evaluate(`toggleActivityDrawer()`);
+      await eventually(async () => { const p = await where(); return p.left >= p.W; }, async () => `at ${w} px the panel did not close: ` + JSON.stringify(await where()));
+    }
+    // the appointments table fits its card at 768 px: its Remove button was cut off at the screen edge
+    await b.viewport(768, 1024); await b.evaluate(`navigateToDestination('calendar')`);
+    const fit = () => b.evaluate(`(() => { const t = document.getElementById('appointments-table').getBoundingClientRect(), c = document.getElementById('appointments-widget').getBoundingClientRect(); return { table: Math.round(t.right), card: Math.round(c.right), rows: document.querySelectorAll('#appointments-table tbody tr').length }; })()`);
+    await eventually(async () => { const f = await fit(); return f.rows > 0 && f.table <= f.card; }, async () => 'the appointments table is wider than its card: ' + JSON.stringify(await fit()));
+  } finally { await b.desktop(); }
+});
+
+// 2026-12-13: switched straight from French, the German menu kept "Conformité" and the Dutch one "Tableau de bord":
+// the phrase list of the previous language translated the menu while the new list was still loading.
+await flow('Languages: switching straight from one language to another leaves no word of the first one in the menu', async () => {
+  await b.goto(url);   // a fresh page: no phrase list loaded yet, as for a studio choosing its language
+  const menu = () => b.evaluate(`[...document.querySelectorAll('.nav-item .nav-label')].map((e) => e.textContent.trim()).join(' | ')`);
+  try {
+    await b.evaluate(`setLanguage('fr')`);
+    await eventually(async () => (await menu()).includes('Conformité'), async () => 'the menu is not in French: ' + await menu());
+    await b.evaluate(`setLanguage('de')`);
+    await eventually(async () => { const m = await menu(); return m.includes('Übersicht') && m.includes('Compliance') && !m.includes('Conformité'); }, async () => 'the German menu keeps French: ' + await menu());
+    await b.evaluate(`setLanguage('fr')`);
+    await eventually(async () => (await menu()).includes('Tableau de bord'), async () => 'the menu is not in French again: ' + await menu());
+    await b.evaluate(`setLanguage('nl')`);
+    await eventually(async () => { const m = await menu(); return m.includes('Klanten') && m.includes('Dashboard') && !m.includes('Tableau de bord'); }, async () => 'the Dutch menu keeps French: ' + await menu());
+  } finally {
+    await b.evaluate(`setLanguage('en')`);
+  }
+});
+
 await flow('Thai: the form builder, the consent form on the kiosk and the PDFs show Thai', async () => {
   await b.goto(url);
   await b.evaluate(`setLanguage('th')`);

@@ -99,6 +99,8 @@ O scanner em **Registo de atividade** usa a câmara do dispositivo. Digitalize u
 
 A **Calculadora de gorjetas** divide uma gorjeta em 80% artista, 15% aprendiz, 5% receção e regista-a. A equipa regista a entrada e a saída com o botão de turno. As exportações fornecem-lhe o registo de atividade, o stock baixo, os turnos e as durações das sessões em CSV ou PDF. No Calendário, a janela dos turnos mostra se uma pessoa está de turno, e a **Escala de turnos** lista os turnos previstos: escolha uma pessoa, uma data e o horário, e clique em **Adicionar turno**. A exportação da escala e, no Inventário, a exportação do stock guardam um ficheiro CSV ou PDF na sua pasta de Transferências. Em **Finanças**, **Registar Pagamento** regista um pagamento: o cliente, o valor e a forma de pagamento. **Registo de Sinais** lista os sinais recebidos nas marcações.
 
+No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamentos concluídos e reembolsos, com os reembolsos como montantes negativos: uma folha de cálculo (CSV) que abre no Excel ou no Google Sheets, ou um ficheiro para QuickBooks ou Sage. O mês passado é selecionado para si.
+
 ## Registos de conformidade
 
 A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. Os **Registos de autoclave** listam os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.

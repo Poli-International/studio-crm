@@ -2372,5 +2372,13 @@
  "Could not save:": "ไม่สามารถบันทึกได้:",
  "Give the full path of the folder, for example D:\\Backups or /Volumes/USB/Backups": "ระบุเส้นทางเต็มของโฟลเดอร์ เช่น D:\\Backups หรือ /Volumes/USB/Backups",
  "The CRM cannot write to that folder:": "CRM ไม่สามารถเขียนไปยังโฟลเดอร์นั้นได้:",
- "The current password is wrong": "รหัสผ่านปัจจุบันไม่ถูกต้อง"
+ "The current password is wrong": "รหัสผ่านปัจจุบันไม่ถูกต้อง",
+ "For your accountant": "สำหรับนักบัญชีของคุณ",
+ "The completed payments and refunds of one month. Refunds count as negative amounts.": "การชำระเงินที่เสร็จสมบูรณ์และการคืนเงินของหนึ่งเดือน การคืนเงินจะนับเป็นยอดติดลบ",
+ "Month": "เดือน",
+ "File": "ไฟล์",
+ "Spreadsheet (CSV): opens in Excel or Google Sheets": "สเปรดชีต (CSV): เปิดได้ใน Excel หรือ Google Sheets",
+ "QuickBooks (IIF)": "QuickBooks (IIF)",
+ "Sage (CSV)": "Sage (CSV)",
+ "The file could not be made": "ไม่สามารถสร้างไฟล์ได้"
 }

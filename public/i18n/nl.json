@@ -2372,5 +2372,13 @@
  "Could not save:": "Kon niet opslaan:",
  "Give the full path of the folder, for example D:\\Backups or /Volumes/USB/Backups": "Geef het volledige pad van de map op, bijvoorbeeld D:\\Backups of /Volumes/USB/Backups",
  "The CRM cannot write to that folder:": "Het CRM kan niet naar die map schrijven:",
- "The current password is wrong": "Het huidige wachtwoord is onjuist"
+ "The current password is wrong": "Het huidige wachtwoord is onjuist",
+ "For your accountant": "Voor uw boekhouder",
+ "The completed payments and refunds of one month. Refunds count as negative amounts.": "De voltooide betalingen en terugbetalingen van één maand. Terugbetalingen tellen als negatieve bedragen.",
+ "Month": "Maand",
+ "File": "Bestand",
+ "Spreadsheet (CSV): opens in Excel or Google Sheets": "Spreadsheet (CSV): opent in Excel of Google Sheets",
+ "QuickBooks (IIF)": "QuickBooks (IIF)",
+ "Sage (CSV)": "Sage (CSV)",
+ "The file could not be made": "Het bestand kon niet worden gemaakt"
 }

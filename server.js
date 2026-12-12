@@ -2074,12 +2074,35 @@ app.delete('/api/financial/:id', (req, res) => {
 // 💼 ACCOUNTING APPLICATIONS INTEGRATION SUITE (QUICKBOOKS & SAGE)
 // =========================================================================
 
+// The accountant's period (Finance, For your accountant): the completed payments and refunds from ?from= to ?to=
+// (YYYY-MM-DD, both days included; either can be left out).
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+function ledgerFor(q) {
+  const from = DAY.test(q.from) ? q.from : '', to = DAY.test(q.to) ? q.to : '';
+  return financial.filter((f) => {
+    const day = String(f.transaction_date || '').slice(0, 10);
+    return f.status === 'completed' && (!from || day >= from) && (!to || day <= to);
+  });
+}
+// a text cell a spreadsheet will not read as a formula (a client named "=HYPERLINK(...)")
+const sheetCell = (v) => { const s = String(v ?? ''); return '"' + (/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
+
+// GET a plain spreadsheet (CSV) for the accountant: one line per payment or refund, refunds negative
+app.get('/api/accounting/export/csv', (req, res) => {
+  const code = (studioProfile().currency || {}).code || 'USD';
+  const lines = ledgerFor(req.query).map((f) => [sheetCell(f.transaction_date), sheetCell(f.client_name || 'Walk-in client'),
+    sheetCell(f.type === 'refund' ? 'Refund' : 'Payment'), sheetCell(f.method || ''), signedAmount(f).toFixed(2), code].join(','));
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="Payments.csv"');
+  res.send('\uFEFF' + ['Date,Client,Payment or refund,Method,Amount,Currency', ...lines].join('\r\n') + '\r\n');   // BOM: Excel reads the accents
+});
+
 // GET QuickBooks CSV/IIF Export
 app.get('/api/accounting/export/quickbooks', (req, res) => {
   const header = `!TRNS,TRNSID,TRNSTYPE,DATE,ACCNT,AMOUNT,DOCNUM,MEMO\n!SPL,SPLID,TRNSTYPE,DATE,ACCNT,AMOUNT,DOCNUM,MEMO\n!ENDTRNS\n`;
   let rows = '';
 
-  (financial || []).forEach((f, idx) => {
+  ledgerFor(req.query).forEach((f, idx) => {
     const trnsId = `TRNS-QB-${f.id || idx + 1}`;
     const dateStr = f.transaction_date || studioDay();
     const amount = signedAmount(f).toFixed(2);   // a refund takes the cash out again: negative
@@ -2099,7 +2122,7 @@ app.get('/api/accounting/export/quickbooks', (req, res) => {
 app.get('/api/accounting/export/sage', (req, res) => {
   let csv = `Date,Transaction_ID,GL_Account,Account_Description,Debit,Credit,Reference,Description,Client_Name\n`;
 
-  (financial || []).forEach((f, idx) => {
+  ledgerFor(req.query).forEach((f, idx) => {
     const dateStr = f.transaction_date || studioDay();
     const amount = Math.abs(signedAmount(f));
     const ref = `SAGE-POS-${f.id || idx + 1}`;

@@ -2372,5 +2372,13 @@
  "Could not save:": "No se pudo guardar:",
  "Give the full path of the folder, for example D:\\Backups or /Volumes/USB/Backups": "Indique la ruta completa de la carpeta, por ejemplo D:\\Backups o /Volumes/USB/Backups",
  "The CRM cannot write to that folder:": "El CRM no puede escribir en esa carpeta:",
- "The current password is wrong": "La contraseña actual es incorrecta"
+ "The current password is wrong": "La contraseña actual es incorrecta",
+ "For your accountant": "Para su contable",
+ "The completed payments and refunds of one month. Refunds count as negative amounts.": "Los pagos completados y los reembolsos de un mes. Los reembolsos cuentan como importes negativos.",
+ "Month": "Mes",
+ "File": "Archivo",
+ "Spreadsheet (CSV): opens in Excel or Google Sheets": "Hoja de cálculo (CSV): se abre en Excel o Google Sheets",
+ "QuickBooks (IIF)": "QuickBooks (IIF)",
+ "Sage (CSV)": "Sage (CSV)",
+ "The file could not be made": "No se pudo crear el archivo"
 }

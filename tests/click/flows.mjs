@@ -1638,6 +1638,51 @@ await flow('Set up my studio with a name only, then add the first client, staff 
   await eventually(async () => (await text('#autoclave-vault-modal-body')).includes('No autoclave cycles recorded yet'), 'the autoclave vault shows a cycle nobody ran');
 });
 
+// 1.0.56: Finance, For your accountant: the completed payments and refunds of one month, as a spreadsheet,
+// QuickBooks or Sage file (the two last existed with no button to reach them). A client name a spreadsheet
+// would read as a formula stays text.
+await flow('For your accountant: one month of completed payments and refunds, as a spreadsheet, QuickBooks or Sage file', async () => {
+  const post = (body) => b.evaluate(`fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const made = [
+    await post({ amount: 120, method: 'Card', type: 'payment', transaction_date: '2027-11-03', client_name: '=HYPERLINK("http://x")' }),
+    await post({ amount: 20, method: 'Cash', type: 'refund', transaction_date: '2027-11-30', client_name: 'Rita Refund' }),
+    await post({ amount: 50, method: 'Card', type: 'payment', transaction_date: '2027-12-01', client_name: 'December Dan' }),
+    await post({ amount: 999, method: 'Card', type: 'payment', transaction_date: '2027-11-10', status: 'pending', client_name: 'Pending Pat' }),
+  ];
+  try {
+    await b.goto(url);
+    await b.clickText('Finance');
+    await b.clickText('For your accountant');
+    await eventually(async () => b.evaluate(`getComputedStyle(document.getElementById('accountant-export-modal-overlay')).display !== 'none'`), 'the window did not open');
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
+    const lastMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    check((await b.evaluate(`document.getElementById('accountant-export-month').value`)) === lastMonth, 'the month is not last month');
+    await b.evaluate(`(() => { window.__got = []; window.downloadBlobFile = (name, blob) => blob.text().then((t) => window.__got.push({ name, t })); return true; })()`);
+    const download = async (kind) => {
+      await b.evaluate(`(() => { document.getElementById('accountant-export-month').value = '2027-11'; document.getElementById('accountant-export-format').value = '${kind}'; window.__got = []; return true; })()`);
+      if (!(await b.evaluate(`getComputedStyle(document.getElementById('accountant-export-modal-overlay')).display !== 'none'`))) await b.clickText('For your accountant');
+      await b.evaluate(`(() => { document.getElementById('accountant-export-month').value = '2027-11'; document.getElementById('accountant-export-format').value = '${kind}'; return true; })()`);
+      await b.clickText('Download', '#accountant-export-modal-overlay');
+      await eventually(async () => b.evaluate(`window.__got.length === 1`), `no ${kind} file was made`);
+      return b.evaluate(`window.__got[0]`);
+    };
+    const csv = await download('csv');
+    const rows = csv.t.replace(/^\uFEFF/, '').trim().split('\r\n');
+    check(csv.name === 'Payments-2027-11.csv', 'the spreadsheet is named ' + csv.name);
+    check(rows[0] === 'Date,Client,Payment or refund,Method,Amount,Currency', 'the spreadsheet header is ' + rows[0]);
+    check(rows.length === 3, `the spreadsheet has ${rows.length - 1} lines, not the 2 completed ones of November: ` + rows.join(' / '));
+    check(rows.some((r) => r.includes(`"'=HYPERLINK(""http://x"")"`) && r.endsWith(',120.00,USD')), 'the formula name is not kept as text, or the payment is wrong: ' + rows[1]);
+    check(rows.some((r) => r.includes('"Refund"') && r.includes(',-20.00,')), 'the refund is not negative: ' + rows[2]);
+    check(!csv.t.includes('December Dan') && !csv.t.includes('Pending Pat'), 'another month or a pending payment is in the file');
+    const qb = await download('quickbooks');
+    check(qb.name === 'QuickBooks-2027-11.iif' && (qb.t.match(/^TRNS,/gm) || []).length === 2, 'the QuickBooks file does not hold the 2 lines of November: ' + qb.name);
+    const sage = await download('sage');
+    check(sage.name === 'Sage-2027-11.csv' && sage.t.trim().split('\n').length === 5 && !sage.t.includes('December Dan'), 'the Sage file does not hold the 2 lines of November (4 rows)');
+  } finally {
+    for (const p of made) if (p && p.id) await b.evaluate(`fetch('/api/financial/${p.id}', { method: 'DELETE' }).then(() => true)`);
+  }
+});
+
 // 1.0.55 (audit D8): the demo studio offers a set-up in five steps; every answer lands where Settings keeps it,
 // what the server refuses (a folder) is said before the demo is cleared, and Back keeps what was typed.
 await flow('Set up my studio: five steps save the studio, currency, stations, team, password and backup folder, then the demo is gone', async () => {

@@ -99,6 +99,8 @@ Der Scanner in **Aktivitätsprotokoll** nutzt die Gerätekamera. Scannen Sie ein
 
 Der **Trinkgeldrechner** teilt ein Trinkgeld 80 % Künstler, 15 % Auszubildender, 5 % Empfang und erfasst es. Das Personal stempelt Beginn und Ende der Schicht mit dem Schicht-Button. Exporte liefern Ihnen das Aktivitätsprotokoll, niedrigen Lagerbestand, Schichten und Sitzungsdauern als CSV oder PDF. Im Kalender zeigt das Schichtfenster, ob eine Person im Dienst ist, und der **Dienstplan** listet die geplanten Schichten: Wählen Sie eine Person, ein Datum und die Zeiten, dann **Schicht hinzufügen**. Der Export des Dienstplans und, im Lager, der Export des Bestands speichern eine CSV- oder PDF-Datei in Ihrem Download-Ordner. Unter **Finanzen** erfasst **Zahlung erfassen** eine Zahlung: Kunde, Betrag und Zahlungsart. **Anzahlungsjournal** listet die bei der Buchung erhaltenen Anzahlungen.
 
+Auf dem Bildschirm **Finanzen** lädt **Für Ihre Buchhaltung** einen Monat abgeschlossener Zahlungen und Rückerstattungen herunter, mit Rückerstattungen als negative Beträge: eine Tabelle (CSV), die sich in Excel oder Google Sheets öffnen lässt, oder eine Datei für QuickBooks oder Sage. Der letzte Monat ist für Sie ausgewählt.
+
 ## Compliance-Aufzeichnungen
 
 Die **Abschluss-Checkliste** erfasst, welche Punkte erledigt wurden, den Verantwortlichen, die Autoklav-Zyklusnummer und Ihre Notizen. Die **Autoklav-Aufzeichnungen** listen Sterilisationszyklen auf, und das Dashboard warnt vor Lagerbestand nach Ablaufdatum. Dies sind Ihre eigenen Aufzeichnungen: Prüfen Sie die Vorschriften Ihrer lokalen Gesundheitsbehörde, was Sie aufbewahren müssen.

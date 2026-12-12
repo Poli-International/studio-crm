@@ -435,6 +435,14 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.56
+
+**For your accountant: one month of payments in a file (audit, approved by Patrick 2026-12-13).**
+- **Finance, For your accountant** (`#btn-accountant-export`, window `#accountant-export-modal-overlay`): a month (last month to start with, in local time) and a file: a spreadsheet (CSV), QuickBooks (IIF) or Sage (CSV). The download goes through `fetch`, so the studio's sign-in comes with it, and is saved by `downloadBlobFile` as `Payments-YYYY-MM.csv`, `QuickBooks-YYYY-MM.iif` or `Sage-YYYY-MM.csv`.
+- **Server:** `ledgerFor(req.query)` keeps the completed payments and refunds from `?from=` to `?to=` (YYYY-MM-DD, both days included; anything else is ignored). The QuickBooks and Sage exports, which had no button and took every record of every status, now use it. New `GET /api/accounting/export/csv`: Date, Client, Payment or refund, Method, Amount (refunds negative, `signedAmount`), Currency (the studio's, from Settings), CRLF lines and a byte order mark so Excel reads the accents. Text cells starting with `= + - @`, a tab or a return get a leading apostrophe (`sheetCell`), so a client name is never run as a formula. Same access as the other exports (`src/access.js`, Money: read `finance`).
+- **Translations:** 8 phrases and the guide paragraph in 7 languages (NotebookLM + Jev + a full read).
+- **Tests:** a click flow records four payments (one in another month, one pending, one refund, one client named like a formula) and checks the three files of that month.
+
 ### 1.0.55
 
 **Set up my studio: the first start in five steps (audit D8, approved by Patrick 2026-12-13).**

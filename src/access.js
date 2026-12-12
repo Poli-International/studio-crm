@@ -212,7 +212,7 @@ export const ROUTE_RULES = [
       '/api/assessment/candidates/:id/start-trial', '/api/assessment/questions', '/api/assessment/questions/:id', '/api/assessment/rules', '/api/assessment/trials'] },
   { area: 'The team and the stations', read: 'any', write: 'admin', routes: ['/api/staff', '/api/staff/:id', '/api/stations', '/api/stations/:id'] },
   { area: 'Money: the ledger, the margin, the commissions, the accounting exports', read: 'finance', write: 'clients', remove: 'finance',
-    routes: ['/api/financial', '/api/financial/:id', '/api/financials/margin-calculator', '/api/staff/commissions', '/api/accounting/export/quickbooks', '/api/accounting/export/sage'] },
+    routes: ['/api/financial', '/api/financial/:id', '/api/financials/margin-calculator', '/api/staff/commissions', '/api/accounting/export/quickbooks', '/api/accounting/export/sage', '/api/accounting/export/csv'] },
   { area: 'Clients and bookings: clients, appointments, waivers, signed forms, work photos, gallery, flash, sending a form to a tablet', read: 'any', write: 'clients',
     routes: ['/api/clients', '/api/clients/:id', '/api/clients/:id/aftercare', '/api/clients/:id/consent-forms', '/api/clients/:id/id-check', '/api/clients/:id/photo',
       '/api/clients/:id/profile', '/api/clients/:id/restore', '/api/clients/:id/staff-notes', '/api/clients/:id/staff-notes/:noteId', '/api/clients/:id/tattoo-work',

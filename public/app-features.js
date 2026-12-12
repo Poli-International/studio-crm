@@ -2790,6 +2790,36 @@ function openVatSettingsModal() {
 }
 window.openVatSettingsModal = openVatSettingsModal;
 
+// For your accountant (Finance): last month to start with; the server keeps the completed payments of the month.
+function openAccountantExportModal() {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - 1);   // local date: toISOString would give the month before at UTC+7 on the 1st
+    document.getElementById('accountant-export-month').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    document.getElementById('accountant-export-msg').textContent = '';
+    forceShowModal('accountant-export-modal-overlay');
+}
+window.openAccountantExportModal = openAccountantExportModal;
+function closeAccountantExportModal() { forceHideModal('accountant-export-modal-overlay'); }
+window.closeAccountantExportModal = closeAccountantExportModal;
+async function downloadAccountantExport(e) {
+    e.preventDefault();
+    const month = document.getElementById('accountant-export-month').value, kind = document.getElementById('accountant-export-format').value;
+    const msg = document.getElementById('accountant-export-msg');
+    const [y, m] = month.split('-').map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();   // day 0 of the next month: the last day of this one
+    try {
+        const r = await fetch(`/api/accounting/export/${kind}?from=${month}-01&to=${month}-${String(last).padStart(2, '0')}`);
+        if (!r.ok) throw new Error(r.status === 403 ? 'Administrators only' : 'The file could not be made');
+        const ext = kind === 'quickbooks' ? 'iif' : 'csv';
+        downloadBlobFile(`${kind === 'csv' ? 'Payments' : kind === 'quickbooks' ? 'QuickBooks' : 'Sage'}-${month}.${ext}`, await r.blob(), r.headers.get('Content-Type') || 'text/csv');
+        closeAccountantExportModal();
+    } catch (err) {
+        msg.textContent = pdfLabel(err.message);
+    }
+}
+window.downloadAccountantExport = downloadAccountantExport;
+
 
 
 // =========================================================================

@@ -435,6 +435,14 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.54
+
+**Plain names, round 2 (audit D3).**
+- **Names** (approved by Patrick 2026-12-13, "names approved"): STUDIO OPERATIONS DASHBOARD -> Studio overview; Studio Operations (under the logo) -> Studio management; Practitioner Performance & Station Analytics -> Artists and stations; Live Metrics -> Live; Open Audit (Alt+O) -> Check expiry dates (Alt+O); the dashboard warning IMMEDIATE COMPLIANCE RISK / UPCOMING EXPIRATIONS -> Expired / Expiring soon, as a sentence with a singular for one item; Compliance auto-check active -> Checked automatically; Procurement Health & Supplier Analytics -> Stock and suppliers; 30-Day Stockout Risk Trend Forecast -> Running out in the next 30 days; Total Operations Logged -> Entries recorded; Command Palette -> Quick actions; the side panel Live Studio Feed -> Activity (with its line and its button); Healing Pipeline -> Healing follow-ups (button and window); Dispatch Aftercare Email / Dispatch Guide -> Send aftercare email / Send; Duration Analytics -> Session lengths; Sterile Lot Audit / Audit Lot Expirations -> Expired and expiring lots / Check expiry dates; Artist Station & Chair Capacity Heatmap Matrix -> Busy times per station; Deposit & Split-Payment Installment Ledger -> Deposits and payments in parts; Autoclave Sterilization Compliance Inspection Vault -> Autoclave records (as in 1.0.52); Log Closing Audit -> Save closing checklist; the import window and the Settings card (CSV Data Import & Remote Auto-Sync, Manual CSV Paste, Remote CSV Auto-Sync, Background Remote CSV Sync Engine, Total Sync Runs, Batch Import Audit Log) -> Import clients from a CSV file, Paste, From a link, Import from a CSV link, Imports run, Past imports; two entries of the quick actions list.
+- **Messages after working offline** (`js/06-modals-tabs.js`): Queue Maintenance, Retrying Log Sync, Sync Failed, Sync Collision, Bulk Sync Complete and Network Offline are plain sentences, with a singular for one entry. The message pointed to a Retry button "on the entry" that does not exist; the button in the message is now **Retry** (was Retry Sync) and the message says to click it.
+- **Languages:** 7 language files: 45 old phrases removed, 46 added (NotebookLM + Jev + a full read). Numbers in the phrases use `{0}` as `i18n-phrases.js` expects. User guide: the two sentences naming Healing Pipeline and Duration Analytics, in 8 languages.
+- **Tests:** a click flow fails if any of the old names comes back in the page text or a tooltip, and checks that the expiry warning reads as a sentence; six flows use the new names.
+
 ### 1.0.53
 
 **Security updates of four packages; two tablet fixes; a language switch that left French words.**

@@ -58,7 +58,7 @@
             <div style="font-weight:900;font-size:0.92rem;color:var(--ti-text, #F8FAFC);letter-spacing:0.02em;display:flex;align-items:center;gap:5px;">
               <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> STUDIO CRM
             </div>
-            <div style="font-size:0.65rem;color:var(--ti-muted, #94A3B8);font-weight:600;">Studio Operations</div>
+            <div style="font-size:0.65rem;color:var(--ti-muted, #94A3B8);font-weight:600;">Studio management</div>
           </div>
         </div>
         <button id="sidebar-close-btn" class="mobile-only" onclick="toggleSidebar(false)" style="display:none;background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.2rem;cursor:pointer;padding:2px 6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-x></use></svg></button>
@@ -131,7 +131,7 @@
         <!-- Right: Global State Controls (Controls 2, 3, 4, 5, 6) -->
         <div style="display:flex;align-items:center;gap:8px;">
           <!-- Control 2: Global Search & Command Palette (1 visible button) -->
-          <button id="topbar-search-btn" onclick="openCmdPalette()" title="Command Palette & Search (Cmd+K / Alt+D)" style="padding:4px 9px;background:var(--ti-panel2, #1E293B);color:var(--ti-muted, #94A3B8);border:1px solid rgba(255,255,255,0.1);border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+          <button id="topbar-search-btn" onclick="openCmdPalette()" title="Quick actions and search (Cmd+K / Alt+D)" style="padding:4px 9px;background:var(--ti-panel2, #1E293B);color:var(--ti-muted, #94A3B8);border:1px solid rgba(255,255,255,0.1);border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
             <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-search></use></svg></span> <span>Search</span> <kbd style="font-size:0.65rem;background:var(--ti-bg2, #0F172A);padding:1px 4px;border-radius:4px;border:1px solid rgba(255,255,255,0.15);" id="topbar-search-kbd">Ctrl K</kbd>
           </button>
 
@@ -192,7 +192,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;margin-bottom:1rem;">
               <div>
                 <div style="font-size:0.72rem;font-weight:800;color:var(--ti-purple-ink, #A78BFA);text-transform:uppercase;letter-spacing:0.8px;display:flex;align-items:center;gap:6px;">
-                  <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> STUDIO OPERATIONS DASHBOARD</span>
+                  <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Studio overview</span>
                 </div>
                 <h2 style="margin:4px 0 0 0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:10px;">
                   <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-machine></use></svg> Welcome back</span>
@@ -204,9 +204,9 @@
             <div id="artist-performance-widget" style="display:none;margin-top:1.2rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:14px;padding:1.25rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid var(--ti-line, #374151);padding-bottom:0.75rem;">
                 <h4 style="margin:0;font-size:1rem;font-weight:800;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:8px;">
-                  <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-trend-up></use></svg> Practitioner Performance & Station Analytics</span>
+                  <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-trend-up></use></svg> Artists and stations</span>
                 </h4>
-                <span style="font-size:0.75rem;background:var(--ti-line, #374151);color:var(--ti-purple-ink, #A78BFA);padding:3px 8px;border-radius:8px;font-weight:700;">Live Metrics</span>
+                <span style="font-size:0.75rem;background:var(--ti-line, #374151);color:var(--ti-purple-ink, #A78BFA);padding:3px 8px;border-radius:8px;font-weight:700;">Live</span>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:1rem;">
                 <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
@@ -302,7 +302,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span onclick="openSterileAuditModal()" role="button" style="padding:0.4rem 0.85rem;background:linear-gradient(135deg, var(--ti-alert, #EF4444) 0%, var(--ti-alert, #DC2626) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.78rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(239,68,68,0.35);">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-search></use></svg> Open Audit (Alt+O)
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-search></use></svg> Check expiry dates (Alt+O)
                   </span>
                 </div>
               </div>
@@ -335,7 +335,7 @@
               <!-- Critical Alert Preview Container -->
               <div id="sterile-widget-alert-preview" style="background:rgba(239,68,68,0.08);border:1px dashed rgba(239,68,68,0.3);border-radius:8px;padding:0.6rem 0.85rem;font-size:0.78rem;color:var(--ti-alert-ink, #FCA5A5);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
                 <span id="sterile-widget-alert-msg">Checking sterile medical lots...</span>
-                <span style="font-size:0.72rem;color:var(--ti-muted, #9CA3AF);">Compliance auto-check active</span>
+                <span style="font-size:0.72rem;color:var(--ti-muted, #9CA3AF);">Checked automatically</span>
               </div>
             </div>
 
@@ -362,7 +362,7 @@
                       <span class="pulse-dot"></span> Live
                     </span>
                   </div>
-                  <p style="margin:0;color:var(--ti-muted, #9CA3AF);font-size:0.82rem;">Real-time feed of client check-ins, payments, autoclaves & stock audits.</p>
+                  <p style="margin:0;color:var(--ti-muted, #9CA3AF);font-size:0.82rem;">Check-ins, payments, autoclave cycles and stock checks, as they happen.</p>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span onclick="openQuickLogModal()" role="button" style="padding:0.45rem 0.85rem;background:var(--ti-green, #10B981);color:#FFFFFF;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
@@ -458,7 +458,7 @@
                   <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-siren></use></svg> Health Alerts
                 </button>
                 <button onclick="openAftercarePipelineModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-purple-ink, #C084FC);border:1px solid rgba(168,85,247,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Healing Pipeline
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Healing follow-ups
                 </button>
               </div>
             </div>
@@ -531,7 +531,7 @@
 
                 <!-- Custom Aftercare Email Trigger Dropdown -->
                 <button type="button" onclick="openAftercareEmailModal()" style="padding:0.5rem 0.85rem;background:linear-gradient(135deg, var(--ti-blue, #0284C7) 0%, var(--ti-blue-deep, #0369A1) 100%);color:#FFF;border:none;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(2,132,199,0.3);" title="Trigger custom aftercare email template for selected procedure">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Dispatch Aftercare Email
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Send aftercare email
                 </button>
 
                 <!-- Client Session Auth Control -->
@@ -658,7 +658,7 @@
                 </button>
                 <button onclick="openQuickTableExportModal('shift-roster-table')" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-green, #34D399);border:1px solid rgba(52,211,153,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Export Staff Shift Roster to CSV/PDF"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Export Shift Roster</button>
                 <button onclick="openSessionDurationReportModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-gold, #FBBF24);border:1px solid rgba(251,191,36,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Duration Analytics
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Session lengths
                 </button>
                 
               </div>
@@ -802,7 +802,7 @@
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:8px;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <h4 style="margin:0;font-size:0.85rem;font-weight:800;color:var(--ti-blue, #38BDF8);text-transform:uppercase;">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-trend-up></use></svg> Procurement Health & Supplier Analytics
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-trend-up></use></svg> Stock and suppliers
                   </h4>
                   <span id="dashboard-procurement-discount-badge" style="padding:1px 6px;background:rgba(16,185,129,0.2);color:var(--ti-green, #34D399);border-radius:6px;font-size:0.7rem;font-weight:700;"></span>
                 </div>
@@ -820,7 +820,7 @@
             <!-- 30-Day Stockout Risk Trajectory Chart -->
             <div style="background:var(--ti-bg2, #0F172A);padding:1rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
               <h4 style="margin:0 0 0.75rem 0;font-size:0.85rem;font-weight:800;color:var(--ti-muted, #94A3B8);text-transform:uppercase;">
-                30-Day Stockout Risk Trend Forecast
+                Running out in the next 30 days
               </h4>
               <div id="d3-inventory-trend-chart" style="width:100%;height:120px;"></div>
             </div>
@@ -891,11 +891,11 @@
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);display:flex;flex-direction:column;justify-content:space-between;">
                 <div>
                   <div style="font-size:1.5rem;margin-bottom:8px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flask></use></svg></div>
-                  <h3 style="margin:0 0 6px 0;font-size:1.1rem;font-weight:800;color:var(--ti-alert-ink, #F87171);">Sterile Lot Audit</h3>
+                  <h3 style="margin:0 0 6px 0;font-size:1.1rem;font-weight:800;color:var(--ti-alert-ink, #F87171);">Expired and expiring lots</h3>
                   <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Audit all needle batches, pigment lots & disposables nearing or past sterilisation expiration dates.</p>
                 </div>
                 <button onclick="openSterileAuditModal()" style="width:100%;padding:0.5rem;background:var(--ti-alert, #DC2626);color:#FFF;border:none;border-radius:6px;font-weight:800;font-size:0.82rem;cursor:pointer;">
-                  Audit Lot Expirations
+                  Check expiry dates
                 </button>
               </div>
             </div>
@@ -1710,9 +1710,9 @@ docker compose up -d</pre>
         <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
             <div>
                 <h3 style="margin:0;font-size:1.1rem;font-weight:700;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:8px;">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Live Studio Feed
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Activity
                 </h3>
-                <p style="margin:2px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Instant studio activity stream</p>
+                <p style="margin:2px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">What happens in the studio, as it happens</p>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
                 <button onclick="openDailyStudioSummaryModal()" style="padding:0.35rem 0.65rem;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.75rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Generate Daily Executive Summary Report">
@@ -1771,7 +1771,7 @@ docker compose up -d</pre>
         <!-- Drawer Footer -->
         <div style="padding:1rem 1.25rem;background:var(--ti-panel2, #1F2937);border-top:1px solid var(--ti-line, #374151);text-align:center;">
             <button onclick="switchTabToActivity()" style="width:100%;padding:0.65rem;background:var(--ti-blue, #3B82F6);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">
-                View Full Feed & Log Custom Action
+                Open Activity
             </button>
         </div>
     </div>
@@ -2321,7 +2321,7 @@ docker compose up -d</pre>
                             <input type="email" id="export-schedule-email" placeholder="manager@studio.com" style="width:100%;padding:0.5rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.825rem;outline:none;" />
                         </div>
                         <button type="button" onclick="saveScheduledReport()" style="padding:0.55rem 1rem;background:var(--ti-gold, #F59E0B);color:var(--ti-panel, #111827);border:none;border-radius:6px;font-weight:700;font-size:0.825rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Save & Schedule Automated Email
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Save and schedule email
                         </button>
                     </div>
 
@@ -2633,7 +2633,7 @@ docker compose up -d</pre>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
                     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--ti-line, #334155);">
-                        <span style="color:var(--ti-text2, #CBD5E1);">Command Palette</span>
+                        <span style="color:var(--ti-text2, #CBD5E1);">Quick actions</span>
                         <kbd style="background:var(--ti-line, #334155);color:var(--ti-blue, #38BDF8);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.725rem;font-weight:700;">⌘/Ctrl + K</kbd>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--ti-line, #334155);">
@@ -2653,7 +2653,7 @@ docker compose up -d</pre>
                         <kbd style="background:var(--ti-line, #334155);color:var(--ti-blue, #38BDF8);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.725rem;font-weight:700;">Alt + T</kbd>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--ti-line, #334155);">
-                        <span style="color:var(--ti-text2, #CBD5E1);">Focus Search Feed</span>
+                        <span style="color:var(--ti-text2, #CBD5E1);">Search</span>
                         <kbd style="background:var(--ti-line, #334155);color:var(--ti-blue, #38BDF8);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.725rem;font-weight:700;">Alt + D</kbd>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--ti-line, #334155);">
@@ -2867,7 +2867,7 @@ docker compose up -d</pre>
                     <button type="button" onclick="openSanitizationLogsModal()" style="margin-right:auto;padding:0.6rem 1rem;background:transparent;color:var(--ti-green, #34D399);border:1px solid var(--ti-green, #10B981);border-radius:8px;font-weight:600;cursor:pointer;">Past Logs</button>
                     <button type="button" onclick="closeSanitizationChecklistModal()" style="padding:0.6rem 1.2rem;background:var(--ti-line, #374151);color:var(--ti-text2, #D1D5DB);border:none;border-radius:8px;font-weight:600;cursor:pointer;">Cancel</button>
                     <button type="submit" style="padding:0.6rem 1.4rem;background:linear-gradient(135deg, var(--ti-green, #10B981) 0%, var(--ti-green-deep, #059669) 100%);color:#FFF;border:none;border-radius:8px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pouch></use></svg> Log Closing Audit
+                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pouch></use></svg> Save closing checklist
                     </button>
                 </div>
             </form>
@@ -3078,7 +3078,7 @@ docker compose up -d</pre>
                 <!-- KPI Executive Grid -->
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;">
                     <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
-                        <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-weight:600;text-transform:uppercase;">Total Operations Logged</div>
+                        <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-weight:600;text-transform:uppercase;">Entries recorded</div>
                         <div id="summary-kpi-total" style="font-size:1.6rem;font-weight:800;color:var(--ti-blue, #38BDF8);margin-top:4px;">0</div>
                     </div>
                     <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
@@ -3322,7 +3322,7 @@ docker compose up -d</pre>
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
                             <div style="flex:1;min-width:240px;">
                                 <div style="font-weight:800;font-size:0.95rem;color:var(--ti-green, #34D399);display:flex;align-items:center;gap:8px;">
-                                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Background Remote CSV Sync Engine
+                                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Import from a CSV link
                                     <span id="settings-sync-status-badge" style="background:rgba(16,185,129,0.2);color:var(--ti-green, #34D399);border:1px solid rgba(16,185,129,0.5);padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:700;"></span>
                                 </div>
                                 <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
@@ -3656,7 +3656,7 @@ docker compose up -d</pre>
             <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-gold, #FBBF24);display:flex;align-items:center;gap:8px;">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-card></use></svg> Deposit & Split-Payment Installment Ledger
+                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-card></use></svg> Deposits and payments in parts
                     </h3>
                     <p style="margin:3px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Track deposit holds, progress payouts, remaining balance due, and split payment methods.</p>
                 </div>
@@ -3692,7 +3692,7 @@ docker compose up -d</pre>
             <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-blue-ink, #60A5FA);display:flex;align-items:center;gap:8px;">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg> Autoclave Sterilization Compliance Inspection Vault
+                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg> Autoclave records
                     </h3>
                     <p style="margin:3px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Logs autoclave sterilization cycle runs, temperature/pressure parameters, spore test certificates & inspector readiness.</p>
                 </div>
@@ -3710,7 +3710,7 @@ docker compose up -d</pre>
             <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-alert-ink, #F87171);display:flex;align-items:center;gap:8px;">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flame></use></svg> Artist Station & Chair Capacity Heatmap Matrix
+                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flame></use></svg> Busy times per station
                     </h3>
                     <p style="margin:3px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Hourly chair utilization across all studio stations to eliminate booth double-booking.</p>
                 </div>
@@ -3737,7 +3737,7 @@ docker compose up -d</pre>
             <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-purple-ink, #C084FC);display:flex;align-items:center;gap:8px;">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Post-Procedure Healing & Aftercare Milestone Pipeline
+                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Healing follow-ups
                     </h3>
                     <p style="margin:3px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Tracks client recovery checkpoints (Day 1, Day 7, Day 30) with photo verification & healing logs.</p>
                 </div>
@@ -3786,7 +3786,7 @@ docker compose up -d</pre>
         <div style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:14px;padding:1.5rem;width:92%;max-width:580px;color:var(--ti-text, #F9FAFB);box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
                 <h3 style="margin:0;font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:8px;">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-doc></use></svg> CSV Data Import & Remote Auto-Sync
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-doc></use></svg> Import clients from a CSV file
                 </h3>
                 <button onclick="closeImportModal()" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.4rem;cursor:pointer;">&times;</button>
             </div>
@@ -3794,10 +3794,10 @@ docker compose up -d</pre>
             <!-- TAB SWITCHER -->
             <div style="display:flex;gap:8px;border-bottom:1px solid var(--ti-line, #374151);padding-bottom:0.6rem;margin-bottom:1.2rem;flex-wrap:wrap;">
                 <button type="button" id="tab-csv-manual" onclick="switchImportTab('manual')" style="padding:0.5rem 1rem;background:var(--ti-purple, #8B5CF6);color:#FFF;border:none;border-radius:6px;font-size:0.85rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> Manual CSV Paste
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> Paste
                 </button>
                 <button type="button" id="tab-csv-remote" onclick="switchImportTab('remote')" style="padding:0.5rem 1rem;background:var(--ti-panel, #111827);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line, #374151);border-radius:6px;font-size:0.85rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Remote CSV Auto-Sync
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> From a link
                 </button>
                 <button type="button" id="tab-csv-history" onclick="switchImportTab('history')" style="padding:0.5rem 1rem;background:var(--ti-panel, #111827);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line, #374151);border-radius:6px;font-size:0.85rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
                     <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> Import History (Last 5 Batches)
@@ -3842,7 +3842,7 @@ docker compose up -d</pre>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);">
                         <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> <strong>Last Sync:</strong> <span id="sync-last-time">Never</span></div>
                         <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> <strong>Next Scheduled:</strong> <span id="sync-next-time">N/A</span></div>
-                        <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-type></use></svg> <strong>Total Sync Runs:</strong> <span id="sync-count">0</span></div>
+                        <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-type></use></svg> <strong>Imports run:</strong> <span id="sync-count">0</span></div>
                         <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg> <strong>Last Result:</strong> <span id="sync-last-stats">None</span></div>
                     </div>
                     <div id="sync-error-banner" style="display:none;background:rgba(239, 68, 68, 0.15);border:1px solid rgba(239, 68, 68, 0.3);color:var(--ti-alert-ink, #FCA5A5);padding:0.5rem;border-radius:6px;font-size:0.8rem;"></div>
@@ -3894,7 +3894,7 @@ docker compose up -d</pre>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:0.25rem 0;">
                     <div>
                         <div style="font-weight:800;font-size:0.95rem;color:var(--ti-gold, #FBBF24);display:flex;align-items:center;gap:6px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> Batch Import Audit Log
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> Past imports
                         </div>
                         <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Log of the last 5 catalog spreadsheet imports with records count, timestamp, and status.</div>
                     </div>
@@ -3963,7 +3963,7 @@ docker compose up -d</pre>
                 </div>
                 <div style="display:flex;justify-content:flex-end;gap:10px;">
                     <button type="button" onclick="closeAftercareModal()" style="padding:0.6rem 1.2rem;background:var(--ti-line, #374151);color:var(--ti-text2, #D1D5DB);border:none;border-radius:6px;cursor:pointer;">Cancel</button>
-                    <button type="submit" style="padding:0.6rem 1.4rem;background:var(--ti-rose, #EC4899);color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Dispatch Guide</button>
+                    <button type="submit" style="padding:0.6rem 1.4rem;background:var(--ti-rose, #EC4899);color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Send</button>
                 </div>
             </form>
         </div>

@@ -1848,7 +1848,7 @@ class StudioKeyboardShortcutManager {
                 openImportModal();
                 this.showToast('Alt + I: Opened CSV Import Modal');
             }
-        }, 'Open CSV Import / Auto-Sync');
+        }, 'Open CSV import');
 
         this.register('Alt+E', () => {
             if (typeof openQuickTableExportModal === 'function') {
@@ -1862,7 +1862,7 @@ class StudioKeyboardShortcutManager {
                 openAutoSchedulerModal();
                 this.showToast('Alt + A: Opened Appointment Scheduler');
             }
-        }, 'Open Automated Appointment Scheduler');
+        }, 'Open Auto Scheduler');
 
 
         this.register('Alt+D', () => {
@@ -2120,11 +2120,11 @@ async function fetchAndRenderSterileAuditDashboardWidget() {
             if (expiredCount > 0) {
                 previewContainer.style.background = 'rgba(239, 68, 68, 0.15)';
                 previewContainer.style.borderColor = 'rgba(239, 68, 68, 0.45)';
-                alertMsgEl.innerHTML = `<strong style="color:var(--ti-alert, #EF4444);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-siren></use></svg> IMMEDIATE COMPLIANCE RISK:</strong> <span>${expiredCount} expired sterile item(s) found!</span> (${warningItems.slice(0, 2).join('; ')})`;
+                alertMsgEl.innerHTML = `<strong style="color:var(--ti-alert, #EF4444);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-siren></use></svg> Expired:</strong> <span>${expiredCount === 1 ? '1 sterile item is past its expiry date.' : expiredCount + ' sterile items are past their expiry date.'}</span> (${warningItems.slice(0, 2).join('; ')})`;
             } else if (expiringSoonCount > 0) {
                 previewContainer.style.background = 'rgba(245, 158, 11, 0.15)';
                 previewContainer.style.borderColor = 'rgba(245, 158, 11, 0.45)';
-                alertMsgEl.innerHTML = `<strong style="color:var(--ti-gold, #FBBF24);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> UPCOMING EXPIRATIONS:</strong> <span>${expiringSoonCount} item(s) expiring within 30 days.</span> (${warningItems.slice(0, 2).join('; ')})`;
+                alertMsgEl.innerHTML = `<strong style="color:var(--ti-gold, #FBBF24);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> Expiring soon:</strong> <span>${expiringSoonCount} item(s) expiring within 30 days.</span> (${warningItems.slice(0, 2).join('; ')})`;
             } else {
                 previewContainer.style.background = 'rgba(16, 185, 129, 0.12)';
                 previewContainer.style.borderColor = 'rgba(16, 185, 129, 0.35)';

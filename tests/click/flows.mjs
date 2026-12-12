@@ -504,7 +504,7 @@ await flow('A sanitization checklist is kept by the studio and shown under Past 
   await b.evaluate(`(document.querySelector('.sani-chk').click(), 1)`);
   await b.type('#sani-autoclave-id', '1042');
   await b.type('#sani-notes', 'Server Kept Flow');
-  await b.clickText('Log Closing Audit', '#sanitization-checklist-modal-overlay');
+  await b.clickText('Save closing checklist', '#sanitization-checklist-modal-overlay');
   await eventually(async () => JSON.stringify(await api('/api/compliance/sanitization-logs')).includes('Server Kept Flow'), 'the checklist was not saved by the studio');
   await b.evaluate(`(openSanitizationLogsModal(), 1)`);
   await eventually(async () => (await text('#sanitization-logs-modal-overlay')).includes('Server Kept Flow'), 'Past Logs does not show the checklist');
@@ -512,7 +512,7 @@ await flow('A sanitization checklist is kept by the studio and shown under Past 
   check((await b.evaluate(`localStorage.getItem('studio_sanitization_logs')`)) === null, 'the moved checklist is still in the browser');
 });
 
-await flow('Open Audit lists the stock lots with their expiry', async () => {
+await flow('Check expiry dates lists the stock lots with their expiry', async () => {
   // Henry, 2026-10-22: Open Audit (Alt+O) showed an empty window
   await b.goto(url);
   const items = (await api('/api/inventory/sterile-audit')).audit;
@@ -522,7 +522,7 @@ await flow('Open Audit lists the stock lots with their expiry', async () => {
   check((await text('#sterile-audit-modal-overlay')).includes(items[0].name), 'the lot audit does not name the items');
 });
 
-await flow('The Live Studio Feed exports the activity log as a PDF', async () => {
+await flow('The Activity panel exports the activity log as a PDF', async () => {
   // Henry, 2026-10-22: where can this be saved as a PDF? The export window existed, no button opened it
   await b.goto(url);
   await b.evaluate(`(toggleActivityDrawer(), 1)`);
@@ -658,7 +658,7 @@ await flow('Booking the same artist at the same time asks first: "no" saves noth
   await eventually(async () => (await saved('Clash second')) === 1, 'answering yes did not save the booking');
 });
 
-await flow('Healing Pipeline lists the clients of completed sessions, with a PDF', async () => {
+await flow('Healing follow-ups lists the clients of completed sessions, with a PDF', async () => {
   const [client] = await api('/api/clients');
   const fiveDaysAgo = new Date(Date.now() - 5 * 86400000).toISOString();
   const appt = await b.evaluate(`fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: ${client.id}, service_type: 'Pipeline Check', datetime: '${fiveDaysAgo}' }) }).then(r => r.json())`);
@@ -729,10 +729,10 @@ await flow('Removing an appointment also updates the dashboard count', async () 
   await eventually(async () => (await today()) === before - 1, async () => `the dashboard still counts ${await today()} appointments today after one was removed (was ${before})`);
 });
 
-await flow('Duration Analytics opens and closes', async () => {
+await flow('Session lengths opens and closes', async () => {
   await b.clickText('Calendar');
-  await b.clickText('Duration Analytics');
-  check(await shown('session-duration-report-modal-overlay'), 'Duration Analytics opened nothing');
+  await b.clickText('Session lengths');
+  check(await shown('session-duration-report-modal-overlay'), 'Session lengths opened nothing');
   await b.clickText('×', '#session-duration-report-modal-overlay');
   check(!(await shown('session-duration-report-modal-overlay')), 'the report cannot be closed');
 });
@@ -774,7 +774,7 @@ await flow('CSV auto-sync: off on a new install, its addresses saved on the serv
   await b.clickText('Settings');
   await eventually(async () => (await text('#settings-sync-status-badge')).includes('off'), async () => 'Settings does not say the sync is off: ' + await text('#settings-sync-status-badge'));
   await b.clickText('Import Data');
-  await b.clickText('Remote CSV Auto-Sync');
+  await b.clickText('From a link');
   await eventually(async () => (await text('#sync-badge-status')).includes('off'), async () => 'the sync window does not say the sync is off: ' + await text('#sync-badge-status'));
   check(!(await b.evaluate(`document.getElementById('sync-enabled-cb').checked`)), 'the sync window shows the sync on');
   await b.type('#sync-clients-url', 'http://127.0.0.1:9/clients.csv');
@@ -2090,6 +2090,20 @@ await flow('Kiosk: every kind of answer the client gives (medical boxes, yes/no,
   } finally {
     await k.close().catch(() => {});
   }
+});
+
+// 1.0.54: the technical names Patrick replaced (round 2 of audit D3, "names approved" 2026-12-13) stay gone, in
+// the page text and in the tooltips, and the dashboard warning reads as a sentence.
+await flow('Plain names: no technical name of round 2 is left on the screens', async () => {
+  await b.goto(url);
+  const OLD = ["STUDIO OPERATIONS DASHBOARD", "Studio Operations", "Practitioner Performance & Station Analytics", "Live Metrics", "Open Audit (Alt+O)", "Compliance auto-check active", "Real-time feed of client check-ins, payments, autoclaves & stock audits.", "Procurement Health & Supplier Analytics", "Total Operations Logged", "Command Palette", "Command Palette & Search (Cmd+K / Alt+D)", "Live Studio Feed", "Instant studio activity stream", "View Full Feed & Log Custom Action", "Focus Search Feed", "Healing Pipeline", "Post-Procedure Healing & Aftercare Milestone Pipeline", "Dispatch Aftercare Email", "Dispatch Guide", "Save & Schedule Automated Email", "Duration Analytics", "Sterile Lot Audit", "Audit Lot Expirations", "Artist Station & Chair Capacity Heatmap Matrix", "Deposit & Split-Payment Installment Ledger", "Autoclave Sterilization Compliance Inspection Vault", "Log Closing Audit", "CSV Data Import & Remote Auto-Sync", "Manual CSV Paste", "Remote CSV Auto-Sync", "Background Remote CSV Sync Engine", "Total Sync Runs:", "Batch Import Audit Log", "Open CSV Import / Auto-Sync", "Open Automated Appointment Scheduler", "IMMEDIATE COMPLIANCE RISK:", "UPCOMING EXPIRATIONS:", "Queue Maintenance:", "Retrying Log Sync...", "Sync Failed:", "Sync Collision:", "Bulk Sync Complete!"];
+  const seen = await b.evaluate(`(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach((e) => e.remove());
+    return c.textContent.replace(/\\s+/g, ' ') + ' ' + [...document.querySelectorAll('[title]')].map((e) => e.title).join(' '); })()`);
+  const left = OLD.filter((w) => seen.includes(w));
+  check(!left.length, 'technical names left: ' + left.join(', '));
+  check(['Studio overview', 'Healing follow-ups', 'Session lengths', 'Check expiry dates (Alt+O)', 'Import clients from a CSV file'].every((w) => seen.includes(w)), 'a new name is missing');
+  await eventually(async () => /Expired: \d+ sterile items? (is|are) past (its|their) expiry date\./.test((await text('#sterile-widget-alert-msg')) || ''),
+    async () => 'the expiry warning does not read as a sentence: ' + await text('#sterile-widget-alert-msg'));
 });
 
 // 2026-12-13: on a 768 px tablet (iPad held upright) the closed Live Studio Feed covered the right 318 px of every

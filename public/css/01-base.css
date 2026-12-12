@@ -587,6 +587,10 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ro
             width: 100vw !important;
             max-width: 100vw !important;
         }
+        /* full width here, so closed means a full width off the edge: -450px left 318 px showing at 768 */
+        #activity-drawer:not(.open) {
+            right: -100vw;
+        }
 
         #floating-feed-btn {
             display: none !important;

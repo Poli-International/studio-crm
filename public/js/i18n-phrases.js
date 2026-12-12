@@ -149,6 +149,7 @@
 
   function setLang(l) {
     lang = l || 'en';
+    dict = null; // never the previous language's words while the new list loads ("Conformité" in German, 2026-12-13)
     return load(lang).then(function (d) {
       if (lang !== (l || 'en')) return; // a newer switch won
       dict = d;

@@ -435,6 +435,14 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.53
+
+**Security updates of four packages; two tablet fixes; a language switch that left French words.**
+- **Packages** (`npm audit`, 2026-12-13): `proxy-addr` 2.0.7 -> 2.0.8 (critical: IPv4-mapped IPv6 addresses could pass a trusted-subnet check; the CRM sets no `trust proxy`, so it was not reachable here, but the package ships), `body-parser` 1.20.6 -> 1.20.9 and `qs` 6.15.3 -> 6.16.3 (high and moderate: a crafted request body could stall the server), `express` 4.22.2 -> 4.22.3 (needed for `qs` 6.16), `dompurify` 3.4.12 -> 3.5.1 (high: sanitizer bypasses; it is an optional package of `jspdf`). `npm audit --omit=dev` now finds 0. The lock file was changed with `npm update <names> --package-lock-only`; the three entries it dropped (`@emnapi/core`, `@emnapi/runtime`, `esbuild`, needed by `npm@10 ci`) were put back, and `npm ci` passes with npm 11 and npm 10, with and without `--omit=dev`. What `npm audit` still lists is in the test tools only (vitest, vite), not in the downloads.
+- **Language switch:** going straight from one language to another (French to German) left words of the first one in the menu ("Conformité"). `js/i18n-phrases.js` kept the previous language's phrase list while the new one loaded, and the page changes made in that moment were translated with it. `setLang()` now empties the list first.
+- **Tablet, 768 px wide (iPad held upright):** on screens up to 768 px the activity panel is full width, but closed it was moved only 450 px off the edge, so its left 318 px covered every screen. Closed, it now moves a full screen width away (`css/01-base.css`). The appointments table was 32 px wider than its card because the action buttons could not wrap, which cut off Remove; they now wrap.
+- **Tests:** two click flows (a straight French -> German -> French -> Dutch switch; the panel and the appointments table at 768 and 600 px). The tablet flow of 1.0.38 used 820 px, just above the 768 px limit.
+
 ### 1.0.52
 
 **Plain names on the screens; the tools' help pages from the site.**

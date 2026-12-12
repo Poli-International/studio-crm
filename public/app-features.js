@@ -1,4 +1,20 @@
 // An amount in the studio's own currency (Settings); a plain number when the settings script is not loaded.
+// When an item is low (1.0.49): at or below its own "Reorder at"; without one, its category's number in Settings,
+// Stock; then the studio's number there; then 10. The same rule as reorderAt in src/stock.js on the server.
+function reorderAt(item) {
+    const s = ((window.StudioSettings && window.StudioSettings.get()) || {}).inventory || {};
+    const number = (v) => (v === undefined || v === null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+    const own = number(item && item.reorder_point);
+    if (own !== null) return own;
+    const cat = String((item && (item.category || item.item_type)) || "").toLowerCase();
+    const byCategory = Object.entries(s.categoryThresholds || {}).find(([k]) => k.toLowerCase() === cat);
+    const fromCategory = byCategory ? number(byCategory[1]) : null;
+    if (fromCategory !== null) return fromCategory;
+    const studio = number(s.reorderThreshold);
+    return studio !== null ? studio : 10;
+}
+window.reorderAt = reorderAt;
+const isLow = (i) => Number(i.quantity) <= reorderAt(i);
 const studioMoney = (n) => (window.StudioSettings ? window.StudioSettings.format(Number(n) || 0) : (Number(n) || 0).toFixed(2));
 // what a payment record adds to a total: a refund counts down (as signedAmount in src/payments.js on the server)
 const isRefund = (p) => p.type === "refund";
@@ -2186,7 +2202,7 @@ async function renderInventoryItems() {
     }
     const cell = (v, style) => '<td style="padding:8px;' + (style || "") + '">' + escapeHtml(String(v == null ? "" : v)) + '</td>';
     tbody.innerHTML = shown.map((i) => {
-        const low = Number(i.quantity) <= Number(i.reorder_point ?? 10);
+        const low = isLow(i);
         return '<tr class="inventory-item-row" style="border-bottom:1px solid var(--ti-panel2, #1E293B);">' + cell(i.name, "font-weight:700;color:#FFF;") + cell(i.category || i.item_type) + cell(i.sku)
             + cell(i.quantity, low ? "color:var(--ti-alert-ink, #FCA5A5);font-weight:800;" : "") + cell(i.reorder_point) + cell(i.price != null && i.price !== "" ? Number(i.price).toFixed(2) : "")
             + cell(i.lot_number) + cell(i.exp_date) + cell(i.supplier)
@@ -3201,7 +3217,7 @@ async function fetchAndRenderDailyStudioSummary() {
             + card('Appointments today', appts.filter((a) => a.datetime && new Date(a.datetime).toLocaleDateString('en-CA') === today).length)
             + card('Clients on file', clients.length)
             + card('Stock items', items.length)
-            + card('Low stock', items.filter((i) => Number(i.quantity) <= Number(i.reorder_point || 0)).length)
+            + card('Low stock', items.filter(isLow).length)
             + '</div>';
     } catch (e) { body.innerHTML = LEDGER_ERROR; }
 }
@@ -3600,7 +3616,7 @@ async function renderDashboardKpis() {
     set("kpi-clients-badge", "Next 7 days");
     set("kpi-clients-sub", consults + " consultations | " + list(clients).length + " clients on file");
 
-    const low = list(inventory).filter((i) => Number(i.quantity) <= Number(i.reorder_point || 0));
+    const low = list(inventory).filter(isLow);
     set("kpi-stock-value", low.length + " Low Stock");
     set("kpi-stock-badge", low.length ? "Reorder" : "OK");
     set("kpi-stock-sub", low.slice(0, 2).map((i) => i.name).join(", "));
@@ -5163,8 +5179,8 @@ window.renderLowStockGrid = renderLowStockGrid;
 async function lowStockRows() {
     const inv = await fetchJson("/api/inventory");
     const items = Array.isArray(inv) ? inv : (inv.items || []);
-    return items.filter((i) => Number(i.quantity) <= Number(i.reorder_point || 0))
-        .map((i) => [i.sku || "", i.name || "", i.category || "", i.quantity, i.reorder_point || 0, i.supplier || "", Number(i.unit_cost || i.price || 0).toFixed(2)]);
+    return items.filter(isLow)
+        .map((i) => [i.sku || "", i.name || "", i.category || "", i.quantity, reorderAt(i), i.supplier || "", Number(i.unit_cost || i.price || 0).toFixed(2)]);
 }
 const LOW_HEAD = ["SKU", "item", "category", "in stock", "reorder level", "supplier", "unit cost"];
 async function downloadLowStockManifest() {
@@ -5181,7 +5197,7 @@ async function openPOModal() {
     const [suppliers, inv] = await Promise.all([fetchJson("/api/inventory/suppliers"), fetchJson("/api/inventory")]);
     poState.suppliers = Array.isArray(suppliers) ? suppliers : (suppliers.suppliers || []);
     const items = Array.isArray(inv) ? inv : (inv.items || []);
-    poState.all = items.filter((i) => Number(i.quantity) <= Number(i.reorder_point || 0));
+    poState.all = items.filter(isLow);
     poState.number = "PO-" + new Date().toLocaleDateString("en-CA").replace(/-/g, "") + "-" + String(Date.now()).slice(-4);
     const sel = document.getElementById("po-supplier-select");
     if (sel) sel.innerHTML = poState.suppliers.length
@@ -5201,7 +5217,7 @@ function onPOSupplierChange() {
     if (email) email.value = sup.order_email || sup.email || "";
     const mine = (poState.all || []).filter((i) => sup.name && String(i.supplier || "").toLowerCase() === String(sup.name).toLowerCase());
     poState.items = (mine.length ? mine : (poState.all || [])).map((i) => {
-        const qty = Math.max(1, Number(i.reorder_point || 0) * 2 - Number(i.quantity || 0));
+        const qty = Math.max(1, reorderAt(i) * 2 - Number(i.quantity || 0));
         const unit = Number(i.unit_cost || i.price || 0);
         return { name: i.name, sku: i.sku || "", qty, unit, total: qty * unit };
     });

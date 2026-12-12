@@ -7,7 +7,7 @@ import { formatMoney } from './src/money.js';
 import { STATUSES, toTimestamp, findClash, blocksTime } from './src/bookings.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
 import { studioDay } from './src/studio-day.js';
-import { db, safeDbQuery, sqlite } from './src/db/index.js';
+import { sqlite } from './src/db/index.js';
 import { startHttps, studioAddress } from './src/https.js';
 import { installAccess } from './src/access.js';
 import { installAssessment } from './src/assessment.js';
@@ -19,21 +19,8 @@ import { listScanners, scanPages } from './src/scanner.js';
 import { docIdFor, saveScanFiles, scanPagesOf, scanFileName } from './src/scan-files.js';
 import { PHOTO_NAME, isPhotoData, countPhotos, photosToFiles, copyPhotos } from './src/photo-files.js';
 import { mergeMedicalInto } from './src/utils/crm-utils.js';
-import {
-  users as dbUsers,
-  activityLogs as dbActivityLogs,
-  appointments as dbAppointments,
-  financialTransactions as dbFinancialTransactions,
-  clients as dbClients,
-  staff as dbStaff,
-  certifications as dbCertifications,
-  complianceRecords as dbComplianceRecords,
-  documents as dbDocuments,
-  inventory as dbInventory,
-  clientTattooWork as dbClientTattooWork,
-  teamMessages as dbTeamMessages
-} from './src/db/schema.js';
-import { desc } from 'drizzle-orm';
+import { RECORD_TABLES, recordTables } from './src/record-tables.js';
+import { reorderAt } from './src/stock.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -185,15 +172,11 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
   activityLogs.unshift(newEntry);
   if (activityLogs.length > 200) activityLogs.pop();
 
-  // Asynchronously persist to Cloud SQL
-  safeDbQuery(() => db.insert(dbActivityLogs).values({
-    category: newEntry.category,
-    action: newEntry.action,
-    title: newEntry.title,
-    details: newEntry.details,
-    user: newEntry.user,
-    badgeColor: newEntry.badgeColor
-  }), null).catch(() => {});
+  // the full history stays in the activity_logs table (the list above keeps the last 200)
+  try {
+    sqlite.prepare('INSERT INTO activity_logs (category, action, title, details, user, badge_color) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(String(newEntry.category ?? ''), String(newEntry.action ?? ''), String(newEntry.title ?? ''), String(newEntry.details ?? ''), newEntry.user || null, newEntry.badgeColor || null);
+  } catch (e) { console.warn('[activity] not written to the database:', e.message); }
 
   // Broadcast to all connected SSE clients (both legacy format and delta format)
   const payload = `data: ${JSON.stringify(newEntry)}\n\n`;
@@ -769,10 +752,9 @@ app.get('/api/activity-logs/stream', (req, res) => {
 });
 
 app.get('/api/activity-logs', async (req, res) => {
-  const rows = await safeDbQuery(
-    () => db.select().from(dbActivityLogs).orderBy(desc(dbActivityLogs.timestamp)).limit(100),
-    []
-  );
+  let rows = [];
+  try { rows = sqlite.prepare('SELECT id, timestamp, category, action, title, details, user, badge_color AS badgeColor FROM activity_logs ORDER BY timestamp DESC LIMIT 100').all(); }
+  catch (e) { console.warn('[activity] could not be read from the database:', e.message); }
   const dbLogs = rows.map(r => ({
     id: r.id,
     timestamp: safeIsoDate(r.timestamp),
@@ -834,6 +816,8 @@ function studioProfile() {
   try { return JSON.parse(appData.poli_studio_profile || '{}') || {}; } catch (e) { return {}; }
 }
 const money = (n) => formatMoney(n, studioProfile().currency);
+// when an item is low (src/stock.js), with the studio's numbers from Settings, Stock
+const reorderAtHere = (item) => reorderAt(item, studioProfile().inventory);
 
 function fillStudioFields(schema, client) {
   let s = {};
@@ -897,19 +881,18 @@ async function saveConsentForm(clientId, { formName, formCategory, language, sch
       ageAtSigning: age, idCheck: (client && client.id_check) || null, minorWithoutGuardian: withoutGuardian || undefined }),
   };
 
-  const saved = await safeDbQuery(
-    () => db.insert(dbDocuments).values(record).returning(),
-    null
-  );
-
-  if (!saved) {
-    // safeDbQuery returns the fallback when no database is configured. Say so
-    // rather than reporting a save that did not happen.
+  let saved;
+  try {
+    saved = sqlite.prepare('INSERT INTO documents (entity_type, entity_id, type, description, file_name, file_type, content) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, uploaded_at')
+      .get(record.entityType, record.entityId, record.type, record.description, record.fileName, record.fileType, record.content);
+  } catch (e) {
+    // say so rather than reporting a save that did not happen
+    console.error('[forms] a signed form could not be stored:', e.message);
     return { status: 503, body: { error: 'No database configured, the consent form was not stored.' } };
   }
 
-  const newId = Array.isArray(saved) ? saved[0]?.id : undefined;
-  const docId = newId ? docIdFor(newId, saved[0].uploadedAt) : undefined;
+  const newId = saved.id;
+  const docId = docIdFor(newId, saved.uploaded_at);
   // the scanned pages at full size, also as files on this computer (src/scan-files.js)
   if (docId) saveScanFiles(path.join(STORAGE_DIR, 'scans'), { docId, clientName: client && client.name, schema, responses });
 
@@ -1219,8 +1202,8 @@ app.post('/api/clients', (req, res) => {
     if (st) assignedName = st.name;
   }
   const newClient = {
-    id: clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1,
     ...req.body,
+    id: clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1,   // after the body: a client sent with an id must not replace another
     assigned_staff_id: assignedId,
     assigned_staff_name: assignedName,
     created_at: new Date().toISOString()
@@ -1800,13 +1783,6 @@ let suppliers = [
   }
 ];
 
-let supplierConfig = {
-  supplier_name: 'NeedleCraft Supply Co.',
-  supplier_email: 'orders@needlecraft.com',
-  contact_person: 'David Vance (Account Mgr)',
-  phone: '+1 (800) 555-4657',
-  auto_email_enabled: true
-};
 
 // The items as the studio entered them. Every item came back with an invented order history
 // (purchase orders, past prices, a usage rate and a stockout date); no screen used it.
@@ -1844,7 +1820,7 @@ app.patch('/api/inventory/:id', (req, res) => {
     title: `Inventory Stock Updated: ${item.name}`,
     details: `Quantity adjusted from ${oldQty} to ${item.quantity} units (SKU: ${item.sku})`,
     user: 'Admin Manager',
-    badgeColor: item.quantity <= (item.reorder_point !== undefined ? item.reorder_point : 10) ? 'red' : 'amber'
+    badgeColor: item.quantity <= reorderAtHere(item) ? 'red' : 'amber'
   });
 
   res.json(item);
@@ -3177,16 +3153,6 @@ app.post('/api/inventory/suppliers', (req, res) => {
 
   suppliers.push(newSupplier);
 
-  if (newSupplier.is_primary) {
-    supplierConfig = {
-      supplier_name: newSupplier.name,
-      supplier_email: newSupplier.order_email || newSupplier.email,
-      contact_person: newSupplier.contact_person,
-      phone: newSupplier.phone,
-      auto_email_enabled: true
-    };
-  }
-
   logActivity({
     category: 'inventory',
     action: 'SUPPLIER_CREATED',
@@ -3251,15 +3217,6 @@ app.put('/api/inventory/suppliers/:id', (req, res) => {
     });
   }
 
-  if (supplier.is_primary) {
-    supplierConfig = {
-      supplier_name: supplier.name,
-      supplier_email: supplier.order_email || supplier.email,
-      contact_person: supplier.contact_person,
-      phone: supplier.phone,
-      auto_email_enabled: supplierConfig.auto_email_enabled
-    };
-  }
 
   logActivity({
     category: 'inventory',
@@ -3281,10 +3238,6 @@ app.delete('/api/inventory/suppliers/:id', (req, res) => {
   const removed = suppliers.splice(idx, 1)[0];
   if (removed.is_primary && suppliers.length > 0) {
     suppliers[0].is_primary = true;
-    supplierConfig.supplier_name = suppliers[0].name;
-    supplierConfig.supplier_email = suppliers[0].order_email || suppliers[0].email;
-    supplierConfig.contact_person = suppliers[0].contact_person;
-    supplierConfig.phone = suppliers[0].phone;
   }
 
   logActivity({
@@ -3301,10 +3254,11 @@ app.delete('/api/inventory/suppliers/:id', (req, res) => {
 
 app.post('/api/inventory/send-po-email', (req, res) => {
   const { supplierEmail } = req.body;
-  const targetEmail = supplierEmail || supplierConfig.supplier_email;
-  const lowStockItems = inventory.filter(i => i.quantity <= (i.reorder_point !== undefined ? i.reorder_point : 10));
+  const primary = suppliers.find((s) => s.is_primary) || suppliers[0] || {};
+  const targetEmail = supplierEmail || primary.order_email || primary.email;
+  const lowStockItems = inventory.filter(i => i.quantity <= reorderAtHere(i));
   const itemsToReorder = lowStockItems.length ? lowStockItems.map(i => {
-    const rPoint = i.reorder_point !== undefined ? i.reorder_point : 10;
+    const rPoint = reorderAtHere(i);
     const qtyNeeded = Math.max(20, rPoint * 2 - i.quantity);
     const estCost = qtyNeeded * (i.price || 15);
     return { id: i.id, name: i.name, sku: i.sku, currentQty: i.quantity, orderQty: qtyNeeded, estCost };
@@ -3395,7 +3349,7 @@ app.post('/api/inventory/purchase-orders', (req, res) => {
         sku: item.sku || 'SKU-PO-ITEM',
         category: item.category || item.item_type || 'Supplies',
         current_quantity: item.current_quantity ?? item.currentQty ?? item.quantity ?? 10,
-        reorder_threshold: item.reorder_threshold ?? item.reorder_point ?? 10,
+        reorder_threshold: item.reorder_threshold ?? reorderAtHere(item),
         order_qty: orderQty,
         unit_cost: unitCost,
         est_cost: estCost,
@@ -3404,15 +3358,12 @@ app.post('/api/inventory/purchase-orders', (req, res) => {
     });
   } else {
     // Fallback to low-stock items
-    const lowStockItems = inventory.filter(i => {
-      const thresh = (typeof getItemEffectiveThreshold === 'function') ? getItemEffectiveThreshold(i) : (i.reorder_point || 10);
-      return i.quantity <= thresh;
-    });
+    const lowStockItems = inventory.filter(i => i.quantity <= reorderAtHere(i));
     if (!lowStockItems.length) {
       return res.status(400).json({ error: 'No items selected and no items currently below reorder threshold' });
     }
     itemsToReorder = lowStockItems.map(i => {
-      const thresh = (typeof getItemEffectiveThreshold === 'function') ? getItemEffectiveThreshold(i) : (i.reorder_point || 10);
+      const thresh = reorderAtHere(i);
       const qtyNeeded = Math.max(20, thresh * 2 - i.quantity);
       const unitCost = parseFloat(i.price || i.cost || i.unit_cost) || 15.0;
       const estCost = qtyNeeded * unitCost;
@@ -4839,60 +4790,6 @@ app.post('/api/stations/:id/status', (req, res) => {
   res.json({ success: true, station });
 });
 
-// Studio Comprehensive Settings Engine (Studio Owner Configurable)
-let studioGeneralSettings = {
-  studio_name: 'POLI STUDIO CRM Tattoo & Piercing',
-  vat_rate: 20.0,
-  vat_enabled: true,
-  vat_number: '',
-  default_currency: 'USD ($)',
-  theme_mode: 'dark',
-  language: 'en',
-  audio_theme: 'classic',
-  sms_reminders: true,
-  email_notifications: true,
-  live_stream: true,
-  auto_sync: true,
-  global_reorder_threshold: 10,
-  category_reorder_thresholds: {
-    'Needles': 15,
-    'Inks': 5,
-    'Tubes & Grips': 10,
-    'Jewelry': 20,
-    'Supplies': 25,
-    'Consumables': 20,
-    'Sanitation & Hygiene': 12,
-    'Aftercare': 10,
-    'Machines & Parts': 3,
-    'Piercing': 15,
-    'PPE': 20,
-    'Equipment': 5
-  },
-  updated_by: 'Studio Owner',
-  updated_at: new Date().toISOString()
-};
-
-// =========================================================================
-// 📦 INVENTORY CATEGORY REORDER THRESHOLDS & PO REQUISITION ENDPOINTS
-// =========================================================================
-
-// Helper to resolve effective threshold for an item using category overrides
-function getItemEffectiveThreshold(item) {
-  if (!item) return 10;
-  const cat = item.item_type || item.category || 'Supplies';
-  const customThresholds = (studioGeneralSettings && studioGeneralSettings.category_reorder_thresholds) || {};
-  if (customThresholds[cat] !== undefined) {
-    return Number(customThresholds[cat]);
-  }
-  for (const [k, v] of Object.entries(customThresholds)) {
-    if (k.toLowerCase() === cat.toLowerCase()) return Number(v);
-  }
-  if (item.reorder_point !== undefined && item.reorder_point !== null) {
-    return Number(item.reorder_point);
-  }
-  return (studioGeneralSettings && studioGeneralSettings.global_reorder_threshold) || 10;
-}
-
 // ========================================================
 // 🚀 6 NON-AI STUDIO OPERATIONAL ENHANCEMENT ENDPOINTS
 // ========================================================
@@ -5157,7 +5054,6 @@ app.post('/api/admin/start-empty', (req, res) => {
     .map((s) => ({ id: s.id, name: s.name === 'Admin Manager' ? 'Studio owner' : s.name, role: s.role, title: s.name === 'Admin Manager' ? 'Owner' : s.title, active: true, email: '', phone: '', specialties: [], certifications: [] })));
   // the demo stations had names ("VIP Private Suite", "Piercing Suite B"): plain numbers, for the studio to rename
   studioStations.forEach((st) => { st.name = 'Station ' + st.id; st.type = ''; st.status = 'ready'; st.currentClient = null; st.assignedStaff = ''; st.autoclaveCycle = ''; st.lastSanitized = null; });
-  if (studioGeneralSettings.vat_number === 'GB999888777') studioGeneralSettings.vat_number = '';
   // an empty studio has never synced: the run history goes, the studio's own sync settings stay
   Object.assign(syncState, { lastSyncTime: null, lastSuccessfulSyncTime: null, syncCount: 0, lastError: null });
   if (syncState.lastStats) Object.keys(syncState.lastStats).forEach((k) => { syncState.lastStats[k] = 0; });
@@ -5183,11 +5079,12 @@ app.get('*', (req, res) => {
 });
 
 // ---- Persistence ----
-// Most CRM data lives in the module-level collections above. After every successful
-// write request they are saved as JSON rows in the SQLite file (app_state table) and
-// restored here at startup, so restarting the server keeps the studio's data.
+// Most CRM data lives in the module-level collections above. After every successful write request they are
+// saved in the SQLite file and restored here at startup, so restarting the server keeps the studio's data.
+// Clients, appointments and payments are one row per record in their own tables (src/record-tables.js, 1.0.49);
+// the other collections are one JSON row each in app_state.
 // A first run starts from the demo data the collections are seeded with.
-// ponytail: whole-state JSON rewrite per write, fine for one studio; per-table SQL if it grows.
+// ponytail: the app_state lists are rewritten whole per save; give a list a table of its own when it grows.
 const PERSISTED = {
   studioMeta: [() => studioMeta, (v) => { studioMeta = v; }],
   appData: [() => appData, (v) => { appData = v; }],
@@ -5205,7 +5102,6 @@ const PERSISTED = {
   compliance: [() => compliance],
   documents: [() => documents],
   suppliers: [() => suppliers, (v) => { suppliers = v; }],
-  supplierConfig: [() => supplierConfig, (v) => { supplierConfig = v; }],
   waivers: [() => waivers],
   staffShifts: [() => staffShifts],
   monthlySchedules: [() => monthlySchedules],
@@ -5218,7 +5114,6 @@ const PERSISTED = {
   flashDesigns: [() => flashDesigns],
   flashSheets: [() => flashSheets],
   studioStations: [() => studioStations, (v) => { studioStations = v; }],
-  studioGeneralSettings: [() => studioGeneralSettings, (v) => { studioGeneralSettings = v; }],
   autoclaveLogs: [() => autoclaveLogs],
   sanitizationLogs: [() => sanitizationLogs],
   backupConfig: [() => backupConfig, (v) => { backupConfig = { ...backupConfig, ...v }; }],
@@ -5236,7 +5131,7 @@ const PERSISTED = {
 sqlite.exec('CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
 
 function restoreState() {
-  let n = 0;
+  let n = 0;   // returned: how many collections this studio had saved (0: the first start)
   for (const row of sqlite.prepare('SELECT key, value FROM app_state').all()) {
     const entry = PERSISTED[row.key];
     if (!entry) continue;
@@ -5249,13 +5144,60 @@ function restoreState() {
     n++;
   }
   console.log(n ? `[state] restored ${n} collections from the database` : '[state] first run: starting from the demo data');
+  return n;
 }
 
 const saveStmt = sqlite.prepare('INSERT OR REPLACE INTO app_state (key, value, updated_at) VALUES (?, ?, ?)');
+const tables = recordTables(sqlite);
+const inTable = new Set();   // the lists kept in their table: all three, unless their move had to wait (no backup)
 const saveRows = sqlite.transaction(() => {
   const now = new Date().toISOString();
-  for (const [key, [get]] of Object.entries(PERSISTED)) saveStmt.run(key, JSON.stringify(get()), now);
+  for (const [key, [get]] of Object.entries(PERSISTED)) {
+    if (inTable.has(key)) tables[key].save(get());
+    else saveStmt.run(key, JSON.stringify(get()), now);
+  }
 });
+// A copy of the database as it is, before a one-time change, also to the second backup folder. False when none could be made.
+function backupBefore(name) {
+  const file = path.join(BACKUP_DIR, `${name}_${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`);
+  try {
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    sqlite.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+    copyBackupOut(file);
+    return true;
+  } catch (e) {
+    fs.rmSync(file, { force: true }); // half a backup must not count as one at the next start
+    console.error(`[${name}] no backup could be made: ${e.message}`);
+    return false;
+  }
+}
+// 1.0.49: a studio from before keeps clients, appointments and payments as one JSON block each in app_state (already
+// in the lists: restoreState read them). Once, at the start: a backup of the database as it is, then each block
+// becomes rows of its table, in one transaction with the removal of the block. An update's trial start moves them
+// without the backup (its copy is thrown away). With no backup, the blocks stay as they are until the next start.
+function recordsToTables(studioSaved) {
+  const block = (key) => sqlite.prepare('SELECT 1 FROM app_state WHERE key = ?').get(key);
+  const toMove = Object.keys(RECORD_TABLES).filter((key) => block(key) && !tables[key].count());
+  const canMove = !toMove.length || TRIAL || backupBefore('before-tables');
+  sqlite.transaction(() => {
+    for (const key of Object.keys(RECORD_TABLES)) {
+      const list = PERSISTED[key][0]();
+      if (block(key) && tables[key].count()) {
+        // a block next to a filled table: an older CRM was started on this database and saved its sample studio.
+        // The table is this studio's data; the block is kept aside, never used
+        sqlite.prepare('UPDATE OR REPLACE app_state SET key = ? WHERE key = ?').run(key + '_before_tables', key);
+        tables[key].load(list);
+      } else if (block(key)) {
+        if (!canMove) continue;
+        tables[key].save(list);
+        sqlite.prepare('DELETE FROM app_state WHERE key = ?').run(key);
+        console.log(`[tables] ${list.length} ${RECORD_TABLES[key].table} moved into their table`);
+      } else if (studioSaved || tables[key].count()) tables[key].load(list);
+      // else: the first start. The sample studio stays and the first save writes it
+      inTable.add(key);
+    }
+  })();
+}
 // Photos are files (src/photo-files.js): the lists that hold photos give them up before they are saved.
 // Signed forms and waivers keep their signature inside the record, and the logo stays with the settings.
 const PHOTO_LISTS = () => [clients, clientTattooWork, flashDesigns];
@@ -5281,18 +5223,10 @@ function movePhotosOutOfTheDatabase() {
   // The trial start moves them all too (measured: quicker than saving them back into the copy), without the backup.
   let backedUp = [];
   try { backedUp = fs.readdirSync(BACKUP_DIR).filter((f) => f.startsWith('before-photos-to-files_')); } catch (e) { /* no backups yet */ }
-  if (!TRIAL && !backedUp.length) {
-    const file = path.join(BACKUP_DIR, `before-photos-to-files_${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`);
-    try {
-      fs.mkdirSync(BACKUP_DIR, { recursive: true });
-      sqlite.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
-      copyBackupOut(file);
-    } catch (e) {
-      fs.rmSync(file, { force: true }); // half a backup must not count as one at the next start
-      photosStay = true;
-      console.error('[photos] no backup could be made, so the photos stay in the database until the next start: ' + e.message);
-      return;
-    }
+  if (!TRIAL && !backedUp.length && !backupBefore('before-photos-to-files')) {
+    photosStay = true;
+    console.error('[photos] so the photos stay in the database until the next start');
+    return;
   }
   const t = Date.now();
   const out = photosToFiles(PHOTO_DIR, PHOTO_LISTS(), { flush: !TRIAL });
@@ -5308,7 +5242,7 @@ function scheduleStateSave() {
     try { saveAll(); } catch (e) { console.error('[state] save failed:', e.message); }
   }, 250);
 }
-restoreState();
+recordsToTables(restoreState() > 0);
 // the old reminder job marked appointments and wrote activity lines though nothing was ever sent: take them out of saved studios
 appointments.forEach((a) => { delete a.reminder_sent; delete a.reminder_sent_at; });
 for (let i = activityLogs.length - 1; i >= 0; i--) if (activityLogs[i].action === 'REMINDER_SENT') activityLogs.splice(i, 1);

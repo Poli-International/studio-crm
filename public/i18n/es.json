@@ -2647,5 +2647,6 @@
  "The people who work with you. You can add the others later in Team.": "Las personas que trabajan con usted. Puede añadir a los demás más tarde en Equipo.",
  "Your studio has a password. You can change it in Team.": "Su estudio tiene una contraseña. Puede cambiarla en Equipo.",
  "Every device then signs in with it. Leave it empty to set it later in Team.": "Después, cada dispositivo inicia sesión con ella. Déjela vacía para ponerla más tarde en Equipo.",
- "Open the team list": "Abrir la lista del equipo"
+ "Open the team list": "Abrir la lista del equipo",
+ "Calendar addresses work from the CRM on your own computer, not in the online demo.": "Las direcciones de calendario funcionan desde el CRM en su propio ordenador, no en la demo en línea."
 }

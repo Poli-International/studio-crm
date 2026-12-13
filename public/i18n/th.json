@@ -2647,5 +2647,6 @@
  "The people who work with you. You can add the others later in Team.": "คนที่ทำงานกับคุณ คุณเพิ่มคนอื่นได้ภายหลังในหน้าทีมงาน",
  "Your studio has a password. You can change it in Team.": "ร้านของคุณมีรหัสผ่านแล้ว เปลี่ยนได้ในหน้าทีมงาน",
  "Every device then signs in with it. Leave it empty to set it later in Team.": "จากนั้นทุกอุปกรณ์จะเข้าสู่ระบบด้วยรหัสนี้ เว้นว่างไว้เพื่อตั้งภายหลังในหน้าทีมงาน",
- "Open the team list": "เปิดรายชื่อทีมงาน"
+ "Open the team list": "เปิดรายชื่อทีมงาน",
+ "Calendar addresses work from the CRM on your own computer, not in the online demo.": "ที่อยู่ปฏิทินใช้ได้จาก CRM บนคอมพิวเตอร์ของคุณเอง ไม่ใช่ในเดโมออนไลน์"
 }

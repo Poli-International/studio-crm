@@ -435,6 +435,16 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.57
+
+**The incident log (audit O, approved by Patrick 2026-12-13).**
+- **Compliance, Incident log** (`#btn-incident-log`, window `#incident-log-modal-overlay`, `public/js/incident-log.js`): the entries, newest first (by when it happened), and **Record an incident**: date and time (now to start with), kind (`needlestick`, `reaction`, `complaint`, `other`), client (optional, from the client list), staff member, what happened and what was done (both required), follow-up (optional). Export CSV or PDF (`downloadCsv`, `downloadPdfTable`).
+- **Server:** `GET /api/incidents`, `POST /api/incidents` (400 with a plain message for a missing date and time, kind, what happened or what was done; texts cut at 4000 characters). There is no PUT, PATCH or DELETE: like a paper log, a correction is a new entry. Saved with the other lists (`PERSISTED.incidents`), emptied by Set up my studio. Access: everyone signed in records and reads (`src/access.js`). One demo entry.
+- **Erasing a client** keeps their incidents (the log is kept) but takes the name out: `scrubRecord` on the entries that are theirs, and their name or email replaced in what happened, what was done and the follow-up of every entry.
+- **CSV exports from the browser** (`csvCell`): a text cell starting with `= + @`, a tab, a return, or a minus not followed by a number gets a leading apostrophe, so a spreadsheet never runs it as a formula (the server's accountant export does the same since 1.0.56).
+- **Translations:** 23 phrases and the guide paragraph in 7 languages (NotebookLM + Jev + a full read).
+- **Tests:** a click flow on a fresh server records a needlestick for a client, checks the refusals, the order, that PUT, PATCH and DELETE answer 404, and that erasing the client removes the name from the entry and its text.
+
 ### 1.0.56
 
 **For your accountant: one month of payments in a file (audit, approved by Patrick 2026-12-13).**

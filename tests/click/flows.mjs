@@ -1638,6 +1638,51 @@ await flow('Set up my studio with a name only, then add the first client, staff 
   await eventually(async () => (await text('#autoclave-vault-modal-body')).includes('No autoclave cycles recorded yet'), 'the autoclave vault shows a cycle nobody ran');
 });
 
+// 1.0.57: the incident log (Compliance). The form refuses an entry without what happened or what was done;
+// a saved entry shows first, and the server has no way to change or remove one. Erasing the client takes the
+// name out of the entry and out of its text; the entry itself stays.
+await flow('Incident log: record a needlestick and a reaction; nothing can be changed or removed; erasing the client takes the name out', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 9);
+  const inLog = (t) => b.clickText(t, '#incident-log-modal-overlay');
+  const set = (id, v) => b.evaluate(`(() => { const e = document.getElementById('${id}'); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => { location.reload(); return true; })`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('btn-incident-log')`), 'no incident log on the page', 15);
+    const client = (await api('/api/clients'))[0];
+    // the menu, not the activity panel's filter of the same name; Compliance shows once the role is known
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('btn-incident-log').offsetParent; })()`), 'the Compliance screen did not open', 15);
+    await b.clickText('Open incident log');
+    await eventually(async () => (await text('#incident-log-list')).includes('Felt faint'), 'the demo entry is not listed');
+    await inLog('+ Record an incident');
+    await eventually(async () => b.evaluate(`document.getElementById('incident-client').options.length > 1`), 'the clients are not in the form');
+    await set('incident-when', '2026-12-01T10:30');
+    await set('incident-kind', 'needlestick');
+    await set('incident-client', String(client.id));
+    await set('incident-what', 'Artist pricked a finger with a used needle while taking it down; ' + client.name + ' was in the chair.');
+    // the browser stops an empty required box; the server says it too
+    const refused = await b.evaluate(`fetch('/api/incidents', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ occurred_at: '2026-12-01T10:30', kind: 'needlestick', what_happened: 'x' }) }).then((r) => r.status)`);
+    check(refused === 400, 'an entry without what was done was saved: ' + refused);
+    await set('incident-done', 'Washed, reported, blood test booked.');
+    await inLog('Save the entry');
+    await eventually(async () => (await text('#incident-log-list')).includes('Washed, reported'), 'the new entry is not listed');
+    const listed = await api('/api/incidents');
+    const mine = listed.find((i) => i.kind === 'needlestick');
+    check(listed.length === 2 && mine && mine.client_id === client.id && mine.client_name === client.name, 'the entry is not saved with its client: ' + JSON.stringify(mine));
+    check(listed[0].occurred_at >= listed[1].occurred_at, 'the newest incident is not first');
+    for (const method of ['PUT', 'PATCH', 'DELETE']) {
+      const st = await b.evaluate(`fetch('/api/incidents/${mine.id}', { method: '${method}' }).then((r) => r.status)`);
+      check(st === 404, `${method} on an entry answered ${st}`);
+    }
+    // erase the client: the entry stays, the name goes (from the field and from the text)
+    await b.evaluate(`fetch('/api/clients/${client.id}', { method: 'DELETE' }).then((r) => r.status)`);   // archive first
+    const erased = await b.evaluate(`fetch('/api/clients/${client.id}/erase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: ${JSON.stringify(client.name)}, keep_forms_until: '2034-12-01' }) }).then((r) => r.status)`);
+    check(erased === 200, 'the client could not be erased: ' + erased);
+    const after = (await api('/api/incidents')).find((i) => i.id === mine.id);
+    check(after && !JSON.stringify(after).includes(client.name), 'the erased client is still named in the incident log: ' + JSON.stringify(after));
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.56: Finance, For your accountant: the completed payments and refunds of one month, as a spreadsheet,
 // QuickBooks or Sage file (the two last existed with no button to reach them). A client name a spreadsheet
 // would read as a formula stays text.

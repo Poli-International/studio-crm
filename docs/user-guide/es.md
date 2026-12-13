@@ -105,6 +105,8 @@ En la pantalla **Finanzas**, **Para su contable** descarga un mes de pagos compl
 
 La **lista de cierre** registra qué tareas se hicieron, el supervisor, el número de ciclo del autoclave y sus notas. Los **Registros de autoclave** enumeran los ciclos de esterilización, y el panel principal avisa sobre el stock pasado su fecha de caducidad. Estos son sus propios registros: consulte las normas de su autoridad sanitaria local sobre lo que debe conservar.
 
+El **Registro de incidentes** (en la pantalla Cumplimiento) registra una lesión por pinchazo con aguja u objeto cortopunzante, una reacción del cliente como una alergia o un desmayo, o una queja: la fecha y la hora, el cliente y el miembro del personal, qué ocurrió, qué se hizo y cualquier seguimiento. Las entradas se conservan tal como se escribieron, como en un registro en papel: para corregir una, registre una nueva entrada. Exporte el registro como CSV o PDF para un inspector o su seguro.
+
 ## Herramientas Poli
 
 La pantalla **Herramientas** abre las herramientas de Poli International (calendarios de cuidados posteriores, creador de formularios de consentimiento, convertidor de calibre, estimador de precios y más) dentro del CRM.

@@ -105,6 +105,8 @@ No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamen
 
 A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. Os **Registos de autoclave** listam os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.
 
+O **Registo de incidentes** (no ecrã Conformidade) regista uma picada de agulha ou lesão por objeto cortante, uma reação do cliente como uma alergia ou um desmaio, ou uma reclamação: a data e a hora, o cliente e o membro da equipa, o que aconteceu, o que foi feito e qualquer acompanhamento. As entradas são mantidas tal como foram escritas, como num registo em papel: para corrigir uma, registe uma nova entrada. Exporte o registo como CSV ou PDF para um inspetor ou para o seu seguro.
+
 ## Ferramentas Poli
 
 O ecrã **Ferramentas** abre as ferramentas da Poli International (calendários de cuidados pós-procedimento, criador de formulários de consentimento, conversor de calibre, estimador de preços e mais) dentro do CRM.

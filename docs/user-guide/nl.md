@@ -105,6 +105,8 @@ Op het scherm **Financiën** downloadt **Voor uw boekhouder** één maand aan vo
 
 De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggevende, het autoclaafcyclusnummer en uw notities. De **Autoclaafregistraties** tonen sterilisatiecycli, en het dashboard waarschuwt voor voorraad die de vervaldatum heeft overschreden. Dit zijn uw eigen dossiers: controleer de regels van uw lokale gezondheidsautoriteit over wat u moet bewaren.
 
+Het **Incidentenlogboek** (op het scherm Naleving) legt een prikaccident of letsel door scherpe voorwerpen, een reactie van een klant zoals een allergie of flauwvallen, of een klacht vast: de datum en tijd, de klant en het personeelslid, wat er is gebeurd, wat er is gedaan en eventuele opvolging. Vermeldingen worden bewaard zoals ze zijn geschreven, zoals in een papieren logboek: om er een te corrigeren, legt u een nieuwe vermelding vast. Exporteer het logboek als CSV of PDF voor een inspecteur of uw verzekering.
+
 ## Poli-tools
 
 Het scherm **Tools** opent de Poli International-tools (nazorgschema's, generator voor toestemmingsformulieren, gauge-omrekenaar, prijsschatter en meer) binnen de CRM.

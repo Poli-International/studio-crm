@@ -1314,6 +1314,8 @@ app.post('/api/clients/:id/erase', (req, res) => {
   for (const w of waivers.filter(theirs)) { delete w.client_id; w.keep_until = keepUntil; w.erased = true; }
   for (const [k, item] of kioskQueue) if (Number(item.clientId) === id) kioskQueue.delete(k);
   for (const m of teamMessages) if (named.has(m.text)) m.text = named.swap(m.text);
+  incidents.filter(theirs).forEach(scrubRecord);   // the entry stays (the log is kept), the client's name goes
+  for (const i of incidents) for (const k of ['what_happened', 'action_taken', 'follow_up']) if (named.has(i[k])) i[k] = named.swap(i[k]);
   for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
 
   const forms = sqlite.prepare("SELECT id, uploaded_at FROM documents WHERE entity_type = 'client' AND entity_id = ?").all(id);
@@ -4961,6 +4963,33 @@ app.post('/api/compliance/autoclave-logs', (req, res) => {
 // End-of-day sanitization checklists. They were kept in the browser that saved them: a log saved on the
 // tablet could be seen nowhere else, and nowhere at all (Henry, 2026-10-22: "where is this info?").
 const sanitizationLogs = [];
+
+// The incident log (Compliance): a needlestick, a client's reaction, a complaint. Like a paper log, an entry is
+// never changed or removed: a correction is a new entry. Erasing a client takes their name out (erase route).
+const INCIDENT_KINDS = ['needlestick', 'reaction', 'complaint', 'other'];
+const incidents = [
+  { id: 1, occurred_at: studioDay(new Date(Date.now() - 9 * 864e5)) + 'T15:20', kind: 'reaction', client_id: 2, client_name: 'Samantha Chen', staff_name: 'Maya Lin',
+    what_happened: 'Felt faint ten minutes into the session.', action_taken: 'Stopped, lay her down, water and sugar; she recovered in five minutes and chose to finish another day.',
+    follow_up: 'Book shorter sessions; ask her to eat before.', recorded_at: new Date(Date.now() - 9 * 864e5).toISOString() },
+];
+app.get('/api/incidents', (req, res) => res.json(incidents.slice().sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at)) || b.id - a.id)));
+app.post('/api/incidents', (req, res) => {
+  const b = req.body || {};
+  const txt = (v, n) => String(v ?? '').trim().slice(0, n);
+  const at = txt(b.occurred_at, 16);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at) || Number.isNaN(Date.parse(at))) return res.status(400).json({ error: 'Give the date and time' });
+  if (!INCIDENT_KINDS.includes(b.kind)) return res.status(400).json({ error: 'Choose what kind of incident it was' });
+  const what = txt(b.what_happened, 4000), done = txt(b.action_taken, 4000);
+  if (!what) return res.status(400).json({ error: 'Say what happened' });
+  if (!done) return res.status(400).json({ error: 'Say what was done' });
+  const client = b.client_id ? clients.find((c) => c.id === Number(b.client_id)) : null;
+  const entry = { id: incidents.reduce((m, i) => Math.max(m, i.id), 0) + 1, occurred_at: at, kind: b.kind,
+    client_id: client ? client.id : null, client_name: client ? client.name : txt(b.client_name, 120), staff_name: txt(b.staff_name, 120),
+    what_happened: what, action_taken: done, follow_up: txt(b.follow_up, 4000), recorded_at: new Date().toISOString() };
+  incidents.push(entry);
+  logActivity({ category: 'compliance', action: 'INCIDENT_RECORDED', title: 'Incident recorded', details: `${entry.kind}, ${at.replace('T', ' ')}`, user: entry.staff_name || 'Studio', badgeColor: 'red' });
+  res.status(201).json(entry);
+});
 app.get('/api/compliance/sanitization-logs', (req, res) => res.json(sanitizationLogs));
 app.post('/api/compliance/sanitization-logs', (req, res) => {
   const { supervisor, autoclave_cycle, notes, items, timestamp } = req.body || {};
@@ -5212,6 +5241,7 @@ const PERSISTED = {
   purchaseOrders: [() => purchaseOrders, (v) => { purchaseOrders = v; }],
   supplierTimelineLogs: [() => supplierTimelineLogs, (v) => { supplierTimelineLogs = v; }],
   csvImportHistory: [() => csvImportHistory, (v) => { csvImportHistory = v; }],
+  incidents: [() => incidents],
   aftercareTemplates: [() => aftercareTemplates],
   galleryWorks: [() => galleryWorks],
   galleryPairs: [() => galleryPairs],

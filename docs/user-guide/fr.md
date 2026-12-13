@@ -17,7 +17,7 @@ Pour utiliser un port différent, définissez `PORT` dans un fichier `.env` (cop
 
 ## Premier lancement : données de démonstration
 
-Une nouvelle installation s'ouvre avec des clients, rendez-vous, stocks et membres du personnel de démonstration, afin que vous puissiez essayer chaque écran. Lorsque vous êtes prêt à passer au travail réel, cliquez sur **Commencer avec un studio vide** dans le tableau de bord. Cela supprime les données de démonstration et conserve la liste des services, les catégories, les modèles, les postes et les réglages. Cette action est irréversible.
+Une nouvelle installation s'ouvre avec des clients, rendez-vous, stocks et membres du personnel de démonstration, afin que vous puissiez essayer chaque écran. Lorsque vous êtes prêt à passer au travail réel, cliquez sur **Configurer mon studio** dans le tableau de bord. Cinq courtes étapes vous demandent les coordonnées de votre studio, la devise, vos postes, votre équipe, ainsi qu'un mot de passe du studio et un deuxième dossier de sauvegarde (les deux peuvent attendre). Ensuite, les données de démonstration sont supprimées ; la liste des services, les catégories et les modèles sont conservés. Cette action est irréversible.
 
 ## Langue
 

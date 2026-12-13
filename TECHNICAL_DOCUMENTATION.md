@@ -435,6 +435,15 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.55
+
+**Set up my studio: the first start in five steps (audit D8, approved by Patrick 2026-12-13).**
+- **Banner:** a studio still on the demo data shows **Set up my studio** and **Look around first** on the Dashboard (`showDemoDataBanner`, `app-features.js`). Look around first hides the banner until the next start. The banner's **Start with an empty studio** and its confirm box are gone: the set-up's last step does it, with the warning on screen. The online demo answers `demo: false`, so neither shows there.
+- **The set-up** (`public/js/first-setup.js`, one window): 1 studio name (required), address, phone, email, country; 2 currency (the lists of Settings, copied); 3 stations (two to start, add and remove); 4 the owner's name and the team, each with a role; 5 a studio password (only when none is set; 8 characters, typed twice) and the second backup folder. Back keeps what was typed. Nothing new is stored: each answer goes where Settings keeps it.
+- **The last step, in this order:** the backup folder and the password first (the two the server can refuse: the message shows and the demo is still there), then `POST /api/admin/start-empty`, then the studio profile (`poli_studio_profile`: name, address, phone, email, country, `currency.code`), written to the browser and sent to `/api/app-data` and awaited before the page reloads, then the stations (the empty studio's "Station 1..n" renamed, added or removed to match), then the team (the one manager the empty studio keeps takes the owner's name; the others are added with their role).
+- **Translations:** 32 new phrases in 7 languages (NotebookLM + Jev + a full read); the pattern `Station {0}` uses each language's word for a station (Poste, Arbeitsplatz, Puesto, Werkplek, Posto), as the rest of the screens do. Text written into a box (the default station names) and messages built from parts are looked up through `i18nPhrases.translate`. User guide, README: the first start.
+- **Tests:** a click flow on a fresh server goes through every step (a missing name, two different passwords and a folder that is not a full path are refused before the demo is cleared; Back keeps the answers) and checks each answer on the server; the empty-studio flow now goes through the set-up with a name only.
+
 ### 1.0.54
 
 **Plain names, round 2 (audit D3).**

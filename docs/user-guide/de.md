@@ -17,7 +17,7 @@ Um einen anderen Port zu verwenden, legen Sie `PORT` in einer `.env`-Datei fest 
 
 ## Erster Start: Demodaten
 
-Eine Neuinstallation startet mit Demo-Kunden, -Terminen, -Lagerbestand und -Personal, damit Sie jeden Bildschirm ausprobieren können. Wenn Sie bereit für die echte Arbeit sind, klicken Sie auf **Mit einem leeren Studio beginnen** im Dashboard. Dadurch werden die Demodaten gelöscht, während Leistungsliste, Kategorien, Vorlagen, Stationen und Einstellungen erhalten bleiben. Dies kann nicht rückgängig gemacht werden.
+Eine Neuinstallation startet mit Demo-Kunden, -Terminen, -Lagerbestand und -Personal, damit Sie jeden Bildschirm ausprobieren können. Wenn Sie bereit für die echte Arbeit sind, klicken Sie auf **Mein Studio einrichten** im Dashboard. Fünf kurze Schritte fragen nach Ihren Studiodaten, der Währung, Ihren Arbeitsplätzen, Ihrem Team sowie einem Studio-Passwort und einem zweiten Sicherungsordner (beides kann warten). Danach werden die Demodaten gelöscht; Leistungsliste, Kategorien und Vorlagen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.
 
 ## Sprache
 

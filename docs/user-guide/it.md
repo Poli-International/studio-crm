@@ -17,7 +17,7 @@ Per usare una porta diversa, impostate `PORT` in un file `.env` (copiate `.env.e
 
 ## Primo avvio: dati demo
 
-Una nuova installazione si apre con clienti, appuntamenti, magazzino e personale di esempio, così potete provare ogni schermata. Quando siete pronti per il lavoro reale, cliccate su **Inizia con uno studio vuoto** nella Dashboard. Questo elimina i dati demo e conserva l'elenco dei servizi, le categorie, i modelli, le postazioni e le impostazioni. Questa azione è irreversibile.
+Una nuova installazione si apre con clienti, appuntamenti, magazzino e personale di esempio, così potete provare ogni schermata. Quando siete pronti per il lavoro reale, cliccate su **Configura il mio studio** nella Dashboard. Cinque brevi passaggi vi chiedono i dati dello studio, la valuta, le postazioni, il team, oltre a una password dello studio e una seconda cartella di backup (entrambe possono aspettare). Poi i dati demo vengono eliminati; l'elenco dei servizi, le categorie e i modelli vengono conservati. Questa azione è irreversibile.
 
 ## Lingua
 

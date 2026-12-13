@@ -17,7 +17,7 @@ Om een andere poort te gebruiken, stelt u `PORT` in een `.env`-bestand in (kopie
 
 ## Eerste keer opstarten: demogegevens
 
-Een nieuwe installatie start met demoklanten, afspraken, voorraad en personeel, zodat u elk scherm kunt uitproberen. Wanneer u klaar bent voor echt werk, klikt u op **Beginnen met een lege studio** op het dashboard. Dit verwijdert de demogegevens en behoudt de dienstenlijst, categorieën, sjablonen, stations en instellingen. Dit kan niet ongedaan worden gemaakt.
+Een nieuwe installatie start met demoklanten, afspraken, voorraad en personeel, zodat u elk scherm kunt uitproberen. Wanneer u klaar bent voor echt werk, klikt u op **Mijn studio instellen** op het dashboard. Vijf korte stappen vragen naar uw studiogegevens, de valuta, uw werkplekken, uw team, en een studiowachtwoord en een tweede back-upmap (beide kunnen wachten). Daarna worden de demogegevens verwijderd; de dienstenlijst, categorieën en sjablonen blijven behouden. Dit kan niet ongedaan worden gemaakt.
 
 ## Taal
 

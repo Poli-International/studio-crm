@@ -24,7 +24,7 @@ Download the ZIP for your computer, unzip it, and double-click the starter. Your
 | Mac, Intel | [studio-crm-macos-x64.zip](https://github.com/Poli-International/studio-crm/releases/latest/download/studio-crm-macos-x64.zip) | `Start Studio CRM.command` |
 | Linux | [studio-crm-linux-x64.zip](https://github.com/Poli-International/studio-crm/releases/latest/download/studio-crm-linux-x64.zip) | `./start-studio-crm.sh` |
 
-Keep the window that opens while you use the CRM; closing it stops the CRM. On a Mac, the first time, right-click the starter and choose **Open**. A new install opens with a demo studio so you can try every screen; **Start with an empty studio** on the Dashboard clears it.
+Keep the window that opens while you use the CRM; closing it stops the CRM. On a Mac, the first time, right-click the starter and choose **Open**. A new install opens with a demo studio so you can try every screen; **Set up my studio** on the Dashboard asks for your studio's details in five short steps, then clears the demo.
 
 ## What it does
 

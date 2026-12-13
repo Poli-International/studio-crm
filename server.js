@@ -24,6 +24,7 @@ import { reorderAt } from './src/stock.js';
 import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
+import { installToday } from './src/today.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -5228,6 +5229,17 @@ const emailPass = () => email.pass().then((n) => { if (n) scheduleStateSave(); }
 const EMAIL_EVERY = Number(process.env.STUDIO_CRM_EMAIL_EVERY_MS) || 10 * 60 * 1000;   // a test sets it shorter
 setTimeout(emailPass, Math.min(60 * 1000, EMAIL_EVERY)).unref();
 setInterval(emailPass, EMAIL_EVERY).unref();
+
+// Today (1.0.60): the day's appointments with their next step, on the Dashboard
+installToday(app, {
+  appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, financial: () => financial,
+  forms: () => { try { return sqlite.prepare("SELECT entity_id, content, uploaded_at FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all().map((r) => {
+    let responses = {}; try { responses = JSON.parse(r.content).responses || {}; } catch (e) { /* unreadable: not signed */ }
+    return { client_id: r.entity_id, at: String(r.uploaded_at || '').replace(' ', 'T') + (/Z$|[+-]\d\d:?\d\d$/.test(r.uploaded_at || '') ? '' : 'Z'),
+      signed: Object.values(responses).some((v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('/api/photos/'))) };
+  }); } catch (e) { return []; } },
+  log: logActivity, save: () => scheduleStateSave(),
+});
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found: ' + req.method + ' ' + req.originalUrl }));
 

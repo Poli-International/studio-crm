@@ -217,7 +217,7 @@ export const ROUTE_RULES = [
   { area: 'Clients and bookings: clients, appointments, waivers, signed forms, work photos, gallery, flash, sending a form to a tablet, the messages to send by hand today', read: 'any', write: 'clients',
     routes: ['/api/client-messages/today', '/api/client-messages/done', '/api/clients', '/api/clients/:id', '/api/clients/:id/aftercare', '/api/clients/:id/consent-forms', '/api/clients/:id/id-check', '/api/clients/:id/photo',
       '/api/clients/:id/profile', '/api/clients/:id/restore', '/api/clients/:id/staff-notes', '/api/clients/:id/staff-notes/:noteId', '/api/clients/:id/tattoo-work',
-      '/api/clients/:id/tattoo-work/:workId', '/api/appointments', '/api/appointments/:id', '/api/appointments/:id/status', '/api/appointments/propose-slots',
+      '/api/clients/:id/tattoo-work/:workId', '/api/appointments', '/api/appointments/:id', '/api/appointments/:id/status', '/api/appointments/:id/arrived', '/api/today', '/api/appointments/propose-slots',
       '/api/waivers', '/api/consent-forms', '/api/consent-forms/:id', '/api/consent-forms/:id/scans/:n', '/api/kiosk/send', '/api/kiosk/cancel',
       '/api/gallery', '/api/gallery/:id', '/api/gallery-pairs', '/api/gallery-pairs/:id', '/api/flash', '/api/flash/:id', '/api/flash/:id/claim',
       '/api/flash/:id/release', '/api/flash-order', '/api/flash-sheets', '/api/flash-sheets/:id'] },

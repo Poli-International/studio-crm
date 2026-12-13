@@ -435,6 +435,14 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.60
+
+**A calendar you can see, and Today (plan 2026-12-13, D1 and D2; approved by Patrick 2026-12-13).**
+- **Calendar grid** (`public/js/day-views.js`): Day (a column per artist, as in the booking form: a manager only when alone or booked that day, plus No artist when needed; or a column per station, plus No station), Week (Monday to Sunday, a column per day) and List (the list as before). The view and the columns are remembered in the browser (`studio_crm_cal_view`, `studio_crm_cal_by`). The hours run from 8:00 to 22:00, longer when a booking is outside them. A block is as long as the session and coloured by its status; overlapping bookings in a column sit side by side, and those that both block the time (not cancelled or no-show) are marked as a clash. A click on a free time opens the booking form with the date, the half hour and the artist or station; a click on a block opens Edit.
+- **Today** (Dashboard, first screen): `GET /api/today` (`src/today.js`, anyone) lists the day's appointments with six steps worked out from what is recorded: arrived (`appointment.arrived_at`, set by `POST /api/appointments/:id/arrived`, Clients), form signed (a signed consent form saved in the 30 days before the visit or after it), session done (completed), paid (a payment for the client that day, or a deposit that covers the price), aftercare given (an aftercare record for that appointment), follow-up booked (a later booking that is not cancelled). One button for the first step not done. The list is refreshed when an appointment changes, when a window closes and every minute.
+- **Lots used** joins the steps in 1.0.61, with the visit.
+- **Tests:** `tests/today.test.js` (the day, the order, each step, refunds, the route rules), a click flow (Today: Arrived moves to the form; the grid: the booking in its artist's column, a click on 14:00 fills the form, List).
+
 ### 1.0.59
 
 **Reminders that go out (plan 2026-12-13, module A; approved by Patrick 2026-12-13).**

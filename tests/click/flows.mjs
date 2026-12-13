@@ -2431,6 +2431,43 @@ await flow('Email and reminders: the settings save without showing the password;
   } finally { await fresh.stop(); }
 });
 
+// 1.0.60: the Calendar grid (a column per artist, a click on a free time books it) and Today (the next step, one button).
+await flow('Calendar grid and Today: a booking shows in its artist column; a free time opens the form filled in; Arrived moves Today to the form', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 11);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    const c = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Grid Person' }) }).then((r) => r.json())`);
+    const artist = (await api('/api/staff')).find((p) => p.role !== 'manager');
+    const when = await b.evaluate(`(() => { const d = new Date(); d.setHours(10, 0, 0, 0); return d.toISOString(); })()`);
+    const booked = await b.evaluate(`fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: ${c.id}, staff_id: ${artist.id}, datetime: '${when}', duration_minutes: 60, service_type: 'Tattoo', force: true }) }).then((r) => r.json())`);
+    await b.evaluate(`(location.reload(), true)`);
+    // Today, on the Dashboard
+    await eventually(async () => (await text('#today-list')).includes('Grid Person'), 'the booking is not in Today');
+    const row = `[data-today-row="${booked.id}"]`;
+    check((await text(row)).includes('Arrived'), 'the first step is not Arrived: ' + await text(row));
+    await b.evaluate(`(document.querySelector('${row} [data-today]').click(), true)`);
+    await eventually(async () => (await text(row)).includes('Sign the form'), 'after Arrived the next step is not the form: ' + await text(row));
+    check((await api('/api/appointments')).find((a) => a.id === booked.id).arrived_at, 'the arrival was not saved');
+    // the Calendar, day view, a column per artist
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-calendar').click(); document.querySelector('[data-cal-view=day]').click(); return !!document.querySelector('#cal-grid [data-appt="${booked.id}"]'); })()`), 'the booking is not on the grid');
+    const col = await b.evaluate(`document.querySelector('#cal-grid [data-appt="${booked.id}"]').parentElement.dataset.calCol`);
+    const title = await b.evaluate(`document.getElementById('cal-grid')._cols[${col}].title`);
+    check(title === artist.name, 'the booking is in the column of ' + title + ', not ' + artist.name);
+    // a click on 14:00 in that column: the form opens with today, 14:00 and the artist
+    await b.evaluate(`(() => { const el = document.querySelector('#cal-grid [data-cal-col="${col}"]'), r = el.getBoundingClientRect(), g = document.getElementById('cal-grid');
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 5, clientY: r.top + (14 - g._from) * 48 + 5 })); return true; })()`);
+    await eventually(async () => b.evaluate(`document.getElementById('new-appointment-modal-overlay').style.display !== 'none'`), 'the booking form did not open');
+    const form = await b.evaluate(`({ date: document.getElementById('new-appt-date').value, time: document.getElementById('new-appt-time').value, artist: document.getElementById('new-appt-artist').value })`);
+    const today = await b.evaluate(`new Date().toLocaleDateString('en-CA')`);
+    check(form.date === today && form.time === '14:00' && form.artist === artist.name, 'the form is not filled in: ' + JSON.stringify(form));
+    // the List view is still there
+    await b.evaluate(`(window.forceHideModal('new-appointment-modal-overlay'), document.querySelector('[data-cal-view=list]').click(), true)`);
+    check(await b.evaluate(`!!document.getElementById('appointments-widget').offsetParent && !document.getElementById('cal-grid').offsetParent`), 'List does not show the list');
+    await b.evaluate(`(document.querySelector('[data-cal-view=day]').click(), true)`);
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

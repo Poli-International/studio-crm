@@ -2081,6 +2081,7 @@ await flow('Kiosk tablet: signs in with its own password, receives a form from t
     await b.type('#access-next', 'studio-test-password');
     await b.clickText('Set password');
     await eventually(async () => (await text('#access-status')).startsWith('A password is set'), 'the studio password was not saved');
+    await b.clickText('Settings');   // the kiosk password is in Settings, Tablets (1.0.65)
     await eventually(async () => b.evaluate(`getComputedStyle(document.getElementById('kiosk-access-form')).display !== 'none'`), 'the kiosk password field is not shown');
     await b.type('#kiosk-access-next', 'kiosk-pass-1');
     await b.clickText('Set kiosk password');

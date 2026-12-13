@@ -200,6 +200,12 @@
               </div>
             </div>
 
+            <!-- To send today (1.0.59, js/client-messages.js): messages for clients without email, and emails that failed -->
+            <div id="to-send-today" style="display:none;margin-top:1rem;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-gold, #FBBF24);border-radius:12px;padding:1rem 1.2rem;">
+              <h3 style="margin:0 0 8px 0;font-size:1rem;font-weight:800;color:var(--ti-gold, #FBBF24);">To send today</h3>
+              <div id="to-send-today-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
             <!-- 4 Key Performance Metric KPI Cards -->
             <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:1rem;margin-bottom:1.2rem;">
               <!-- Metric 1: Daily Revenue -->
@@ -1440,6 +1446,33 @@
                   <p style="margin:0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">A folder on a USB stick, another disk, or a Google Drive, OneDrive or Dropbox folder on this computer, so a dead disk or a stolen computer does not take every copy with it. Leave it empty for none.</p>
                   <input type="text" id="backup-copy-folder" placeholder="D:\Studio backups" aria-label="Second backup folder" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
                   <div><button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save folder</button></div>
+                </form>
+              </div>
+
+              <!-- Email: reminders, aftercare and check-ins that go out by themselves (1.0.59, js/client-messages.js, src/email.js) -->
+              <div id="email-settings-card" style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Email and reminders</h3>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Your own email account sends the messages you switch on below, in each client's language. Clients without an email, or who said no to emails, are on the Dashboard's To send today list instead.</p>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">For Gmail: server smtp.gmail.com, port 465, secure connection, and an app password made in your Google account's security settings. Other accounts: the settings your email provider gives for sending (SMTP).</p>
+                <form id="email-settings-form" onsubmit="saveEmailSettings(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;">
+                  <div><label for="email-host" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Email server (SMTP)</label><input type="text" id="email-host" placeholder="smtp.gmail.com" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"></div>
+                  <div style="display:flex;gap:8px;align-items:end;"><div style="flex:1;"><label for="email-port" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Port</label><input type="number" id="email-port" placeholder="465" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"></div><label style="display:flex;gap:6px;align-items:center;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);padding-bottom:9px;"><input type="checkbox" id="email-secure"> Secure connection</label></div>
+                  <div><label for="email-user" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">User name</label><input type="text" id="email-user" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"></div>
+                  <div><label for="email-password" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Password</label><input type="password" id="email-password" autocomplete="new-password" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"></div>
+                  <div><label for="email-from-name" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Sender name</label><input type="text" id="email-from-name" placeholder="Your studio" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"></div>
+                  <div><label for="email-from-email" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Sender address</label><input type="email" id="email-from-email" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"></div>
+                  <div><label for="email-lang" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Language when a client has none</label><select id="email-lang" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:100%;box-sizing:border-box;"><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="es">Español</option><option value="nl">Nederlands</option><option value="pt">Português</option><option value="th">ไทย</option></select></div>
+                  <div></div>
+                  <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+                  <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.85rem;color:var(--ti-text, #F8FAFC);"><input type="checkbox" id="email-reminder-on" style="width:16px;height:16px;"> <span>Appointment reminder</span> <input type="number" id="email-reminder-n" min="0" aria-label="Appointment reminder: hours" style="padding:6px 8px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:70px;"> <span>hours before</span></label>
+                  <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.85rem;color:var(--ti-text, #F8FAFC);"><input type="checkbox" id="email-aftercare-on" style="width:16px;height:16px;"> <span>Aftercare sheet</span> <input type="number" id="email-aftercare-n" min="0" aria-label="Aftercare sheet: hours" style="padding:6px 8px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:70px;"> <span>hours after a completed session</span></label>
+                  <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.85rem;color:var(--ti-text, #F8FAFC);"><input type="checkbox" id="email-checkin-on" style="width:16px;height:16px;"> <span>Healing check-in</span> <input type="number" id="email-checkin-n" min="0" aria-label="Healing check-in: days" style="padding:6px 8px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;width:70px;"> <span>days after the session</span></label>
+                  </div>
+                  <p id="email-status" style="grid-column:1 / -1;margin:4px 0 0;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);"></p>
+                  <div style="grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save</button>
+                    <button type="button" onclick="sendTestEmail()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Send me a test</button>
+                  </div>
                 </form>
               </div>
 
@@ -4778,6 +4811,7 @@ docker compose up -d</pre>
 <script src="./js/studio-settings.js"></script>
 <script src="./js/first-setup.js"></script>
 <script src="./js/incident-log.js"></script>
+<script src="./js/client-messages.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 
 <!-- Consultation Form Builder, hosted in an iframe.
@@ -5123,6 +5157,10 @@ docker compose up -d</pre>
                 <div><label for="new-client-emergency" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Emergency contact</label><input type="text" id="new-client-emergency"  style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 </div>
                 <div style="margin-top:14px;"><label for="new-client-allergies" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Allergies and medical notes</label><textarea id="new-client-allergies" rows="3" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;resize:vertical;"></textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">
+                <div><label for="new-client-language" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Language for messages</label><select id="new-client-language" style="width:100%;padding:9px 10px;background:var(--ti-bg2, #0F172A);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line, #334155);border-radius:8px;font-size:0.85rem;"><option value="">The studio's language</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="es">Español</option><option value="nl">Nederlands</option><option value="pt">Português</option><option value="th">ไทย</option></select></div>
+                <label style="display:flex;align-items:center;gap:8px;align-self:end;padding-bottom:9px;font-size:0.85rem;color:var(--ti-text, #F8FAFC);cursor:pointer;"><input type="checkbox" id="new-client-email-ok" checked style="width:16px;height:16px;"> Email reminders and aftercare</label>
+                </div>
                 <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:0.85rem;color:var(--ti-text, #F8FAFC);cursor:pointer;"><input type="checkbox" id="new-client-vip" style="width:16px;height:16px;accent-color:var(--ti-gold, #EAB308);"> <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-star></use></svg> Mark as VIP</span></label>
             </div>
             <div style="padding:14px 20px;background:var(--ti-panel2, #1E293B);border-top:1px solid var(--ti-line, #334155);display:flex;gap:10px;justify-content:flex-end;">

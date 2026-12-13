@@ -79,9 +79,11 @@ To keep a client inside the form when you step away, set a **Tablet Kiosk PIN** 
 
 **Scanner field:** in the form builder, add a **Scanner** field to a form and give its button your own words. On the form, the button scans a page from the scanner plugged into the computer that runs the CRM, from the desk or from a kiosk tablet; the page is kept with the form, and printed across the width of its PDF so it can be read. When the form is saved, each scanned page is also kept at full size on the CRM computer, in the folder storage/scans inside the Studio CRM folder, named with the date, the client and the DOC ID printed at the top of the form. The client's profile has a **Scans** tab with every page scanned on their forms: click a page to zoom in, or **Download** it. On Windows it uses the scanning built into Windows (WIA): if the scanner works with the Windows Scan app, it works here. On Linux it uses SANE. Not yet on a Mac.
 
-## Messages: the CRM prepares, you send
+## Messages: sent by your email, or prepared for you to send
 
-Studio CRM does not send email, SMS or chat messages itself. When you prepare an aftercare email, a reminder or a supplier order, a **Message ready** panel appears. Click **Email**, **WhatsApp** or **LINE** to open it in your own app with the text filled in, then press send there, or click **Copy**.
+Studio CRM can send appointment reminders, aftercare sheets and healing check-ins itself, from your studio's own email account. An administrator sets this up in **Settings**, **Email and reminders**: the email server, the sender address and password (for Gmail, an app password), the language for clients who have none, and which messages go out and when: the reminder a number of hours before the appointment, the aftercare sheet a number of hours after a completed session, the check-in a number of days after the session. **Send me a test** sends a message to your sender address. Each message goes once, in the client's language (choose it in the client's form under **Language for messages**). A client with no email, or whose **Email reminders and aftercare** box is not ticked, is listed on the Dashboard under **To send today**, with WhatsApp, LINE and email links already written: click **Sent** once you have sent it. An email the server refused is listed there too, with the reason. Nothing is sent while the demo studio is shown.
+
+When you prepare an aftercare email, a reminder or a supplier order, a **Message ready** panel appears. Click **Email**, **WhatsApp** or **LINE** to open it in your own app with the text filled in, then press send there, or click **Copy**.
 
 ## Stock, scanner and purchase orders
 

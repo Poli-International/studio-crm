@@ -2186,7 +2186,7 @@ await flow('Kiosk: every kind of answer the client gives (medical boxes, yes/no,
     const made = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Every Answer' }) }).then(r => r.json())`);
     // the Medical History form, with a photo question added, as the desk would build it
     await b.goto(url + 'tools/form-builder/index.html');
-    await eventually(async () => b.evaluate(`!!(window.FormTemplates && window.FormBuilderApp)`), 'the form builder did not load', 20);
+    await eventually(async () => b.evaluate(`!!(window.FormTemplates && window.FormBuilderApp)`), 'the form builder did not load', 60);   // a slow Windows runner took longer than 20 tries
     const schema = await b.evaluate(`(() => { const f = JSON.parse(JSON.stringify(window.FormTemplates.formTemplates.medical_history_intake));
       f.sections.find((s) => s.id === 'client_identity').fields.push({ id: 'reference_photo', type: 'photo_id', label: 'Reference photo' }); return f; })()`);
     await b.goto(url);
@@ -2398,6 +2398,37 @@ await flow('Form builder: a form made from Blank Custom Form is listed under its
   await choose(f, own.split('=')[0]);
   await eventually(async () => (await f.evaluate(`document.getElementById('form-name-input').value`)) === 'Flow Own Form', 'the form did not open after a reload');
   await b.evaluate(`document.getElementById('form-builder-modal').style.display = 'none'`);
+});
+
+// 1.0.59: Settings, Email and reminders; the Dashboard's To send today list (a client without email).
+await flow('Email and reminders: the settings save without showing the password; a client without email is on To send today until Sent', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 10);
+  const set = (id, v) => b.evaluate(`(() => { const e = document.getElementById('${id}'); if (e.type === 'checkbox') e.checked = ${JSON.stringify(v)}; else e.value = ${JSON.stringify(v)}; return true; })()`);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => { location.reload(); return true; })`);
+    // the menu works once js/04-navigation.js has loaded (it is near the end of the page)
+    await eventually(async () => b.evaluate(`!!document.getElementById('email-settings-card') && typeof navigateToDestination === 'function'`), 'no email card on the page', 15);
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-settings').click(); return !!document.getElementById('email-settings-card').offsetParent; })()`), 'the email card is not shown in Settings');
+    await set('email-host', 'smtp.example.com'); await set('email-port', '587'); await set('email-user', 'studio@example.com');
+    await set('email-password', 'click-secret-9'); await set('email-from-email', 'studio@example.com');
+    await set('email-reminder-on', true); await set('email-reminder-n', '48');
+    await b.clickText('Save', '#email-settings-card');
+    await eventually(async () => (await text('#email-status')).includes('Saved'), 'the settings were not saved: ' + await text('#email-status'));
+    const saved = await api('/api/email/settings');
+    check(saved.password_set === true && !JSON.stringify(saved).includes('click-secret-9') && saved.reminder.hours === 48, 'the settings came back wrong: ' + JSON.stringify(saved));
+    check(await b.evaluate(`document.getElementById('email-password').value === ''`), 'the password is still in the box');
+    // a client without email, booked in 5 hours: by hand (the demo studio sends nothing, but the list is shown)
+    const c = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Nok Hand', phone: '+66 81 222 3333', language: 'th' }) }).then((r) => r.json())`);
+    const staffId = (await api('/api/staff'))[0].id;
+    const when = new Date(Date.now() + 5 * 3600e3).toISOString();
+    await b.evaluate(`fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: ${c.id}, staff_id: ${staffId}, datetime: '${when}', duration_minutes: 30, service_type: 'Piercing' }) }).then((r) => r.status)`);
+    await b.evaluate(`(() => { document.getElementById('nav-dest-dashboard').click(); window.loadToSendToday(); return true; })()`);
+    await eventually(async () => (await text('#to-send-today')).includes('Nok Hand'), 'the client without email is not on To send today');
+    check(await b.evaluate(`!!document.querySelector('#to-send-today a[href^="https://wa.me/66812223333"]')`), 'no WhatsApp link with the number');
+    await b.clickText('Sent', '#to-send-today');
+    await eventually(async () => !(await text('#to-send-today')).includes('Nok Hand'), 'Sent did not take it off the list');
+  } finally { await fresh.stop(); }
 });
 
 await stop();

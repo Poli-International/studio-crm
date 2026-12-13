@@ -1,0 +1,297 @@
+// Reminders that go out by themselves (1.0.59). The studio's own email account sends them (its SMTP server:
+// Gmail, Outlook, the web host's mail); nothing passes through Poli International. Clients without an email,
+// or who said no to emails, are on the "To send today" list instead: one tap opens WhatsApp or LINE with the
+// text filled in, as before.
+//
+// What goes out, each with its own switch: a reminder some hours before the appointment, the aftercare sheet
+// after a completed session, a healing check-in some days later. An appointment remembers what was sent for
+// it (a.sent[kind] = when), so nothing goes twice; a message is only sent inside its window (a studio that
+// switches reminders on does not email last month's clients).
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import nodemailer from 'nodemailer';
+import { aftercareText } from './aftercare-texts.js';
+
+export const KINDS = ['reminder', 'aftercare', 'checkin'];
+export const LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
+export const DEFAULTS = { host: '', port: 587, secure: false, user: '', from_name: '', from_email: '', lang: 'en',
+  reminder: { on: false, hours: 24 }, aftercare: { on: false, hours: 2 }, checkin: { on: false, days: 7 } };
+
+// ---------------------------------------------------------------------------------------------
+// The texts, in the 8 languages. {client} {studio} {date} {time} {artist} {service} {phone} {days} {sheet}
+// ---------------------------------------------------------------------------------------------
+export const TEXTS = {
+  en: {
+    reminder: ['Your appointment at {studio}: {date}, {time}', 'Hello {client},\n\nThis is a reminder of your appointment at {studio} on {date} at {time}{with}.\n\nIf you need to change it, reply to this email or call {phone}.\n\nSee you soon,\n{studio}'],
+    aftercare: ['Looking after your {service}', 'Hello {client},\n\nThank you for coming to {studio}. Here is how to look after it:\n\n{sheet}\n\nIf anything worries you, reply to this email or call {phone}.\n\n{studio}'],
+    checkin: ['How is it healing?', 'Hello {client},\n\nIt has been {days} days since your visit to {studio}. How is it healing? If you have a question or would like a check-up, reply to this email or call {phone}.\n\n{studio}'],
+    with: ' with {artist}',
+  },
+  fr: {
+    reminder: ['Votre rendez-vous chez {studio} : {date}, {time}', 'Bonjour {client},\n\nNous vous rappelons votre rendez-vous chez {studio} le {date} à {time}{with}.\n\nSi vous devez le changer, répondez à cet e-mail ou appelez le {phone}.\n\nÀ bientôt,\n{studio}'],
+    aftercare: ['Prendre soin de votre {service}', 'Bonjour {client},\n\nMerci de votre visite chez {studio}. Voici comment en prendre soin :\n\n{sheet}\n\nSi quelque chose vous inquiète, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}'],
+    checkin: ['Comment se passe la cicatrisation ?', 'Bonjour {client},\n\nVotre visite chez {studio} date de {days} jours. Comment se passe la cicatrisation ? Pour une question ou un contrôle, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}'],
+    with: ' avec {artist}',
+  },
+  it: {
+    reminder: ['Il tuo appuntamento da {studio}: {date}, {time}', 'Ciao {client},\n\nti ricordiamo il tuo appuntamento da {studio} il {date} alle {time}{with}.\n\nSe devi spostarlo, rispondi a questa email o chiama il {phone}.\n\nA presto,\n{studio}'],
+    aftercare: ['Come prenderti cura del tuo {service}', 'Ciao {client},\n\ngrazie di essere venuto da {studio}. Ecco come prendertene cura:\n\n{sheet}\n\nSe qualcosa ti preoccupa, rispondi a questa email o chiama il {phone}.\n\n{studio}'],
+    checkin: ['Come sta guarendo?', 'Ciao {client},\n\nsono passati {days} giorni dalla tua visita da {studio}. Come sta guarendo? Per una domanda o un controllo, rispondi a questa email o chiama il {phone}.\n\n{studio}'],
+    with: ' con {artist}',
+  },
+  de: {
+    reminder: ['Ihr Termin bei {studio}: {date}, {time}', 'Hallo {client},\n\nwir erinnern Sie an Ihren Termin bei {studio} am {date} um {time}{with}.\n\nWenn Sie ihn ändern müssen, antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\nBis bald,\n{studio}'],
+    aftercare: ['Pflege für Ihr {service}', 'Hallo {client},\n\ndanke für Ihren Besuch bei {studio}. So pflegen Sie es:\n\n{sheet}\n\nWenn Sie etwas beunruhigt, antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}'],
+    checkin: ['Wie verläuft die Heilung?', 'Hallo {client},\n\nIhr Besuch bei {studio} ist {days} Tage her. Wie verläuft die Heilung? Bei Fragen oder für eine Kontrolle antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}'],
+    with: ' mit {artist}',
+  },
+  es: {
+    reminder: ['Su cita en {studio}: {date}, {time}', 'Hola {client}:\n\nLe recordamos su cita en {studio} el {date} a las {time}{with}.\n\nSi necesita cambiarla, responda a este correo o llame al {phone}.\n\nHasta pronto,\n{studio}'],
+    aftercare: ['Cómo cuidar su {service}', 'Hola {client}:\n\nGracias por venir a {studio}. Así debe cuidarlo:\n\n{sheet}\n\nSi algo le preocupa, responda a este correo o llame al {phone}.\n\n{studio}'],
+    checkin: ['¿Cómo va la cicatrización?', 'Hola {client}:\n\nHan pasado {days} días desde su visita a {studio}. ¿Cómo va la cicatrización? Si tiene alguna pregunta o quiere una revisión, responda a este correo o llame al {phone}.\n\n{studio}'],
+    with: ' con {artist}',
+  },
+  nl: {
+    reminder: ['Uw afspraak bij {studio}: {date}, {time}', 'Hallo {client},\n\nWe herinneren u aan uw afspraak bij {studio} op {date} om {time}{with}.\n\nMoet u hem verzetten? Beantwoord deze e-mail of bel {phone}.\n\nTot snel,\n{studio}'],
+    aftercare: ['Zo verzorgt u uw {service}', 'Hallo {client},\n\nBedankt voor uw bezoek aan {studio}. Zo verzorgt u het:\n\n{sheet}\n\nMaakt u zich ergens zorgen over? Beantwoord deze e-mail of bel {phone}.\n\n{studio}'],
+    checkin: ['Hoe geneest het?', 'Hallo {client},\n\nUw bezoek aan {studio} is {days} dagen geleden. Hoe geneest het? Heeft u een vraag of wilt u een controle? Beantwoord deze e-mail of bel {phone}.\n\n{studio}'],
+    with: ' met {artist}',
+  },
+  pt: {
+    reminder: ['A sua marcação em {studio}: {date}, {time}', 'Olá {client},\n\nLembramos a sua marcação em {studio} no dia {date} às {time}{with}.\n\nSe precisar de a alterar, responda a este email ou ligue para {phone}.\n\nAté breve,\n{studio}'],
+    aftercare: ['Como cuidar do seu {service}', 'Olá {client},\n\nObrigado pela sua visita a {studio}. Veja como cuidar:\n\n{sheet}\n\nSe algo o preocupar, responda a este email ou ligue para {phone}.\n\n{studio}'],
+    checkin: ['Como está a cicatrizar?', 'Olá {client},\n\nPassaram {days} dias desde a sua visita a {studio}. Como está a cicatrizar? Se tiver alguma dúvida ou quiser uma revisão, responda a este email ou ligue para {phone}.\n\n{studio}'],
+    with: ' com {artist}',
+  },
+  th: {
+    reminder: ['นัดหมายของคุณที่ {studio}: {date} {time}', 'สวัสดีคุณ {client}\n\nขอแจ้งเตือนนัดหมายของคุณที่ {studio} วันที่ {date} เวลา {time}{with}\n\nหากต้องการเปลี่ยนนัด โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\nแล้วพบกัน\n{studio}'],
+    aftercare: ['วิธีดูแล {service} ของคุณ', 'สวัสดีคุณ {client}\n\nขอบคุณที่มาใช้บริการที่ {studio} วิธีดูแลมีดังนี้\n\n{sheet}\n\nหากมีสิ่งใดที่กังวล โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}'],
+    checkin: ['แผลหายเป็นอย่างไรบ้าง', 'สวัสดีคุณ {client}\n\nผ่านมา {days} วันแล้วตั้งแต่คุณมาที่ {studio} แผลหายเป็นอย่างไรบ้าง หากมีคำถามหรือต้องการให้ตรวจดู โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}'],
+    with: ' กับ {artist}',
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
+// The account password: kept encrypted in the database, with a key in a file beside it (mail.key), so a copy
+// of the database alone does not give it away. It is never sent back to a browser.
+// ---------------------------------------------------------------------------------------------
+function keyOf(dataDir) {
+  const file = path.join(dataDir, 'mail.key');
+  try { const k = fs.readFileSync(file); if (k.length === 32) return k; } catch (e) { /* first time */ }
+  const k = crypto.randomBytes(32);
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.writeFileSync(file, k, { mode: 0o600 });
+  return k;
+}
+export function seal(dataDir, text) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', keyOf(dataDir), iv);
+  const out = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
+  return [iv, c.getAuthTag(), out].map((b) => b.toString('base64')).join('.');
+}
+export function unseal(dataDir, sealed) {
+  try {
+    const [iv, tag, data] = String(sealed || '').split('.').map((s) => Buffer.from(s, 'base64'));
+    const d = crypto.createDecipheriv('aes-256-gcm', keyOf(dataDir), iv);
+    d.setAuthTag(tag);
+    return Buffer.concat([d.update(data), d.final()]).toString('utf8');
+  } catch (e) { return ''; }
+}
+
+// What a browser may see of the settings: everything but the password.
+export const publicSettings = (s) => {
+  const { pass_sealed, ...rest } = { ...DEFAULTS, ...s };
+  return { ...rest, password_set: !!pass_sealed };
+};
+
+// The settings sent by Settings, Email: checked, then merged (an empty password keeps the saved one).
+export function nextSettings(old, b, dataDir) {
+  const n = { ...DEFAULTS, ...old };
+  const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+  if (b.host !== undefined) n.host = str(b.host, 200);
+  if (b.port !== undefined) n.port = Math.min(65535, Math.max(1, parseInt(b.port, 10) || 587));
+  if (b.secure !== undefined) n.secure = !!b.secure;
+  if (b.user !== undefined) n.user = str(b.user, 200);
+  if (b.from_name !== undefined) n.from_name = str(b.from_name, 100);
+  if (b.from_email !== undefined) n.from_email = str(b.from_email, 200);
+  if (b.lang !== undefined && LANGS.includes(b.lang)) n.lang = b.lang;
+  if (b.password) n.pass_sealed = seal(dataDir, String(b.password).slice(0, 500));
+  if (b.forget_password) delete n.pass_sealed;
+  for (const k of KINDS) if (b[k] && typeof b[k] === 'object') {
+    const unit = k === 'checkin' ? 'days' : 'hours';
+    const v = parseInt(b[k][unit], 10);
+    n[k] = { on: !!b[k].on, [unit]: Number.isFinite(v) ? Math.min(k === 'checkin' ? 365 : 168, Math.max(k === 'aftercare' ? 0 : 1, v)) : DEFAULTS[k][unit] };
+  }
+  const bad = [];
+  if (n.from_email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(n.from_email)) bad.push('The sender address is not an email address.');
+  if (n.host && !/^[A-Za-z0-9.-]+$/.test(n.host)) bad.push('The server name has characters a server name cannot have.');
+  return { settings: n, error: bad[0] || null };
+}
+
+// set up enough to send: a server, a sender, and the password if the server wants a user name
+export const ready = (s) => !!(s && s.host && s.from_email && (!s.user || s.pass_sealed));
+
+export function transportFor(s, dataDir) {
+  return nodemailer.createTransport({ host: s.host, port: s.port, secure: !!s.secure, auth: s.user ? { user: s.user, pass: unseal(dataDir, s.pass_sealed) } : undefined,
+    connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
+}
+
+// ---------------------------------------------------------------------------------------------
+// What is due
+// ---------------------------------------------------------------------------------------------
+const H = 3600 * 1000, D = 24 * H;
+const startOf = (a) => Date.parse(a.datetime || a.date || '');
+const UPCOMING = ['scheduled', 'confirmed', 'booked', 'pending'];
+
+// The window in which a message of this kind may go for this appointment, or null.
+export function windowOf(kind, a, s) {
+  const start = startOf(a);
+  if (!Number.isFinite(start)) return null;
+  const status = String(a.status || 'scheduled').toLowerCase();
+  if (kind === 'reminder') return UPCOMING.includes(status) ? [start - s.reminder.hours * H, start] : null;
+  if (status !== 'completed') return null;
+  const end = start + (Number(a.duration_minutes) || 60) * 60 * 1000;
+  if (kind === 'aftercare') return [end + s.aftercare.hours * H, end + s.aftercare.hours * H + 3 * D];
+  if (kind === 'checkin') return [start + s.checkin.days * D, start + (s.checkin.days + 3) * D];
+  return null;
+}
+
+// Every message due now: [{ kind, appointment, client, by: 'email' | 'hand' }]
+export function due(s, appointments, clientOf, now = Date.now()) {
+  const out = [];
+  for (const a of appointments) {
+    if (a.archived || a.erased) continue;
+    const c = clientOf(a);
+    if (!c || c.archived) continue;
+    for (const kind of KINDS) {
+      if (!s[kind] || !s[kind].on || (a.sent && a.sent[kind])) continue;
+      const w = windowOf(kind, a, s);
+      if (!w || now < w[0] || now >= w[1]) continue;
+      const failed = a.sent_error && a.sent_error[kind];
+      const by = c.email && c.email_ok !== false && ready(s) && !failed ? 'email' : 'hand';
+      if (by === 'hand' && !c.phone && !c.email) continue;
+      out.push({ kind, appointment: a, client: c, by, error: failed || null });
+    }
+  }
+  return out;
+}
+
+const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (v[k] === undefined ? m : v[k]));
+
+// The message for one due item, in the client's language (or the studio's).
+export function messageFor({ kind, appointment: a, client: c }, ctx) {
+  const lang = LANGS.includes(c.language) ? c.language : ctx.lang;
+  const T = TEXTS[lang] || TEXTS.en;
+  const start = new Date(startOf(a));
+  const sheet = kind === 'aftercare' ? ctx.sheetFor(a, lang) : null;
+  const v = {
+    client: String(c.name || '').split(/\s+/)[0] || c.name || '',
+    studio: ctx.studio || 'the studio', phone: ctx.phone || '',
+    date: start.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long' }),
+    time: start.toLocaleTimeString(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' }),
+    artist: a.staff_name || a.artist_name || '', service: (sheet && sheet.title) || a.service_type || a.service || '',
+    days: String(ctx.days || 7),
+    sheet: sheet ? [sheet.description, ...sheet.steps.map((x, i) => `${i + 1}. ${x}`)].filter(Boolean).join('\n') : '',
+  };
+  v.with = v.artist ? fill(T.with, v) : '';
+  const [subject, body] = T[kind];
+  return { subject: fill(subject, v), body: fill(body, v), lang };
+}
+
+// The aftercare sheet for an appointment: piercing, PMU or tattoo by the service's name, then the first sheet.
+export function sheetFinder(templates) {
+  return (a, lang) => {
+    const service = String(a.service_type || a.service || '').toLowerCase();
+    const want = /pierc/.test(service) ? 'piercing' : /pmu|micro|brow|lip|permanent/.test(service) ? 'pmu' : 'tattoo';
+    const t = templates.find((x) => String(x.id).toLowerCase() === want) || templates.find((x) => String(x.category || '').toLowerCase().includes(want)) || templates[0];
+    return t ? aftercareText(t, lang) : null;
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The routes and the job. deps: { getSettings, setSettings, dataDir, appointments, clientOf, studio (() => {name,
+// phone}), templates, log, quiet (() => true when nothing may be sent: an update's trial start, the demo) }
+// ---------------------------------------------------------------------------------------------
+export function installEmail(app, deps) {
+  const { getSettings, setSettings, dataDir, appointments, clientOf, studio, templates, log, quiet } = deps;
+  const ctx = (s) => ({ lang: s.lang, studio: studio().name, phone: studio().phone, days: s.checkin.days, sheetFor: sheetFinder(templates()) });
+  const settings = () => ({ ...DEFAULTS, ...getSettings() });
+  const sendOne = (s, to, m) => transportFor(s, dataDir).sendMail({
+    from: s.from_name ? { name: s.from_name, address: s.from_email } : s.from_email, to, subject: m.subject, text: m.body });
+
+  app.get('/api/email/settings', (req, res) => res.json(publicSettings(settings())));
+  app.put('/api/email/settings', (req, res) => {
+    const { settings: n, error } = nextSettings(getSettings(), req.body || {}, dataDir);
+    if (error) return res.status(400).json({ error });
+    setSettings(n);
+    res.json(publicSettings(n));
+  });
+  // a test message to the studio's own address: the plain reason when it fails (wrong password, server...)
+  app.post('/api/email/test', async (req, res) => {
+    const s = settings();
+    if (!ready(s)) return res.status(400).json({ error: 'Fill in the server, the sender address and the password first.' });
+    try {
+      await sendOne(s, s.from_email, { subject: 'Studio CRM: test message', body: 'This test message from Studio CRM arrived: reminders can go out from this account.' });
+      res.json({ ok: true, to: s.from_email });
+    } catch (e) {
+      res.status(502).json({ error: plainError(e) });
+    }
+  });
+
+  // what a person sends by hand today: clients with no email (or who said no to emails), and emails that failed
+  const handItems = () => {
+    const s = settings();
+    return due(s, appointments(), clientOf).filter((d) => d.by === 'hand').map((d) => {
+      const m = messageFor(d, ctx(s));
+      return { appointment_id: d.appointment.id, kind: d.kind, client_id: d.client.id, client_name: d.client.name, phone: d.client.phone || '',
+        email: d.client.email || '', subject: m.subject, body: m.body, error: d.error };
+    });
+  };
+  app.get('/api/client-messages/today', (req, res) => res.json(handItems()));
+  app.post('/api/client-messages/done', (req, res) => {
+    const b = req.body || {};
+    const a = appointments().find((x) => String(x.id) === String(b.appointment_id));
+    if (!a || !KINDS.includes(b.kind)) return res.status(404).json({ error: 'That message is not on the list any more.' });
+    a.sent = { ...(a.sent || {}), [b.kind]: 'by hand ' + new Date().toISOString() };
+    res.json({ ok: true });
+  });
+
+  let running = false;
+  async function pass() {
+    if (running || quiet()) return 0;
+    running = true;
+    let sent = 0;
+    try {
+      const s = settings();
+      if (!ready(s)) return 0;
+      for (const d of due(s, appointments(), clientOf).filter((x) => x.by === 'email')) {
+        const m = messageFor(d, ctx(s));
+        const a = d.appointment;
+        try {
+          await sendOne(s, d.client.email, m);
+          a.sent = { ...(a.sent || {}), [d.kind]: new Date().toISOString() };
+          sent++;
+          log({ category: 'client', action: 'EMAIL_SENT', title: `${LABEL[d.kind]} emailed: ${d.client.name}`, details: m.subject, badgeColor: 'emerald' });
+        } catch (e) {
+          a.sent_error = { ...(a.sent_error || {}), [d.kind]: plainError(e) };
+          log({ category: 'client', action: 'EMAIL_FAILED', title: `${LABEL[d.kind]} not sent: ${d.client.name}`, details: plainError(e), badgeColor: 'rose' });
+        }
+      }
+    } finally { running = false; }
+    return sent;
+  }
+  return { pass, handItems };
+}
+
+const LABEL = { reminder: 'Reminder', aftercare: 'Aftercare', checkin: 'Healing check-in' };
+
+// what went wrong, in words a studio can act on
+export function plainError(e) {
+  const code = (e && (e.code || e.responseCode)) || '';
+  if (code === 'EAUTH' || code === 535 || code === 534) return 'The email server refused the user name or password. For Gmail and Outlook, use an app password.';
+  if (code === 'ECONNECTION' || code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'EDNS') return 'The email server could not be reached: check its name and port.';
+  if (code === 'ETIMEDOUT' || code === 'ESOCKET') return 'The email server did not answer in time: check the port and the secure connection setting.';
+  if (code === 'EENVELOPE' || code === 550 || code === 553) return 'The email server refused the address.';
+  return 'The email was not sent: ' + String((e && e.message) || e).slice(0, 200);
+}

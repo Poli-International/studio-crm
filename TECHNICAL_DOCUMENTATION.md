@@ -435,6 +435,16 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.59
+
+**Reminders that go out (plan 2026-12-13, module A; approved by Patrick 2026-12-13).**
+- **The studio's own email account** (`src/email.js`, nodemailer 10): Settings, Email and reminders (administrators: `GET/PUT /api/email/settings`, `POST /api/email/test`). The password is sealed with AES-256-GCM and a key kept in `mail.key` next to the database, never sent back (`password_set` only), and an empty password field keeps the saved one. Saved in the studio state as `emailSettings`.
+- **Three messages, each switched on by itself:** the appointment reminder (a number of hours before a scheduled, confirmed or booked appointment), the aftercare sheet (a number of hours after a completed session, with the steps of the piercing, PMU or tattoo sheet written in) and the healing check-in (a number of days after the session). A message is due for three days from its time, then dropped. Texts in the 8 languages, in the client's language (`client.language`, new field in the client form) or else the studio's.
+- **Once:** the appointment keeps what was sent (`appointment.sent[kind]`). The job runs a minute after the start, then every ten minutes; it never runs in an update's trial start or while the demo studio is shown (its sample clients have addresses). A send that fails is kept as `appointment.sent_error[kind]` with a plain reason, logged as EMAIL_FAILED, and not tried again until the settings are saved.
+- **To send today** (Dashboard; `GET /api/client-messages/today`, `POST /api/client-messages/done`, anyone who works with clients): the due messages of clients with no email or who said no (`client.email_ok`, new box in the client form, ticked by default), and the failed ones with their reason, with WhatsApp, LINE and email links already written. **Sent** keeps it as sent by hand.
+- **Deferred to 1.0.64:** the deposit request (there is no deposit-due field yet).
+- **Tests:** `tests/email.test.js` (the windows, once, by email or by hand, the texts in 8 languages, the sealed password, the route rules, and the real server with a small mail server of its own: nothing in the demo, the test message, a reminder in French once, the hand list, Sent, an unreachable server), a click flow (Settings card, To send today, Sent).
+
 ### 1.0.58
 
 **Safer tools (second audit, 2026-12-13: N1 step 1, N2, N3, N5, N9; approved by Patrick 2026-12-13).**

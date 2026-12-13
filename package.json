@@ -1,6 +1,6 @@
 {
   "name": "studio-crm",
-  "version": "1.0.58",
+  "version": "1.0.59",
   "uiDesign": 3,
   "description": "Professional Studio Management System for Tattoo & Piercing Studios",
   "type": "module",
@@ -24,6 +24,7 @@
     "html5-qrcode": "^2.3.8",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
+    "nodemailer": "^10.6.6",
     "selfsigned": "^5.5.0",
     "sortablejs": "^1.15.7"
   },

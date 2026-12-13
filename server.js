@@ -23,6 +23,7 @@ import { RECORD_TABLES, recordTables } from './src/record-tables.js';
 import { reorderAt } from './src/stock.js';
 import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
+import { installEmail } from './src/email.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -1867,7 +1868,6 @@ let suppliers = [
   }
 ];
 
-
 // The items as the studio entered them. Every item came back with an invented order history
 // (purchase orders, past prices, a usage rate and a stockout date); no screen used it.
 app.get('/api/inventory', (req, res) => {
@@ -3323,7 +3323,6 @@ app.put('/api/inventory/suppliers/:id', (req, res) => {
       if (i.supplier === oldName) i.supplier = supplier.name;
     });
   }
-
 
   logActivity({
     category: 'inventory',
@@ -5186,6 +5185,8 @@ app.delete('/api/app-data/:key', (req, res) => {
 // First run: a fresh install opens on demo data. "Start with an empty studio" clears the
 // demo records and keeps the reference lists a studio edits rather than replaces.
 let studioMeta = { demo: true };
+// Settings, Email (src/email.js): the studio's own email account, and which messages go out by themselves
+let emailSettings = {};
 const KEEP_ON_CLEAR = new Set(['inventoryCategories', 'aftercareTemplates', 'studioStations', 'staff']);
 const APP_DATA_KEEP = /^(poli_kiosk_exit_pin|poli_studio_profile|poli_studio_logo|poli_benchmark_studio_rates_v1|studio_vat_config|studio_remote_sync_config|studio_messenger_macros|studio_scheduled_reports|poli_form_builder_autosave(:.+)?|poli_pdf_generator_settings|poli_builder_theme_customization)$/;
 app.get('/api/studio-meta', (req, res) => res.json({ ...studioMeta, version: APP_VERSION }));
@@ -5214,6 +5215,20 @@ app.post('/api/admin/start-empty', (req, res) => {
 });
 
 // An address under /api that no route answered: say so (it used to return the home page as if it were data).
+// Reminders, aftercare and healing check-ins that go out by themselves (1.0.59): never from an update's trial
+// start, never while the demo studio is shown (its sample clients)
+const email = installEmail(app, {
+  getSettings: () => emailSettings, setSettings: (v) => { emailSettings = v; appointments.forEach((a) => { delete a.sent_error; }); },
+  dataDir: path.dirname(sqlite.name), appointments: () => appointments, templates: () => aftercareTemplates,
+  clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
+  studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '' }; },
+  log: logActivity, quiet: () => !!process.env.STUDIO_CRM_TRIAL || !!studioMeta.demo,
+});
+const emailPass = () => email.pass().then((n) => { if (n) scheduleStateSave(); }, (e) => console.warn('[email] ' + e.message));
+const EMAIL_EVERY = Number(process.env.STUDIO_CRM_EMAIL_EVERY_MS) || 10 * 60 * 1000;   // a test sets it shorter
+setTimeout(emailPass, Math.min(60 * 1000, EMAIL_EVERY)).unref();
+setInterval(emailPass, EMAIL_EVERY).unref();
+
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found: ' + req.method + ' ' + req.originalUrl }));
 
 // The kiosk tablet's page (see /api/kiosk above).
@@ -5233,6 +5248,7 @@ app.get('*', (req, res) => {
 // ponytail: the app_state lists are rewritten whole per save; give a list a table of its own when it grows.
 const PERSISTED = {
   studioMeta: [() => studioMeta, (v) => { studioMeta = v; }],
+  emailSettings: [() => emailSettings, (v) => { emailSettings = v; }],
   appData: [() => appData, (v) => { appData = v; }],
   activityLogs: [() => activityLogs],
   clientTattooWork: [() => clientTattooWork],
@@ -5415,6 +5431,7 @@ if (!process.env.STUDIO_CRM_TRIAL) {
   setInterval(dailyBackup, 60 * 60 * 1000).unref();
 }
 setInterval(scheduleStateSave, 5 * 60 * 1000).unref(); // background jobs change state too
+
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { try { saveAll(); } catch (e) {} process.exit(0); });
 
 // The double-click starters set STUDIO_CRM_OPEN so the browser opens on the right port.

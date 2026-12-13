@@ -34,7 +34,7 @@
     <script type="application/ld+json" src="./js/03-schema-faq.js"></script>
 <style>
   /* until this device's role is known (staff.js loadAccessInfo sets data-level), no screen that needs one is offered */
-  body:not([data-level]) #nav-dest-clients, body:not([data-level]) #nav-dest-enquiries, body:not([data-level]) #nav-dest-calendar, body:not([data-level]) #nav-dest-inventory,
+  body:not([data-level]) #nav-dest-clients, body:not([data-level]) #nav-dest-enquiries, body:not([data-level]) #nav-dest-calendar, body:not([data-level]) #nav-dest-inventory, body:not([data-level]) #nav-dest-counter,
   body:not([data-level]) #nav-dest-compliance, body:not([data-level]) #nav-dest-finance, body:not([data-level]) #nav-dest-team, body:not([data-level]) #nav-dest-settings { display: none !important; }
 </style>
 <style>/* Thai: the English tool name under the Thai one (ruling 2026-10-21) */.tool-name-en{display:none;font-size:0.75rem;font-weight:600;opacity:0.75;margin:-4px 0 6px 0}html[lang="th"] .tool-name-en{display:block}</style>
@@ -89,6 +89,11 @@
         <button id="nav-dest-inventory" class="nav-item" onclick="navigateToDestination('inventory')" data-i18n="nav.inventory" title="Inventory - Stock, needle & pigment lots, restock, procurement, scanner">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-box></use></svg></span>
           <span class="nav-label">Inventory</span>
+        </button>
+
+        <button id="nav-dest-counter" class="nav-item" onclick="navigateToDestination('counter')" title="Counter sales: sell at the desk, the receipt, the cash count">
+          <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-receipt></use></svg></span>
+          <span class="nav-label">Counter sales</span>
         </button>
 
         <button id="nav-dest-compliance" class="nav-item" onclick="navigateToDestination('compliance')" data-i18n="nav.compliance" title="Compliance - Sterilisation & autoclave logs, certifications, waivers, expiry audit">
@@ -458,6 +463,59 @@
                 <thead><tr style="text-align:left;color:var(--ti-muted, #9CA3AF);"><th style="padding:6px;">Name</th><th style="padding:6px;">What they would like</th><th style="padding:6px;">Stage</th><th style="padding:6px;">Next</th><th style="padding:6px;"></th></tr></thead>
                 <tbody id="enquiry-rows"></tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Counter sales (1.0.67, js/counter.js): selling at the desk -->
+        <section id="dest-counter" class="destination-view" style="display:none;">
+          <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="margin-bottom:1rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
+              <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-receipt></use></svg> Counter sales</h2>
+              <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Sell aftercare and jewellery at the desk: the stock goes down, the payment is recorded, a receipt to print or email.</p>
+            </div>
+            <div style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-panel2, #1E293B);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+              <datalist id="counter-items"></datalist>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);flex:1;min-width:220px;">Scan a code or type a name<input id="counter-find" list="counter-items" autocomplete="off" style="box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;width:100%;"></label>
+                <button type="button" onclick="counterAddItem()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Add</button>
+              </div>
+              <div style="overflow-x:auto;margin-top:10px;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+                  <thead><tr style="text-align:left;color:var(--ti-muted, #9CA3AF);"><th style="padding:6px;">Item</th><th style="padding:6px;">How many</th><th style="padding:6px;">Price</th><th style="padding:6px;">Total</th><th></th></tr></thead>
+                  <tbody id="counter-lines"></tbody>
+                </table>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px;">
+                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Client<select id="counter-client" style="box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></select></label>
+                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Paid by<select id="counter-method" style="box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Other</option></select></label>
+                <div style="margin-left:auto;text-align:right;"><div style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Total</div><div id="counter-total" data-no-phrase style="font-size:1.4rem;font-weight:900;"></div></div>
+                <button type="button" id="counter-pay-btn" onclick="counterTakePayment()" disabled style="padding:0.6rem 1.1rem;background:var(--ti-green-deep, #059669);color:#FFF;border:none;border-radius:8px;font-weight:800;cursor:pointer;">Take payment</button>
+              </div>
+              <div id="counter-done" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--ti-panel2, #1F2937);">
+                <div id="counter-done-text" data-no-phrase style="font-weight:700;margin-bottom:8px;"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+                  <button type="button" onclick="counterPrintReceipt()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Print receipt</button>
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Email<input id="counter-receipt-email" type="email" style="box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                  <button type="button" onclick="counterEmailReceipt()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Email receipt</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:1rem;">
+              <div style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-panel2, #1E293B);border-radius:12px;padding:1rem;margin-bottom:1rem;margin:0;">
+                <h3 style="margin:0 0 8px 0;font-size:1rem;">Sales today</h3>
+                <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;"><tbody id="counter-day-rows"></tbody></table></div>
+              </div>
+              <form id="counter-count-form" style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-panel2, #1E293B);border-radius:12px;padding:1rem;margin-bottom:1rem;margin:0;">
+                <h3 style="margin:0 0 4px 0;font-size:1rem;">Cash count at the end of the day</h3>
+                <p id="counter-cash-taken" data-no-phrase style="margin:0 0 10px 0;font-size:0.82rem;color:var(--ti-muted, #9CA3AF);"></p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Float at the start of the day<input id="counter-float" type="number" min="0" step="0.01" value="0" style="box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;width:150px;"></label>
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Cash in the drawer now<input id="counter-counted" type="number" min="0" step="0.01" required style="box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;width:150px;"></label>
+                  <button type="submit" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Save the count</button>
+                </div>
+                <p id="counter-count-result" data-no-phrase style="margin:10px 0 0 0;font-weight:700;"></p>
+              </form>
             </div>
           </div>
         </section>
@@ -5054,6 +5112,7 @@ docker compose up -d</pre>
 <script src="./js/month-report.js"></script>
 <script src="./js/screen-actions.js"></script>
 <script src="./js/enquiries.js"></script>
+<script src="./js/counter.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

@@ -435,6 +435,17 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.67
+
+**Counter sales (plan 2026-12-13, J; approved by Patrick 2026-12-13).**
+- `src/sales.js`: tables `sales` (the day, when, the client or none, the lines as JSON, the total, how it was paid, the ledger line) and `cash_counts` (one per day: float, counted, expected, note). Routes `GET /api/sales?day=` (the day's sales and cash), `POST /api/sales`, `POST /api/sales/:id/receipt` (the receipt as `compose`), `POST /api/sales/cash-count`. Access group "Counter sales": read and write need Clients, like taking a payment (the day's cash total is shown to those who take payments).
+- A sale (`saleLines`): items that exist, 1 to 1000 of each, a price of 0 or more, a total above 0, an optional lot of that item. Each item's quantity goes down (not below 0, like a lot used on a visit) and keeps the price as `sale_price` for next time. One payment is pushed to `financial` (`source: 'counter'`, completed, the studio's day), so Finance, For your accountant and the month report count it. The ledger is saved at once (`saveAll`), since the sale's row is written at once.
+- Cash count (`cashExpected`): float + the day's completed cash payments − cash refunds, every cash payment of the day (not only the counter's); the difference is worked out on the server.
+- Receipt: printed from a hidden frame (`printAftercareSheet`), or as a message (`receiptText`) in the client's language, else the studio's email language: `TEXTS[lang].r_receipt, r_total, r_paid_by, r_thanks, r_lot, r_methods` in `src/email.js`.
+- One person's data file includes their counter sales; erasing the person keeps the sale with "Erased client"; "Start with an empty studio" empties both tables.
+- Screen: menu entry **Counter sales** after Inventory (`#dest-counter`, `public/js/counter.js`, `SCREEN_NEEDS.counter = 'clients'`). A code scanner types the code and Enter: the SKU or `barcode` matches first, then the exact name, then one name containing the text.
+- **Tests:** `tests/counter-sales-1067.test.js` (port 3486); click flow "Counter sales" (port +18).
+
 ### 1.0.66
 
 **Enquiries (plan 2026-12-13, F; approved by Patrick 2026-12-13).**

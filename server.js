@@ -25,6 +25,7 @@ import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, remo
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
 import { installEnquiries } from './src/enquiries.js';
+import { installSales } from './src/sales.js';
 import { installToday } from './src/today.js';
 import { installLots, lotsFromItems } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
@@ -77,6 +78,14 @@ const enquiries = installEnquiries(app, sqlite, {
   clients: () => clients, newClientId: () => (clients.length ? Math.max(...clients.map((c) => c.id)) + 1 : 1), appointments: () => appointments,
   ctx: () => { const p = studioProfile(); return { studio: p.studioName || '', phone: p.studioPhone || '', lang: emailSettings.lang, link: (emailSettings.deposit || {}).link || '', money }; },
   log: (e) => logActivity({ user: 'Admin Manager', ...e }), save: () => scheduleStateSave(),
+});
+// Counter sales (1.0.67): their own tables; the payment goes into the money ledger like any other.
+const sales = installSales(app, sqlite, {
+  inventory: () => inventory, lots: () => stockLots, financial: () => financial, clients: () => clients, today: () => studioDay(),
+  studio: () => { const p = studioProfile(); return { name: p.studioName || '', address: p.studioAddress || '', phone: p.studioPhone || '' }; },
+  currency: () => studioProfile().currency, lang: () => emailSettings.lang, log: (e) => logActivity({ user: 'Admin Manager', ...e }),
+  save: () => saveAll(),   // at once: the sale's row is already in its table, its payment and stock must not wait
+  nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),
 });
 app.use(express.urlencoded({ extended: true }));
 
@@ -1337,6 +1346,7 @@ app.post('/api/clients/:id/erase', (req, res) => {
   for (const [k, item] of kioskQueue) if (Number(item.clientId) === id) kioskQueue.delete(k);
   for (const m of teamMessages) if (named.has(m.text)) m.text = named.swap(m.text);
   enquiries.eraseClient(id);
+  sales.eraseClient(id);
   incidents.filter(theirs).forEach(scrubRecord);   // the entry stays (the log is kept), the client's name goes
   for (const i of incidents) for (const k of ['what_happened', 'action_taken', 'follow_up']) if (named.has(i[k])) i[k] = named.swap(i[k]);
   for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
@@ -1520,7 +1530,7 @@ app.get('/api/clients/:id/export', (req, res) => {
     client, appointments: appointments.filter(mine), piercings: piercingsOf(client.id, appointments), payments: financial.filter(mine),
     waivers: waivers.filter(mine), consent_forms: clientConsentForms(client.id), scans: clientScans(client.id),
     work: clientTattooWork.filter(mine), gallery: galleryWorks.filter(mine), incidents: incidents.filter((i) => named(i.client_name)),
-    enquiries: enquiries.ofClient(client.id),
+    enquiries: enquiries.ofClient(client.id), counter_sales: sales.ofClient(client.id),
   };
   logActivity({ category: 'client', action: 'CLIENT_DATA_EXPORTED', title: `Data exported: ${client.name}`, details: 'One file with everything held on this person', badgeColor: 'purple' });
   res.set('Content-Disposition', `attachment; filename="client-${client.id}-data.json"`).json(data);
@@ -5251,7 +5261,7 @@ app.post('/api/admin/start-empty', (req, res) => {
   nextActivityId = 1;
   nextMessageId = 1;
   kioskQueue.clear();   // the forms waiting on tablets were for demo clients
-  try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries;'); } catch (e) {}
+  try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries; DELETE FROM sales; DELETE FROM cash_counts;'); } catch (e) {}
   studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
   res.json({ ok: true, removedKeys });
 });

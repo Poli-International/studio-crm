@@ -18,6 +18,7 @@ function navigateToDestination(destId) {
   // fresh counts each time: a form signed on a kiosk only showed after a page refresh (Henry, 2026-10-17)
   if (destId === 'clients' && typeof window.renderClientsTable === 'function') window.renderClientsTable();
   if (destId === 'enquiries' && typeof window.loadEnquiries === 'function') window.loadEnquiries();
+  if (destId === 'counter' && typeof window.loadCounter === 'function') window.loadCounter();
   if (destId === 'finance' && typeof window.renderFinanceSummary === 'function') window.renderFinanceSummary();
   if ((destId === 'inventory' || destId === 'dashboard') && typeof window.renderLowStockGrid === 'function') window.renderLowStockGrid();
   if (destId === 'settings' && typeof window.renderBackupCard === 'function') window.renderBackupCard();
@@ -51,6 +52,7 @@ function navigateToDestination(destId) {
     inventory: { title: 'Inventory', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-box></use></svg>' },
     compliance: { title: 'Compliance', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg>' },
     finance: { title: 'Finance', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg>' },
+    counter: { title: 'Counter sales', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-receipt></use></svg>' },
     enquiries: { title: 'Enquiries', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg>' },
     team: { title: 'Team', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg>' },
     tools: { title: 'Tools', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-wrench></use></svg>' },

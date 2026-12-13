@@ -121,6 +121,8 @@ Nella schermata **Finanze**, **Per il vostro commercialista** scarica un mese di
 
 **Resoconto del mese** (schermata Finanze) mostra per un mese gli incassi per artista, gli appuntamenti, le assenze e gli annullamenti, i clienti visti e quanti hanno prenotato di nuovo, i servizi più richiesti e la spesa per gli ordini d'acquisto. Scaricatelo in PDF o CSV. Il mese scorso è già scelto.
 
+**Vendite al banco:** per vendere prodotti per la cura o gioielli alla reception, apri **Vendite al banco**, scansiona il codice dell'articolo (o scrivi il nome e premi Invio), controlla quantità e prezzo, scegli il cliente o lascia «cliente di passaggio», scegli come è stato pagato e premi **Incassa**. Le scorte scendono, il pagamento è registrato con gli altri e puoi scegliere **Stampa la ricevuta** o **Invia la ricevuta per email**. A fine giornata, inserisci il fondo cassa iniziale e i contanti in cassa: **Salva il conteggio** dice se corrisponde ai pagamenti in contanti del giorno, o quanto manca o avanza.
+
 ## Registri di conformità
 
 La **checklist di chiusura** registra quali attività sono state svolte, il supervisore, il numero di ciclo dell'autoclave e le vostre note. I **Registri autoclave** elencano i cicli di sterilizzazione, e la Dashboard avvisa sulle scorte oltre la data di scadenza. Questi sono i vostri registri: verificate le regole della vostra autorità sanitaria locale su cosa dovete conservare.

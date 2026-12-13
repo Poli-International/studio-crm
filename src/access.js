@@ -222,6 +222,8 @@ export const ROUTE_RULES = [
       '/api/gallery', '/api/gallery/:id', '/api/gallery-pairs', '/api/gallery-pairs/:id', '/api/flash', '/api/flash/:id', '/api/flash/:id/claim',
       '/api/flash/:id/release', '/api/flash-order', '/api/flash-sheets', '/api/flash-sheets/:id',
       '/api/enquiries', '/api/enquiries/:id', '/api/enquiries/:id/message', '/api/enquiries/:id/client'] },
+  { area: 'Counter sales: selling at the desk, the receipt, the cash count of the day', read: 'clients', write: 'clients',
+    routes: ['/api/sales', '/api/sales/:id/receipt', '/api/sales/cash-count'] },
   { area: 'Stock and suppliers', read: 'any', write: 'stock',
     routes: ['/api/stock/lots', '/api/inventory', '/api/inventory/:id', '/api/inventory/import-history', '/api/inventory/purchase-orders', '/api/inventory/purchase-orders/:po_number/status',
       '/api/inventory/send-po-email', '/api/inventory/sterile-audit', '/api/inventory/suppliers', '/api/inventory/suppliers/:id', '/api/inventory/suppliers/:id/purchase-orders',

@@ -121,6 +121,8 @@ Auf dem Bildschirm **Finanzen** lädt **Für Ihre Buchhaltung** einen Monat abge
 
 **Monatsbericht** (Bildschirm Finanzen) zeigt für einen Monat die Einnahmen pro Künstler, Termine, nicht Erschienene und Absagen, gesehene Kunden und wie viele erneut gebucht haben, die Top-Leistungen und die Ausgaben für Bestellungen. Laden Sie ihn als PDF oder CSV herunter. Der letzte Monat ist vorausgewählt.
 
+**Thekenverkauf:** Um Pflegeprodukte oder Schmuck am Empfang zu verkaufen, öffnen Sie **Thekenverkauf**, scannen Sie den Code des Artikels (oder geben Sie den Namen ein und drücken Sie Enter), prüfen Sie Anzahl und Preis, wählen Sie den Kunden oder lassen Sie »Laufkunde«, wählen Sie die Zahlungsart und drücken Sie **Zahlung annehmen**. Der Bestand sinkt, die Zahlung wird mit den anderen erfasst, und Sie können **Beleg drucken** oder **Beleg per E-Mail** senden. Am Tagesende geben Sie das Wechselgeld vom Morgen und das Bargeld in der Kasse ein: **Zählung speichern** zeigt, ob es zu den Barzahlungen des Tages passt oder wie viel zu viel oder zu wenig ist.
+
 ## Compliance-Aufzeichnungen
 
 Die **Abschluss-Checkliste** erfasst, welche Punkte erledigt wurden, den Verantwortlichen, die Autoklav-Zyklusnummer und Ihre Notizen. Die **Autoklav-Aufzeichnungen** listen Sterilisationszyklen auf, und das Dashboard warnt vor Lagerbestand nach Ablaufdatum. Dies sind Ihre eigenen Aufzeichnungen: Prüfen Sie die Vorschriften Ihrer lokalen Gesundheitsbehörde, was Sie aufbewahren müssen.

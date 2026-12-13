@@ -2751,6 +2751,51 @@ await flow('Enquiries: add one with a name and an email; consultation with an es
   } finally { await fresh.stop(); }
 });
 
+// 1.0.67: counter sales, the receipt, the cash count.
+await flow('Counter sales: a scanned code adds the item; Take payment lowers the stock and records the payment; the receipt; the cash count says how far off the drawer is', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 18);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`typeof loadCounter === 'function'`), 'the page did not load');
+    const get = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
+    const item = (await get('/api/inventory')).find((i) => i.sku && i.quantity >= 2);
+    await b.clickText('Counter sales');
+    await eventually(async () => b.evaluate(`document.getElementById('dest-counter').style.display === 'block' && document.getElementById('counter-pay-btn').disabled`), 'Counter sales did not open, ready for a sale');
+    // a scanner types the code and presses Enter
+    await b.type('#counter-find', item.sku);
+    await b.key('Enter');
+    await eventually(async () => b.evaluate(`document.querySelectorAll('#counter-lines .counter-num').length === 2`), 'the scanned code did not add the item');
+    await b.type('#counter-find', item.sku);
+    await b.key('Enter');
+    await eventually(async () => b.evaluate(`document.querySelector('#counter-lines [data-k="qty"]').value === '2'`), 'scanning it again did not make it 2');
+    await b.type('#counter-lines [data-k="price"]', '8.5');
+    check(/17/.test(await text('#counter-total')), 'the total did not follow the price typed');
+    await b.clickText('Take payment');
+    await eventually(async () => b.evaluate(`document.getElementById('counter-done').style.display !== 'none'`), 'the sale was not recorded');
+    const after = (await get('/api/inventory')).find((i) => i.id === item.id);
+    check(after.quantity === item.quantity - 2, 'the stock did not go down by 2: ' + item.quantity + ' to ' + after.quantity);
+    const day = await get('/api/sales');
+    check(day.sales.length === 1 && day.sales[0].total === 17, 'the sale is not the one made: ' + JSON.stringify(day.sales));
+    check((await get('/api/financial')).some((f) => f.source === 'counter' && f.amount === 17 && f.method === 'Cash'), 'the payment is not in the money ledger');
+    check(await b.evaluate(`/8\.5|17/.test(document.getElementById('counter-day-rows').innerText) || document.querySelectorAll('#counter-day-rows .counter-reprint').length === 1`), 'the sale is not listed for today');
+    // the receipt by email: the message is ready to send
+    await b.type('#counter-receipt-email', 'buyer@example.com');
+    await b.clickText('Email receipt');
+    await eventually(async () => b.evaluate(`(() => { const p = document.getElementById('compose-message-panel'); return !!p && /buyer@example.com/.test(p.innerText); })()`), 'the receipt did not open as a message');
+    await b.evaluate(`(document.getElementById('compose-message-panel').remove(), true)`);
+    await b.clickText('Print receipt');
+    await eventually(async () => b.evaluate(`(() => { const f = document.getElementById('aftercare-print-frame'); return !!f && /17/.test(f.srcdoc || ''); })()`), 'the receipt was not printed');
+    // the cash count: 5 short
+    const expected = day.cash.taken + 50;
+    await b.type('#counter-float', '50');
+    await b.type('#counter-counted', String(expected - 5));
+    await b.clickText('Save the count');
+    await eventually(async () => /Short by/.test(await text('#counter-count-result')), 'the count does not say the drawer is short');
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

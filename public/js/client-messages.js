@@ -43,7 +43,7 @@
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok) { status(x.j.error || 'Could not save', true); return false; }
-        fill(x.j); status('Saved'); loadToday(); return true;
+        fill(x.j); status('Saved'); loadToday(); return x.j;   // the saved settings (no password in them)
       }, function () { status('Could not save', true); return false; });
   };
 
@@ -51,6 +51,8 @@
     status('Sending a test message...');
     window.saveEmailSettings().then(function (saved) {
       if (!saved) return;
+      // not set up yet: say what is missing here rather than asking the server for a refusal
+      if (!saved.host || !saved.from_email || (saved.user && !saved.password_set)) { status('Fill in the server, the sender address and the password first.', true); return; }
       fetch('/api/email/test', { method: 'POST' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) { status(x.ok ? tr('Test message sent to {0}. Check that inbox.').replace('{0}', x.j.to) : (x.j.error || 'The test message was not sent'), !x.ok); },
           function () { status('The test message was not sent', true); });

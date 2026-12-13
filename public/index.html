@@ -800,19 +800,6 @@
         <!-- 6. DESTINATION: FINANCE -->
         <!-- =================================================================== -->
         <section id="dest-finance" class="destination-view" style="display:none;">
-          <!-- The owner's month report (1.0.64, js/month-report.js, src/month-report.js) -->
-          <div id="month-report-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;">
-              <div><h3 style="margin:0;font-size:1.1rem;font-weight:800;">Month report</h3><p style="margin:4px 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Takings per artist, no-shows, rebooking, top services and stock spend.</p></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
-                <div><label for="month-report-month" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Month</label><input type="month" id="month-report-month" style="padding:7px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);"></div>
-                <button type="button" onclick="loadMonthReport()" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;">Show</button>
-                <button type="button" onclick="exportMonthReport('pdf')" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">PDF</button>
-                <button type="button" onclick="exportMonthReport('csv')" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">CSV</button>
-              </div>
-            </div>
-            <div id="month-report-body" style="margin-top:12px;"></div>
-          </div>
           <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
               <div>
@@ -869,6 +856,19 @@
                 <div id="fin-done-sub" style="font-size:0.75rem;color:var(--ti-faint, #6B7280);"></div>
               </div>
             </div>
+          </div>
+          <!-- The owner's month report (1.0.64, js/month-report.js, src/month-report.js) -->
+          <div id="month-report-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;">
+              <div><h3 style="margin:0;font-size:1.1rem;font-weight:800;">Month report</h3><p style="margin:4px 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Takings per artist, no-shows, rebooking, top services and stock spend.</p></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
+                <div><label for="month-report-month" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Month</label><input type="month" id="month-report-month" style="padding:7px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);"></div>
+                <button type="button" onclick="loadMonthReport()" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;">Show</button>
+                <button type="button" onclick="exportMonthReport('pdf')" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">PDF</button>
+                <button type="button" onclick="exportMonthReport('csv')" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">CSV</button>
+              </div>
+            </div>
+            <div id="month-report-body" style="margin-top:12px;"></div>
           </div>
         </section>
 

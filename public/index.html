@@ -990,6 +990,12 @@
             </div>
             <div id="month-report-body" style="margin-top:12px;"></div>
           </div>
+            <!-- Booth rent and pay terms (1.0.68, js/rent.js) -->
+            <div id="rent-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+              <h3 style="margin:0;font-size:1.1rem;font-weight:800;">Booth rent and pay terms</h3>
+              <p style="margin:4px 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">How each artist is paid: a commission, or a booth rent every week or month. For renters: what is due, what was paid, what is late, and a statement to print.</p>
+              <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;"><tbody id="rent-rows"></tbody></table></div>
+            </div>
         </section>
 
         <!-- =================================================================== -->
@@ -5113,6 +5119,7 @@ docker compose up -d</pre>
 <script src="./js/screen-actions.js"></script>
 <script src="./js/enquiries.js"></script>
 <script src="./js/counter.js"></script>
+<script src="./js/rent.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

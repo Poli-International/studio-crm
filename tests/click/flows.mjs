@@ -2798,6 +2798,45 @@ await flow('Counter sales: a scanned code adds the item; Take payment lowers the
   } finally { await fresh.stop(); }
 });
 
+// 1.0.68: booth rent and pay terms.
+await flow('Booth rent: an artist on a weekly rent from two weeks ago is late; Rent paid clears it; the statement prints; the Booth Rent tool fills in their rent', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 19);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`typeof loadRent === 'function'`), 'the page did not load');
+    const get = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
+    const first = (await get('/api/rent')).team[0];
+    await b.clickText('Finance');
+    await eventually(async () => b.evaluate(`document.querySelectorAll('#rent-rows tr[data-id]').length > 0`), 'Booth rent and pay terms did not show the team');
+    await b.evaluate(`document.querySelector('#rent-rows .rent-btn[data-do="terms"][data-id="${first.staff_id}"]').scrollIntoView({ block: 'center' })`);
+    await b.click(await b.evaluate(`window.__ct.key(document.querySelector('#rent-rows .rent-btn[data-do="terms"][data-id="${first.staff_id}"]'))`));
+    await eventually(async () => b.evaluate(`!!document.querySelector('.rent-form[data-kind="terms"]')`), 'Terms did not open');
+    const start = await b.evaluate(`(() => { const d = new Date(); d.setDate(d.getDate() - 14); return d.toLocaleDateString('en-CA'); })()`);
+    await b.evaluate(`(() => { const f = document.querySelector('.rent-form'); const set = (n, v) => { const el = f.elements[n]; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }; set('pay_type', 'booth_rent'); set('rent_period', 'week'); set('rent_start', '${start}'); return true; })()`);
+    check(await b.evaluate(`document.querySelector('.rent-form [name="rent_amount"]').getBoundingClientRect().width > 0 && document.querySelector('.rent-form [name="commission_percent"]').getBoundingClientRect().width === 0`), 'the booth rent fields are not the ones shown');
+    await b.type('.rent-form [name="rent_amount"]', '150');
+    await b.clickText('Save', '.rent-form');
+    await eventually(async () => /Late/.test(await b.evaluate(`document.querySelector('#rent-rows tr[data-id="${first.staff_id}"]').innerText`)), 'two weeks of unpaid rent do not show as late');
+    let p = (await get('/api/rent')).team.find((x) => x.staff_id === first.staff_id);
+    check(p.charged === 450 && p.late === 300 && p.due_today === 150, 'the rent due is not three weeks: ' + JSON.stringify(p));
+    // Rent paid: the amount offered is what is due
+    await b.click(await b.evaluate(`window.__ct.key(document.querySelector('#rent-rows .rent-btn[data-do="payment"][data-id="${first.staff_id}"]'))`));
+    await eventually(async () => b.evaluate(`document.querySelector('.rent-form[data-kind="payment"] [name="amount"]').value === '450'`), 'the payment does not offer what is due');
+    await b.clickText('Record the payment');
+    await eventually(async () => /Paid up/.test(await b.evaluate(`document.querySelector('#rent-rows tr[data-id="${first.staff_id}"]').innerText`)), 'the payment did not clear the rent');
+    check((await get('/api/financial')).some((f) => f.source === 'booth_rent' && f.amount === 450 && !f.staff_id), 'the rent is not in the money ledger as studio income');
+    await b.click(await b.evaluate(`window.__ct.key(document.querySelector('#rent-rows .rent-btn[data-do="statement"][data-id="${first.staff_id}"]'))`));
+    await eventually(async () => b.evaluate(`(() => { const f = document.getElementById('aftercare-print-frame'); return !!f && (f.srcdoc || '').includes(${JSON.stringify(first.name)}) && /Rent for the week/.test(f.srcdoc); })()`), 'the statement was not printed');
+    // the Booth Rent tool takes their rent
+    await b.evaluate(`(openBoothRentCalculatorModal(), true)`);
+    await eventually(async () => b.evaluate(`(() => { const d = document.getElementById('poli-boothrent-frame').contentDocument; return !!d && !!d.getElementById('crm-team-terms'); })()`), 'the Booth Rent tool does not offer the team');
+    await b.evaluate(`(() => { const d = document.getElementById('poli-boothrent-frame').contentDocument; const sel = d.querySelector('#crm-team-terms select'); sel.value = [...sel.options].find((o) => o.textContent === ${JSON.stringify(first.name)}).value; sel.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await eventually(async () => b.evaluate(`[...document.getElementById('poli-boothrent-frame').contentDocument.querySelectorAll('input[type=number]')].some((e) => e.value === '150')`), 'the tool did not take the weekly rent');
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

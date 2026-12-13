@@ -123,6 +123,8 @@ No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamen
 
 **Vendas ao balcão:** para vender produtos de cuidado ou joias na receção, abra **Vendas ao balcão**, leia o código do artigo (ou escreva o nome e prima Enter), confirme a quantidade e o preço, escolha o cliente ou deixe como cliente de passagem, escolha como foi pago e prima **Receber pagamento**. O stock desce, o pagamento fica registado com os outros e pode **Imprimir recibo** ou **Enviar recibo por email**. No fim do dia, indique o fundo de maneio inicial e o dinheiro na caixa: **Guardar a contagem** diz se bate certo com os pagamentos em dinheiro do dia, ou quanto sobra ou falta.
 
+**Aluguer de posto e condições de pagamento:** no fim de **Finanças**, **Condições** indica como cada pessoa é paga: uma comissão (a sua parte em percentagem) ou um aluguer de posto (um valor por semana ou mês, a partir da data do primeiro aluguer). Para cada inquilino, o CRM mostra o que é devido, o que está em atraso e desde quando; **Aluguer pago** regista um pagamento (que entra também nas contas como receita do estúdio), e **Extrato** imprime cada aluguer e pagamento com o saldo. Um novo aluguer conta a partir do período seguinte. Em **Ferramentas**, a Calculadora de Aluguer de Posto vs Comissão pode preencher as condições reais de um artista.
+
 ## Registos de conformidade
 
 A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. Os **Registos de autoclave** listam os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.

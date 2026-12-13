@@ -237,3 +237,13 @@ details.more-menu > .more-list > button:hover, details.more-menu > .more-list > 
 .counter-remove, .counter-reprint { padding: 0.25rem 0.6rem; background: transparent; color: inherit; border: 1px solid var(--ti-line2, #475569); border-radius: 6px; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .counter-low { color: var(--ti-gold, #FBBF24); font-size: 0.75rem; font-weight: 700; }
 #counter-pay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Booth rent and pay terms (1.0.68) */
+#rent-rows td { padding: 8px 6px; border-top: 1px solid var(--ti-panel2, #1F2937); vertical-align: middle; }
+.rent-btn { padding: 0.3rem 0.7rem; background: transparent; color: inherit; border: 1px solid var(--ti-line2, #475569); border-radius: 6px; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.rent-save { background: var(--ti-purple, #7C3AED); border-color: var(--ti-purple, #7C3AED); color: #FFF; }
+.rent-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; padding: 8px 0; }
+.rent-form label { display: block; font-size: 0.78rem; color: var(--ti-muted, #9CA3AF); }
+.rent-field { display: block; box-sizing: border-box; padding: 7px 9px; background: var(--ti-panel2, #1E293B); border: 1px solid var(--ti-line2, #475569); border-radius: 6px; color: inherit; font: inherit; min-width: 120px; }
+.rent-hint { flex-basis: 100%; margin: 0; font-size: 0.75rem; color: var(--ti-muted, #9CA3AF); }
+.rent-late { color: var(--ti-gold, #FBBF24); font-weight: 700; }

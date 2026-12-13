@@ -123,6 +123,8 @@ En la pantalla **Finanzas**, **Para su contable** descarga un mes de pagos compl
 
 **Ventas en mostrador:** para vender productos de cuidado o joyas en recepción, abra **Ventas en mostrador**, escanee el código del artículo (o escriba su nombre y pulse Intro), compruebe la cantidad y el precio, elija el cliente o déjelo como cliente de paso, elija cómo se pagó y pulse **Cobrar**. Baja el stock, el pago queda registrado con los demás y puede **Imprimir recibo** o **Enviar recibo por correo**. Al final del día, introduzca el fondo de caja inicial y el efectivo en la caja: **Guardar el arqueo** indica si cuadra con los pagos en efectivo del día, o cuánto sobra o falta.
 
+**Alquiler de puesto y condiciones de pago:** al final de **Finanzas**, **Condiciones** indica cómo cobra cada persona: una comisión (su parte en porcentaje) o un alquiler de puesto (un importe cada semana o mes, desde la fecha del primer alquiler). Para cada inquilino, el CRM muestra lo que se debe, lo atrasado y desde cuándo; **Alquiler pagado** registra un pago (que también entra en las cuentas como ingreso del estudio), y **Extracto** imprime cada alquiler y pago con el saldo. Un alquiler nuevo cuenta desde el periodo siguiente. En **Herramientas**, la calculadora de alquiler de puesto vs comisión puede rellenar las condiciones reales de un artista.
+
 ## Registros de cumplimiento
 
 La **lista de cierre** registra qué tareas se hicieron, el supervisor, el número de ciclo del autoclave y sus notas. Los **Registros de autoclave** enumeran los ciclos de esterilización, y el panel principal avisa sobre el stock pasado su fecha de caducidad. Estos son sus propios registros: consulte las normas de su autoridad sanitaria local sobre lo que debe conservar.

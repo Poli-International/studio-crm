@@ -123,6 +123,8 @@ Op het scherm **Financiën** downloadt **Voor uw boekhouder** één maand aan vo
 
 **Toonbankverkoop:** om nazorg of sieraden aan de balie te verkopen, opent u **Toonbankverkoop**, scant u de code van het artikel (of typt u de naam en drukt u op Enter), controleert u aantal en prijs, kiest u de klant of laat u het als inloopklant, kiest u hoe er betaald is en drukt u op **Betaling ontvangen**. De voorraad daalt, de betaling wordt met de andere geboekt, en u kunt **Bon printen** of **Bon mailen**. Aan het eind van de dag vult u het wisselgeld van de ochtend en het contant geld in de la in: **Telling opslaan** zegt of het klopt met de contante betalingen van de dag, of hoeveel te veel of te weinig.
 
+**Stoelhuur en betalingsvoorwaarden:** onderaan **Financiën** legt **Voorwaarden** vast hoe elke persoon betaald wordt: een commissie (hun aandeel in procent) of stoelhuur (een bedrag per week of maand, vanaf de datum van de eerste huur). Voor elke huurder toont het CRM wat verschuldigd is, wat te laat is en sinds wanneer; **Huur betaald** boekt een betaling (die ook als studio-inkomsten in de boekhouding komt), en **Overzicht** print elke huur en betaling met het saldo. Een nieuwe huur telt vanaf de volgende periode. In **Tools** kan de calculator huurplek vs commissie de echte voorwaarden van een artiest invullen.
+
 ## Compliancedossiers
 
 De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggevende, het autoclaafcyclusnummer en uw notities. De **Autoclaafregistraties** tonen sterilisatiecycli, en het dashboard waarschuwt voor voorraad die de vervaldatum heeft overschreden. Dit zijn uw eigen dossiers: controleer de regels van uw lokale gezondheidsautoriteit over wat u moet bewaren.

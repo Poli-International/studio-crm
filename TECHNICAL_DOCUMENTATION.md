@@ -435,6 +435,18 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.68
+
+**Booth rent ledger and pay terms (plan 2026-12-13, H; approved by Patrick 2026-12-13).**
+- `src/rent.js`: tables `pay_terms` (one per team member: commission with the artist's percent, or booth rent with an amount, `week`/`month` and the date the first rent is due) and `rent_ledger` (charges and payments). Routes `GET /api/rent`, `PUT /api/rent/terms/:staffId`, `POST /api/rent/:staffId/payments`, `DELETE /api/rent/payments/:id`, `GET /api/rent/:staffId/statement`; access group "Booth rent and pay terms": Finance reads and writes (pay terms are money; `GET /api/staff` stays open to everyone and does not carry them).
+- Rent is due at the start of each period. A charge is written when its date comes (`chargesDue`, on every read of the ledger), with that day's terms: a new rent changes the periods after it, never the past. A month runs to the same day next month (the 31st becomes the month's last day; `nextDue`). Payments go to the oldest charges first (`standing`): unpaid from before today = late (with since when), from today = due today.
+- A rent payment also goes into `financial` (`source: 'booth_rent'`, `staff_id: null`, "Booth rent: <name>"), so it is studio income in the accountant export and never the artist's takings; deleting a rent payment removes both lines. Saved at once (`saveAll`).
+- The commission report (`/api/staff/commissions`) leaves out booth renters and uses an artist's own percent when set; with no terms, the role's split as before.
+- Screen: a card at the end of Finance (`#rent-card`, `public/js/rent.js`): each person's terms, where a renter stands, **Terms**, **Rent paid**, **Statement** (printed from the hidden frame).
+- The Booth Rent vs Commission tool (`public/js/tool-frame.js` `teamTerms`): for someone who may read money, a "Fill from the team" choice above the tool sets its weekly rent (a monthly rent × 12 / 52) or its studio commission (100 − the artist's share), through the setter React watches.
+- "Start with an empty studio" empties both tables.
+- **Tests:** `tests/booth-rent-1068.test.js` (port 3487); click flow "Booth rent" (port +19).
+
 ### 1.0.67
 
 **Counter sales (plan 2026-12-13, J; approved by Patrick 2026-12-13).**

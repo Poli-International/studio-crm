@@ -39,6 +39,8 @@ async function pressOn(onclick) {
 }
 // clicks a button found in a table row, and says why when it cannot be clicked
 async function press(rowSel, rowText, label) {
+  // the appointment rows are in the calendar's List view (1.0.60 opens on the Day grid): choose it, as a person would
+  if (rowSel === '.appointment-row') await b.evaluate(`(() => { const v = document.querySelector('[data-cal-view="list"]'); if (v && v.offsetParent && v.getAttribute('aria-pressed') !== 'true') v.click(); return true; })()`);
   const t = await b.click(await rowButton(rowSel, rowText, label));
   check(t && !t.covered, `"${label}" for ${rowText} ` + (t ? 'is covered by ' + t.covered : 'is not on the screen'));
 }

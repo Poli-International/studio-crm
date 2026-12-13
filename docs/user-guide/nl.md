@@ -113,6 +113,8 @@ De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggeven
 
 Het **Incidentenlogboek** (op het scherm Naleving) legt een prikaccident of letsel door scherpe voorwerpen, een reactie van een klant zoals een allergie of flauwvallen, of een klacht vast: de datum en tijd, de klant en het personeelslid, wat er is gebeurd, wat er is gedaan en eventuele opvolging. Vermeldingen worden bewaard zoals ze zijn geschreven, zoals in een papieren logboek: om er een te corrigeren, legt u een nieuwe vermelding vast. Exporteer het logboek als CSV of PDF voor een inspecteur of uw verzekering.
 
+**Nalevingsregisters** (scherm Naleving) brengt samen wat de tools Autoclaaf, Naaldcontainers, BBP-training en Machineonderhoud vastleggen: sterilisatiecycli en sporentests (met de autoclaafregistraties van de CRM, in één lijst), naaldcontainers, training van het team en machineonderhoud. Ze worden opgeslagen op de CRM-computer en in de back-ups. Wat binnenkort moet, staat daar en onder **Vandaag** op het dashboard: een sporentest een week na de vorige, een trainingscertificaat in de 30 dagen voor het verloopt, machineonderhoud in de 14 dagen voor de datum. **Dossier voor de inspecteur** maakt één pdf voor de gekozen data: cycli, sporentests, naaldcontainers, training, onderhoud, partijen en incidenten. Klantnamen staan er niet in, tenzij u het vakje aanvinkt. De Autoclaaf-tool vult een leeg logboek niet meer met voorbeelden, en de voorbeelden van eerder worden verwijderd.
+
 ## Poli-tools
 
 Het scherm **Tools** opent de Poli International-tools (nazorgschema's, generator voor toestemmingsformulieren, gauge-omrekenaar, prijsschatter en meer) binnen de CRM.

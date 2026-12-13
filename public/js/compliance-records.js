@@ -1,0 +1,103 @@
+// Compliance records (1.0.62, src/compliance.js): a summary of the compliance tools' records, what falls due (also
+// on the Dashboard, under Today), and the inspector pack: one PDF for a date range.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var tr = function (s) { return (window.pdfLabel ? window.pdfLabel(s) : s); };
+  var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+  var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); };
+  var today = function () { return new Date().toLocaleDateString('sv'); };
+  var KINDS = { needlestick: 'Needlestick or sharps injury', reaction: 'Client reaction (allergy, fainting)', complaint: 'Complaint', other: 'Other' };
+  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal' };
+
+  function dueHtml(list) {
+    if (!list || !list.length) return '';
+    return list.map(function (d) {
+      var what = d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
+      return '<div data-due="' + esc(d.kind) + '" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:0.85rem;padding:4px 0;">'
+        + '<strong style="color:' + (d.overdue ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-gold, #FBBF24)') + ';">' + esc(tr(d.overdue ? 'Overdue' : 'Due soon')) + '</strong>'
+        + '<span>' + esc(what) + '</span><span style="color:var(--ti-muted, #94A3B8);">' + esc(d.due) + '</span>'
+        + (OPEN[d.kind] ? '<button type="button" onclick="' + OPEN[d.kind] + '()" style="margin-left:auto;padding:3px 10px;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">' + esc(tr('Open the tool')) + '</button>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  function load() {
+    getJSON('/api/compliance/due').then(function (due) {
+      if ($('compliance-due')) $('compliance-due').innerHTML = dueHtml(due);
+      if ($('today-due')) $('today-due').innerHTML = dueHtml(due);
+    });
+    var box = $('compliance-summary');
+    if (!box) return;
+    getJSON('/api/compliance/records').then(function (r) {
+      if (!r) return;
+      var open = r.sharps.filter(function (c) { return !c.collected; }).length;
+      var lastSpore = r.spores.map(function (s) { return s.date; }).sort().pop();
+      var tiles = [
+        ['Sterilisation cycles', r.cycles.length, 'openAutoclaveCalculatorModal'],
+        ['Last spore test', lastSpore || '-', 'openAutoclaveCalculatorModal'],
+        ['Sharps containers not collected', open, 'openSharpsDisposalTrackerModal'],
+        ['Training records', r.training.length, 'openBbpTrainingTrackerModal'],
+        ['Machines', r.machines.length, 'openMachineMaintenanceLogbookModal'],
+      ];
+      box.innerHTML = tiles.map(function (t) {
+        return '<button type="button" onclick="' + t[2] + '()" style="text-align:left;padding:10px 12px;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;color:var(--ti-text, #F8FAFC);cursor:pointer;">'
+          + '<span style="display:block;font-size:0.72rem;color:var(--ti-muted, #94A3B8);font-weight:700;">' + esc(tr(t[0])) + '</span><strong style="font-size:1.15rem;">' + esc(t[1]) + '</strong></button>';
+      }).join('');
+    });
+  }
+
+  // ---- The inspector pack -------------------------------------------------------------------------
+  window.downloadInspectorPack = function (e) {
+    e.preventDefault();
+    var from = $('pack-from').value, to = $('pack-to').value, names = $('pack-names').checked;
+    if (!(window.jspdf && window.jspdf.jsPDF)) { if (window.showStudioToast) window.showStudioToast(tr('The PDF library did not load')); return; }
+    getJSON('/api/compliance/pack?from=' + from + '&to=' + to + (names ? '&names=1' : '')).then(function (p) {
+      if (!p || !p.cycles) { if (window.showStudioToast) window.showStudioToast(tr('Choose the first and the last day')); return; }
+      var doc = new window.jspdf.jsPDF();
+      var id = window.studioIdentity ? window.studioIdentity() : {};
+      var y = 18;
+      doc.setFontSize(15); doc.text(tr('Inspector pack'), 14, y);
+      doc.setFontSize(9); y += 7;
+      [id.name, id.address, tr('From') + ' ' + from + ' ' + tr('To') + ' ' + to, tr('Printed') + ' ' + new Date().toLocaleString()].filter(Boolean).forEach(function (l) { doc.text(String(l), 14, y); y += 5; });
+      var section = function (title, head, rows, empty) {
+        if (y > 260) { doc.addPage(); y = 18; }
+        doc.setFontSize(12); doc.text(tr(title), 14, y + 6); doc.setFontSize(9);
+        if (!rows.length) { doc.text(tr(empty || 'Nothing recorded in these dates.'), 14, y + 12); y += 18; return; }
+        doc.autoTable({ head: [head.map(tr)], body: rows, startY: y + 9, styles: { fontSize: 7.5 }, margin: { left: 14, right: 14 } });
+        y = doc.lastAutoTable.finalY + 4;
+      };
+      var res = function (v) { return v ? tr(v === 'pass' ? 'Pass' : v === 'fail' ? 'Fail' : v) : ''; };
+      section('Sterilisation cycles', ['Date', 'Time', 'Cycle or batch', 'Autoclave', 'Operator', 'Temperature (°C)', 'Minutes', 'Indicator', 'Status', 'Recorded in'],
+        p.cycles.map(function (c) { return [c.date, c.time, c.batch, c.autoclave, c.operator, c.temperature == null ? '' : c.temperature, c.minutes == null ? '' : c.minutes, res(c.result), c.status, c.source]; }));
+      section('Spore tests', ['Date', 'Result', 'Indicator lot', 'Operator', 'Autoclave'], p.spores.map(function (s) { return [s.date, res(s.result), s.lot, s.operator, s.autoclave]; }));
+      section('Sharps containers', ['Container', 'Station', 'Size', 'Opened', 'Sealed', 'Collected', 'Carrier', 'Consignment'],
+        p.sharps.map(function (c) { return [c.ref, c.station, c.size, c.opened, c.sealed, c.collected, c.carrier, c.consignment]; }));
+      section('Training and certificates', ['Name', 'Role', 'Completed', 'Provider', 'Expires'], p.training.map(function (t) { return [t.name, t.role, t.completed, t.provider, t.expiry]; }), 'No training recorded.');
+      section('Machine services', ['Date', 'Machine', 'Service', 'Technician', 'Notes'], p.services.map(function (s) { return [s.date, s.machine, s.type, s.technician, s.notes]; }));
+      if (p.machines.length) section('Machines: next service', ['Machine', 'Serial number', 'Next service'], p.machines.map(function (m) { return [m.name, m.serial, m.next]; }));
+      section('Lots received or expiring', ['Item', 'Lot number', 'Expiry date', 'Received', 'Quantity'], p.lots.map(function (l) { return [l.item, l.lot, l.expiry, l.received, l.quantity]; }));
+      section('Lots used on visits', names ? ['Date', 'Item', 'Lot number', 'Quantity', 'Client'] : ['Date', 'Item', 'Lot number', 'Quantity'],
+        p.lotsUsed.map(function (u) { var r = [u.date, u.item, u.lot, u.qty]; if (names) r.push(u.client); return r; }));
+      section('Incidents', ['When', 'Kind', 'Client', 'Staff', 'What happened', 'What was done', 'Follow-up'],
+        p.incidents.map(function (i) { return [i.when, tr(KINDS[i.kind] || i.kind), i.client === 'Client' ? tr('Client') : i.client, i.staff, i.what, i.done, i.follow]; }));
+      doc.save('inspector-pack-' + from + '-to-' + to + '.pdf');
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var t = today(), d = new Date(); d.setMonth(d.getMonth() - 3);
+    if ($('pack-to')) $('pack-to').value = t;
+    if ($('pack-from')) $('pack-from').value = d.toLocaleDateString('sv');
+    load();
+    var nav = $('nav-dest-compliance');
+    if (nav) nav.addEventListener('click', load);
+    // a tool window closed: its records may have changed
+    ['closeAutoclaveCalculatorModal', 'closeSharpsDisposalTrackerModal', 'closeBbpTrainingTrackerModal', 'closeMachineMaintenanceLogbookModal'].forEach(function (n) {
+      var close = window[n];
+      if (typeof close === 'function') window[n] = function () { var r = close.apply(this, arguments); load(); return r; };
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+    setInterval(load, 10 * 60 * 1000);
+  });
+  window.renderComplianceRecords = load;
+})();

@@ -6360,8 +6360,9 @@ const SporeHistoryManager = {
     },
 
     ensureInitialData: function() {
+        // Studio CRM: no invented spore tests in a studio's records (they were six sample passes)
         const raw = localStorage.getItem(STORAGE_KEYS.SPORE_HISTORY);
-        if (!raw) {
+        if (false && !raw) {
             // Seed realistic 6-test history spaced out over past 6-7 weeks
             const now = new Date();
             const sampleHistory = [];
@@ -7052,8 +7053,10 @@ const SporeHistoryManager = {
             if (overlay) overlay.addEventListener('click', () => this.closeLogModal());
         }
 
+        // Studio CRM: this button erased the studio's spore history to load samples: hidden, and does nothing
         const loadSampleSporeBtn = document.getElementById('load-sample-spore-btn') || document.getElementById('btn-load-sample-spore');
-        if (loadSampleSporeBtn) {
+        if (loadSampleSporeBtn) loadSampleSporeBtn.style.display = 'none';
+        if (false && loadSampleSporeBtn) {
             loadSampleSporeBtn.addEventListener('click', () => {
                 localStorage.removeItem(STORAGE_KEYS.SPORE_HISTORY);
                 this.ensureInitialData();
@@ -8380,9 +8383,7 @@ const SterilizationLogManager = {
     searchQuery: '',
 
     init: function() {
-        if (!localStorage.getItem(STORAGE_KEYS.STERILIZATION_LOGS)) {
-            this.seedSampleLogs();
-        }
+        // Studio CRM: no invented cycles in a studio's records (they were 28 days of sample batches)
         this.renderTable();
         this.renderChart();
         this.attachListeners();
@@ -9731,7 +9732,9 @@ const SterilizationLogManager = {
         const searchClear = document.getElementById('btn-cycle-search-clear');
         const exportAllBtn = document.getElementById('btn-export-cycle-csv');
         const exportFilteredBtn = document.getElementById('btn-download-filtered-cycle-csv');
-        const sampleBtn = document.getElementById('btn-load-sample-cycle-logs');
+        const sampleBtn = null;   // Studio CRM: sample batches would mix with the studio's own records
+        const sampleBtnEl = document.getElementById('btn-load-sample-cycle-logs');
+        if (sampleBtnEl) sampleBtnEl.style.display = 'none';
         const selectAllCb = document.getElementById('select-all-cycle-logs');
         const bulkDeleteBtn = document.getElementById('btn-delete-selected-cycle-logs');
         const uploadBtn = document.getElementById('btn-upload-cycle-csv');

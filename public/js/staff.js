@@ -129,7 +129,7 @@ async function showCalendarAddress(id, btn, change) {
     const b = 'padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);';
     if (!j.path) { panel.innerHTML = escapeHtml(pdfLabel('No calendar address: the old one no longer works.')); return; }
     const url = (await calendarBase()) + j.path;
-    panel.innerHTML = `<div style="margin-bottom:6px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('Add this address to the phone calendar as a subscription (Google: Other calendars, From URL; Apple: Add Subscription Calendar; Outlook: Subscribe from web). Whoever has it sees this artist\'s bookings.'))}</div>
+    panel.innerHTML = `<div style="margin-bottom:6px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('Add this address as a subscribed calendar: iPhone (Settings, Calendar, Accounts, Add Subscribed Calendar), Android with a free app such as ICSx⁵, or a computer\'s calendar. It updates while the device is on the studio Wi-Fi; Google Calendar\'s From URL does not work. Whoever has it sees this artist\'s bookings.'))}</div>
         <input readonly class="staff-cal-url" value="${escapeHtml(url)}" aria-label="${escapeHtml(pdfLabel('Calendar address'))}" style="width:100%;box-sizing:border-box;padding:6px 8px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-family:monospace;font-size:0.75rem;margin-bottom:6px;">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="staff-cal-copy" style="${b}">${escapeHtml(pdfLabel('Copy'))}</button>

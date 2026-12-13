@@ -6,14 +6,14 @@ const NO_SHOW = ['no-show', 'no_show', 'noshow'];
 const CANCELLED = ['cancelled', 'canceled'];
 const st = (a) => String(a.status || '').toLowerCase();
 
-// month: 'YYYY-MM'. Payments by their transaction day, appointments by their day, purchase orders by the day the
+// month: 'YYYY-MM'. Completed payments and refunds by their transaction day, appointments by their day, purchase orders by the day the
 // order was paid (else made).
 export function monthReport(month, { appointments = [], financial = [], staff = [], purchaseOrders = [] }) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month || ''))) return { error: 'Choose a month.' };
   const inMonth = (d) => String(d || '').slice(0, 7) === month;
   const nameOf = (id) => (staff.find((p) => Number(p.id) === Number(id)) || {}).name || 'No artist';
   const appts = appointments.filter((a) => !a.archived && inMonth(a.datetime || a.date));
-  const pays = financial.filter((f) => inMonth(f.transaction_date || f.date));
+  const pays = financial.filter((f) => f.status === 'completed' && inMonth(f.transaction_date));   // as For your accountant counts them
 
   const artists = new Map();
   const row = (id) => {

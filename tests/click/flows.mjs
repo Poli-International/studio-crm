@@ -2589,6 +2589,70 @@ await flow('Connected tools: every tool window opens; Aftercare from a client re
   } finally { await fresh.stop(); }
 });
 
+// 1.0.64: the piercing on the visit and the client's Piercings tab; the calendar address; the data export; the month report;
+// the deposit link in Email and reminders.
+await flow('Visit records: a piercing recorded on the visit shows on the client; a calendar address works and is replaced; Export data; the month report and its PDF; the deposit link', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 15);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`typeof openVisit === 'function' && typeof renderVisitPiercings === 'function' && typeof openClientProfileModal === 'function' && typeof navigateToDestination === 'function'`), 'the 1.0.64 scripts did not load');
+    const appt = (await api('/api/appointments')).find((a) => a.client_id);
+    // the visit window: refused without a placement, then recorded
+    await b.evaluate(`(openVisit(${appt.id}), true)`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('piercing-form') && document.getElementById('visit-modal-overlay').style.display !== 'none'`), 'the visit window did not open');
+    await b.evaluate(`(document.getElementById('visit-piercings-box').open = true, true)`);
+    await b.evaluate(`(() => { const set = (k, v) => { document.getElementById('piercing-' + k).value = v; }; set('placement', 'Helix'); set('material', 'Titanium'); set('gauge', '16g'); set('threading', 'internal'); set('downsize', '2099-01-01'); document.querySelector('#piercing-form [type=submit], #piercing-form button:not([type=button])').click(); return true; })()`);
+    await eventually(async () => /Helix/.test(await text('#visit-piercings')), 'the piercing does not show in the visit');
+    check(/Internally threaded/.test(await text('#visit-piercings')), 'the threading is not shown in words: ' + await text('#visit-piercings'));
+    await b.evaluate(`(forceHideModal('visit-modal-overlay'), true)`);
+    // the client's Piercings tab, and Export data for an administrator
+    await b.evaluate(`(openClientProfileModal(${appt.client_id}), true)`);
+    await eventually(async () => b.evaluate(`!!document.querySelector('[data-cptab="piercings"]') && !!document.querySelector('[data-cptab="piercings"]').offsetParent`), 'no Piercings tab on the client record');
+    check((await text('[data-cptab="piercings"]')).trim() === 'Piercings' && (await b.evaluate(`document.querySelectorAll('#cp-count-scans').length`)) === 1, 'the Piercings tab label is wrong');
+    await b.evaluate(`(document.querySelector('[data-cptab="piercings"]').click(), true)`);
+    await eventually(async () => b.evaluate(`/Helix/.test(document.getElementById('client-profile-modal-body').innerText)`), 'the Piercings tab does not list the piercing');
+    check(await b.evaluate(`!!document.getElementById('client-profile-export-btn').offsetParent`), 'no Export data button for an administrator');
+    const exp = await api('/api/clients/' + appt.client_id + '/export');
+    check(exp.client && exp.client.id === appt.client_id && exp.piercings.some((x) => x.placement === 'Helix'), 'the export does not hold the piercing');
+    await b.evaluate(`(closeClientProfileModal ? closeClientProfileModal() : forceHideModal('client-profile-modal-overlay'), true)`);
+    // the calendar address from the team list: it answers, a new one stops the old one, Stop turns it off
+    await b.evaluate(`(openStaffLoginModal(), true)`);
+    await eventually(async () => b.evaluate(`!!document.querySelector('.staff-row button[onclick^="showCalendarAddress"]')`), 'no Calendar button in the team list');
+    await b.evaluate(`(document.querySelector('.staff-row button[onclick^="showCalendarAddress"]').click(), true)`);
+    const url = async () => b.evaluate(`(document.querySelector('.staff-cal-url') || {}).value || ''`);
+    await eventually(async () => /\/calendar\/[a-f0-9]{40}\.ics$/.test(await url()), 'no calendar address shown');
+    const first = new URL(await url()).pathname;
+    const feedOf = (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then(async (r) => r.status + ' ' + (r.headers.get('content-type') || '') + ' ' + (await r.text()).slice(0, 15))`);
+    check(/^200 text\/calendar.*BEGIN:VCALENDAR/.test(await feedOf(first)), 'the feed does not answer: ' + await feedOf(first));
+    await b.evaluate(`(document.querySelector('.staff-cal-new').click(), true)`);
+    await eventually(async () => (await url()) && new URL(await url()).pathname !== first, 'New address did not change the address');
+    check((await feedOf(first)).startsWith('404'), 'the old address still answers');
+    await b.evaluate(`(document.querySelector('.staff-cal-stop').click(), true)`);
+    await eventually(async () => b.evaluate(`!document.querySelector('.staff-cal-url') && /no longer works/.test(document.querySelector('.staff-cal').innerText)`), 'Stop did not turn the address off');
+    await b.evaluate(`(closeStaffLoginModal(), true)`);
+    // the month report on Finance: this month, with the PDF
+    await b.evaluate(`(navigateToDestination('finance'), true)`);
+    const month = await b.evaluate(`new Date().toLocaleDateString('sv').slice(0, 7)`);
+    await b.evaluate(`(document.getElementById('month-report-month').value = '${month}', true)`);
+    await b.clickText('Show', '#month-report-card');
+    await eventually(async () => /Takings/.test(await text('#month-report-body')), 'the month report did not show');
+    await b.evaluate(`(() => { window.__reportSaved = ''; window.jspdf.jsPDF.API.save = function (name) { window.__reportSaved = name; return this; }; return true; })()`);
+    await b.clickText('PDF', '#month-report-card');
+    await eventually(async () => b.evaluate(`window.__reportSaved`), 'no month report PDF was made');
+    check((await b.evaluate(`window.__reportSaved`)) === 'month-report-' + month + '.pdf', 'the PDF name is wrong');
+    // the deposit link: a page that is not a web address is refused, a web address is kept
+    await b.evaluate(`(navigateToDestination('settings'), true)`);
+    await b.evaluate(`(() => { document.getElementById('email-deposit-on').checked = true; document.getElementById('email-deposit-n').value = 'pay me'; return true; })()`);
+    await b.evaluate(`saveEmailSettings()`);
+    check(/https/.test(await text('#email-status')), 'a payment link that is not a web address was accepted: ' + await text('#email-status'));
+    await b.evaluate(`(document.getElementById('email-deposit-n').value = 'https://pay.example/studio', true)`);
+    await b.evaluate(`saveEmailSettings()`);
+    check((await api('/api/email/settings')).deposit.link === 'https://pay.example/studio', 'the payment link was not kept');
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

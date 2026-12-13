@@ -2186,7 +2186,7 @@ await flow('Kiosk: every kind of answer the client gives (medical boxes, yes/no,
     const made = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Every Answer' }) }).then(r => r.json())`);
     // the Medical History form, with a photo question added, as the desk would build it
     await b.goto(url + 'tools/form-builder/index.html');
-    await eventually(async () => b.evaluate(`!!(window.FormTemplates && window.FormBuilderApp)`), 'the form builder did not load', 20);
+    await eventually(async () => b.evaluate(`!!(window.FormTemplates && window.FormBuilderApp)`), 'the form builder did not load', 60);   // a slow Windows runner took longer than 20 tries
     const schema = await b.evaluate(`(() => { const f = JSON.parse(JSON.stringify(window.FormTemplates.formTemplates.medical_history_intake));
       f.sections.find((s) => s.id === 'client_identity').fields.push({ id: 'reference_photo', type: 'photo_id', label: 'Reference photo' }); return f; })()`);
     await b.goto(url);

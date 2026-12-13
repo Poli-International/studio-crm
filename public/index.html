@@ -34,7 +34,7 @@
     <script type="application/ld+json" src="./js/03-schema-faq.js"></script>
 <style>
   /* until this device's role is known (staff.js loadAccessInfo sets data-level), no screen that needs one is offered */
-  body:not([data-level]) #nav-dest-clients, body:not([data-level]) #nav-dest-calendar, body:not([data-level]) #nav-dest-inventory,
+  body:not([data-level]) #nav-dest-clients, body:not([data-level]) #nav-dest-enquiries, body:not([data-level]) #nav-dest-calendar, body:not([data-level]) #nav-dest-inventory,
   body:not([data-level]) #nav-dest-compliance, body:not([data-level]) #nav-dest-finance, body:not([data-level]) #nav-dest-team, body:not([data-level]) #nav-dest-settings { display: none !important; }
 </style>
 <style>/* Thai: the English tool name under the Thai one (ruling 2026-10-21) */.tool-name-en{display:none;font-size:0.75rem;font-weight:600;opacity:0.75;margin:-4px 0 6px 0}html[lang="th"] .tool-name-en{display:block}</style>
@@ -74,6 +74,11 @@
         <button id="nav-dest-clients" class="nav-item" onclick="navigateToDestination('clients')" data-i18n="nav.clients" title="Clients - Client list & profile, documents, consent forms, history, client portal">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg></span>
           <span class="nav-label">Clients</span>
+        </button>
+
+        <button id="nav-dest-enquiries" class="nav-item" onclick="navigateToDestination('enquiries')" title="Enquiries: from the first message to the booking">
+          <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg></span>
+          <span class="nav-label">Enquiries</span>
         </button>
 
         <button id="nav-dest-calendar" class="nav-item" onclick="navigateToDestination('calendar')" data-i18n="nav.calendar" title="Calendar - Appointments, scheduling, auto scheduler, shifts, rota">
@@ -405,6 +410,58 @@
         <!-- =================================================================== -->
         <!-- 2. DESTINATION: CLIENTS -->
         <!-- =================================================================== -->
+        <!-- Enquiries (1.0.66, js/enquiries.js): before a person is a client -->
+        <section id="dest-enquiries" class="destination-view" style="display:none;">
+          <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:1rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
+              <div>
+                <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Enquiries</h2>
+                <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">People who asked about a tattoo or a piercing, from the first message to the booking.</p>
+              </div>
+              <button type="button" id="enquiry-new-btn" onclick="openNewEnquiry()" style="padding:0.5rem 1rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:8px;font-weight:700;font-size:0.85rem;cursor:pointer;">New enquiry</button>
+            </div>
+            <div id="enquiry-editor" style="display:none;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-panel2, #1E293B);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+              <form id="enquiry-form">
+                <h3 id="enquiry-form-title" data-no-phrase style="margin:0 0 10px 0;font-size:1.05rem;">New enquiry</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Name<input id="enquiry-name" required style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Email<input id="enquiry-email" type="email" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Phone<input id="enquiry-phone" type="tel" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Their language<select id="enquiry-language" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"><option value="">The studio's language</option><option value="en" data-no-phrase>English</option><option value="fr" data-no-phrase>Français</option><option value="it" data-no-phrase>Italiano</option><option value="de" data-no-phrase>Deutsch</option><option value="es" data-no-phrase>Español</option><option value="nl" data-no-phrase>Nederlands</option><option value="pt" data-no-phrase>Português</option><option value="th" data-no-phrase>ไทย</option></select></label>
+                  <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Where they found the studio<input id="enquiry-source" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                </div>
+                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:10px;">What they would like<textarea id="enquiry-wants" rows="2" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></textarea></label>
+                <div id="enquiry-stage-fields" style="display:none;margin-top:10px;">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
+                    <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Stage<select id="enquiry-stage" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"><option value="enquiry">Enquiry</option><option value="consultation">Consultation</option><option value="quote">Quote</option><option value="deposit">Deposit</option><option value="booked">Booked</option><option value="lost">Lost</option></select></label>
+                    <label data-from="consultation" style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Consultation date and time<input id="enquiry-consultation_at" type="datetime-local" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                    <label data-from="consultation" style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Price estimate<input id="enquiry-estimate" type="number" min="0" step="0.01" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                    <label data-from="quote" style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Quote (the estimate unless you change it)<input id="enquiry-quote" type="number" min="0" step="0.01" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                    <label data-from="deposit" style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Deposit asked<input id="enquiry-deposit" type="number" min="0" step="0.01" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                    <label data-from="deposit" style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Deposit paid<input id="enquiry-deposit_paid" type="number" min="0" step="0.01" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                    <label data-from="lost" style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Why it was lost<input id="enquiry-lost_reason" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></label>
+                  </div>
+                </div>
+                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:10px;">Notes<textarea id="enquiry-notes" rows="2" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;font:inherit;"></textarea></label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                  <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Save</button>
+                  <button type="button" id="enquiry-book-btn" onclick="bookEnquiry()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Book appointment</button>
+                  <button type="button" id="enquiry-message-btn" onclick="sendEnquiryMessage()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Message for this stage</button>
+                  <button type="button" onclick="closeEnquiryForm()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Close</button>
+                  <button type="button" id="enquiry-delete-btn" onclick="deleteEnquiry()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;margin-left:auto;color:var(--ti-red, #F87171);">Delete</button>
+                </div>
+              </form>
+            </div>
+            <div id="enquiry-filter" role="group" aria-label="Stage" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+                <thead><tr style="text-align:left;color:var(--ti-muted, #9CA3AF);"><th style="padding:6px;">Name</th><th style="padding:6px;">What they would like</th><th style="padding:6px;">Stage</th><th style="padding:6px;">Next</th><th style="padding:6px;"></th></tr></thead>
+                <tbody id="enquiry-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <section id="dest-clients" class="destination-view" style="display:none;">
           <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
@@ -4996,6 +5053,7 @@ docker compose up -d</pre>
 <script src="./js/piercings.js"></script>
 <script src="./js/month-report.js"></script>
 <script src="./js/screen-actions.js"></script>
+<script src="./js/enquiries.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

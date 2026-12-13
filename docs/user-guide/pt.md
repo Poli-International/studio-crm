@@ -39,6 +39,8 @@ Abra **Definições** para introduzir os seus preços, a regra de depósito, a t
 
 **Piercings:** registe cada piercing na visita, em **Lotes usados** (a partir de **Hoje** no Painel, ou na lista do Calendário): a localização, o material, a espessura, o comprimento ou diâmetro, a rosca, o lote da joia e as datas da joia mais curta e do controlo. A ficha do cliente mostra-os todos em **Piercings**. Um administrador pode clicar em **Exportar dados** na ficha para descarregar tudo o que o CRM guarda sobre essa pessoa num só ficheiro, para um pedido de acesso aos dados.
 
+**Pedidos:** alguém pergunta por uma tatuagem ou um piercing mas ainda não é cliente? Adicione-o em **Pedidos** com um nome e um email ou um telefone. Faça-o avançar pelas etapas: Pedido, Consulta (uma data e uma estimativa de preço), Orçamento (a estimativa, salvo se a alterar), Sinal (pedido e pago), ou Perdido com o motivo. **Mensagem para esta etapa** prepara a mensagem certa no idioma dele, para enviar do seu próprio email, WhatsApp ou LINE. **Marcar consulta** torna-o cliente (o mesmo se o email ou o telefone já estiverem registados) e abre o formulário de marcação já preenchido; depois de guardado, o pedido passa a Marcado.
+
 ## Equipa
 
 Clique no botão da equipa, em cima à direita, para ver a sua equipa. **Adicionar membro** adiciona uma pessoa, **Editar** altera os seus dados e **Remover** retira-a da equipa. **Selecionar** mostra o nome dessa pessoa na barra superior, para que todos vejam quem está no ecrã. Depois de definida a palavra-passe do estúdio, cada pessoa pode ter também o seu próprio acesso e nível (ver abaixo). Um novo membro pode ser escolhido de imediato em qualquer lugar onde se escolhe um artista, por exemplo ao marcar uma sessão.

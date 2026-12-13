@@ -39,6 +39,8 @@ Open **Settings** to enter your prices, deposit rule, tax (VAT) rate, touch-up p
 
 **Piercings:** record each piercing on the visit, under **Lots used** (from **Today** on the Dashboard, or in the Calendar list): the placement, material, gauge, length or diameter, threading, the jewellery lot, and the downsize and check-up dates. The client's profile lists them all under **Piercings**. An administrator can click **Export data** in the profile to download everything the CRM holds on that person in one file, for a data-access request.
 
+**Enquiries:** someone asks about a tattoo or a piercing but is not a client yet? Add them in **Enquiries** with a name and an email or a phone. Move them through the stages: Enquiry, Consultation (a date and a price estimate), Quote (the estimate, unless you change it), Deposit (asked and paid), or Lost with why. **Message for this stage** prepares the right message in their language, to send from your own email, WhatsApp or LINE. **Book appointment** makes them a client (the same one if their email or phone is already on file) and opens the booking form filled in; once it is saved, the enquiry moves to Booked.
+
 ## Staff
 
 Click the staff button at the top right (it reads **Staff Login** until someone is selected) to see your team. **Add staff member** adds a person, **Edit** changes their details and **Remove** takes them off the team. **Select** shows that person's name in the top bar, so everyone can see who is at the screen. Once a studio password is set, each person can also have their own login and access level (see below). A new staff member can be chosen straight away wherever an artist is picked, for example when you book an appointment.

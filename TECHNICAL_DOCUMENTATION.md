@@ -435,6 +435,17 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.66
+
+**Enquiries (plan 2026-12-13, F; approved by Patrick 2026-12-13).**
+- `src/enquiries.js`: an `enquiries` table in the SQLite file (`ENQUIRY_TABLE`), routes `GET/POST /api/enquiries`, `PATCH/DELETE /api/enquiries/:id`, `POST /api/enquiries/:id/message` (the stage's message as `compose`, opened by `public/js/compose-message.js`), `POST /api/enquiries/:id/client` (the person becomes a client: the one on file with the same email, or the same phone of 6 digits or more, else a new one). All in the Clients and bookings group of `ROUTE_RULES` (read: anyone signed in; write: Clients).
+- Stages `enquiry, consultation, quote, deposit, booked, lost` (`cleanEnquiry`): a name and an email or a phone are required; a new enquiry always starts at `enquiry`; `booked` only through a booking (`POST /api/appointments` with `enquiry_id` calls `enquiries.booked`); `lost` needs a reason. The estimate becomes the quote while the quote equals the old estimate (a quote changed by hand stays).
+- Messages: `TEXTS[lang].e_enquiry, e_consultation, e_quote, e_deposit, e_booked` in `src/email.js`, 8 languages, with `{wants}` (or `e_your_project`), `{amount}` in the studio's currency, `{date} {time}` of the consultation or the booking, `{linkline}` the deposit link from Settings, Email and messages. Lost has none. Never sent by the server: the studio sends it from its own app.
+- One person's data file (`/api/clients/:id/export`) includes their enquiries; erasing a client deletes them; "Start with an empty studio" empties the table.
+- Screen: a menu entry **Enquiries** after Clients (`#dest-enquiries`, `public/js/enquiries.js`, `SCREEN_NEEDS.enquiries = 'clients'`), a filter by stage (In progress = not booked or lost), one form for adding and changing (the fields of later stages show from their stage), **Book appointment** (the booking form filled in: client, price = quote, deposit = deposit paid, notes = what they would like; `window.bookingEnquiryId`, cleared by `openNewAppointmentModal`).
+- **Tests:** `tests/enquiries-1066.test.js` (port 3485: the rules, the 8 languages' messages with nothing unfilled, the stages on a running CRM, one client for the same email, the export, the erase, a restart); click flow "Enquiries" (port +17).
+- 1.0.65's Team entry is hidden until the role is known, like the other entries (it showed for a moment).
+
 ### 1.0.65
 
 **Clearer screens (plan 2026-12-13, audit D4, D5, D6, D10, N7; approved by Patrick 2026-12-13).**

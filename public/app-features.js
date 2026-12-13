@@ -5713,6 +5713,7 @@ window.removeAppointment = removeAppointment;
 // also called by the tattoo price estimator tool (its Book button), from inside its frame
 
 function openNewAppointmentModal() {
+    window.bookingEnquiryId = null;   // set again by enquiries.js after this, when booked from an enquiry
     setAppointmentFormMode(null);
     forceShowModal("new-appointment-modal-overlay");
 }
@@ -5799,6 +5800,7 @@ async function handleSaveNewAppointment(event) {
         const payload = Object.assign({}, newAppt, {
             staff_name: newAppt.artist_name,
             client_id: pickedClient || undefined, // a client picked from the list: the booking is theirs
+            enquiry_id: editedId ? undefined : (window.bookingEnquiryId || undefined), // booked from an enquiry (1.0.66)
             datetime: isNaN(when.getTime()) ? undefined : when.toISOString(),
             status: editedId ? undefined : "scheduled"
         });
@@ -5820,6 +5822,7 @@ async function handleSaveNewAppointment(event) {
     }
 
     refreshAppointmentViews();
+    if (window.bookingEnquiryId && !editedId && typeof window.loadEnquiries === "function") window.loadEnquiries();
 
     if (typeof showStudioToast === "function") {
         showStudioToast(`Appointment booked for ${newAppt.client_name} (${newAppt.date})`);

@@ -22,6 +22,7 @@ import { mergeMedicalInto } from './src/utils/crm-utils.js';
 import { RECORD_TABLES, recordTables } from './src/record-tables.js';
 import { reorderAt } from './src/stock.js';
 import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
+import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -62,15 +63,17 @@ app.use((req, res, next) => {
 installAssessment(app, sqlite, { staff: () => staff, country: () => { try { return JSON.parse(appData.poli_studio_profile || '{}').studioCountry; } catch (e) { return ''; } }, log: (e) => logActivity({ user: 'Admin Manager', badgeColor: 'purple', ...e }) });
 app.use(express.urlencoded({ extended: true }));
 
-// Tool pages get the clipboard fallback: dozens of Copy buttons in the tools call
-// navigator.clipboard, which a tablet on the http address does not have.
+// Tool pages get, first of all: the CRM's language (js/tool-frame.js), the saving of their records on the CRM
+// computer (js/app-data-sync.js, 1.0.58: they lived in one browser only), and the clipboard fallback: dozens of
+// Copy buttons in the tools call navigator.clipboard, which a tablet on the http address does not have.
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const TOOL_PAGE_SCRIPTS = ['tool-frame', 'app-data-sync', 'clipboard-fallback'].map((f) => `<script src="/js/${f}.js"></script>`).join('');
 app.use((req, res, next) => {
   if (req.method !== 'GET' || !/^\/tools\/.+(\.html|\/)$/.test(req.path)) return next();
   const file = path.join(PUBLIC_DIR, req.path.endsWith('/') ? req.path + 'index.html' : req.path);
   if (!file.startsWith(PUBLIC_DIR + path.sep)) return next();
   fs.readFile(file, 'utf8', (err, html) => (err ? next()
-    : res.type('html').send(html.replace(/<head[^>]*>/i, (head) => head + '<script src="/js/clipboard-fallback.js"></script>'))));
+    : res.type('html').send(html.replace(/<head[^>]*>/i, (head) => head + TOOL_PAGE_SCRIPTS))));
 });
 
 // Serve static assets from public directory
@@ -1317,6 +1320,7 @@ app.post('/api/clients/:id/erase', (req, res) => {
   incidents.filter(theirs).forEach(scrubRecord);   // the entry stays (the log is kept), the client's name goes
   for (const i of incidents) for (const k of ['what_happened', 'action_taken', 'follow_up']) if (named.has(i[k])) i[k] = named.swap(i[k]);
   for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
+  photosIn(eraseFromToolData(appData, named)).forEach((n) => photos.add(n));   // healing logs, caliper readings, stretching plans...
 
   const forms = sqlite.prepare("SELECT id, uploaded_at FROM documents WHERE entity_type = 'client' AND entity_id = ?").all(id);
   sqlite.transaction(() => {
@@ -5152,9 +5156,13 @@ app.post('/api/database/create-snapshot', async (req, res) => {
 let appData = {};
 // a form builder design is saved per form: poli_form_builder_autosave:<form id>
 const APP_DATA_KEY = /^(studio_|poli_|client_photo_)[A-Za-z0-9_]{1,80}(:[A-Za-z0-9_-]{1,80})?$/;
-app.get('/api/app-data', (req, res) => res.json(appData));
+// the tools' records (src/tool-data.js): the expenses only to someone with the Money permission
+app.get('/api/app-data', (req, res) => {
+  if (!req.may || req.may('finance')) return res.json(appData);
+  res.json(Object.fromEntries(Object.entries(appData).filter(([k]) => !MONEY_DATA.test(k))));
+});
 app.put('/api/app-data/:key', (req, res) => {
-  if (!APP_DATA_KEY.test(req.params.key) || typeof req.body.value !== 'string') return res.status(400).json({ error: 'bad key or value' });
+  if (!(APP_DATA_KEY.test(req.params.key) || isToolData(req.params.key)) || typeof req.body.value !== 'string') return res.status(400).json({ error: 'bad key or value' });
   // a browser from before 1.0.47 kept profile photos here: the photo goes to its client, unless the client has a newer one
   const photoOf = /^client_photo_(\d+)$/.exec(req.params.key);
   if (photoOf) {
@@ -5162,8 +5170,13 @@ app.put('/api/app-data/:key', (req, res) => {
     if (c && !c.photo && isPhotoData(req.body.value)) c.photo = c.avatar = c.avatar_url = req.body.value;
     return res.json({ ok: true });
   }
-  appData[req.params.key] = req.body.value;
-  res.json({ ok: true });
+  let value = req.body.value;
+  // a tool's photos (the healing log's daily pictures) become files, as the clients' did in 1.0.47
+  if (isToolData(req.params.key) && value.includes('data:image/')) {
+    try { const tree = JSON.parse(value); if (photosToFiles(PHOTO_DIR, tree, { flush: !TRIAL }).moved) value = JSON.stringify(tree); } catch (e) { /* not a list: kept as it came */ }
+  }
+  appData[req.params.key] = value;
+  res.json({ ok: true, value: value === req.body.value ? undefined : value });
 });
 app.delete('/api/app-data/:key', (req, res) => {
   delete appData[req.params.key];

@@ -85,9 +85,9 @@ Studio CRM does not send email, SMS or chat messages itself. When you prepare an
 
 ## Stock, scanner and purchase orders
 
-**Inventory** tracks quantities, lots, expiry dates and suppliers. Items at or below their reorder level count as low stock. The **Stock items** list shows every item with its quantity, reorder level, lot, expiry and supplier; search by name, SKU or supplier. **+ Add item** adds one by hand and **Edit** changes it. **Suppliers** lists your suppliers: **+ Add supplier** and **Edit**. Purchase orders are emailed to the supplier's order email, so check it.
+**Inventory** tracks quantities, lots, expiry dates and suppliers. Items at or below their reorder level count as low stock. The **Stock items** list shows every item with its quantity, reorder level, lot, expiry and supplier; search by name, item code or supplier. **+ Add item** adds one by hand and **Edit** changes it. **Suppliers** lists your suppliers: **+ Add supplier** and **Edit**. Purchase orders are emailed to the supplier's order email, so check it.
 
-The scanner in **Log Activity** uses the device camera. Scan a stock SKU or lot number to see the item, or a `CLIENT-<number>` code to open a client. You can also scan a code from a photo. Unknown codes are listed under **Error Logs**.
+The scanner in **Log Activity** uses the device camera. Scan an item code or lot number to see the item, or a `CLIENT-<number>` code to open a client. You can also scan a code from a photo. Unknown codes are listed under **Error Logs**.
 
 **Purchase Order** lists your suppliers and their low-stock items, creates a PO number, downloads a PDF and prepares the order email.
 
@@ -110,6 +110,8 @@ The **Incident log** (on the Compliance screen) records a needlestick or sharps 
 ## Poli tools
 
 The **Tools** screen opens the Poli International tools (aftercare schedules, consent form builder, gauge converter, price estimator and more) inside the CRM.
+
+The tools open in the CRM's language. What a tool keeps (sharps containers, training records, machine services, autoclave cycles and spore tests, expenses, ink lots, the stock register, supplier certificates, healing logs, caliper readings, stretching plans, ink formulas, the inspection checklist) is saved on the CRM computer: it is in the backups and on every device. The expenses in the Tax Deduction Tracker are only for logins with Finance. What a browser kept before version 1.0.58 is added the first time that browser opens the tool.
 
 Each tool card has a coloured band along its top, and the tool's window the same band on its title bar, so you can tell its family at a glance: striped indicator tape for sterilisation and compliance, the anodised colours for piercing and jewelry, stencil violet for tattoo and ink, form lines for clients and health, and ledger paper for the studio business.
 

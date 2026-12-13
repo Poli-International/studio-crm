@@ -190,6 +190,7 @@ const ADMIN_DATA = /^(studio_vat_config|studio_remote_sync_config|studio_schedul
 const appDataNeed = (req) => {
   const key = String(((req || {}).params || {}).key || '');
   if (ADMIN_DATA.test(key)) return 'admin';
+  if (/^poli-tax-/.test(key)) return 'finance';                          // the Tax Deduction Tracker's expenses
   return /^poli_form_builder_autosave/.test(key) ? 'forms' : 'any';     // the consent form designs
 };
 
@@ -279,11 +280,14 @@ export function makeLock(now = Date.now) {
 // into a page: the screens still have hundreds of onclick="..." and style="..." attributes, so a strict
 // Content-Security-Policy (script-src without 'unsafe-inline') would break them. Every screen escapes what it
 // shows, and that remains the guard against a client name with HTML in it.
+// font-src and connect-src (1.0.58): a page may load a font or call an address only on the CRM computer. The
+// CRM promises to call no outside address (the update check is the server's, not a page's); the browser now
+// refuses one even if a tool tried (the form builder loaded its font from Google until 1.0.58).
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'same-origin',
-  'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; font-src 'self' data:; connect-src 'self' data: blob:",
 };
 
 export function installAccess(app, sqlite, getStaff = () => []) {
@@ -443,7 +447,8 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   app.use((req, res, next) => {
     const p = cleanPath(req.path);
     const have = levelOf(req);
-    if (have === 'kiosk') req.kioskSession = session(req);   // the tablet's own name lives here: see kioskOf() in server.js
+    if (have === 'kiosk') req.kioskSession = session(req);
+    req.may = (need) => allowed(have, need);                 // for a route that shows part of its answer by level   // the tablet's own name lives here: see kioskOf() in server.js
     if (p === '/api' || p.startsWith('/api/')) return next();
     // a kiosk tablet that wanders to a CRM page (the home page, an old bookmark) goes back to its own page
     if (have === 'kiosk' && req.method === 'GET' && (p === '/index.html' || !/\.[a-z0-9]+$/i.test(p)) && !p.startsWith('/tools/') && p !== '/kiosk') return res.redirect('/kiosk');

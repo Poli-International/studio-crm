@@ -16,8 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const PNG2 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 const NAME = 'Zoë Testperson';
+const PNG3 = 'data:image/png;base64,' + Buffer.from('a healing photo of the forearm, day 3').toString('base64');
 // written only on records that must go: none may be left anywhere in the database file
-const GONE = ['zoe.erase@example.com', '+66 81 999 1234', '1990-04-17', 'private-note-appt', 'private-note-pay', 'Sleeve-session-title', 'Call Zoë Testperson back'];
+const GONE = ['healing-log-zoe-forearm', 'zoe.erase@example.com', '+66 81 999 1234', '1990-04-17', 'private-note-appt', 'private-note-pay', 'Sleeve-session-title', 'Call Zoë Testperson back'];
 
 let proc, dir;
 const call = async (method, p, body) => {
@@ -56,7 +57,7 @@ beforeAll(async () => {
 afterAll(() => { if (proc) proc.kill(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* Windows may still hold the file */ } });
 
 describe('Erase this person\'s data', () => {
-  let z, other, totalBefore, pastId, futureId, workPhoto, sharedPhoto;
+  let z, other, totalBefore, pastId, futureId, workPhoto, sharedPhoto, healingPhoto;
 
   it('a client with every kind of record', async () => {
     other = (await call('POST', '/api/clients', { name: 'Other Person' })).body;
@@ -74,6 +75,14 @@ describe('Erase this person\'s data', () => {
     expect((await call('POST', '/api/financial', { client_id: z.id, amount: 123.45, method: 'Cash', notes: 'private-note-pay' })).status).toBe(201);
     expect((await call('POST', '/api/kiosk/send', { clientId: z.id, schema: { sections: [] }, formName: 'Tattoo consent' })).status).toBe(201);
     expect((await call('POST', '/api/messages', { text: 'Call Zoë Testperson back about the sleeve' })).status).toBe(201);
+    // the tools' records (1.0.58): a healing log with a photo, a sharps container that names the client
+    const healing = [{ id: 'h1', name: `${NAME} forearm`, notes: 'healing-log-zoe-forearm', entries: [{ day: 3, photo: PNG3 }] }, { id: 'h2', name: 'Other Person ear' }];
+    const put = await call('PUT', '/api/app-data/poli_healing_pieces_v1', { value: JSON.stringify(healing) });
+    expect(put.status).toBe(200);
+    expect(put.body.value).toMatch(/"photo":"\/api\/photos\/[a-f0-9]{32}\.png"/);   // the photo is a file now
+    healingPhoto = put.body.value.match(/[a-f0-9]{32}\.png/)[0];
+    expect(files('photos')).toContain(healingPhoto);
+    expect((await call('PUT', '/api/app-data/poli-sharps-disposal-v2', { value: JSON.stringify([{ id: 's1', note: `Needles from ${NAME}'s session` }]) })).status).toBe(200);
     totalBefore = (await call('GET', '/api/financial')).body.reduce((t, p) => t + Number(p.amount || 0), 0);
     await sleep(800);   // saved: the photos are files now
     const profile = (await call('GET', `/api/clients/${z.id}/profile`)).body;
@@ -97,6 +106,15 @@ describe('Erase this person\'s data', () => {
     expect(r.status).toBe(200);
     expect((await call('GET', `/api/clients/${z.id}`)).status).toBe(404);
     expect((await call('GET', `/api/clients?archived=1`)).body.some((c) => c.name === NAME)).toBe(false);
+  });
+
+  it("the tools' records: their healing log and its photo gone, the sharps record kept without the name", async () => {
+    const data = (await call('GET', '/api/app-data')).body;
+    expect(JSON.parse(data.poli_healing_pieces_v1).map((p) => p.id)).toEqual(['h2']);
+    expect(files('photos')).not.toContain(healingPhoto);
+    const sharps = JSON.parse(data['poli-sharps-disposal-v2']);
+    expect(sharps).toHaveLength(1);
+    expect(sharps[0].note).toBe("Needles from Erased client's session");
   });
 
   it('photos: theirs removed, one another client still uses kept; scan copies removed', async () => {

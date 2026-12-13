@@ -85,9 +85,9 @@ Studio CRM sendet selbst keine E-Mails, SMS oder Chat-Nachrichten. Wenn Sie eine
 
 ## Lager, Scanner und Bestellungen
 
-**Inventar** verfolgt Mengen, Chargen, Ablaufdaten und Lieferanten. Artikel auf oder unter ihrem Nachbestellniveau zählen als niedriger Lagerbestand. Die Liste **Lagerartikel** zeigt jeden Artikel mit Menge, Nachbestellgrenze, Charge, Ablaufdatum und Lieferant; suchen Sie nach Name, SKU oder Lieferant. **+ Artikel hinzufügen** legt einen Artikel von Hand an, **Bearbeiten** ändert ihn. **Lieferanten** listet Ihre Lieferanten: **+ Lieferant hinzufügen** und **Bearbeiten**. Bestellungen gehen an die Bestell-E-Mail des Lieferanten; prüfen Sie sie.
+**Inventar** verfolgt Mengen, Chargen, Ablaufdaten und Lieferanten. Artikel auf oder unter ihrem Nachbestellniveau zählen als niedriger Lagerbestand. Die Liste **Lagerartikel** zeigt jeden Artikel mit Menge, Nachbestellgrenze, Charge, Ablaufdatum und Lieferant; suchen Sie nach Name, Artikelnummer oder Lieferant. **+ Artikel hinzufügen** legt einen Artikel von Hand an, **Bearbeiten** ändert ihn. **Lieferanten** listet Ihre Lieferanten: **+ Lieferant hinzufügen** und **Bearbeiten**. Bestellungen gehen an die Bestell-E-Mail des Lieferanten; prüfen Sie sie.
 
-Der Scanner in **Aktivitätsprotokoll** nutzt die Gerätekamera. Scannen Sie eine Lager-SKU oder Chargennummer, um den Artikel zu sehen, oder einen `CLIENT-<number>`-Code, um einen Kunden zu öffnen. Sie können auch einen Code von einem Foto scannen. Unbekannte Codes werden unter **Fehlerprotokoll** aufgeführt.
+Der Scanner in **Aktivitätsprotokoll** nutzt die Gerätekamera. Scannen Sie eine Artikelnummer oder Chargennummer, um den Artikel zu sehen, oder einen `CLIENT-<number>`-Code, um einen Kunden zu öffnen. Sie können auch einen Code von einem Foto scannen. Unbekannte Codes werden unter **Fehlerprotokoll** aufgeführt.
 
 **Bestellung** listet Ihre Lieferanten und deren Artikel mit niedrigem Lagerbestand auf, erstellt eine Bestellnummer, lädt ein PDF herunter und bereitet die Bestell-E-Mail vor.
 
@@ -110,6 +110,8 @@ Das **Vorfallprotokoll** (auf dem Bildschirm Compliance) erfasst eine Nadelstich
 ## Poli-Tools
 
 Der Bildschirm **Werkzeuge** öffnet die Poli-International-Tools (Nachsorgepläne, Einverständnisformular-Generator, Gauge-Umrechner, Preisschätzer und mehr) innerhalb des CRM.
+
+Die Werkzeuge öffnen sich in der Sprache des CRM. Was ein Werkzeug speichert (Kanülenbehälter, Schulungen, Maschinenwartung, Autoklavzyklen und Sporentests, Ausgaben, Farbchargen, Lagerregister, Lieferantenzertifikate, Heilungstagebücher, Messschieber-Werte, Dehnpläne, Farbrezepturen, Inspektions-Checkliste), wird auf dem CRM-Computer gespeichert: Es ist in den Sicherungen und auf jedem Gerät. Die Ausgaben des Steuerabzug-Trackers sehen nur Logins mit dem Recht Finanzen. Was ein Browser vor Version 1.0.58 gespeichert hatte, wird hinzugefügt, wenn dieser Browser das Werkzeug zum ersten Mal öffnet.
 
 Jede Werkzeugkarte hat oben ein farbiges Band, und das Fenster des Werkzeugs trägt dasselbe Band in seiner Titelleiste, sodass Sie die Familie auf einen Blick erkennen: gestreiftes Indikatorband für Sterilisation und Compliance, die Farben von eloxiertem Titan für Piercing und Schmuck, Stencil-Violett für Tattoo und Farbe, Formularlinien für Kunden und Gesundheit, Kassenbuchpapier für das Studiogeschäft.
 

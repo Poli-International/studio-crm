@@ -91,7 +91,7 @@
           <span class="nav-label">Compliance</span>
         </button>
 
-        <button id="nav-dest-finance" class="nav-item" onclick="navigateToDestination('finance')" data-i18n="nav.finance" title="Finance - POS, transactions, margins, commissions, deposits, tax">
+        <button id="nav-dest-finance" class="nav-item" onclick="navigateToDestination('finance')" data-i18n="nav.finance" title="Finance: payments, margins, commissions, deposits, tax">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg></span>
           <span class="nav-label">Finance</span>
         </button>
@@ -200,50 +200,6 @@
               </div>
             </div>
 
-            <!-- Artist Performance Widget -->
-            <div id="artist-performance-widget" style="display:none;margin-top:1.2rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:14px;padding:1.25rem;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid var(--ti-line, #374151);padding-bottom:0.75rem;">
-                <h4 style="margin:0;font-size:1rem;font-weight:800;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:8px;">
-                  <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-trend-up></use></svg> Artists and stations</span>
-                </h4>
-                <span style="font-size:0.75rem;background:var(--ti-line, #374151);color:var(--ti-purple-ink, #A78BFA);padding:3px 8px;border-radius:8px;font-weight:700;">Live</span>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:1rem;">
-                <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong style="color:#FFF;font-size:0.9rem;">Alex Miller</strong>
-                    <span style="font-size:0.7rem;background:var(--ti-green-deep, #065F46);color:var(--ti-green-ink, #6EE7B7);padding:2px 6px;border-radius:6px;font-weight:700;">Lead Artist</span>
-                  </div>
-                  <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:6px;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">
-                    <div style="display:flex;justify-content:space-between;"><span>Punctuality:</span><strong style="color:var(--ti-green, #34D399);">98%</strong></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Monthly Procedures:</span><strong style="color:var(--ti-text, #F3F4F6);">42 Sessions</strong></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Gross Production:</span><strong style="color:var(--ti-gold, #FBBF24);">$14,200</strong></div>
-                  </div>
-                </div>
-                <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong style="color:#FFF;font-size:0.9rem;">Elena Rostova</strong>
-                    <span style="font-size:0.7rem;background:var(--ti-blue-deep, #1E3A8A);color:var(--ti-blue-ink, #93C5FD);padding:2px 6px;border-radius:6px;font-weight:700;">Piercing Spec.</span>
-                  </div>
-                  <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:6px;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">
-                    <div style="display:flex;justify-content:space-between;"><span>Sterile Compliance:</span><strong style="color:var(--ti-green, #34D399);">100%</strong></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Monthly Procedures:</span><strong style="color:var(--ti-text, #F3F4F6);">58 Piercings</strong></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Gross Production:</span><strong style="color:var(--ti-gold, #FBBF24);">$4,850</strong></div>
-                  </div>
-                </div>
-                <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong style="color:#FFF;font-size:0.9rem;">Sam Vance</strong>
-                    <span style="font-size:0.7rem;background:var(--ti-purple-deep, #581C87);color:var(--ti-purple-ink, #D8B4FE);padding:2px 6px;border-radius:6px;font-weight:700;">Apprentice</span>
-                  </div>
-                  <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:6px;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">
-                    <div style="display:flex;justify-content:space-between;"><span>Task Rota Completion:</span><strong style="color:var(--ti-green, #34D399);">92%</strong></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Monthly Procedures:</span><strong style="color:var(--ti-text, #F3F4F6);">18 Tattoos</strong></div>
-                    <div style="display:flex;justify-content:space-between;"><span>Gross Production:</span><strong style="color:var(--ti-gold, #FBBF24);">$2,400</strong></div>
-                  </div>
-                </div>
-              </div>
-            </div>
             <!-- 4 Key Performance Metric KPI Cards -->
             <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:1rem;margin-bottom:1.2rem;">
               <!-- Metric 1: Daily Revenue -->
@@ -492,146 +448,6 @@
             </div>
           </div>
 
-          <!-- Embedded Client Portal Interface View: nothing ever shows tab-portal (no tab button opens it),
-               so the box was a heading over nothing. Hidden. -->
-          <div id="clients-portal-embed" style="display:none;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;">
-            <h3 style="margin:0 0 1rem 0;font-size:1.1rem;font-weight:800;color:var(--ti-blue, #38BDF8);display:flex;align-items:center;gap:8px;">
-              <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-user></use></svg> Client Portal Self-Service View
-            </h3>
-            <div id="tab-portal" class="wrapper-tab-content" style="display:none;padding:2rem 1.5rem;max-width:1150px;margin:0 auto;color:var(--ti-text, #F9FAFB);">
-        <!-- Client Portal Header Card -->
-        <div class="portal-header-card" style="background:linear-gradient(135deg, var(--ti-bg2, #0F172A) 0%, var(--ti-panel2, #1E293B) 100%);padding:1.5rem;border-radius:16px;border:1px solid var(--ti-blue, #38BDF8);margin-bottom:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,0.5);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
-            <div>
-                <div style="font-size:0.75rem;font-weight:800;color:var(--ti-blue, #38BDF8);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg> CLIENT SELF-SERVICE PORTAL</span>
-                    <span style="background:rgba(56,189,248,0.2);color:var(--ti-blue-ink, #7DD3FC);padding:2px 8px;border-radius:12px;font-size:0.7rem;">HASH-ROUTER ACTIVE</span>
-                    <span id="portal-connection-freshness-badge" style="background:rgba(16,185,129,0.2);color:var(--ti-green, #34D399);border:1px solid rgba(16,185,129,0.4);padding:2px 8px;border-radius:12px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;" title="IndexedDB Cache & Connection Status">
-                        <i class=ti-dot-green></i> Online (Live Sync) | Up-To-Date
-                    </span>
-                </div>
-                <h2 style="margin:0;font-size:1.6rem;font-weight:800;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:10px;">
-                    <span id="portal-client-avatar" style="width:36px;height:36px;border-radius:50%;background:var(--ti-blue, #0284C7);color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;">AR</span>
-                    <span id="portal-client-name">Alex Rivera</span>
-                </h2>
-                <p id="portal-client-email" style="margin:4px 0 0 0;font-size:0.85rem;color:var(--ti-muted, #9CA3AF);" class="portal-text-subtle">alex.rivera@example.com | Member ID: #CLIENT-1001</p>
-            </div>
-
-            <!-- Client Switcher & Search & Aftercare Email Actions -->
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <!-- Quick Search Filter Bar -->
-                <div style="position:relative;min-width:220px;">
-                    <input type="text" id="portal-quick-search-input" placeholder="Quick search history, client or ID..." oninput="filterPortalHistoryList(this.value)" style="width:100%;padding:0.5rem 0.75rem 0.5rem 2rem;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-blue, #38BDF8);border-radius:8px;color:#FFF;font-size:0.82rem;outline:none;" />
-                    <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:0.8rem;color:var(--ti-blue, #38BDF8);pointer-events:none;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-search></use></svg></span>
-                </div>
-
-                <!-- Staff External Messaging Channels Config Button -->
-                <button type="button" onclick="openStaffMessagingChannelsModal()" style="padding:0.5rem 0.85rem;background:linear-gradient(135deg, var(--ti-green, #10B981) 0%, var(--ti-green-deep, #059669) 100%);color:#FFF;border:none;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(16,185,129,0.3);" title="Configure Staff Telegram, WhatsApp, Slack, Discord, Signal & SMS Integrations">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-phone></use></svg> Staff Messaging Config
-                </button>
-
-                <!-- Custom Aftercare Email Trigger Dropdown -->
-                <button type="button" onclick="openAftercareEmailModal()" style="padding:0.5rem 0.85rem;background:linear-gradient(135deg, var(--ti-blue, #0284C7) 0%, var(--ti-blue-deep, #0369A1) 100%);color:#FFF;border:none;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(2,132,199,0.3);" title="Trigger custom aftercare email template for selected procedure">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Send aftercare email
-                </button>
-
-                <!-- Client Session Auth Control -->
-                <div id="portal-session-control" style="display:flex;align-items:center;gap:8px;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.85rem;border-radius:8px;border:1px solid var(--ti-blue, #38BDF8);box-shadow:0 2px 8px rgba(56,189,248,0.15);flex-wrap:wrap;">
-                    <span id="portal-session-status-dot" style="width:8px;height:8px;border-radius:50%;background:var(--ti-green, #10B981);display:inline-block;"></span>
-                    <span id="portal-session-label" style="font-size:0.78rem;color:var(--ti-blue-ink, #7DD3FC);font-weight:700;">Auth Session Active</span>
-                    <button type="button" id="portal-theme-toggle-btn" onclick="toggleClientPortalTheme()" data-i18n="client_portal.portal_dark_theme" style="background:var(--ti-panel2, #1E293B);color:var(--ti-gold-ink, #FDE047);border:1px solid rgba(253,224,71,0.4);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Toggle dedicated Dark Slate / Clean Light Theme for client portal">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-moon></use></svg> Dark Theme
-                    </button>
-                    <button type="button" onclick="logoutClientPortalSession()" style="background:var(--ti-line, #374151);color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(252,165,165,0.3);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.75rem;font-weight:700;cursor:pointer;" title="End session and re-authenticate">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-lock></use></svg> Logout / Switch
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- HashRouter Navigation Tabs -->
-        <div style="display:flex;gap:0.5rem;border-bottom:1px solid var(--ti-line, #334155);margin-bottom:1.5rem;flex-wrap:wrap;align-items:center;" id="portal-hash-nav">
-            <a href="#/portal/appointments" id="portal-nav-appointments" onclick="navigateClientPortalHash('/portal/appointments')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel2, #1E293B);color:var(--ti-blue, #38BDF8);border:1px solid var(--ti-line, #334155);border-bottom:none;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> Appointments
-            </a>
-            <a href="#/portal/chat" id="portal-nav-chat" onclick="navigateClientPortalHash('/portal/chat')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel, #111827);color:var(--ti-muted, #94A3B8);border:1px solid transparent;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chat></use></svg> 2-Way Business Messaging
-            </a>
-            <a href="#/portal/aftercare" id="portal-nav-aftercare" onclick="navigateClientPortalHash('/portal/aftercare')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel, #111827);color:var(--ti-muted, #94A3B8);border:1px solid transparent;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bandage></use></svg> Aftercare Routine
-            </a>
-            <a href="#/portal/reschedule" id="portal-nav-reschedule" onclick="navigateClientPortalHash('/portal/reschedule')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel, #111827);color:var(--ti-muted, #94A3B8);border:1px solid transparent;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Reschedule Request
-            </a>
-            <a href="#/portal/wishlist" id="portal-nav-wishlist" onclick="navigateClientPortalHash('/portal/wishlist')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel, #111827);color:var(--ti-muted, #94A3B8);border:1px solid transparent;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-heart></use></svg> Flash Wishlist
-            </a>
-            <a href="#/portal/receipts" id="portal-nav-receipts" onclick="navigateClientPortalHash('/portal/receipts')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel, #111827);color:var(--ti-muted, #94A3B8);border:1px solid transparent;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-receipt></use></svg> Receipts
-            </a>
-            <a href="#/portal/waivers" id="portal-nav-waivers" onclick="navigateClientPortalHash('/portal/waivers')" style="padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;background:var(--ti-panel, #111827);color:var(--ti-muted, #94A3B8);border:1px solid transparent;">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg> Waivers
-            </a>
-            <button type="button" id="portal-sidebar-toggle-tab" onclick="togglePortalSidebar()" data-i18n="client_portal.pinned_notes_toggle" style="margin-left:auto;padding:0.75rem 1.1rem;border-radius:10px 10px 0 0;font-weight:700;font-size:0.88rem;background:var(--ti-panel2, #1E293B);color:var(--ti-gold, #FBBF24);border:1px solid var(--ti-line, #334155);border-bottom:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Toggle Pinned Notes & Health Flags Sidebar">
-                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pin></use></svg> Pinned Notes & Flags <span id="portal-sidebar-badge-count" style="background:var(--ti-gold, #F59E0B);color:var(--ti-panel, #111827);padding:1px 6px;border-radius:10px;font-size:0.72rem;font-weight:800;">3</span>
-            </button>
-        </div>
-
-        <!-- Portal Main Container with Collapsible Sidebar -->
-        <div style="display:flex;gap:1.25rem;align-items:flex-start;" id="portal-main-layout">
-            <!-- HashRouter Tab Views Container -->
-            <div id="portal-view-container" style="flex:1;min-width:0;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #334155);border-radius:14px;padding:1.5rem;min-height:380px;transition:all 0.3s;">
-                <div style="text-align:center;padding:3rem;color:var(--ti-muted, #9CA3AF);">Loading client portal data...</div>
-            </div>
-
-            <!-- Collapsible Sidebar: Client Pinned Notes & Health Alert Flags -->
-            <div id="portal-sidebar" style="width:310px;flex-shrink:0;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #334155);border-radius:14px;padding:1.25rem;box-shadow:0 10px 25px rgba(0,0,0,0.3);transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);overflow:hidden;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;border-bottom:1px solid var(--ti-line, #374151);padding-bottom:0.75rem;">
-                    <div style="font-weight:800;font-size:0.92rem;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:6px;">
-                        <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Notes & Health Flags</span>
-                    </div>
-                    <button type="button" onclick="togglePortalSidebar()" style="background:var(--ti-line, #374151);color:var(--ti-text2, #D1D5DB);border:none;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;font-size:0.85rem;" title="Collapse/Expand Sidebar">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-x></use></svg>
-                    </button>
-                </div>
-
-                <div id="portal-sidebar-body">
-                    <!-- Health Alert Flags Section -->
-                    <div style="margin-bottom:1.25rem;">
-                        <div style="font-size:0.75rem;font-weight:800;color:var(--ti-alert-ink, #F87171);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;display:flex;align-items:center;justify-content:space-between;">
-                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> Health Alert Flags</span>
-                            <span id="portal-health-flags-count" style="background:rgba(239,68,68,0.2);color:var(--ti-alert-ink, #FCA5A5);padding:1px 6px;border-radius:10px;font-size:0.7rem;font-weight:800;">3 Flags</span>
-                        </div>
-                        <div id="portal-health-flags-list" style="display:flex;flex-direction:column;gap:6px;">
-                        </div>
-                    </div>
-
-                    <!-- Pinned Client Notes Section -->
-                    <div>
-                        <div style="font-size:0.75rem;font-weight:800;color:var(--ti-gold, #FBBF24);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;display:flex;align-items:center;justify-content:space-between;">
-                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pin></use></svg> Pinned Personal Notes</span>
-                            <span id="portal-pinned-notes-count" style="background:rgba(245,158,11,0.2);color:var(--ti-gold-ink, #FDE047);padding:1px 6px;border-radius:10px;font-size:0.7rem;font-weight:800;">0 Notes</span>
-                        </div>
-                        <div id="portal-pinned-notes-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;margin-bottom:0.75rem;">
-                        </div>
-
-                        <!-- Add Note Input Form -->
-                        <form onsubmit="addPortalPinnedNote(event)" style="display:flex;gap:6px;">
-                            <input type="text" id="portal-pin-note-input" placeholder="Pin reminder (e.g. Bring photo)..." required style="flex:1;padding:0.45rem 0.65rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.78rem;outline:none;" />
-                            <button type="submit" style="padding:0.45rem 0.65rem;background:var(--ti-gold, #F59E0B);color:var(--ti-panel, #111827);border:none;border-radius:6px;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pin></use></svg> Pin</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Floating Activity Log Button & Slide-over Drawer -->
-    <button id="floating-feed-btn" onclick="toggleActivityDrawer()" style="display:none !important;">
-        <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Studio Floor Live</span>
-        <span id="drawer-unread-pill" style="background:var(--ti-alert, #EF4444);color:#fff;border-radius:10px;padding:2px 7px;font-size:0.75rem;font-weight:700;display:none;">0</span>
-    </button>
-
-          </div>
         </section>
 
         <!-- =================================================================== -->
@@ -732,13 +548,13 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:0.9rem;">
               <h2 style="margin:0;font-size:1.2rem;font-weight:900;color:#FFF;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Stock items</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input type="search" id="inventory-items-search" placeholder="Search name, SKU, supplier" aria-label="Search stock items" oninput="renderInventoryItems()" style="padding:7px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;">
+                <input type="search" id="inventory-items-search" placeholder="Search name, item code, supplier" aria-label="Search stock items" oninput="renderInventoryItems()" style="padding:7px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;">
                 <button type="button" onclick="openInventoryItemForm()" style="padding:0.45rem 0.9rem;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:0.85rem;cursor:pointer;">+ Add item</button>
               </div>
             </div>
             <div style="overflow-x:auto;">
               <table style="width:100%;border-collapse:collapse;font-size:0.85rem;color:var(--ti-text, #E2E8F0);">
-                <thead><tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Category</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">SKU</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">In stock</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Reorder at</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Price</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Lot</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Expires</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Supplier</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;"></th></tr></thead>
+                <thead><tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Category</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item code</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">In stock</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Reorder at</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Price</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Lot</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Expires</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Supplier</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;"></th></tr></thead>
                 <tbody id="inventory-items-tbody"><tr><td colspan="10" style="padding:10px;color:var(--ti-muted, #94A3B8);">Loading...</td></tr></tbody>
               </table>
             </div>
@@ -1908,7 +1724,7 @@ docker compose up -d</pre>
                             <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-camera></use></svg> Camera QR Scanner</span>
                             <span style="font-size:0.7rem;padding:2px 6px;border-radius:4px;background:rgba(59,130,246,0.2);color:var(--ti-blue-ink, #93C5FD);font-weight:600;">Client & Inventory Lookup</span>
                         </div>
-                        <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">Scan client pass or inventory SKU QR code to auto-fill</div>
+                        <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">Scan a client code or an item code to fill in</div>
                     </div>
                     <div style="display:flex;gap:0.4rem;align-items:center;">
                         <button type="button" onclick="startQrOnboardingTour()" style="padding:0.45rem 0.75rem;background:var(--ti-purple, #8B5CF6);color:#ffffff;border:none;border-radius:6px;font-size:0.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(139,92,246,0.3);" title="Start guided tour of the QR scanner features">
@@ -2053,15 +1869,15 @@ docker compose up -d</pre>
                     <div style="margin-top:0.75rem;padding:0.55rem 0.75rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
                         <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--ti-text, #F3F4F6);font-weight:600;cursor:pointer;user-select:none;">
                             <input type="checkbox" id="chk-qr-batch-mode" style="width:16px;height:16px;accent-color:var(--ti-blue, #3B82F6);cursor:pointer;" />
-                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Batch Scan Mode</span>
+                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Scan several in a row</span>
                         </label>
-                        <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--ti-text, #F3F4F6);font-weight:600;cursor:pointer;user-select:none;" title="Cross-references scanned payload with database schema to auto-select matching Category">
+                        <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--ti-text, #F3F4F6);font-weight:600;cursor:pointer;user-select:none;" title="Finds the category of the scanned item in your stock and chooses it">
                             <input type="checkbox" id="chk-qr-auto-match" checked style="width:16px;height:16px;accent-color:var(--ti-purple-ink, #8B5CF6);cursor:pointer;" />
-                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-target></use></svg> Auto-Match DB Schema Category</span>
+                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-target></use></svg> Choose the category by itself</span>
                         </label>
                         <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--ti-text, #F3F4F6);font-weight:600;cursor:pointer;user-select:none;">
                             <input type="checkbox" id="chk-qr-auto-log" style="width:16px;height:16px;accent-color:var(--ti-green, #10B981);cursor:pointer;" />
-                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Auto-Log Mode (Bypass form & auto-save)</span>
+                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Save by itself (no form)</span>
                         </label>
 
                         <!-- AUDIO FEEDBACK THEME SELECTION & SOUND TEST -->
@@ -2088,7 +1904,7 @@ docker compose up -d</pre>
                             </div>
                         </div>
 
-                        <span style="font-size:0.72rem;color:var(--ti-muted, #9CA3AF);width:100%;">Auto-Match cross-references DB schema; Choose audio sounds & test; Auto-Log Mode instantly saves valid codes; Batch Mode keeps camera active.</span>
+                        <span style="font-size:0.72rem;color:var(--ti-muted, #9CA3AF);width:100%;">Choose the category by itself: found in your stock. Save by itself: a valid code is saved at once. Scan several in a row: the camera stays on.</span>
                     </div>
 
                     <!-- RECENT SCANS & ERROR LOGS TABBED CONTAINER -->
@@ -2201,7 +2017,7 @@ docker compose up -d</pre>
                         <button type="button" onclick="stopVoiceDictation()" style="background:var(--ti-alert, #EF4444);color:#FFF;border:none;border-radius:5px;padding:3px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-stop></use></svg> Stop</button>
                     </div>
 
-                    <textarea id="log-details-input" rows="3" placeholder="Provide extra details, procedure notes, needle configurations, or SKU numbers..."
+                    <textarea id="log-details-input" rows="3" placeholder="Provide extra details, procedure notes, needle configurations, or item codes..."
                         style="width:100%;padding:0.6rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;outline:none;resize:vertical;"></textarea>
 
                     <!-- PROCEDURE NOTES QUICK-INJECTION CHIPS -->
@@ -2660,7 +2476,7 @@ docker compose up -d</pre>
                         <kbd style="background:var(--ti-line, #334155);color:var(--ti-blue, #38BDF8);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.725rem;font-weight:700;">Alt + S</kbd>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--ti-line, #334155);">
-                        <span style="color:var(--ti-text2, #CBD5E1);">CSV Auto-Sync / Import</span>
+                        <span style="color:var(--ti-text2, #CBD5E1);">CSV import and link</span>
                         <kbd style="background:var(--ti-line, #334155);color:var(--ti-blue, #38BDF8);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.725rem;font-weight:700;">Alt + I</kbd>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ti-panel2, #1E293B);padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--ti-line, #334155);">
@@ -3055,7 +2871,7 @@ docker compose up -d</pre>
                 </div>
 
                 <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);padding:0.6rem 0.8rem;border-radius:6px;">
-                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-info></use></svg> The generated file will download directly to your local machine with full SKU and valuation timestamps.
+                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-info></use></svg> The file downloads to this computer, with each item code and the date of the valuation.
                 </div>
             </div>
 
@@ -3375,7 +3191,7 @@ docker compose up -d</pre>
                                 <div style="font-weight:800;font-size:0.9rem;color:var(--ti-purple-ink, #C084FC);display:flex;align-items:center;gap:6px;">
                                     <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-music></use></svg> Audio FX & Sound Feedback Theme
                                 </div>
-                                <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Audio feedback soundscape for POS checkouts, scanner verifications, and system alerts.</div>
+                                <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Sounds for payments, scans and alerts.</div>
                             </div>
                             <button type="button" onclick="testQrAudioTheme('success')" style="background:rgba(52, 211, 153, 0.2);color:var(--ti-green, #34D399);border:1px solid rgba(52, 211, 153, 0.4);border-radius:6px;padding:0.35rem 0.75rem;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Test Audio Feedback Sound">
                                 ▶ Test Sound
@@ -3420,7 +3236,7 @@ docker compose up -d</pre>
                             </div>
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <button type="button" onclick="triggerManualSyncFromSettings()" id="settings-sync-now-btn" style="padding:0.3rem 0.75rem;background:rgba(56,189,248,0.18);color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
-                                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Sync Now
+                                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-refresh></use></svg> Check now
                                 </button>
                                 <button type="button" onclick="openImportModal(); closeVatSettingsModal();" style="padding:0.3rem 0.75rem;background:rgba(148,163,184,0.15);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;">
                                     <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-gear></use></svg> Endpoints
@@ -3645,7 +3461,7 @@ docker compose up -d</pre>
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--ti-line, #374151);padding-bottom:0.85rem;">
                         <div>
                             <div style="font-weight:800;font-size:1.05rem;color:var(--ti-gold, #FBBF24);display:flex;align-items:center;gap:8px;">
-                                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-tag></use></svg> Studio Base Price Matrix & CSV Management (Management Access)
+                                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-tag></use></svg> Price table and CSV (administrators)
                             </div>
                             <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
                                 Your own reference prices for piercings, jewelry and tattoos. Enter them in your studio currency, chosen above: nothing is converted. They are saved with your settings and go out and back in with Export CSV and Import CSV. The Studio Quote in the Tattoo Price Estimator uses your hourly rate, minimum charge and deposit, not this matrix.
@@ -3711,7 +3527,7 @@ docker compose up -d</pre>
 
                     <div style="display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--ti-line, #374151);padding-top:10px;">
                         <button type="button" onclick="saveStudioPricesFromSettings()" style="padding:0.6rem 1.4rem;background:linear-gradient(135deg, var(--ti-gold, #F59E0B) 0%, var(--ti-bronze, #D97706) 100%);color:#FFF;border:none;border-radius:8px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(245,158,11,0.3);">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-save></use></svg> Save Studio Price Matrix
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-save></use></svg> Save the price table
                         </button>
                     </div>
                 </div>
@@ -3913,7 +3729,7 @@ docker compose up -d</pre>
                         <span id="sync-badge-status" style="background:rgba(16, 185, 129, 0.2);color:var(--ti-green, #34D399);border:1px solid rgba(16, 185, 129, 0.4);padding:0.2rem 0.6rem;border-radius:12px;font-size:0.75rem;font-weight:700;"></span>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);">
-                        <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> <strong>Last Sync:</strong> <span id="sync-last-time">Never</span></div>
+                        <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> <strong>Last check:</strong> <span id="sync-last-time">Never</span></div>
                         <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> <strong>Next Scheduled:</strong> <span id="sync-next-time">N/A</span></div>
                         <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-type></use></svg> <strong>Imports run:</strong> <span id="sync-count">0</span></div>
                         <div><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg> <strong>Last Result:</strong> <span id="sync-last-stats">None</span></div>
@@ -3937,20 +3753,20 @@ docker compose up -d</pre>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
                         <div>
-                            <label style="display:block;font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;font-weight:600;">Sync Frequency (Minutes)</label>
+                            <label style="display:block;font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;font-weight:600;">Check every (minutes)</label>
                             <input type="number" id="sync-interval-min" value="30" min="1" max="1440" style="width:100%;padding:0.55rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.85rem;outline:none;" />
                         </div>
                         <div style="margin-top:1.2rem;">
                             <label style="display:flex;align-items:center;gap:8px;font-size:0.825rem;color:var(--ti-text2, #D1D5DB);cursor:pointer;">
                                 <input type="checkbox" id="sync-enabled-cb" style="accent-color:var(--ti-green, #10B981);width:16px;height:16px;" />
-                                Enable Background Auto-Sync
+                                Check the link by itself
                             </label>
                         </div>
                     </div>
 
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;gap:10px;">
                         <button type="button" onclick="triggerRemoteCsvSync()" style="padding:0.6rem 1.1rem;background:rgba(16, 185, 129, 0.2);color:var(--ti-green, #34D399);border:1px solid rgba(16, 185, 129, 0.4);border-radius:6px;font-weight:700;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Sync Now
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Check now
                         </button>
                         <div style="display:flex;gap:8px;">
                             <button type="button" onclick="closeImportModal()" style="padding:0.6rem 1rem;background:var(--ti-line, #374151);color:var(--ti-text2, #D1D5DB);border:none;border-radius:6px;cursor:pointer;">Close</button>
@@ -4097,10 +3913,6 @@ docker compose up -d</pre>
                         <label style="display:block;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);margin-bottom:2px;font-weight:600;">FILTER BY CLIENT</label>
                         <select id="gallery-filter-client" onchange="renderGalleryGrid()" style="width:100%;padding:0.45rem 0.6rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.85rem;outline:none;">
                             <option value="">All Clients</option>
-                            <option value="1">Alex Rivera</option>
-                            <option value="2">Samantha Chen</option>
-                            <option value="3">Marcus Brody</option>
-                            <option value="4">Elena Rostova</option>
                         </select>
                     </div>
                     <div style="flex:1.5;min-width:200px;">
@@ -5307,7 +5119,7 @@ docker compose up -d</pre>
                 <div><label for="new-client-email" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Email</label><input type="email" id="new-client-email" autocomplete="email" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 <div><label for="new-client-phone" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Phone</label><input type="tel" id="new-client-phone" autocomplete="tel" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 <div><label for="new-client-dob" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Date of birth</label><input type="date" id="new-client-dob"  style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
-                <div><label for="new-client-artist" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Preferred artist</label><select id="new-client-artist" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"><option value=""></option><option value="Alex Miller">Alex Miller</option><option value="Elena Rostova">Elena Rostova</option><option value="Jordan Wells">Jordan Wells</option><option value="Marcus Chen">Marcus Chen</option></select></div>
+                <div><label for="new-client-artist" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Preferred artist</label><select id="new-client-artist" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"><option value=""></option></select></div>
                 <div><label for="new-client-emergency" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Emergency contact</label><input type="text" id="new-client-emergency"  style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 </div>
                 <div style="margin-top:14px;"><label for="new-client-allergies" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Allergies and medical notes</label><textarea id="new-client-allergies" rows="3" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;resize:vertical;"></textarea></div>
@@ -5338,7 +5150,7 @@ docker compose up -d</pre>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
                 <div style="position:relative;"><label for="new-appt-client" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Client name</label><input type="text" id="new-appt-client" required style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;" autocomplete="off" oninput="handleClientAutocomplete('new-appt', this.value)" onfocus="handleClientAutocomplete('new-appt', this.value)"><input type="hidden" id="new-appt-client-id" value=""><div id="new-appt-client-autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;max-height:200px;overflow-y:auto;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-blue, #3B82F6);border-radius:6px;z-index:999999;box-shadow:0 10px 25px rgba(0,0,0,0.5);margin-top:2px;"></div><div id="new-appt-age-note" style="display:none;margin-top:5px;font-size:0.75rem;font-weight:700;"></div></div>
                 <div><label for="new-appt-service" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Service</label><select id="new-appt-service" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"><option value="Custom Tattoo">Custom Tattoo</option><option value="Tattoo Touch-up">Tattoo Touch-up</option><option value="Cover-up">Cover-up</option><option value="Flash Piece">Flash Piece</option><option value="Ear Piercing">Ear Piercing</option><option value="Body Piercing">Body Piercing</option><option value="Jewellery Change">Jewellery Change</option><option value="Consultation">Consultation</option></select></div>
-                <div><label for="new-appt-artist" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Artist</label><select id="new-appt-artist" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"><option value="Alex Miller">Alex Miller</option><option value="Elena Rostova">Elena Rostova</option><option value="Jordan Wells">Jordan Wells</option><option value="Marcus Chen">Marcus Chen</option></select></div>
+                <div><label for="new-appt-artist" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Artist</label><select id="new-appt-artist" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></select></div>
                 <div><label for="new-appt-station" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Station</label><select id="new-appt-station" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"><option value="">No station</option></select></div>
                 <div><label for="new-appt-date" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Date</label><input type="date" id="new-appt-date" required style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 <div><label for="new-appt-time" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Time</label><input type="time" id="new-appt-time" value="14:00" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>

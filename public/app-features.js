@@ -1218,8 +1218,8 @@ async function renderD3SupplyUsageHeatmap() {
                             <strong style="color:var(--ti-blue-ink, #60A5FA);">${d.procedures_count || 3} sessions</strong>
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                            <span>Top Consumed SKU:</span>
-                            <strong style="color:var(--ti-green, #34D399);">${d.top_supply || 'Needles & Ink'}</strong>
+                            <span>Most used item:</span>
+                            <strong style="color:var(--ti-green, #34D399);">${d.top_supply || '-'}</strong>
                         </div>
                         <div style="background:var(--ti-bg2, #0F172A);padding:4px 6px;border-radius:4px;margin-top:4px;font-size:0.7rem;color:var(--ti-gold, #FBBF24);">
                             ${d.risk_level === 'CRITICAL' ? 'Peak Procedure Load: Pre-stage supply trays!' : 'Sufficient buffer stock on hand.'}
@@ -2261,7 +2261,7 @@ window.openAftercareModal = openAftercareModal;
 
 // --- Inventory: every stock item, with Add item and Edit (POST/PATCH /api/inventory) ---
 const INVENTORY_FIELDS = [
-    ["name", "Item name", "text", true], ["category", "Category", "text"], ["sku", "SKU", "text"],
+    ["name", "Item name", "text", true], ["category", "Category", "text"], ["sku", "Item code", "text"],
     ["quantity", "In stock", "number", true], ["reorder_point", "Reorder at", "number"], ["price", "Unit price", "number"],
     ["lot_number", "Lot number", "text"], ["exp_date", "Expires", "date"], ["supplier", "Supplier", "text"],
 ];
@@ -3259,7 +3259,7 @@ window.logCompletedSession = logCompletedSession;
 let qrTourStepIndex = 0;
 const qrTourSteps = [
     ['Scan', 'Turn the camera on and point it at a QR code or barcode.'],
-    ['Stock', 'A stock SKU or lot number opens the item with its quantity, lot and expiry date.'],
+    ['Stock', 'An item code or lot number opens the item with its quantity, lot and expiry date.'],
     ['Clients', 'A CLIENT-<number> code opens that client. Print it on client cards to check them in.'],
     ['History', 'Every scan is listed below. Codes with no match are kept under Error Logs.']
 ];
@@ -5088,7 +5088,7 @@ async function handleScannedCode(code) {
             `<button type="button" onclick="closeRecentScanProfileModal();openClientProfileModal(${Number(client.id)})" style="margin-top:8px;padding:6px 12px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;cursor:pointer;">View Profile</button>`;
     } else {
         set("recent-scan-modal-title", "No match for this code");
-        if (body) body.innerHTML = "<div>It is not a stock SKU, a lot number or a client code.</div>";
+        if (body) body.innerHTML = "<div>It is not an item code, a lot number or a client code.</div>";
     }
     forceShowModal("recent-scan-profile-modal");
 }
@@ -5375,7 +5375,7 @@ function printPOPDF() {
     if (!poState.items.length) { showStudioToast("No items are below their reorder level"); return; }
     const sel = document.getElementById("po-supplier-select");
     const sup = poState.suppliers.find((s) => String(s.id) === (sel ? sel.value : "")) || {};
-    downloadPdfTable(poState.number + ".pdf", pdfLabel("Purchase order") + " " + poState.number, ["item", "SKU", "qty", "unit", "total"],
+    downloadPdfTable(poState.number + ".pdf", pdfLabel("Purchase order") + " " + poState.number, ["item", "Item code", "qty", "unit", "total"],
         poState.items.map((i) => [i.name, i.sku, i.qty, i.unit.toFixed(2), i.total.toFixed(2)]),
         ["To: " + (sup.name || "") + (sup.order_email || sup.email ? " <" + (sup.order_email || sup.email) + ">" : ""),
          "Total: " + studioMoney(poState.items.reduce((t, i) => t + i.total, 0))]);
@@ -5759,10 +5759,10 @@ async function handleSaveNewAppointment(event) {
     const notesInput = document.getElementById("new-appt-notes");
 
     const newAppt = {
-        client_name: clientInput ? clientInput.value.trim() : "Client Booking",
-        service_type: serviceInput ? serviceInput.value : "Custom Tattoo",
-        artist_name: artistInput ? artistInput.value : "Alex Miller",
-        station: stationInput ? stationInput.value : "Station 1",
+        client_name: clientInput ? clientInput.value.trim() : "",
+        service_type: serviceInput ? serviceInput.value : "",
+        artist_name: artistInput ? artistInput.value : "",
+        station: stationInput ? stationInput.value : "",
         date: dateInput ? dateInput.value : new Date().toLocaleDateString("en-CA"),
         time: timeInput ? timeInput.value : "14:00",
         duration_minutes: durationInput ? parseInt(durationInput.value, 10) : 120,

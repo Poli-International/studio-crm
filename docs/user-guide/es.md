@@ -85,9 +85,9 @@ Studio CRM no envía por sí mismo correos, SMS ni mensajes de chat. Cuando prep
 
 ## Stock, escáner y pedidos de compra
 
-**Inventario** hace seguimiento de cantidades, lotes, fechas de caducidad y proveedores. Los artículos en su nivel de reposición o por debajo cuentan como stock bajo. La lista **Artículos en stock** muestra cada artículo con su cantidad, nivel de pedido, lote, caducidad y proveedor; busque por nombre, SKU o proveedor. **+ Añadir artículo** añade uno a mano y **Editar** lo cambia. **Proveedores** lista sus proveedores: **+ Añadir proveedor** y **Editar**. Los pedidos se envían al correo de pedidos del proveedor; compruébelo.
+**Inventario** hace seguimiento de cantidades, lotes, fechas de caducidad y proveedores. Los artículos en su nivel de reposición o por debajo cuentan como stock bajo. La lista **Artículos en stock** muestra cada artículo con su cantidad, nivel de pedido, lote, caducidad y proveedor; busque por nombre, código de artículo o proveedor. **+ Añadir artículo** añade uno a mano y **Editar** lo cambia. **Proveedores** lista sus proveedores: **+ Añadir proveedor** y **Editar**. Los pedidos se envían al correo de pedidos del proveedor; compruébelo.
 
-El escáner en **Registro de actividad** usa la cámara del dispositivo. Escanee un SKU de stock o un número de lote para ver el artículo, o un código `CLIENT-<number>` para abrir un cliente. También puede escanear un código desde una foto. Los códigos desconocidos se listan en **Registro de errores**.
+El escáner en **Registro de actividad** usa la cámara del dispositivo. Escanee un código de artículo o un número de lote para ver el artículo, o un código `CLIENT-<number>` para abrir un cliente. También puede escanear un código desde una foto. Los códigos desconocidos se listan en **Registro de errores**.
 
 **Pedido de compra** enumera sus proveedores y sus artículos con stock bajo, crea un número de pedido, descarga un PDF y prepara el correo del pedido.
 
@@ -110,6 +110,8 @@ El **Registro de incidentes** (en la pantalla Cumplimiento) registra una lesión
 ## Herramientas Poli
 
 La pantalla **Herramientas** abre las herramientas de Poli International (calendarios de cuidados posteriores, creador de formularios de consentimiento, convertidor de calibre, estimador de precios y más) dentro del CRM.
+
+Las herramientas se abren en el idioma del CRM. Lo que guarda una herramienta (contenedores de objetos punzantes, formaciones, mantenimiento de máquinas, ciclos de autoclave y pruebas de esporas, gastos, lotes de tinta, registro de stock, certificados de proveedores, diarios de cicatrización, medidas con calibre, planes de dilatación, fórmulas de tinta, lista de inspección) se guarda en el ordenador del CRM: está en las copias de seguridad y en cada dispositivo. Los gastos del registro de deducciones fiscales solo los ven los accesos con el permiso Finanzas. Lo que un navegador guardaba antes de la versión 1.0.58 se añade la primera vez que ese navegador abre la herramienta.
 
 Cada tarjeta de herramienta lleva una banda de color en la parte superior, y la ventana de la herramienta la misma banda en su barra de título, para reconocer su familia de un vistazo: cinta indicadora a rayas para esterilización y cumplimiento, los colores del titanio anodizado para piercing y joyería, violeta de stencil para tatuaje y tinta, líneas de formulario para clientes y salud, y papel de libro contable para la gestión del estudio.
 

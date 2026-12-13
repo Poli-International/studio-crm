@@ -85,9 +85,9 @@ Studio CRM verstuurt zelf geen e-mail, sms of chatberichten. Wanneer u een nazor
 
 ## Voorraad, scanner en inkooporders
 
-**Voorraad** houdt hoeveelheden, partijen, vervaldatums en leveranciers bij. Artikelen op of onder hun bestelniveau tellen als lage voorraad. De lijst **Voorraadartikelen** toont elk artikel met aantal, bestelgrens, lot, vervaldatum en leverancier; zoek op naam, SKU of leverancier. **+ Artikel toevoegen** voegt een artikel met de hand toe en **Bewerken** wijzigt het. **Leveranciers** toont uw leveranciers: **+ Leverancier toevoegen** en **Bewerken**. Bestellingen gaan naar het bestel-e-mailadres van de leverancier; controleer het.
+**Voorraad** houdt hoeveelheden, partijen, vervaldatums en leveranciers bij. Artikelen op of onder hun bestelniveau tellen als lage voorraad. De lijst **Voorraadartikelen** toont elk artikel met aantal, bestelgrens, lot, vervaldatum en leverancier; zoek op naam, artikelnummer of leverancier. **+ Artikel toevoegen** voegt een artikel met de hand toe en **Bewerken** wijzigt het. **Leveranciers** toont uw leveranciers: **+ Leverancier toevoegen** en **Bewerken**. Bestellingen gaan naar het bestel-e-mailadres van de leverancier; controleer het.
 
-De scanner in **Activiteitenlogboek** gebruikt de camera van het apparaat. Scan een voorraad-SKU of partijnummer om het artikel te zien, of een `CLIENT-<number>`-code om een klant te openen. U kunt ook een code van een foto scannen. Onbekende codes worden vermeld onder **Foutenlogboek**.
+De scanner in **Activiteitenlogboek** gebruikt de camera van het apparaat. Scan een artikelnummer of partijnummer om het artikel te zien, of een `CLIENT-<number>`-code om een klant te openen. U kunt ook een code van een foto scannen. Onbekende codes worden vermeld onder **Foutenlogboek**.
 
 **Inkooporder** toont uw leveranciers en hun artikelen met lage voorraad, maakt een inkoopordernummer, downloadt een PDF en bereidt de bestel-e-mail voor.
 
@@ -110,6 +110,8 @@ Het **Incidentenlogboek** (op het scherm Naleving) legt een prikaccident of lets
 ## Poli-tools
 
 Het scherm **Tools** opent de Poli International-tools (nazorgschema's, generator voor toestemmingsformulieren, gauge-omrekenaar, prijsschatter en meer) binnen de CRM.
+
+De tools openen in de taal van het CRM. Wat een tool bewaart (naaldcontainers, trainingen, machineonderhoud, autoclaafcycli en sporentests, uitgaven, inktlots, voorraadregister, leverancierscertificaten, genezingslogboeken, schuifmaatmetingen, rekplannen, inktformules, inspectiechecklist) wordt opgeslagen op de CRM-computer: het zit in de back-ups en op elk apparaat. De uitgaven van de belastingaftrek-tracker zijn alleen zichtbaar voor logins met het recht Financiën. Wat een browser vóór versie 1.0.58 bewaarde, wordt toegevoegd de eerste keer dat die browser de tool opent.
 
 Elke toolkaart heeft bovenaan een gekleurde band, en het venster van de tool dezelfde band in de titelbalk, zodat u de familie in één oogopslag herkent: gestreepte indicatortape voor sterilisatie en naleving, de kleuren van geanodiseerd titanium voor piercing en sieraden, stencilpaars voor tattoo en inkt, formulierlijnen voor klanten en gezondheid, en kasboekpapier voor de studiozaken.
 

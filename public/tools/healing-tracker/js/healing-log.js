@@ -798,7 +798,7 @@
           body.className = 'healing-entry__body';
 
           // Photo thumbnail (only if valid image data URL)
-          if (entry.photo && typeof entry.photo === 'string' && entry.photo.startsWith('data:image/')) {
+          if (entry.photo && typeof entry.photo === 'string' && entry.photo.match(/^(data:image\/|\/api\/photos\/[a-f0-9]{32}\.(jpg|png|webp)$)/)) {
             const photoThumb = document.createElement('div');
             photoThumb.className = 'healing-entry__photo-thumb';
             const img = document.createElement('img');
@@ -1186,7 +1186,7 @@
         procedureDate: p.procedureDate,
         location: p.location || null,
         size: p.size || null,
-        baselinePhoto: (p.baselinePhoto && typeof p.baselinePhoto === 'string' && p.baselinePhoto.startsWith('data:image/')) ? p.baselinePhoto : null,
+        baselinePhoto: (p.baselinePhoto && typeof p.baselinePhoto === 'string' && p.baselinePhoto.match(/^(data:image\/|\/api\/photos\/[a-f0-9]{32}\.(jpg|png|webp)$)/)) ? p.baselinePhoto : null,
         entries: (p.entries || []).map(e => ({
           id: String(e.id),
           date: String(e.date),
@@ -1196,7 +1196,7 @@
           tenderness: Number(e.tenderness) || 0,
           discharge: Number(e.discharge) || 0,
           overallScore: (Number(e.redness) || 0) + (Number(e.swelling) || 0) + (Number(e.tenderness) || 0) + (Number(e.discharge) || 0),
-          photo: (e.photo && typeof e.photo === 'string' && e.photo.startsWith('data:image/')) ? e.photo : null,
+          photo: (e.photo && typeof e.photo === 'string' && e.photo.match(/^(data:image\/|\/api\/photos\/[a-f0-9]{32}\.(jpg|png|webp)$)/)) ? e.photo : null,
           notes: typeof e.notes === 'string' ? e.notes : '',
           likelyCauses: Array.isArray(e.likelyCauses) ? e.likelyCauses.map(String) : [],
           createdAt: e.createdAt || new Date().toISOString()
@@ -1245,14 +1245,14 @@
           tenderness: Number(e.tenderness) || 0,
           discharge: Number(e.discharge) || 0,
           overallScore: (Number(e.redness) || 0) + (Number(e.swelling) || 0) + (Number(e.tenderness) || 0) + (Number(e.discharge) || 0),
-          photo: (e.photo && typeof e.photo === 'string' && e.photo.startsWith('data:image/')) ? e.photo : null,
+          photo: (e.photo && typeof e.photo === 'string' && e.photo.match(/^(data:image\/|\/api\/photos\/[a-f0-9]{32}\.(jpg|png|webp)$)/)) ? e.photo : null,
           notes: typeof e.notes === 'string' ? e.notes : '',
           likelyCauses: Array.isArray(e.likelyCauses) ? e.likelyCauses.map(String) : [],
           createdAt: e.createdAt || new Date().toISOString()
         }));
 
         if (existing) {
-          if (!existing.baselinePhoto && bp.baselinePhoto && typeof bp.baselinePhoto === 'string' && bp.baselinePhoto.startsWith('data:image/')) {
+          if (!existing.baselinePhoto && bp.baselinePhoto && typeof bp.baselinePhoto === 'string' && bp.baselinePhoto.match(/^(data:image\/|\/api\/photos\/[a-f0-9]{32}\.(jpg|png|webp)$)/)) {
             existing.baselinePhoto = bp.baselinePhoto;
           }
           if (!Array.isArray(existing.entries)) existing.entries = [];
@@ -1276,7 +1276,7 @@
             procedureDate: bp.procedureDate,
             location: bp.location || null,
             size: bp.size || null,
-            baselinePhoto: (bp.baselinePhoto && typeof bp.baselinePhoto === 'string' && bp.baselinePhoto.startsWith('data:image/')) ? bp.baselinePhoto : null,
+            baselinePhoto: (bp.baselinePhoto && typeof bp.baselinePhoto === 'string' && bp.baselinePhoto.match(/^(data:image\/|\/api\/photos\/[a-f0-9]{32}\.(jpg|png|webp)$)/)) ? bp.baselinePhoto : null,
             entries: sanitizedEntries,
             createdAt: bp.createdAt || new Date().toISOString()
           };

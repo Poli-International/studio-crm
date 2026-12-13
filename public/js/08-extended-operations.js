@@ -182,7 +182,7 @@ async function renderPrintableQrTagSheet() {
         ? '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">' + items.map((i) => `
             <div style="border:2px dashed #000;padding:10px 12px;width:220px;text-align:center;font-family:monospace;">
                 <div style="font-weight:bold;font-size:0.85rem;">${escapeHtml(i.name || "")}</div>
-                <div style="font-size:0.75rem;">SKU: ${escapeHtml(i.sku || "-")}</div>
+                <div style="font-size:0.75rem;">${escapeHtml(pdfLabel("Item code"))}: ${escapeHtml(i.sku || "-")}</div>
                 <div style="font-size:0.7rem;">${escapeHtml(pdfLabel("lot"))}: ${escapeHtml(i.lot_number || i.lot || "-")} | ${escapeHtml(pdfLabel("expires"))}: ${escapeHtml(String(i.exp_date || i.expiration_date || "-").slice(0, 10))}</div>
             </div>`).join("") + "</div>"
         : '<p style="text-align:center;color:var(--ti-line2, #475569);">' + escapeHtml(pdfLabel("No stock items yet. Add them in Inventory, then print their labels here.")) + "</p>";
@@ -291,7 +291,7 @@ function switchToStaffDashboardMode() {
     
     const roleText = document.getElementById("mode-active-role-text");
     if (roleText && (!roleText.textContent || roleText.textContent.includes("Client") || roleText.textContent.includes("Portal"))) {
-        roleText.textContent = "Staff: Alex Miller";
+        roleText.textContent = (window.currentStaffUser && window.currentStaffUser.name) || "Staff";
     }
     
     const toolTab = document.querySelector(".tool-tab[data-tab='tool']");

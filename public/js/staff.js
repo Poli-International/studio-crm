@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', showActiveStaff);
 
 // Who is signed in, whether staff logins are on, and this device's role (from /api/access).
 let accessInfo = {};
-// the areas a role can be given (src/access.js PERMISSIONS), as Settings, Roles shows them
+// the areas a role can be given (src/access.js PERMISSIONS), as Team, Roles shows them
 const ROLE_AREAS = [['clients', 'Clients and bookings'], ['stock', 'Stock and suppliers'], ['compliance', 'Sterilization and compliance'],
     ['rota', 'Shift rota'], ['forms', 'Consent forms and aftercare sheets'], ['finance', 'Money and reports'], ['delete', 'Delete records']];
 // the screens a role opens only with an area (Settings: administrators only)
-const SCREEN_NEEDS = { clients: 'clients', calendar: 'clients', inventory: 'stock', compliance: 'compliance', finance: 'finance', settings: 'admin' };
+const SCREEN_NEEDS = { clients: 'clients', calendar: 'clients', inventory: 'stock', compliance: 'compliance', finance: 'finance', team: 'admin', settings: 'admin' };
 let accessLoaded = false;   // until /api/access answers, the role is not known: no screen that needs one
 function screenAllowed(dest) {
     const need = SCREEN_NEEDS[dest];

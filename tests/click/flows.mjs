@@ -33,6 +33,8 @@ async function eventually(fn, what, seconds = 5) {
 }
 // clicks the visible button that runs the given onclick code
 async function pressOn(onclick) {
+  // in a closed More menu (1.0.65): open it first, as a person would
+  await b.evaluate(`(() => { const el = [...document.querySelectorAll('details.more-menu:not([open]) .more-list > *')].find(e => (e.getAttribute('onclick') || '').trim() === ${JSON.stringify(onclick)}); const sm = el && el.closest('details').querySelector('summary'); if (sm && sm.offsetParent) sm.click(); return true; })()`);
   const key = await b.evaluate(`(() => { const el = window.__ct.all().find(e => (e.getAttribute('onclick') || '').trim() === ${JSON.stringify(onclick)}); return el ? window.__ct.key(el) : null; })()`);
   const t = key && await b.click(key);
   check(t && !t.covered, `the button for ${onclick} ` + (t ? 'is covered by ' + t.covered : 'is not on the screen'));
@@ -305,7 +307,7 @@ await flow('Two quick taps on Save make one client, not two', async () => {
 await flow('On a phone, nothing is cut off on any screen', async () => {
   await b.phone();
   try {
-    for (const dest of ['dashboard', 'clients', 'calendar', 'inventory', 'compliance', 'finance', 'tools', 'settings']) {
+    for (const dest of ['dashboard', 'clients', 'calendar', 'inventory', 'compliance', 'finance', 'team', 'tools', 'settings']) {
       await b.goto(url);
       await b.evaluate(`navigateToDestination('${dest}')`);
       await sleep(400);
@@ -1417,7 +1419,7 @@ await flow('New artists: a typed note is kept, the minimum standard gates the tr
   const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then(r => r.json())`);
   const noteOf = (item) => b.evaluate(`(document.querySelector('#assessment-modal-overlay [data-notes-for="${item}"]') || {}).value`);
   const press = (sel) => b.evaluate(`(() => { const el = document.querySelector(${JSON.stringify('#assessment-modal-overlay ' + sel)}); if (!el) return false; el.click(); return true; })()`);
-  await b.clickText('Settings');
+  await b.clickText('Team');
   await pressOn('openNewArtistsModal()');
   await b.clickText('+ New candidate', '#assessment-modal-overlay');
   await b.type('#assessment-modal-overlay #cand-name', 'Flow Candidate');
@@ -1489,14 +1491,14 @@ await flow('New artists: a typed note is kept, the minimum standard gates the tr
 });
 
 await flow('Team board: a message is saved and still there after a reload', async () => {
-  await b.clickText('Settings');
-  await b.clickText('Team M Board');
+  await b.clickText('Team');
+  await b.clickText('Open M Board');
   await b.type('#mboard-chat-input', 'Flow message for the team');
   await b.clickText('Send', '#team-messenger-overlay');
   await eventually(async () => (await text('#mboard-messages-stream')).includes('Flow message for the team'), 'the message is not on the board');
   await b.goto(url);
-  await b.clickText('Settings');
-  await b.clickText('Team M Board');
+  await b.clickText('Team');
+  await b.clickText('Open M Board');
   await eventually(async () => (await text('#mboard-messages-stream')).includes('Flow message for the team'), 'the message was gone after a reload');
 });
 
@@ -1807,7 +1809,7 @@ await flow('Set up my studio: five steps save the studio, currency, stations, te
 await flow('Studio password: locks every device out until it signs in, and can be removed', async () => {
   const anon = (p) => fetch(url + p).then((r) => r.status); // a device that has not signed in
   check((await anon('api/clients')) === 200, 'the API was not open before a password was set');
-  await b.clickText('Settings');
+  await b.clickText('Team');
   await b.type('#access-next', 'studio-test-password');
   await b.clickText('Set password');
   await eventually(async () => (await text('#access-status')).startsWith('A password is set'), 'the password was not saved');
@@ -1822,7 +1824,7 @@ await flow('Studio password: locks every device out until it signs in, and can b
   await b.clickText('Sign in');
   await eventually(async () => b.evaluate(`!!document.getElementById('nav-dest-settings')`), 'the right password did not open the CRM');
   // idle lock: 5 minutes, then the clock is wound back instead of waiting
-  await b.clickText('Settings');
+  await b.clickText('Team');
   await b.evaluate(`(() => { const s = document.getElementById('access-idle-minutes'); s.value = '5'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await eventually(async () => (await api('/api/access')).idleMinutes === 5, 'the idle lock was not saved');
   await b.evaluate('idleLastUse = Date.now() - 6 * 60000');
@@ -1830,7 +1832,7 @@ await flow('Studio password: locks every device out until it signs in, and can b
   await b.type('#login-password', 'studio-test-password');
   await b.clickText('Sign in');
   await eventually(async () => b.evaluate(`!!document.getElementById('nav-dest-settings')`), 'signing in after the idle lock did not open the CRM');
-  await b.clickText('Settings');
+  await b.clickText('Team');
   await b.evaluate(`(() => { const s = document.getElementById('access-idle-minutes'); s.value = '0'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await eventually(async () => (await api('/api/access')).idleMinutes === 0, 'the idle lock could not be turned off');
   await b.type('#access-current', 'studio-test-password');
@@ -1856,7 +1858,7 @@ await flow('Staff levels: each person signs in; front desk cannot delete or see 
     await eventually(async () => b.evaluate(`!!document.getElementById('nav-dest-dashboard')`), `${name} could not sign in`);
   };
   await b.goto(url);
-  await b.clickText('Settings');
+  await b.clickText('Team');
   await b.type('#access-next', 'studio-test-password');
   await b.clickText('Set password');
   await eventually(async () => (await text('#access-status')).startsWith('A password is set'), 'the studio password was not saved');
@@ -1919,7 +1921,7 @@ await flow('Roles: an administrator makes a role with its own areas; that person
   // Henry, 2026-10-19: "a checkbox for what each role can access", and roles of the studio's own ("Sterilization")
   const anon = (p, init) => b.evaluate(`fetch(${JSON.stringify(p)}, ${JSON.stringify(init || {})}).then(r => r.status)`);
   await b.goto(url);
-  await b.clickText('Settings');
+  await b.clickText('Team');
   await b.type('#access-next', 'studio-test-password');
   await b.clickText('Set password');
   await eventually(async () => (await text('#access-status')).startsWith('A password is set'), 'the studio password was not saved');
@@ -2075,7 +2077,7 @@ await flow('Kiosk tablet: signs in with its own password, receives a form from t
   // Henry, 2026-10-15: a tablet on a stand waits; the desk sends a form; the client signs; it returns to waiting
   const k = await launchBrowser();          // the tablet: a second device with its own sign-in
   try {
-    await b.clickText('Settings');
+    await b.clickText('Team');
     await b.type('#access-next', 'studio-test-password');
     await b.clickText('Set password');
     await eventually(async () => (await text('#access-status')).startsWith('A password is set'), 'the studio password was not saved');
@@ -2650,6 +2652,55 @@ await flow('Visit records: a piercing recorded on the visit shows on the client;
     await b.evaluate(`(document.getElementById('email-deposit-n').value = 'https://pay.example/studio', true)`);
     await b.evaluate(`saveEmailSettings()`);
     check((await api('/api/email/settings')).deposit.link === 'https://pay.example/studio', 'the payment link was not kept');
+  } finally { await fresh.stop(); }
+});
+
+// 1.0.65: Team in the menu, Settings with its list, More on the screens, labels and the keyboard.
+await flow('Clearer screens: Team gathers the team cards; the Settings list goes to its group; More holds the other actions and opens from the keyboard; a label focuses its field; Enter presses a clickable box', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 16);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`typeof navigateToDestination === 'function' && !!document.querySelector('details.more-menu')`), 'the page did not load');
+    check(/tattoo and piercing studios/.test(await text('#studio-tagline')), 'the line under the name is not the new one');
+    // Team: in the menu, with the cards that left Settings
+    await b.clickText('Team');
+    await eventually(async () => b.evaluate(`document.getElementById('dest-team').style.display === 'block'`), 'Team did not open');
+    for (const id of ['access-form', 'roles-card', 'btn-new-artists']) check(await b.evaluate(`!!document.querySelector('#dest-team #${id}') && !document.querySelector('#dest-settings #${id}')`), id + ' is not on Team (or is still in Settings)');
+    await b.clickText('Open the team list', '#dest-team');
+    await eventually(async () => b.evaluate(`document.getElementById('staff-login-modal-overlay').style.display !== 'none' && document.querySelectorAll('.staff-row').length > 0`), 'the team list did not open from Team');
+    await b.evaluate(`(closeStaffLoginModal(), true)`);
+    // Settings: the list goes to the group, and Team and logins opens Team
+    await b.clickText('Settings');
+    await b.clickText('Email and messages', '#settings-list');
+    await eventually(async () => b.evaluate(`(() => { const r = document.getElementById('settings-g-messages').getBoundingClientRect(); return r.top >= -2 && r.top < 200; })()`), 'the list did not go to Email and messages');
+    check(await b.evaluate(`document.querySelector('#settings-list [data-goto="settings-g-messages"]').getAttribute('aria-current') === 'true'`), 'the list does not mark its group');
+    await b.clickText('Team and logins', '#settings-list');
+    await eventually(async () => b.evaluate(`document.getElementById('dest-team').style.display === 'block'`), 'Team and logins did not open Team');
+    // More: one main button, the rest in the menu; opened and closed from the keyboard
+    await b.clickText('Finance');
+    check(await b.evaluate(`(() => { const r = document.querySelector('#dest-finance button[onclick="openQuickRecordPaymentModal()"]'); return !!r.offsetParent && !r.closest('details'); })()`), 'Record Payment is not the main button');
+    check(await b.evaluate(`!document.querySelector('#dest-finance details.more-menu').open && document.querySelector('#dest-finance button[onclick="openDepositLedgerModal()"]').getBoundingClientRect().width === 0`), 'the other actions are not under More: ' + await b.evaluate(`JSON.stringify([document.querySelectorAll('#dest-finance details.more-menu').length, (document.querySelector('#dest-finance details.more-menu') || {}).open, JSON.stringify(document.querySelector('#dest-finance button[onclick="openDepositLedgerModal()"]').getBoundingClientRect())])`));
+    await b.evaluate(`(document.querySelector('#dest-finance details.more-menu summary').focus(), true)`);
+    await b.key('Enter');
+    await eventually(async () => b.evaluate(`document.querySelector('#dest-finance details.more-menu').open`), 'Enter did not open More');
+    await b.key('Escape');
+    await eventually(async () => b.evaluate(`!document.querySelector('#dest-finance details.more-menu').open && document.activeElement.tagName === 'SUMMARY'`), 'Escape did not close More');
+    await b.clickText('For your accountant');
+    await eventually(async () => b.evaluate(`!document.querySelector('#dest-finance details.more-menu').open`), 'choosing an action did not close More');
+    await b.evaluate(`(document.querySelectorAll('[id$="-modal-overlay"]').forEach((m) => { if (m.style.display !== 'none' && window.forceHideModal) forceHideModal(m.id); }), true)`);
+    // a label focuses its field; a clickable box is reached with Tab and pressed with Enter
+    check(await b.evaluate(`(() => { const l = document.querySelector('label[for="access-idle-minutes"]'); const f = document.getElementById(l.htmlFor); return !!f; })()`), 'a label is not linked to its field');
+    const unnamed = await b.evaluate(`[...document.querySelectorAll('input, select, textarea')].filter((f) => !['hidden', 'submit', 'button', 'reset', 'image'].includes(f.type)).filter((f) => !((f.id && document.querySelector('label[for="' + CSS.escape(f.id) + '"]')) || f.closest('label') || f.getAttribute('aria-label') || f.getAttribute('aria-labelledby'))).map((f) => f.id || f.name).slice(0, 5)`);
+    check(!unnamed.length, 'fields without a name: ' + unnamed.join(', '));
+    const box = await b.evaluate(`(() => { const e = [...document.querySelectorAll('[onclick]')].find((x) => !['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY', 'LABEL', 'OPTION'].includes(x.tagName) && x.tabIndex < 0); return e ? e.outerHTML.slice(0, 80) : ''; })()`);
+    check(!box, 'a clickable box cannot be reached with the keyboard: ' + box);
+    await b.evaluate(`(() => { window.__pressed = 0; const e = document.createElement('div'); e.id = 'kbd-box'; e.setAttribute('onclick', 'window.__pressed++'); e.textContent = 'box'; document.body.appendChild(e); return true; })()`);
+    await eventually(async () => b.evaluate(`document.getElementById('kbd-box').tabIndex === 0`), 'a clickable box added later is not reachable');
+    await b.evaluate(`(document.getElementById('kbd-box').focus(), true)`);
+    await b.key('Enter');
+    check((await b.evaluate(`window.__pressed`)) === 1, 'Enter did not press the clickable box');
   } finally { await fresh.stop(); }
 });
 

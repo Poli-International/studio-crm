@@ -11,7 +11,7 @@ import { sleep } from './cdp.mjs';
 
 const DEPTH = Number(process.env.CRAWL_DEPTH || 3);
 const OUT = process.env.CRAWL_OUT || 'click-report.json';
-const NAV = ['dashboard', 'clients', 'calendar', 'inventory', 'compliance', 'finance', 'tools', 'settings'];
+const NAV = ['dashboard', 'clients', 'calendar', 'inventory', 'compliance', 'finance', 'team', 'tools', 'settings'];
 
 const { browser, url, stop } = await startApp();
 const results = [];

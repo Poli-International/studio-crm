@@ -1,5 +1,5 @@
 // =========================================================================
-// NEW ARTISTS: assessment, scorecard and trial (Settings, New artists). Server: src/assessment.js
+// NEW ARTISTS: assessment, scorecard and trial (Team, New artists). Server: src/assessment.js
 // =========================================================================
 // The CRM records, the owner decides. No health question and no health answer is ever kept: the only
 // vaccination record is the date hepatitis B vaccination was OFFERED.

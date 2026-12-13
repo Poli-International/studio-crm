@@ -194,3 +194,29 @@ table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--ti-blue); 
   html, body { background: #fff !important; color: #111 !important; }
   .card, .stat-card { background: #fff !important; box-shadow: none !important; border-color: #ccc !important; }
 }
+
+/* More (1.0.65, js/screen-actions.js): the other actions of a screen, in a menu */
+details.more-menu { position: relative; }
+details.more-menu > summary { list-style: none; cursor: pointer; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.82rem; font-weight: 800;
+  background: var(--ti-panel2, #1E293B); color: var(--ti-text, #F8FAFC); border: 1px solid var(--ti-line2, #475569); user-select: none; }
+details.more-menu > summary::-webkit-details-marker { display: none; }
+details.more-menu:not([open]) > .more-list { display: none; }
+details.more-menu > summary::after { content: ' \25BE'; }
+details.more-menu > .more-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 220px; display: flex; flex-direction: column;
+  padding: 6px; background: var(--ti-panel, #111827); border: 1px solid var(--ti-line2, #475569); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+details.more-menu > .more-list > button, details.more-menu > .more-list > a { background: transparent !important; color: var(--ti-text, #F8FAFC) !important;
+  border: none !important; box-shadow: none !important; text-align: left; justify-content: flex-start; width: 100%; padding: 8px 10px !important; border-radius: 6px !important; }
+details.more-menu > .more-list > button:hover, details.more-menu > .more-list > button:focus-visible { background: var(--ti-panel2, #1E293B) !important; }
+
+/* Settings (1.0.65): a list on the left, the groups on the right */
+#settings-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
+#settings-list { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 4px; }
+#settings-list button:hover, #settings-list button:focus-visible { background: var(--ti-panel2, #1E293B) !important; }
+#settings-list button[aria-current="true"] { background: var(--ti-panel2, #1E293B) !important; color: var(--ti-text, #F8FAFC) !important; border-color: var(--ti-line2, #475569) !important; }
+.settings-group { margin-bottom: 1.5rem; scroll-margin-top: 12px; }
+.settings-group-title { margin: 0 0 10px; font-size: 0.95rem; font-weight: 800; color: var(--ti-muted, #94A3B8); text-transform: none; }
+.settings-group-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+@media (max-width: 900px) {
+  #settings-layout { grid-template-columns: 1fr; }
+  #settings-list { position: static; flex-direction: row; flex-wrap: wrap; }
+}

@@ -6,7 +6,7 @@
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Studio CRM</title>
-    <meta name="description" content="Professional tattoo studio CRM with inventory cataloging, D3.js supplier procurement analytics, interactive batch CSV validation, automated daily reorder summaries, and supplier communication timelines.">
+    <meta name="description" content="Studio CRM: Bookings, consent forms, sterilisation records and stock for tattoo and piercing studios. It runs on your own computer.">
     <meta property="og:title" content="Remix studio-crm Pro">
     <meta property="og:description" content="Professional tattoo studio CRM with inventory cataloging, D3.js supplier procurement analytics, interactive batch CSV validation, automated daily reorder summaries, and supplier communication timelines.">
     <!-- Vendor Libraries (Exact pinned local versions) -->
@@ -58,7 +58,7 @@
             <div style="font-weight:900;font-size:0.92rem;color:var(--ti-text, #F8FAFC);letter-spacing:0.02em;display:flex;align-items:center;gap:5px;">
               <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> STUDIO CRM
             </div>
-            <div style="font-size:0.65rem;color:var(--ti-muted, #94A3B8);font-weight:600;">Studio management</div>
+            <div id="studio-tagline" style="font-size:0.65rem;line-height:1.3;color:var(--ti-muted, #94A3B8);font-weight:600;max-width:170px;">Bookings, consent forms, sterilisation records and stock for tattoo and piercing studios.</div>
           </div>
         </div>
         <button id="sidebar-close-btn" class="mobile-only" onclick="toggleSidebar(false)" style="display:none;background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.2rem;cursor:pointer;padding:2px 6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-x></use></svg></button>
@@ -94,6 +94,11 @@
         <button id="nav-dest-finance" class="nav-item" onclick="navigateToDestination('finance')" data-i18n="nav.finance" title="Finance: payments, margins, commissions, deposits, tax">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg></span>
           <span class="nav-label">Finance</span>
+        </button>
+
+        <button id="nav-dest-team" class="nav-item" onclick="navigateToDestination('team')" title="Team: the people, logins and roles, shifts, training, new artists">
+          <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg></span>
+          <span class="nav-label">Team</span>
         </button>
 
         <button id="nav-dest-tools" class="nav-item" onclick="navigateToDestination('tools')" data-i18n="nav.tools" title="Tools - Integrated Poli tools, Consent Form Builder, calculators">
@@ -142,7 +147,7 @@
           </div>
 
           <!-- Control 4: Global Multilingual Language Selector -->
-          <select id="global-studio-language-select" onchange="switchStudioLanguage(this.value)" title="Change Interface Language" style="padding:3px 6px;height:26px;background:var(--ti-panel2, #1E293B);color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.3);border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;outline:none;">
+          <select id="global-studio-language-select" aria-label="Language" onchange="switchStudioLanguage(this.value)" title="Change Interface Language" style="padding:3px 6px;height:26px;background:var(--ti-panel2, #1E293B);color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.3);border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;outline:none;">
             <option value="en">English</option>
             <option value="fr">Français</option>
             <option value="it">Italiano</option>
@@ -1342,39 +1347,20 @@
           </div>
         </section>
 
-        <!-- =================================================================== -->
-        <!-- 8. DESTINATION: SETTINGS -->
-        <!-- =================================================================== -->
-        <section id="dest-settings" class="destination-view" style="display:none;">
+        <!-- Team (1.0.65): the team, logins and roles, shifts, training, new artists, team messages; administrators -->
+        <section id="dest-team" class="destination-view" style="display:none;">
           <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
-              <div>
-                <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-gear></use></svg> Studio Settings, Team & Preferences
-                </h2>
-                <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Configure staff logins, internal team messaging, data export/import & diagnostics.</p>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button id="btn-m-board" onclick="openTeamMessengerModal()" style="padding:0.45rem 0.9rem;background:linear-gradient(135deg, var(--ti-purple, #8B5CF6) 0%, var(--ti-purple, #6D28D9) 100%);color:#FFF;border:none;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Open Team Shared Messenger Board">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chat></use></svg> Team M Board
-                </button>
-                <button id="btn-quick-export" onclick="openQuickTableExportModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-gold, #FBBF24);border:1px solid rgba(251,191,36,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Export Table to CSV or PDF">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Quick Export
-                </button>
-                <button onclick="openImportModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-download></use></svg> Import Data
-                </button>
-              </div>
+            <div style="margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
+              <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg> Team</h2>
+              <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The people of the studio, their logins and roles, shifts, training and new artists.</p>
             </div>
-
-            <!-- Settings Cards Grid -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:1rem;margin-bottom:1.5rem;">
-              <!-- Setting 1: Staff Accounts & Session Switch -->
+            <div id="team-cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:1rem;">
+              <!-- The team list (js/staff.js) -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
-                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #DDD6FE);">Staff Security & Switch</h3>
-                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Manage staff PIN authentication, station assignments & permissions.</p>
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #DDD6FE);">The team</h3>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Add people, change their details, give them a login and an access level, and their calendar address.</p>
                 <button onclick="openStaffLoginModal()" style="padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">
-                  Switch Staff User
+                  Open the team list
                 </button>
               </div>
 
@@ -1429,37 +1415,61 @@
                 </div>
               </div>
 
-              <!-- Setting: tablet kiosk PIN (locks the consent form kiosk on a tablet) -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
-                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #A78BFA);">Tablet Kiosk PIN</h3>
-                <p id="kiosk-pin-status" style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">No PIN is set: anyone holding the tablet can leave Kiosk Mode.</p>
-                <form id="kiosk-pin-form" onsubmit="saveKioskPin(event)" style="display:flex;flex-direction:column;gap:8px;">
-                  <input type="password" id="kiosk-pin-next" inputmode="numeric" pattern="[0-9]{4,8}" title="4 to 8 digits" placeholder="PIN, 4 to 8 digits" autocomplete="off" aria-label="Tablet kiosk PIN" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="submit" id="kiosk-pin-save-btn" style="padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Set PIN</button>
-                    <button type="button" id="kiosk-pin-remove-btn" onclick="removeKioskPin()" style="display:none;padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Remove PIN</button>
-                  </div>
-                </form>
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #DDD6FE);">Shifts and rota</h3>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Who works when, and who is on shift now.</p>
+                <button type="button" onclick="openShiftModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Open shifts and rota</button>
               </div>
 
-              <!-- Setting: kiosk tablets (a tablet on a stand that only shows the forms the desk sends it) -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
-                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue, #2DD4BF);">Kiosk Tablets</h3>
-                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">A tablet that only shows the forms the desk sends it. On the tablet, open this address in the browser:</p>
-                <p style="margin:0 0 8px 0;"><code id="kiosk-address" style="color:var(--ti-blue-ink, #5EEAD4);font-size:0.85rem;word-break:break-all;"></code></p>
-                <p style="margin:0 0 6px 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">The first time, the tablet warns that the connection is not private. Tap Advanced, then Proceed (Chrome) or Continue (Edge): it is your own server, the certificate was made by it.</p>
-                <p id="kiosk-address-plain-row" style="display:none;margin:0 0 6px 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">If the warning keeps coming back, or a kiosk browser stops on it, use this address instead. No warning, but the forms cross your network unencrypted, so only on the studio's own Wi-Fi: <code id="kiosk-address-plain" style="color:var(--ti-blue-ink, #5EEAD4);word-break:break-all;"></code></p>
-                <p style="margin:0 0 8px 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Give this computer a fixed address in your router ("DHCP reservation" or "static IP"), or the tablets lose it when the address changes.</p>
-                <p id="kiosk-access-status" style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Set the studio password first: the kiosk password comes on top of it.</p>
-                <form id="kiosk-access-form" onsubmit="saveKioskPassword(event)" style="display:none;flex-direction:column;gap:8px;">
-                  <input type="password" id="kiosk-access-next" minlength="6" placeholder="Kiosk password, at least 6 characters" autocomplete="new-password" aria-label="Kiosk password" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="submit" id="kiosk-access-save-btn" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Set kiosk password</button>
-                    <button type="button" id="kiosk-access-remove-btn" onclick="saveKioskPassword(null)" style="display:none;padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Remove kiosk password</button>
-                  </div>
-                </form>
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #DDD6FE);">Training</h3>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Training certificates and when they fall due are in Compliance records.</p>
+                <button type="button" onclick="navigateToDestination('compliance')" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Open Compliance</button>
               </div>
 
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 8. DESTINATION: SETTINGS -->
+        <!-- =================================================================== -->
+        <section id="dest-settings" class="destination-view" style="display:none;">
+          <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;border-bottom:1px solid var(--ti-panel2, #1F2937);padding-bottom:0.85rem;">
+              <div>
+                <h2 style="margin:0;font-size:1.35rem;font-weight:900;color:#FFF;display:flex;align-items:center;gap:8px;">
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-gear></use></svg> Settings
+                </h2>
+                <p style="margin:4px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Studio details, stations, money and tax, messages, forms, tablets, backups and updates.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button id="btn-quick-export" onclick="openQuickTableExportModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-gold, #FBBF24);border:1px solid rgba(251,191,36,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Export Table to CSV or PDF">
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Quick Export
+                </button>
+                <button onclick="openImportModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-download></use></svg> Import Data
+                </button>
+              </div>
+            </div>
+
+            <!-- Settings (1.0.65): a list on the left, the groups on the right (js/screen-actions.js) -->
+            <div id="settings-layout">
+              <nav id="settings-list" aria-label="Settings">
+                <button type="button" data-goto="settings-g-studio" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Studio</button>
+                <button type="button" data-goto="settings-g-stations" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Stations</button>
+                <button type="button" data-goto="settings-g-money" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Money and tax</button>
+                <button type="button" data-goto="settings-g-messages" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Email and messages</button>
+                <button type="button" data-goto="settings-g-forms" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Forms</button>
+                <button type="button" data-goto="settings-g-tablets" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Tablets</button>
+                <button type="button" data-goto="settings-g-backup" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Backup and updates</button>
+                <button type="button" onclick="navigateToDestination('team')" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Team and logins</button>
+                <button type="button" data-goto="tab-docs" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Help</button>
+              </nav>
+              <div>
+              <section id="settings-g-studio" class="settings-group" aria-labelledby="settings-gt-studio">
+                <h3 id="settings-gt-studio" class="settings-group-title">Studio</h3>
+                <div class="settings-group-cards">
               <!-- Studio details: printed on every consent form (they showed sample "Poli International" details) -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-rose-ink, #F472B6);">Studio details</h3>
@@ -1474,7 +1484,11 @@
                   <div><button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-rose, #DB2777);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save studio details</button></div>
                 </form>
               </div>
-
+                </div>
+              </section>
+              <section id="settings-g-stations" class="settings-group" aria-labelledby="settings-gt-stations">
+                <h3 id="settings-gt-stations" class="settings-group-title">Stations</h3>
+                <div class="settings-group-cards">
               <!-- Stations: the studio's own rooms and chairs, each with a type and a usual artist -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Stations</h3>
@@ -1485,45 +1499,24 @@
                   <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-bronze, #D97706);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Add station</button>
                 </form>
               </div>
-
-              <!-- Aftercare sheets: the studio's own wording, in every language -->
-              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
-                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue-ink, #5EEAD4);">Aftercare sheets</h3>
-                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The sheets you print for clients. Change any wording, in each language; a language left empty prints the English.</p>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                  <select id="aftercare-edit-template" onchange="fillAftercareEditor()" aria-label="Aftercare sheet" style="flex:1;min-width:160px;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></select>
-                  <select id="aftercare-edit-lang" onchange="fillAftercareEditor()" aria-label="Language of the sheet" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></select>
                 </div>
-                <form onsubmit="saveAftercareSheet(event)" style="display:flex;flex-direction:column;gap:8px;">
-                  <input type="text" id="aftercare-edit-title" placeholder="Title" aria-label="Title" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;">
-                  <textarea id="aftercare-edit-description" rows="2" placeholder="Short description" aria-label="Short description" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></textarea>
-                  <label for="aftercare-edit-steps" style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Steps, one per line</label>
-                  <textarea id="aftercare-edit-steps" rows="7" aria-label="Steps, one per line" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></textarea>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save sheet</button>
-                    <button type="button" onclick="addAftercareSheet()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-blue-ink, #5EEAD4);border:1px solid rgba(45,212,191,0.4);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">New sheet</button>
-                    <button type="button" onclick="deleteAftercareSheet()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Delete sheet</button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Setting 3: Instant Cloud Backup -->
+              </section>
+              <section id="settings-g-money" class="settings-group" aria-labelledby="settings-gt-money">
+                <h3 id="settings-gt-money" class="settings-group-title">Money and tax</h3>
+                <div class="settings-group-cards">
+              <!-- Setting 4: Tax & Regional VAT Rates -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
-                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-green, #34D399);">Database Backup</h3>
-                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The CRM saves a full copy of the studio database every day in the storage/backups folder on the computer that runs it, and keeps the last 30 days.</p>
-                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Photos are files in the storage/photos folder; they are copied to the second folder too.</p>
-                <p id="backup-status" style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);"></p>
-                <button onclick="triggerInstantDatabaseSnapshot()" style="padding:0.45rem 0.9rem;background:var(--ti-green-deep, #059669);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">
-                  Back up now
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Tax & Accounting Rates</h3>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Configure studio VAT/sales tax rates, currency symbols & receipt headers.</p>
+                <button onclick="openVatSettingsModal()" style="padding:0.45rem 0.9rem;background:var(--ti-bronze, #D97706);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">
+                  Tax Preferences
                 </button>
-                <form onsubmit="saveBackupFolder(event)" style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
-                  <label for="backup-copy-folder" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Also copy every backup to</label>
-                  <p style="margin:0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">A folder on a USB stick, another disk, or a Google Drive, OneDrive or Dropbox folder on this computer, so a dead disk or a stolen computer does not take every copy with it. Leave it empty for none.</p>
-                  <input type="text" id="backup-copy-folder" placeholder="D:\Studio backups" aria-label="Second backup folder" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
-                  <div><button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save folder</button></div>
-                </form>
               </div>
-
+                </div>
+              </section>
+              <section id="settings-g-messages" class="settings-group" aria-labelledby="settings-gt-messages">
+                <h3 id="settings-gt-messages" class="settings-group-title">Email and messages</h3>
+                <div class="settings-group-cards">
               <!-- Email: reminders, aftercare and check-ins that go out by themselves (1.0.59, js/client-messages.js, src/email.js) -->
               <div id="email-settings-card" style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Email and reminders</h3>
@@ -1552,7 +1545,86 @@
                   </div>
                 </form>
               </div>
-
+                </div>
+              </section>
+              <section id="settings-g-forms" class="settings-group" aria-labelledby="settings-gt-forms">
+                <h3 id="settings-gt-forms" class="settings-group-title">Forms</h3>
+                <div class="settings-group-cards">
+              <!-- Aftercare sheets: the studio's own wording, in every language -->
+              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue-ink, #5EEAD4);">Aftercare sheets</h3>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The sheets you print for clients. Change any wording, in each language; a language left empty prints the English.</p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                  <select id="aftercare-edit-template" onchange="fillAftercareEditor()" aria-label="Aftercare sheet" style="flex:1;min-width:160px;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></select>
+                  <select id="aftercare-edit-lang" onchange="fillAftercareEditor()" aria-label="Language of the sheet" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></select>
+                </div>
+                <form onsubmit="saveAftercareSheet(event)" style="display:flex;flex-direction:column;gap:8px;">
+                  <input type="text" id="aftercare-edit-title" placeholder="Title" aria-label="Title" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;">
+                  <textarea id="aftercare-edit-description" rows="2" placeholder="Short description" aria-label="Short description" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></textarea>
+                  <label for="aftercare-edit-steps" style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Steps, one per line</label>
+                  <textarea id="aftercare-edit-steps" rows="7" aria-label="Steps, one per line" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;"></textarea>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save sheet</button>
+                    <button type="button" onclick="addAftercareSheet()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-blue-ink, #5EEAD4);border:1px solid rgba(45,212,191,0.4);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">New sheet</button>
+                    <button type="button" onclick="deleteAftercareSheet()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Delete sheet</button>
+                  </div>
+                </form>
+              </div>
+                </div>
+              </section>
+              <section id="settings-g-tablets" class="settings-group" aria-labelledby="settings-gt-tablets">
+                <h3 id="settings-gt-tablets" class="settings-group-title">Tablets</h3>
+                <div class="settings-group-cards">
+              <!-- Setting: tablet kiosk PIN (locks the consent form kiosk on a tablet) -->
+              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #A78BFA);">Tablet Kiosk PIN</h3>
+                <p id="kiosk-pin-status" style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">No PIN is set: anyone holding the tablet can leave Kiosk Mode.</p>
+                <form id="kiosk-pin-form" onsubmit="saveKioskPin(event)" style="display:flex;flex-direction:column;gap:8px;">
+                  <input type="password" id="kiosk-pin-next" inputmode="numeric" pattern="[0-9]{4,8}" title="4 to 8 digits" placeholder="PIN, 4 to 8 digits" autocomplete="off" aria-label="Tablet kiosk PIN" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="submit" id="kiosk-pin-save-btn" style="padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Set PIN</button>
+                    <button type="button" id="kiosk-pin-remove-btn" onclick="removeKioskPin()" style="display:none;padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Remove PIN</button>
+                  </div>
+                </form>
+              </div>
+              <!-- Setting: kiosk tablets (a tablet on a stand that only shows the forms the desk sends it) -->
+              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue, #2DD4BF);">Kiosk Tablets</h3>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">A tablet that only shows the forms the desk sends it. On the tablet, open this address in the browser:</p>
+                <p style="margin:0 0 8px 0;"><code id="kiosk-address" style="color:var(--ti-blue-ink, #5EEAD4);font-size:0.85rem;word-break:break-all;"></code></p>
+                <p style="margin:0 0 6px 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">The first time, the tablet warns that the connection is not private. Tap Advanced, then Proceed (Chrome) or Continue (Edge): it is your own server, the certificate was made by it.</p>
+                <p id="kiosk-address-plain-row" style="display:none;margin:0 0 6px 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">If the warning keeps coming back, or a kiosk browser stops on it, use this address instead. No warning, but the forms cross your network unencrypted, so only on the studio's own Wi-Fi: <code id="kiosk-address-plain" style="color:var(--ti-blue-ink, #5EEAD4);word-break:break-all;"></code></p>
+                <p style="margin:0 0 8px 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Give this computer a fixed address in your router ("DHCP reservation" or "static IP"), or the tablets lose it when the address changes.</p>
+                <p id="kiosk-access-status" style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Set the studio password first: the kiosk password comes on top of it.</p>
+                <form id="kiosk-access-form" onsubmit="saveKioskPassword(event)" style="display:none;flex-direction:column;gap:8px;">
+                  <input type="password" id="kiosk-access-next" minlength="6" placeholder="Kiosk password, at least 6 characters" autocomplete="new-password" aria-label="Kiosk password" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="submit" id="kiosk-access-save-btn" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Set kiosk password</button>
+                    <button type="button" id="kiosk-access-remove-btn" onclick="saveKioskPassword(null)" style="display:none;padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Remove kiosk password</button>
+                  </div>
+                </form>
+              </div>
+                </div>
+              </section>
+              <section id="settings-g-backup" class="settings-group" aria-labelledby="settings-gt-backup">
+                <h3 id="settings-gt-backup" class="settings-group-title">Backup and updates</h3>
+                <div class="settings-group-cards">
+              <!-- Setting 3: Instant Cloud Backup -->
+              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-green, #34D399);">Database Backup</h3>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The CRM saves a full copy of the studio database every day in the storage/backups folder on the computer that runs it, and keeps the last 30 days.</p>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Photos are files in the storage/photos folder; they are copied to the second folder too.</p>
+                <p id="backup-status" style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);"></p>
+                <button onclick="triggerInstantDatabaseSnapshot()" style="padding:0.45rem 0.9rem;background:var(--ti-green-deep, #059669);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">
+                  Back up now
+                </button>
+                <form onsubmit="saveBackupFolder(event)" style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+                  <label for="backup-copy-folder" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Also copy every backup to</label>
+                  <p style="margin:0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">A folder on a USB stick, another disk, or a Google Drive, OneDrive or Dropbox folder on this computer, so a dead disk or a stolen computer does not take every copy with it. Leave it empty for none.</p>
+                  <input type="text" id="backup-copy-folder" placeholder="D:\Studio backups" aria-label="Second backup folder" style="padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;">
+                  <div><button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save folder</button></div>
+                </form>
+              </div>
               <!-- Updates: download, check and install a new version from here (src/update.js) -->
               <div id="update-card" style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue, #38BDF8);">Updates</h3>
@@ -1561,14 +1633,8 @@
                 <button id="update-check-btn" onclick="checkStudioUpdate(true)" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line, #334155);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Check again</button>
                 <p style="margin:10px 0 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Your data stays where it is and is backed up first. The new version is tried on a copy before it is installed, and the CRM restarts by itself.</p>
               </div>
-
-              <!-- Setting 4: Tax & Regional VAT Rates -->
-              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
-                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Tax & Accounting Rates</h3>
-                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Configure studio VAT/sales tax rates, currency symbols & receipt headers.</p>
-                <button onclick="openVatSettingsModal()" style="padding:0.45rem 0.9rem;background:var(--ti-bronze, #D97706);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">
-                  Tax Preferences
-                </button>
+                </div>
+              </section>
               </div>
             </div>
 
@@ -1936,7 +2002,7 @@ docker compose up -d</pre>
                             <!-- ZOOM SLIDER CONTROL FOR SMALL ITEMS/JEWELRY -->
                             <div style="display:inline-flex;align-items:center;gap:0.4rem;background:var(--ti-panel2, #1F2937);padding:0.3rem 0.65rem;border-radius:6px;border:1px solid var(--ti-line, #374151);">
                                 <span style="font-size:0.75rem;color:var(--ti-text2, #D1D5DB);font-weight:600;display:inline-flex;align-items:center;gap:3px;" title="Zoom camera focus for smaller items like jewelry or needles"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-search></use></svg> Zoom:</span>
-                                <input type="range" id="qr-zoom-slider" min="1" max="4" step="0.1" value="1" oninput="handleQrZoomChange(this.value)" style="width:85px;accent-color:var(--ti-blue, #3B82F6);cursor:pointer;" title="Adjust camera focus/zoom for small QR codes" />
+                                <input type="range" id="qr-zoom-slider" aria-label="Zoom" min="1" max="4" step="0.1" value="1" oninput="handleQrZoomChange(this.value)" style="width:85px;accent-color:var(--ti-blue, #3B82F6);cursor:pointer;" title="Adjust camera focus/zoom for small QR codes" />
                                 <span id="qr-zoom-value" style="font-size:0.72rem;color:var(--ti-blue-ink, #60A5FA);font-weight:700;min-width:28px;">1.0x</span>
                             </div>
                         </div>
@@ -4812,7 +4878,7 @@ docker compose up -d</pre>
                 <span style="font-size:1.3rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg></span>
                 <div>
                     <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Staff</h3>
-                    <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #94A3B8);">Your team, and who is at the screen now. Select only changes the name in the top bar. To keep others on the network out, set a studio password in Settings.</p>
+                    <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #94A3B8);">Your team, and who is at the screen now. Select only changes the name in the top bar. To keep others on the network out, set a studio password in Team.</p>
                 </div>
             </div>
             <button type="button" onclick="closeStaffLoginModal()" aria-label="Close" style="background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.5rem;cursor:pointer;">&times;</button>
@@ -4929,6 +4995,7 @@ docker compose up -d</pre>
 <script src="./js/lots.js"></script>
 <script src="./js/piercings.js"></script>
 <script src="./js/month-report.js"></script>
+<script src="./js/screen-actions.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

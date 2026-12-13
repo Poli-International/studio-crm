@@ -50,6 +50,7 @@ function navigateToDestination(destId) {
     inventory: { title: 'Inventory', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-box></use></svg>' },
     compliance: { title: 'Compliance', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg>' },
     finance: { title: 'Finance', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg>' },
+    team: { title: 'Team', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg>' },
     tools: { title: 'Tools', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-wrench></use></svg>' },
     settings: { title: 'Settings', icon: '<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-gear></use></svg>' }
   };

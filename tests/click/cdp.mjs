@@ -275,11 +275,23 @@ export async function launchBrowser() {
         for (let i = 0; i < 20 && !key; i++) {
           if (i) await sleep(100);
           key = await run(`const s = ${js(within)}; const el = window.__ct.all().find(e => (!s || e.closest(s)) && (e.innerText || e.value || '').includes(${js(text)})); return el ? window.__ct.key(el) : null;`);
+          // in a closed More menu (1.0.65): open it, as a person would
+          if (!key && i === 2) {
+            const more = await run(`const s = ${js(within)}; const el = [...document.querySelectorAll('details.more-menu:not([open]) .more-list > *')].find(e => (!s || e.closest(s)) && (e.textContent || '').includes(${js(text)})); const sm = el && el.closest('details').querySelector('summary'); return sm && window.__ct.all().includes(sm) ? window.__ct.key(sm) : null;`);
+            if (more) await this.click(more);
+          }
         }
         if (!key) throw new Error(`No visible button "${text}"${within ? ' in ' + within : ''}`);
         const t = await this.click(key);
         if (!t) throw new Error(`Button "${text}" disappeared`);
         if (t.covered) throw new Error(`Button "${text}" cannot be clicked: covered by ${t.covered}`);
+      },
+      // presses one key on whatever has the focus, as a keyboard does (1.0.65: Enter, Space, Escape, Tab)
+      async key(name) {
+        const K = { Enter: [13, '\r'], ' ': [32, ' '], Escape: [27, ''], Tab: [9, ''] }[name] || [0, ''];
+        await cdp('Input.dispatchKeyEvent', { type: K[1] ? 'keyDown' : 'rawKeyDown', key: name, code: name === ' ' ? 'Space' : name, windowsVirtualKeyCode: K[0], text: K[1] || undefined });
+        await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name === ' ' ? 'Space' : name, windowsVirtualKeyCode: K[0] });
+        await settle();
       },
       async type(selector, value) {
         // the keys go to whatever has the focus: if the page moved it elsewhere meanwhile, type again

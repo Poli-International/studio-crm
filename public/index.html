@@ -200,6 +200,12 @@
               </div>
             </div>
 
+            <!-- Today (1.0.60, js/day-views.js): the day's appointments, each with its next step -->
+            <div id="today-card" style="margin:1rem 0;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-blue, #3B82F6);border-radius:12px;padding:1rem 1.2rem;">
+              <h3 style="margin:0 0 6px 0;font-size:1rem;font-weight:800;color:var(--ti-blue, #38BDF8);">Today</h3>
+              <div id="today-list"></div>
+            </div>
+
             <!-- To send today (1.0.59, js/client-messages.js): messages for clients without email, and emails that failed -->
             <div id="to-send-today" style="display:none;margin-top:1rem;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-gold, #FBBF24);border-radius:12px;padding:1rem 1.2rem;">
               <h3 style="margin:0 0 8px 0;font-size:1rem;font-weight:800;color:var(--ti-gold, #FBBF24);">To send today</h3>
@@ -493,6 +499,15 @@
                 <tbody id="trial-checkpoints-tbody"></tbody>
               </table>
             </div>
+            <!-- Calendar grid (1.0.60, js/day-views.js): day (a column per artist or station), week, or the list below -->
+            <style>#cal-grid-bar button[aria-pressed="true"]{background:var(--ti-blue, #3B82F6) !important;border-color:var(--ti-blue, #3B82F6) !important;color:#FFF !important;}</style>
+            <div id="cal-grid-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:0.75rem;">
+              <span role="group" aria-label="View" style="display:flex;gap:4px;"><button type="button" data-cal-view="day" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">Day</button><button type="button" data-cal-view="week" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">Week</button><button type="button" data-cal-view="list" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">List</button></span>
+              <span role="group" aria-label="Columns" style="display:flex;gap:4px;"><button type="button" data-cal-by="artist" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">Artists</button><button type="button" data-cal-by="station" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">Stations</button></span>
+              <span id="cal-grid-nav" style="display:flex;gap:4px;align-items:center;"><button type="button" data-cal-move="prev" aria-label="Previous" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">&lsaquo;</button><button type="button" data-cal-move="today" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">Today</button><button type="button" data-cal-move="next" aria-label="Next" style="padding:0.35rem 0.75rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">&rsaquo;</button></span>
+              <strong id="cal-grid-label" style="font-size:0.9rem;color:var(--ti-text, #F8FAFC);"></strong>
+            </div>
+            <div id="cal-grid" style="overflow-x:auto;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-panel2, #1E293B);border-radius:12px;padding:0.5rem;margin-bottom:1rem;"></div>
             <div id="appointments-widget" style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-panel2, #1E293B);border-radius:12px;padding:1rem;margin-bottom:1rem;">
               <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Appointments</h4>
               <table id="appointments-table" style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;">
@@ -4812,6 +4827,7 @@ docker compose up -d</pre>
 <script src="./js/first-setup.js"></script>
 <script src="./js/incident-log.js"></script>
 <script src="./js/client-messages.js"></script>
+<script src="./js/day-views.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 
 <!-- Consultation Form Builder, hosted in an iframe.

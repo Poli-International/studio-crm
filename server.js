@@ -27,6 +27,9 @@ import { installEmail } from './src/email.js';
 import { installToday } from './src/today.js';
 import { installLots, lotsFromItems } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
+import { installPiercings, piercingsOf } from './src/piercings.js';
+import { installCalendarFeed, installCalendarTokens } from './src/calendar-feed.js';
+import { monthReport } from './src/month-report.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -54,6 +57,9 @@ const PHOTO_DIR = path.join(STORAGE_DIR, 'photos');
 
 app.use(express.json({ limit: '15mb' })); // portfolio photos arrive as data URLs
 
+// An artist's calendar feed (1.0.64): a calendar app cannot sign in, so its private address answers before the gate below.
+installCalendarFeed(app, { staff: () => staff, appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
+  studio: () => studioProfile().studioName || 'Studio' });
 // Optional studio password: when one is set, nothing below answers before the device has signed in.
 installAccess(app, sqlite, () => staff);
 installUpdate(app, { root: __dirname, version: APP_VERSION, sqlite, saveAll: () => saveAll(), copyBackup: (f) => copyBackupOut(f) });   // both are defined further down
@@ -1494,6 +1500,23 @@ app.get('/api/clients/:id/profile', (req, res) => {
   });
 });
 
+// Export one person's data (1.0.64): a data-access request answered with one file of everything the CRM holds on
+// this client. Administrators only (not in the route table). Photos and scanned pages are listed by their file name.
+app.get('/api/clients/:id/export', (req, res) => {
+  const client = clients.find((c) => c.id === Number(req.params.id));
+  if (!client) return res.status(404).json({ error: 'Client not found' });
+  const mine = belongsTo(client), named = nameIs(client.name);
+  const data = {
+    exported_at: new Date().toISOString(), studio: studioProfile().studioName || '',
+    note: 'Everything Studio CRM holds on this person. Photos and scanned pages are listed by file name: the studio can send the files with this one.',
+    client, appointments: appointments.filter(mine), piercings: piercingsOf(client.id, appointments), payments: financial.filter(mine),
+    waivers: waivers.filter(mine), consent_forms: clientConsentForms(client.id), scans: clientScans(client.id),
+    work: clientTattooWork.filter(mine), gallery: galleryWorks.filter(mine), incidents: incidents.filter((i) => named(i.client_name)),
+  };
+  logActivity({ category: 'client', action: 'CLIENT_DATA_EXPORTED', title: `Data exported: ${client.name}`, details: 'One file with everything held on this person', badgeColor: 'purple' });
+  res.set('Content-Disposition', `attachment; filename="client-${client.id}-data.json"`).json(data);
+});
+
 app.post('/api/clients/:id/photo', (req, res) => {
   const clientId = parseInt(req.params.id, 10);
   const clientObj = clients.find(c => c.id === clientId);
@@ -2170,11 +2193,11 @@ app.post('/api/compliance', (req, res) => {
 
 // Staff & Professionals API
 app.get('/api/staff', (req, res) => {
-  const enrichedStaff = staff.map(s => {
+  const enrichedStaff = staff.map(({ calendar_token, ...s }) => {   // the calendar address is the artist's own secret (1.0.64)
     const assignedClients = clients.filter(c => !c.archived && Number(c.assigned_staff_id) === Number(s.id));
     const completedServices = services.filter(ser => Number(ser.staff_id) === Number(s.id));
     return {
-      ...s,
+      ...s, calendar: !!calendar_token,
       clientCount: assignedClients.length,
       serviceCount: completedServices.length
     };
@@ -2227,6 +2250,7 @@ app.patch('/api/staff/:id', (req, res) => {
   } else if (req.body.specialties === '') {
     req.body.specialties = [];
   }
+  delete req.body.calendar_token;   // set only by its own route (src/calendar-feed.js)
   Object.assign(member, req.body);
 
   logActivity({
@@ -5242,6 +5266,14 @@ installLots(app, {
   inventory: () => inventory, lots: () => stockLots, appointments: () => appointments, consumptions: () => procedureConsumptions,
   clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, log: logActivity, save: () => scheduleStateSave(), today: () => studioDay(),
   staffName: (a) => { const st = staff.find((s) => s.id === Number(a.staff_id)); return st ? st.name : (a.staff_name || ''); },
+});
+
+// Piercing records on the visit, the calendar addresses, the owner's month report (1.0.64)
+installPiercings(app, { appointments: () => appointments, lots: () => stockLots, staffName: (id) => (staff.find((p) => p.id === Number(id)) || {}).name || '', log: (e) => logActivity(e) });
+installCalendarTokens(app, { staff: () => staff });
+app.get('/api/reports/month', (req, res) => {
+  const r = monthReport(String(req.query.month || ''), { appointments, financial, staff, purchaseOrders });
+  res.status(r.error ? 400 : 200).json(r);
 });
 
 // Compliance records, what falls due, the inspector pack (1.0.62)

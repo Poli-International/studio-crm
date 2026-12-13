@@ -149,7 +149,7 @@
 
   // ---- Today ---------------------------------------------------------------------------------
   var STEP = {
-    arrived: ['Arrived', 'Arrived'], form: ['Form signed', 'Sign the form'], done: ['Session done', 'Session done'],
+    arrived: ['Arrived', 'Arrived'], form: ['Form signed', 'Sign the form'], lots: ['Lots used', 'Record lots used'], done: ['Session done', 'Session done'],
     paid: ['Paid', 'Take payment'], aftercare: ['Aftercare given', 'Give aftercare'], followup: ['Follow-up booked', 'Book follow-up'],
   };
   var today = [];
@@ -183,6 +183,7 @@
     if (!t) return;
     if (t.next === 'arrived') fetch('/api/appointments/' + t.id + '/arrived', { method: 'POST' }).then(renderToday);
     else if (t.next === 'form' || t.next === 'aftercare') window.openClientProfileModal(t.client_id);
+    else if (t.next === 'lots') window.openVisit(t.id);
     else if (t.next === 'done') window.setAppointmentStatus(t.id, 'completed');
     else if (t.next === 'paid') window.openQuickRecordPaymentModal({ clientId: t.client_id, amount: Math.max(0, t.price - t.deposit_paid) });
     else if (t.next === 'followup') {

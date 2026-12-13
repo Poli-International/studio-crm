@@ -91,6 +91,8 @@ Wenn Sie eine Nachsorge-E-Mail, eine Erinnerung oder eine Lieferantenbestellung 
 
 **Inventar** verfolgt Mengen, Chargen, Ablaufdaten und Lieferanten. Artikel auf oder unter ihrem Nachbestellniveau zählen als niedriger Lagerbestand. Die Liste **Lagerartikel** zeigt jeden Artikel mit Menge, Nachbestellgrenze, Charge, Ablaufdatum und Lieferant; suchen Sie nach Name, Artikelnummer oder Lieferant. **+ Artikel hinzufügen** legt einen Artikel von Hand an, **Bearbeiten** ändert ihn. **Lieferanten** listet Ihre Lieferanten: **+ Lieferant hinzufügen** und **Bearbeiten**. Bestellungen gehen an die Bestell-E-Mail des Lieferanten; prüfen Sie sie.
 
+**Chargen und Rückruf** (im Bildschirm Inventar) speichert Chargennummer und Ablaufdatum jeder Lieferung: **+ Charge erhalten** fügt die Menge dem Lager hinzu, und der Artikel zeigt die neueste Charge. Erfassen Sie bei jedem Besuch, was verwendet wurde, mit **Verwendete Chargen** (über Heute im Dashboard oder in der Kalenderliste): Wählen Sie Artikel, Charge und Menge, die aus dem Lager abgebucht werden; **Entfernen** macht einen Fehler rückgängig. **Rückruf** bei einer Charge listet jeden Kunden, bei dem sie verwendet wurde, mit Telefon und E-Mail, als CSV oder zum Drucken, zum Beispiel wenn ein Lieferant eine Charge zurückruft.
+
 Der Scanner in **Aktivitätsprotokoll** nutzt die Gerätekamera. Scannen Sie eine Artikelnummer oder Chargennummer, um den Artikel zu sehen, oder einen `CLIENT-<number>`-Code, um einen Kunden zu öffnen. Sie können auch einen Code von einem Foto scannen. Unbekannte Codes werden unter **Fehlerprotokoll** aufgeführt.
 
 **Bestellung** listet Ihre Lieferanten und deren Artikel mit niedrigem Lagerbestand auf, erstellt eine Bestellnummer, lädt ein PDF herunter und bereitet die Bestell-E-Mail vor.

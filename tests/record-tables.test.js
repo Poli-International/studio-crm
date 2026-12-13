@@ -14,7 +14,7 @@ const root = path.resolve(__dirname, '..');
 const PORT = 3480;   // 3477 clean-up, 3478 photo-files, 3479 foundations-1048
 const base = `http://127.0.0.1:${PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const LISTS = [['clients', 'clients'], ['appointments', 'appointments'], ['financial', 'payments']];
+const LISTS = [['clients', 'clients'], ['appointments', 'appointments'], ['financial', 'payments'], ['inventory', 'stock_items'], ['stockLots', 'stock_lots']];
 
 let dir, db, proc;
 const start = async () => {
@@ -36,7 +36,7 @@ const call = async (method, p, body) => {
 };
 const open = () => new Database(db);
 const lists = async () => ({ clients: [...(await call('GET', '/api/clients')).body, ...(await call('GET', '/api/clients?archived=1')).body], appointments: (await call('GET', '/api/appointments')).body,
-  financial: (await call('GET', '/api/financial')).body });
+  financial: (await call('GET', '/api/financial')).body, inventory: (await call('GET', '/api/inventory')).body, stockLots: (await call('GET', '/api/stock/lots')).body });
 
 beforeAll(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-1049-')); db = path.join(dir, 'studio.sqlite'); });
 afterAll(async () => { if (proc && proc.exitCode === null && proc.signalCode === null) await stop(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* Windows */ } });

@@ -1,14 +1,14 @@
 // Today (1.0.60): the day's appointments in time order, each with its next step.
-// The steps of a visit, in order: arrived, form signed, session done, paid, aftercare given, follow-up booked.
-// (Lots used joins in 1.0.61, with the visit.)
+// The steps of a visit, in order: arrived, form signed, lots used (1.0.61), session done, paid, aftercare given,
+// follow-up booked. A studio that keeps no lots has nothing to record there: that step counts as done.
 import { studioDay } from './studio-day.js';
 
-export const STEPS = ['arrived', 'form', 'done', 'paid', 'aftercare', 'followup'];
+export const STEPS = ['arrived', 'form', 'lots', 'done', 'paid', 'aftercare', 'followup'];
 const OFF = ['cancelled', 'no-show'];
 const DAY = 24 * 3600e3;
 
 // forms: [{ client_id, signed, at }] (at: when the form was saved); financial: the payments
-export function todayList({ appointments, clientOf, forms, financial, day = studioDay() }) {
+export function todayList({ appointments, clientOf, forms, financial, lotsKept = false, day = studioDay() }) {
   const t = (a) => new Date(a.datetime).getTime();
   return appointments
     .filter((a) => a && a.datetime && !a.archived && studioDay(new Date(a.datetime)) === day)
@@ -23,6 +23,7 @@ export function todayList({ appointments, clientOf, forms, financial, day = stud
         arrived: !!a.arrived_at || a.status === 'completed',
         // ponytail: a form signed in the 30 days before the visit counts for it; a per-visit form link comes with the visit (1.0.61)
         form: forms.some((f) => Number(f.client_id) === cid && f.signed && new Date(f.at).getTime() >= start - 30 * DAY),
+        lots: !lotsKept || (a.used || []).length > 0,
         done: a.status === 'completed',
         paid: paidToday || (price > 0 && Number(a.deposit_paid || 0) >= price),
         aftercare: (client.aftercare_given || []).some((g) => String(g.appointment_id) === String(a.id)),
@@ -38,8 +39,8 @@ export function todayList({ appointments, clientOf, forms, financial, day = stud
     });
 }
 
-export function installToday(app, { appointments, clientOf, forms, financial, log, save }) {
-  app.get('/api/today', (req, res) => res.json(todayList({ appointments: appointments(), clientOf, forms: forms(), financial: financial() })));
+export function installToday(app, { appointments, clientOf, forms, financial, lotsKept, log, save }) {
+  app.get('/api/today', (req, res) => res.json(todayList({ appointments: appointments(), clientOf, forms: forms(), financial: financial(), lotsKept: lotsKept() })));
   app.post('/api/appointments/:id/arrived', (req, res) => {
     const a = appointments().find((x) => String(x.id) === String(req.params.id));
     if (!a) return res.status(404).json({ error: 'That appointment was not found' });

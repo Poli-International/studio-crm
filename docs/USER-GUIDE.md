@@ -119,6 +119,8 @@ The **Incident log** (on the Compliance screen) records a needlestick or sharps 
 
 The **Tools** screen opens the Poli International tools (aftercare schedules, consent form builder, gauge converter, price estimator and more) inside the CRM.
 
+Type in **Search the tools** to find a tool by its name or what it does. **Pin** puts up to 5 tools at the top of the screen, under **Pinned**, in this browser. On a client's record, **Tools for this client** opens the Aftercare Schedule Generator, Tattoo Price Estimator, Healing Tracker, Allergy Patch Test, Ear Stretching Timeline or Migration Risk tool with the client named on its title bar. **Save to client**, at the bottom of the tool, keeps the result as a note in the client's **Notes**. The Equipment ROI Calculator takes the studio's currency, and the Studio Pricing Benchmark the market region that goes with it.
+
 The tools open in the CRM's language. What a tool keeps (sharps containers, training records, machine services, autoclave cycles and spore tests, expenses, ink lots, the stock register, supplier certificates, healing logs, caliper readings, stretching plans, ink formulas, the inspection checklist) is saved on the CRM computer: it is in the backups and on every device. The expenses in the Tax Deduction Tracker are only for logins with Finance. What a browser kept before version 1.0.58 is added the first time that browser opens the tool.
 
 Each tool card has a coloured band along its top, and the tool's window the same band on its title bar, so you can tell its family at a glance: striped indicator tape for sterilisation and compliance, the anodised colours for piercing and jewelry, stencil violet for tattoo and ink, form lines for clients and health, and ledger paper for the studio business.

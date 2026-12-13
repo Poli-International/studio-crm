@@ -2544,5 +2544,14 @@
  "Lots used on visits": "Lotti usati nelle visite",
  "Incidents": "Incidenti",
  "Autoclave tool": "Strumento Autoclave",
- "CRM": "CRM"
+ "CRM": "CRM",
+ "Save to client": "Salva nel cliente",
+ "Saved on the client record, in Notes.": "Salvato nella scheda del cliente, in Note.",
+ "Nothing to save yet: work out the result first.": "Ancora niente da salvare: prima ottieni il risultato.",
+ "Pinned": "Fissato",
+ "Up to 5 tools can be pinned. Unpin one first.": "Si possono fissare al massimo 5 strumenti. Toglierne prima uno.",
+ "Search the tools": "Cerca uno strumento",
+ "No tool matches.": "Nessuno strumento corrisponde.",
+ "Tools for this client": "Strumenti per questo cliente",
+ "Open a tool for this client": "Apri uno strumento per questo cliente"
 }

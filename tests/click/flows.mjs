@@ -2528,6 +2528,67 @@ await flow('Compliance records: an old spore test is overdue on Today and Compli
   } finally { await fresh.stop(); }
 });
 
+// 1.0.63: one code path opens every tool; a client tool opened from the client's record saves its result there.
+await flow('Connected tools: every tool window opens; Aftercare from a client record names the client and Save to client adds a note', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 14);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`Array.isArray(window.studioTools) && typeof navigateToDestination === 'function' && typeof openClientProfileModal === 'function' && document.readyState !== 'loading' && !!document.getElementById('poli-' + window.studioTools[0].key + '-modal')`), 'the tool windows did not load');   // they are built once the page has loaded
+    const missing = await b.evaluate(`window.studioTools.filter((t) => !document.getElementById('poli-' + t.key + '-modal') || typeof t.open !== 'function').map((t) => t.key)`);
+    check((await b.evaluate(`window.studioTools.length`)) === 36 && !missing.length, 'tool windows missing: ' + missing.join(', '));
+    const made = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Tool Client', phone: '0800000001' }) }).then((r) => r.json())`);
+    await b.evaluate(`(openClientProfileModal(${made.id}), true)`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('client-profile-tool').offsetParent && /Tool Client/.test(document.getElementById('client-profile-name').textContent)`), 'the client record did not open');
+    await b.evaluate(`(() => { const s = document.getElementById('client-profile-tool'); s.value = 'aftercare-schedule-generator'; s.dispatchEvent(new Event('change')); return true; })()`);
+    check(/Tool Client/.test(await text('#poli-aftercare-client')), 'the tool window does not name the client');
+    const inFrame = (js) => b.evaluate(`(() => { const d = document.getElementById('poli-aftercare-frame').contentDocument; return d && d.readyState === 'complete' ? (${js}) : null; })()`);
+    await eventually(async () => /Tool Client/.test(await inFrame(`(d.getElementById('crm-client-bar') || {}).innerText || ''`) || ''), 'the tool page shows no client bar', 30);
+    // no result yet: nothing saved
+    await inFrame(`(d.querySelector('#crm-client-bar button').click(), true)`);
+    await eventually(async () => /Nothing to save/.test(await inFrame(`d.getElementById('crm-client-bar').innerText`) || ''), 'an empty result was not refused');
+    // a schedule worked out, then saved
+    await inFrame(`(() => { const s = d.getElementById('piercing-type'); s.value = s.options[1].value; s.dispatchEvent(new Event('change', { bubbles: true })); d.getElementById('gen-btn').click(); return true; })()`);
+    await eventually(async () => (await inFrame(`d.getElementById('result').innerText.trim().length`)) > 50, 'the aftercare schedule was not worked out');
+    await inFrame(`(d.querySelector('#crm-client-bar button').click(), true)`);
+    await eventually(async () => /Notes/.test(await inFrame(`d.getElementById('crm-client-bar').innerText`) || ''), 'Save to client did not answer: ' + await inFrame(`d.getElementById('crm-client-bar').innerText`));
+    const notes = (await api('/api/clients/' + made.id + '/staff-notes')).staff_notes;
+    check(notes.length === 1 && notes[0].category === 'Aftercare Schedule Generator' && notes[0].note.startsWith('Aftercare Schedule Generator\n') && !/Save to client/.test(notes[0].note), 'the note is wrong: ' + JSON.stringify(notes).slice(0, 300));
+    // opened from the Tools screen, no client: the bar goes
+    await b.evaluate(`(closeAftercareModal(), openAftercareModal(), true)`);
+    check(!(await text('#poli-aftercare-client')), 'the client stayed on the window');
+    await eventually(async () => (await inFrame(`d.getElementById('crm-client-bar').style.display`)) === 'none', 'the client bar stayed in the tool');
+    await b.evaluate(`closeAftercareModal()`);
+    // Tools screen: search, and pins (a pinned ink checker too, from inside its group) that last after a reload
+    await b.evaluate(`(navigateToDestination('tools'), true)`);
+    const visible = () => b.evaluate(`[...document.querySelectorAll('#dest-tools [data-family]:not([data-pin-copy])')].filter((c) => c.offsetParent).length`);
+    await b.evaluate(`(() => { const q = document.getElementById('tools-search'); q.value = 'needle selector'; q.dispatchEvent(new Event('input')); return true; })()`);
+    check((await visible()) === 1, 'searching "needle selector" shows ' + await visible() + ' tools');
+    await b.evaluate(`(() => { const q = document.getElementById('tools-search'); q.value = 'zzzz'; q.dispatchEvent(new Event('input')); return true; })()`);
+    check((await visible()) === 0 && await b.evaluate(`!!document.getElementById('tools-search-none').offsetParent && !document.getElementById('ink-regulation-checkers').offsetParent`), 'no match: the message or the ink group is wrong');
+    await b.evaluate(`(() => { const q = document.getElementById('tools-search'); q.value = ''; q.dispatchEvent(new Event('input')); return true; })()`);
+    check((await visible()) === 36, 'clearing the search shows ' + await visible());
+    const pin = (fn) => b.evaluate(`(() => { const c = [...document.querySelectorAll('#dest-tools [data-family]:not([data-pin-copy])')].find((x) => x.querySelector('button[onclick^="${fn}("]')); c.querySelector('.tool-pin').click(); return true; })()`);
+    await pin('openUsTattooInkCheckerModal'); await pin('openGaugeConverterModal');
+    const pinnedNow = () => b.evaluate(`[...document.querySelectorAll('#dest-tools [data-pin-copy]')].map((c) => c.getAttribute('data-pin-copy')).join(',')`);
+    check((await pinnedNow()) === 'openUsTattooInkCheckerModal,openGaugeConverterModal' && await b.evaluate(`!!document.getElementById('tools-pinned-heading').offsetParent`), 'pinned: ' + await pinnedNow());
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`typeof navigateToDestination === 'function' && !!document.querySelector('#dest-tools [data-pin-copy]')`), 'the pins did not last after a reload');
+    await b.evaluate(`(navigateToDestination('tools'), document.querySelector('#dest-tools [data-pin-copy="openGaugeConverterModal"] .tool-pin').click(), true)`);
+    check((await pinnedNow()) === 'openUsTattooInkCheckerModal', 'unpinning from the copy did not work: ' + await pinnedNow());
+    await b.evaluate(`(document.querySelector('#dest-tools [data-pin-copy] button[onclick]').click(), true)`);
+    check(await b.evaluate(`document.getElementById('poli-usinkcheck-modal').style.display === 'block'`), 'the pinned copy does not open its tool');
+    await b.evaluate(`closeUsTattooInkCheckerModal()`);
+    // the studio currency: Equipment ROI takes it, the Pricing Benchmark takes its market region
+    await b.evaluate(`(StudioSettings.save({ currency: { code: 'EUR', symbol: '€', locale: 'de-DE' } }), true)`);
+    for (const [open, frame, sel, want] of [['openEquipmentRoiCalculatorModal', 'poli-equipmentroi-frame', '#currency-select', 'EUR'], ['openStudioPricingBenchmarkModal', 'poli-pricingbench-frame', '#region-select', 'eu']]) {
+      await b.evaluate(`(${open}(), true)`);
+      await eventually(async () => (await b.evaluate(`(() => { const d = document.getElementById('${frame}').contentDocument; const s = d && d.querySelector('${sel}'); return s ? s.value : ''; })()`)) === want, `${open} did not take the studio's ${want}`, 30);
+    }
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

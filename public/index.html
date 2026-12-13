@@ -933,6 +933,9 @@
                 <button onclick="openVatSettingsModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-purple-ink, #C084FC);border:1px solid rgba(168,85,247,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
                   <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-gear></use></svg> VAT / Tax
                 </button>
+                <button id="btn-accountant-export" onclick="openAccountantExportModal()" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-green, #34D399);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                  <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-download></use></svg> For your accountant
+                </button>
               </div>
             </div>
 
@@ -3257,6 +3260,25 @@ docker compose up -d</pre>
     </div>
 
     <!-- STUDIO OWNER VAT & FINANCIAL TAX SETTINGS MODAL -->
+    <!-- For your accountant (Finance): the completed payments and refunds of one month, as a spreadsheet, QuickBooks or Sage file -->
+    <div id="accountant-export-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="accountant-export-title" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);z-index:2000008;align-items:center;justify-content:center;padding:1rem;">
+        <form onsubmit="downloadAccountantExport(event)" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:440px;color:var(--ti-text, #F9FAFB);box-shadow:0 25px 50px -12px rgba(0,0,0,0.7);padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem;box-sizing:border-box;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3 id="accountant-export-title" style="margin:0;font-size:1.15rem;font-weight:800;">For your accountant</h3>
+                <button type="button" onclick="closeAccountantExportModal()" aria-label="Close" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <p style="margin:0;font-size:0.85rem;color:var(--ti-muted, #9CA3AF);">The completed payments and refunds of one month. Refunds count as negative amounts.</p>
+            <div><label for="accountant-export-month" style="display:block;font-size:0.8rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:6px;">Month</label><input type="month" id="accountant-export-month" required style="width:100%;padding:0.6rem;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #374151);border-radius:8px;color:var(--ti-text, #F9FAFB);font-size:0.9rem;box-sizing:border-box;"></div>
+            <div><label for="accountant-export-format" style="display:block;font-size:0.8rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:6px;">File</label><select id="accountant-export-format" style="width:100%;padding:0.6rem;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #374151);border-radius:8px;color:var(--ti-text, #F9FAFB);font-size:0.9rem;box-sizing:border-box;">
+                <option value="csv">Spreadsheet (CSV): opens in Excel or Google Sheets</option>
+                <option value="quickbooks">QuickBooks (IIF)</option>
+                <option value="sage">Sage (CSV)</option>
+            </select></div>
+            <div id="accountant-export-msg" role="alert" style="font-size:0.85rem;color:var(--ti-red, #F87171);min-height:1em;"></div>
+            <button type="submit" style="padding:0.6rem 1rem;background:var(--ti-green, #10B981);color:#04130D;border:none;border-radius:8px;font-weight:800;cursor:pointer;">Download</button>
+        </form>
+    </div>
+
     <div id="vat-settings-modal-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);z-index:2000008;align-items:center;justify-content:center;padding:1rem;">
         <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:760px;color:var(--ti-text, #F9FAFB);box-shadow:0 25px 50px -12px rgba(0,0,0,0.7);overflow:hidden;max-height:92vh;display:flex;flex-direction:column;">
             <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">

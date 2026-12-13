@@ -99,6 +99,8 @@ El escáner en **Registro de actividad** usa la cámara del dispositivo. Escanee
 
 La **Calculadora de propinas** reparte una propina 80% artista, 15% aprendiz, 5% recepción y la registra. El personal registra la entrada y salida con el botón de turno. Las exportaciones le dan el registro de actividad, el stock bajo, los turnos y las duraciones de sesión en CSV o PDF. En el Calendario, la ventana de turnos muestra si una persona está de turno, y la lista de **Turnos** recoge los turnos previstos: elija una persona, una fecha y el horario, y pulse **Añadir turno**. La exportación de turnos y, en Inventario, la exportación del stock guardan un archivo CSV o PDF en su carpeta de Descargas. En **Finanzas**, **Registrar pago** registra un pago: el cliente, el importe y la forma de pago. **Libro de depósitos** lista los depósitos cobrados al reservar.
 
+En la pantalla **Finanzas**, **Para su contable** descarga un mes de pagos completados y reembolsos, con los reembolsos como importes negativos: una hoja de cálculo (CSV) que se abre en Excel o Google Sheets, o un archivo para QuickBooks o Sage. El mes pasado está seleccionado para usted.
+
 ## Registros de cumplimiento
 
 La **lista de cierre** registra qué tareas se hicieron, el supervisor, el número de ciclo del autoclave y sus notas. Los **Registros de autoclave** enumeran los ciclos de esterilización, y el panel principal avisa sobre el stock pasado su fecha de caducidad. Estos son sus propios registros: consulte las normas de su autoridad sanitaria local sobre lo que debe conservar.

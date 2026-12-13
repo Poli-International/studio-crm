@@ -99,6 +99,8 @@ Lo scanner in **Registro attività** usa la fotocamera del dispositivo. Scansion
 
 Il **Calcolatore mance** divide una mancia 80% artista, 15% apprendista, 5% reception e la registra. Il personale timbra entrata e uscita con il pulsante turno. Le esportazioni forniscono il registro attività, le scorte basse, i turni e le durate delle sessioni in CSV o PDF. Nel Calendario, la finestra dei turni mostra se una persona è in turno, e l'elenco **Turni** riporta i turni previsti: scegliete una persona, una data e l'orario, poi **Aggiungi turno**. L'esportazione dei turni e, in Magazzino, l'esportazione delle scorte salvano un file CSV o PDF nella cartella Download. In **Finanze**, **Registra Pagamento** registra un pagamento: il cliente, l'importo e il metodo di pagamento. **Registro Acconti** elenca gli acconti incassati alla prenotazione.
 
+Nella schermata **Finanze**, **Per il vostro commercialista** scarica un mese di pagamenti completati e rimborsi, con i rimborsi come importi negativi: un foglio di calcolo (CSV) che si apre in Excel o Google Sheets, oppure un file per QuickBooks o Sage. Il mese scorso è selezionato per voi.
+
 ## Registri di conformità
 
 La **checklist di chiusura** registra quali attività sono state svolte, il supervisore, il numero di ciclo dell'autoclave e le vostre note. I **Registri autoclave** elencano i cicli di sterilizzazione, e la Dashboard avvisa sulle scorte oltre la data di scadenza. Questi sono i vostri registri: verificate le regole della vostra autorità sanitaria locale su cosa dovete conservare.

@@ -99,6 +99,8 @@ The scanner in **Log Activity** uses the device camera. Scan a stock SKU or lot 
 
 The **Tip Calculator** splits a tip 80% artist, 15% apprentice, 5% desk and records it. Staff clock in and out with the shift button. Exports give you the activity log, low stock, shifts and session durations as CSV or PDF. On the Calendar, **Staff Shifts & Rota** shows whether a person is on shift, and the **Shift Rota** lists planned shifts: choose a person, a date and the hours, then **Add shift**. **Export Shift Roster** and, in Inventory, **Export Manifest** save a CSV or PDF file in your Downloads folder. In **Finance**, **Record Payment** records a payment: the client, the amount and how they paid. **Deposit Ledger** lists the deposits taken when appointments were booked.
 
+On the **Finance** screen, **For your accountant** downloads one month of completed payments and refunds, with refunds as negative amounts: a spreadsheet (CSV) that opens in Excel or Google Sheets, or a file for QuickBooks or Sage. Last month is chosen for you.
+
 ## Compliance records
 
 The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave records** list sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.

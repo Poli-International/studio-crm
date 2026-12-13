@@ -99,6 +99,8 @@ Le scanner dans **Journal d'activité** utilise la caméra de l'appareil. Scanne
 
 Le **Calculateur de pourboire** répartit un pourboire à 80 % artiste, 15 % apprenti, 5 % accueil et l'enregistre. Le personnel pointe l'arrivée et le départ avec le bouton de service. Les exports fournissent le journal d'activité, le stock faible, les services et les durées de séance en CSV ou PDF. Dans le Calendrier, la fenêtre des services indique si une personne est en service, et le **Planning des services** liste les services prévus : choisissez une personne, une date et les heures, puis **Ajouter un service**. L'export du planning et, dans l'Inventaire, l'export du stock enregistrent un fichier CSV ou PDF dans votre dossier Téléchargements. Dans **Finances**, **Enregistrer le paiement** enregistre un paiement : le client, le montant et le moyen de paiement. **Registre des acomptes** liste les acomptes encaissés à la réservation.
 
+Sur l'écran **Finances**, **Pour votre comptable** télécharge un mois de paiements effectués et de remboursements, avec les remboursements en montants négatifs : une feuille de calcul (CSV) qui s'ouvre dans Excel ou Google Sheets, ou un fichier pour QuickBooks ou Sage. Le mois dernier est sélectionné pour vous.
+
 ## Registres de conformité
 
 La **liste de clôture** enregistre les tâches effectuées, le responsable, le numéro de cycle d'autoclave et vos notes. Les **Registres d'autoclave** répertorient les cycles de stérilisation, et le tableau de bord signale les stocks dépassant leur date d'expiration. Ce sont vos propres registres : vérifiez les règles de votre autorité sanitaire locale quant à ce que vous devez conserver.

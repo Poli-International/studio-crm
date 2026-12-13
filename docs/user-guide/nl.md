@@ -99,6 +99,8 @@ De scanner in **Activiteitenlogboek** gebruikt de camera van het apparaat. Scan 
 
 De **Fooicalculator** verdeelt een fooi 80% artiest, 15% leerling, 5% balie en registreert dit. Personeel klokt in en uit met de diensttoets. Exports geven u het activiteitenlogboek, lage voorraad, diensten en sessieduur als CSV of PDF. In de Agenda toont het dienstenvenster of iemand in dienst is, en het **Dienstrooster** toont de geplande diensten: kies een persoon, een datum en de tijden, en klik op **Dienst toevoegen**. De export van het rooster en, in Voorraad, de export van de voorraad slaan een CSV- of PDF-bestand op in uw map Downloads. Onder **Financiën** legt **Betaling registreren** een betaling vast: de klant, het bedrag en de betaalwijze. **Aanbetalingsregister** toont de aanbetalingen die bij het boeken zijn ontvangen.
 
+Op het scherm **Financiën** downloadt **Voor uw boekhouder** één maand aan voltooide betalingen en terugbetalingen, met terugbetalingen als negatieve bedragen: een spreadsheet (CSV) die in Excel of Google Sheets opent, of een bestand voor QuickBooks of Sage. De vorige maand is voor u gekozen.
+
 ## Compliancedossiers
 
 De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggevende, het autoclaafcyclusnummer en uw notities. De **Autoclaafregistraties** tonen sterilisatiecycli, en het dashboard waarschuwt voor voorraad die de vervaldatum heeft overschreden. Dit zijn uw eigen dossiers: controleer de regels van uw lokale gezondheidsautoriteit over wat u moet bewaren.

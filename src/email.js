@@ -13,61 +13,78 @@ import path from 'node:path';
 import nodemailer from 'nodemailer';
 import { aftercareText } from './aftercare-texts.js';
 
-export const KINDS = ['reminder', 'aftercare', 'checkin'];
+export const KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize'];
 export const LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
 export const DEFAULTS = { host: '', port: 587, secure: false, user: '', from_name: '', from_email: '', lang: 'en',
-  reminder: { on: false, hours: 24 }, aftercare: { on: false, hours: 2 }, checkin: { on: false, days: 7 } };
+  reminder: { on: false, hours: 24 }, aftercare: { on: false, hours: 2 }, checkin: { on: false, days: 7 },
+  deposit: { on: false, link: '' }, downsize: { on: false, days: 2 } };
 
 // ---------------------------------------------------------------------------------------------
-// The texts, in the 8 languages. {client} {studio} {date} {time} {artist} {service} {phone} {days} {sheet}
+// The texts, in the 8 languages. {client} {studio} {date} {time} {artist} {service} {phone} {days} {sheet} {link} {downsize}
 // ---------------------------------------------------------------------------------------------
 export const TEXTS = {
   en: {
     reminder: ['Your appointment at {studio}: {date}, {time}', 'Hello {client},\n\nThis is a reminder of your appointment at {studio} on {date} at {time}{with}.\n\nIf you need to change it, reply to this email or call {phone}.\n\nSee you soon,\n{studio}'],
     aftercare: ['Looking after your {service}', 'Hello {client},\n\nThank you for coming to {studio}. Here is how to look after it:\n\n{sheet}\n\nIf anything worries you, reply to this email or call {phone}.\n\n{studio}'],
     checkin: ['How is it healing?', 'Hello {client},\n\nIt has been {days} days since your visit to {studio}. How is it healing? If you have a question or would like a check-up, reply to this email or call {phone}.\n\n{studio}'],
+    deposit: ["Your deposit for {studio}", "Hello {client},\n\nTo confirm your appointment at {studio} on {date} at {time}{with}, please pay the deposit here:\n{link}\n\nIf you have a question, reply to this email or call {phone}.\n\n{studio}"],
+    downsize: ["Time to change your jewellery", "Hello {client},\n\nYour piercing from {studio} is ready for shorter jewellery around {downsize}. A bar that is too long can snag and move the piercing, so please come in or reply to book the change. You can also call {phone}.\n\n{studio}"],
     with: ' with {artist}',
   },
   fr: {
     reminder: ['Votre rendez-vous chez {studio} : {date}, {time}', 'Bonjour {client},\n\nNous vous rappelons votre rendez-vous chez {studio} le {date} à {time}{with}.\n\nSi vous devez le changer, répondez à cet e-mail ou appelez le {phone}.\n\nÀ bientôt,\n{studio}'],
     aftercare: ['Prendre soin de votre {service}', 'Bonjour {client},\n\nMerci de votre visite chez {studio}. Voici comment en prendre soin :\n\n{sheet}\n\nSi quelque chose vous inquiète, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}'],
     checkin: ['Comment se passe la cicatrisation ?', 'Bonjour {client},\n\nVotre visite chez {studio} date de {days} jours. Comment se passe la cicatrisation ? Pour une question ou un contrôle, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}'],
+    deposit: ["Votre acompte pour {studio}", "Bonjour {client},\n\nPour confirmer votre rendez-vous chez {studio} le {date} à {time}{with}, merci de régler l'acompte ici :\n{link}\n\nPour toute question, répondez à cet email ou appelez le {phone}.\n\n{studio}"],
+    downsize: ["Le moment de changer votre bijou", "Bonjour {client},\n\nVotre piercing fait chez {studio} est prêt pour un bijou plus court vers le {downsize}. Une barre trop longue peut s'accrocher et faire bouger le piercing : passez nous voir ou répondez pour prendre rendez-vous. Vous pouvez aussi appeler le {phone}.\n\n{studio}"],
     with: ' avec {artist}',
   },
   it: {
     reminder: ['Il tuo appuntamento da {studio}: {date}, {time}', 'Ciao {client},\n\nti ricordiamo il tuo appuntamento da {studio} il {date} alle {time}{with}.\n\nSe devi spostarlo, rispondi a questa email o chiama il {phone}.\n\nA presto,\n{studio}'],
     aftercare: ['Come prenderti cura del tuo {service}', 'Ciao {client},\n\ngrazie di essere venuto da {studio}. Ecco come prendertene cura:\n\n{sheet}\n\nSe qualcosa ti preoccupa, rispondi a questa email o chiama il {phone}.\n\n{studio}'],
     checkin: ['Come sta guarendo?', 'Ciao {client},\n\nsono passati {days} giorni dalla tua visita da {studio}. Come sta guarendo? Per una domanda o un controllo, rispondi a questa email o chiama il {phone}.\n\n{studio}'],
+    deposit: ["Il tuo acconto per {studio}", "Ciao {client},\n\nper confermare il tuo appuntamento da {studio} il {date} alle {time}{with}, paga l'acconto qui:\n{link}\n\nPer qualsiasi domanda, rispondi a questa email o chiama il {phone}.\n\n{studio}"],
+    downsize: ["È ora di cambiare il gioiello", "Ciao {client},\n\nil tuo piercing fatto da {studio} è pronto per un gioiello più corto verso il {downsize}. Una barretta troppo lunga può impigliarsi e spostare il piercing: passa da noi o rispondi per prenotare il cambio. Puoi anche chiamare il {phone}.\n\n{studio}"],
     with: ' con {artist}',
   },
   de: {
     reminder: ['Ihr Termin bei {studio}: {date}, {time}', 'Hallo {client},\n\nwir erinnern Sie an Ihren Termin bei {studio} am {date} um {time}{with}.\n\nWenn Sie ihn ändern müssen, antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\nBis bald,\n{studio}'],
     aftercare: ['Pflege für Ihr {service}', 'Hallo {client},\n\ndanke für Ihren Besuch bei {studio}. So pflegen Sie es:\n\n{sheet}\n\nWenn Sie etwas beunruhigt, antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}'],
     checkin: ['Wie verläuft die Heilung?', 'Hallo {client},\n\nIhr Besuch bei {studio} ist {days} Tage her. Wie verläuft die Heilung? Bei Fragen oder für eine Kontrolle antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}'],
+    deposit: ["Ihre Anzahlung für {studio}", "Hallo {client},\n\num Ihren Termin bei {studio} am {date} um {time}{with} zu bestätigen, zahlen Sie bitte die Anzahlung hier:\n{link}\n\nBei Fragen antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}"],
+    downsize: ["Zeit für kürzeren Schmuck", "Hallo {client},\n\nIhr Piercing von {studio} ist um den {downsize} bereit für kürzeren Schmuck. Ein zu langer Stab kann hängen bleiben und das Piercing verschieben: Kommen Sie vorbei oder antworten Sie, um den Wechsel zu buchen. Sie können auch {phone} anrufen.\n\n{studio}"],
     with: ' mit {artist}',
   },
   es: {
     reminder: ['Su cita en {studio}: {date}, {time}', 'Hola {client}:\n\nLe recordamos su cita en {studio} el {date} a las {time}{with}.\n\nSi necesita cambiarla, responda a este correo o llame al {phone}.\n\nHasta pronto,\n{studio}'],
     aftercare: ['Cómo cuidar su {service}', 'Hola {client}:\n\nGracias por venir a {studio}. Así debe cuidarlo:\n\n{sheet}\n\nSi algo le preocupa, responda a este correo o llame al {phone}.\n\n{studio}'],
     checkin: ['¿Cómo va la cicatrización?', 'Hola {client}:\n\nHan pasado {days} días desde su visita a {studio}. ¿Cómo va la cicatrización? Si tiene alguna pregunta o quiere una revisión, responda a este correo o llame al {phone}.\n\n{studio}'],
+    deposit: ["Su depósito para {studio}", "Hola {client}:\n\nPara confirmar su cita en {studio} el {date} a las {time}{with}, pague el depósito aquí:\n{link}\n\nSi tiene alguna pregunta, responda a este correo o llame al {phone}.\n\n{studio}"],
+    downsize: ["Es hora de cambiar la joya", "Hola {client}:\n\nSu piercing de {studio} está listo para una joya más corta hacia el {downsize}. Una barra demasiado larga puede engancharse y mover el piercing: venga o responda para reservar el cambio. También puede llamar al {phone}.\n\n{studio}"],
     with: ' con {artist}',
   },
   nl: {
     reminder: ['Uw afspraak bij {studio}: {date}, {time}', 'Hallo {client},\n\nWe herinneren u aan uw afspraak bij {studio} op {date} om {time}{with}.\n\nMoet u hem verzetten? Beantwoord deze e-mail of bel {phone}.\n\nTot snel,\n{studio}'],
     aftercare: ['Zo verzorgt u uw {service}', 'Hallo {client},\n\nBedankt voor uw bezoek aan {studio}. Zo verzorgt u het:\n\n{sheet}\n\nMaakt u zich ergens zorgen over? Beantwoord deze e-mail of bel {phone}.\n\n{studio}'],
     checkin: ['Hoe geneest het?', 'Hallo {client},\n\nUw bezoek aan {studio} is {days} dagen geleden. Hoe geneest het? Heeft u een vraag of wilt u een controle? Beantwoord deze e-mail of bel {phone}.\n\n{studio}'],
+    deposit: ["Uw aanbetaling voor {studio}", "Hallo {client},\n\nOm uw afspraak bij {studio} op {date} om {time}{with} te bevestigen, betaalt u de aanbetaling hier:\n{link}\n\nHeeft u een vraag? Beantwoord deze e-mail of bel {phone}.\n\n{studio}"],
+    downsize: ["Tijd voor korter sieraad", "Hallo {client},\n\nUw piercing van {studio} is rond {downsize} klaar voor een korter sieraad. Een te lange staaf kan blijven haken en de piercing verplaatsen: kom langs of beantwoord deze e-mail om de wissel te boeken. U kunt ook {phone} bellen.\n\n{studio}"],
     with: ' met {artist}',
   },
   pt: {
     reminder: ['A sua marcação em {studio}: {date}, {time}', 'Olá {client},\n\nLembramos a sua marcação em {studio} no dia {date} às {time}{with}.\n\nSe precisar de a alterar, responda a este email ou ligue para {phone}.\n\nAté breve,\n{studio}'],
     aftercare: ['Como cuidar do seu {service}', 'Olá {client},\n\nObrigado pela sua visita a {studio}. Veja como cuidar:\n\n{sheet}\n\nSe algo o preocupar, responda a este email ou ligue para {phone}.\n\n{studio}'],
     checkin: ['Como está a cicatrizar?', 'Olá {client},\n\nPassaram {days} dias desde a sua visita a {studio}. Como está a cicatrizar? Se tiver alguma dúvida ou quiser uma revisão, responda a este email ou ligue para {phone}.\n\n{studio}'],
+    deposit: ["O seu sinal para {studio}", "Olá {client},\n\nPara confirmar a sua marcação em {studio} no dia {date} às {time}{with}, pague o sinal aqui:\n{link}\n\nSe tiver alguma dúvida, responda a este email ou ligue para {phone}.\n\n{studio}"],
+    downsize: ["Hora de trocar a joia", "Olá {client},\n\nO seu piercing feito em {studio} está pronto para uma joia mais curta por volta de {downsize}. Uma barra demasiado comprida pode prender e deslocar o piercing: passe por cá ou responda para marcar a troca. Também pode ligar para {phone}.\n\n{studio}"],
     with: ' com {artist}',
   },
   th: {
     reminder: ['นัดหมายของคุณที่ {studio}: {date} {time}', 'สวัสดีคุณ {client}\n\nขอแจ้งเตือนนัดหมายของคุณที่ {studio} วันที่ {date} เวลา {time}{with}\n\nหากต้องการเปลี่ยนนัด โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\nแล้วพบกัน\n{studio}'],
     aftercare: ['วิธีดูแล {service} ของคุณ', 'สวัสดีคุณ {client}\n\nขอบคุณที่มาใช้บริการที่ {studio} วิธีดูแลมีดังนี้\n\n{sheet}\n\nหากมีสิ่งใดที่กังวล โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}'],
     checkin: ['แผลหายเป็นอย่างไรบ้าง', 'สวัสดีคุณ {client}\n\nผ่านมา {days} วันแล้วตั้งแต่คุณมาที่ {studio} แผลหายเป็นอย่างไรบ้าง หากมีคำถามหรือต้องการให้ตรวจดู โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}'],
+    deposit: ["มัดจำสำหรับ {studio}", "สวัสดีคุณ {client}\n\nเพื่อยืนยันนัดหมายที่ {studio} วันที่ {date} เวลา {time}{with} กรุณาชำระมัดจำที่นี่:\n{link}\n\nหากมีคำถาม ตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}"],
+    downsize: ["ถึงเวลาเปลี่ยนจิวเวลรี่", "สวัสดีคุณ {client}\n\nรูเจาะของคุณจาก {studio} พร้อมเปลี่ยนเป็นจิวที่สั้นลงประมาณวันที่ {downsize} ก้านที่ยาวเกินไปอาจเกี่ยวและทำให้รูเจาะเคลื่อน แวะมาที่ร้านหรือตอบกลับเพื่อนัดเปลี่ยน หรือโทร {phone}\n\n{studio}"],
     with: ' กับ {artist}',
   },
 };
@@ -118,7 +135,13 @@ export function nextSettings(old, b, dataDir) {
   if (b.lang !== undefined && LANGS.includes(b.lang)) n.lang = b.lang;
   if (b.password) n.pass_sealed = seal(dataDir, String(b.password).slice(0, 500));
   if (b.forget_password) delete n.pass_sealed;
-  for (const k of KINDS) if (b[k] && typeof b[k] === 'object') {
+  // the deposit request carries the studio's own payment link (Stripe, Square, PayPal, a bank QR page): no link, no request
+  if (b.deposit && typeof b.deposit === 'object') n.deposit = { on: !!b.deposit.on, link: str(b.deposit.link, 500) };
+  if (b.downsize && typeof b.downsize === 'object') {
+    const v = parseInt(b.downsize.days, 10);
+    n.downsize = { on: !!b.downsize.on, days: Number.isFinite(v) ? Math.min(30, Math.max(0, v)) : DEFAULTS.downsize.days };
+  }
+  for (const k of ['reminder', 'aftercare', 'checkin']) if (b[k] && typeof b[k] === 'object') {
     const unit = k === 'checkin' ? 'days' : 'hours';
     const v = parseInt(b[k][unit], 10);
     n[k] = { on: !!b[k].on, [unit]: Number.isFinite(v) ? Math.min(k === 'checkin' ? 365 : 168, Math.max(k === 'aftercare' ? 0 : 1, v)) : DEFAULTS[k][unit] };
@@ -126,6 +149,7 @@ export function nextSettings(old, b, dataDir) {
   const bad = [];
   if (n.from_email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(n.from_email)) bad.push('The sender address is not an email address.');
   if (n.host && !/^[A-Za-z0-9.-]+$/.test(n.host)) bad.push('The server name has characters a server name cannot have.');
+  if (n.deposit.link && !/^https?:\/\/\S+$/i.test(n.deposit.link)) bad.push('The payment link must be a web address starting with https://');
   return { settings: n, error: bad[0] || null };
 }
 
@@ -150,12 +174,22 @@ export function windowOf(kind, a, s) {
   if (!Number.isFinite(start)) return null;
   const status = String(a.status || 'scheduled').toLowerCase();
   if (kind === 'reminder') return UPCOMING.includes(status) ? [start - s.reminder.hours * H, start] : null;
+  // 1.0.64: a booking with a price and no deposit yet, from 30 days before until 2 hours before; entering the deposit stops it
+  if (kind === 'deposit') return UPCOMING.includes(status) && s.deposit.link && Number(a.estimated_price) > 0 && !(Number(a.deposit_paid) > 0)
+    ? [start - 30 * D, start - 2 * H] : null;
+  // 1.0.64: the first downsize date of the piercings done at this visit, some days before it until 3 days after
+  if (kind === 'downsize') {
+    const d = downsizeOf(a);
+    return d ? [d - s.downsize.days * D, d + 3 * D] : null;
+  }
   if (status !== 'completed') return null;
   const end = start + (Number(a.duration_minutes) || 60) * 60 * 1000;
   if (kind === 'aftercare') return [end + s.aftercare.hours * H, end + s.aftercare.hours * H + 3 * D];
   if (kind === 'checkin') return [start + s.checkin.days * D, start + (s.checkin.days + 3) * D];
   return null;
 }
+
+const downsizeOf = (a) => (a.piercings || []).map((p) => Date.parse(p.downsize_date + 'T09:00:00')).filter(Number.isFinite).sort((x, y) => x - y)[0] || null;
 
 // Every message due now: [{ kind, appointment, client, by: 'email' | 'hand' }]
 export function due(s, appointments, clientOf, now = Date.now()) {
@@ -191,7 +225,8 @@ export function messageFor({ kind, appointment: a, client: c }, ctx) {
     date: start.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long' }),
     time: start.toLocaleTimeString(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' }),
     artist: a.staff_name || a.artist_name || '', service: (sheet && sheet.title) || a.service_type || a.service || '',
-    days: String(ctx.days || 7),
+    days: String(ctx.days || 7), link: ctx.link || '',
+    downsize: downsizeOf(a) ? new Date(downsizeOf(a)).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long' }) : '',
     sheet: sheet ? [sheet.description, ...sheet.steps.map((x, i) => `${i + 1}. ${x}`)].filter(Boolean).join('\n') : '',
   };
   v.with = v.artist ? fill(T.with, v) : '';
@@ -215,7 +250,7 @@ export function sheetFinder(templates) {
 // ---------------------------------------------------------------------------------------------
 export function installEmail(app, deps) {
   const { getSettings, setSettings, dataDir, appointments, clientOf, studio, templates, log, quiet } = deps;
-  const ctx = (s) => ({ lang: s.lang, studio: studio().name, phone: studio().phone, days: s.checkin.days, sheetFor: sheetFinder(templates()) });
+  const ctx = (s) => ({ lang: s.lang, studio: studio().name, phone: studio().phone, days: s.checkin.days, link: s.deposit.link, sheetFor: sheetFinder(templates()) });
   const settings = () => ({ ...DEFAULTS, ...getSettings() });
   const sendOne = (s, to, m) => transportFor(s, dataDir).sendMail({
     from: s.from_name ? { name: s.from_name, address: s.from_email } : s.from_email, to, subject: m.subject, text: m.body });
@@ -284,7 +319,7 @@ export function installEmail(app, deps) {
   return { pass, handItems };
 }
 
-const LABEL = { reminder: 'Reminder', aftercare: 'Aftercare', checkin: 'Healing check-in' };
+const LABEL = { reminder: 'Reminder', aftercare: 'Aftercare', checkin: 'Healing check-in', deposit: 'Deposit request', downsize: 'Downsize reminder' };
 
 // what went wrong, in words a studio can act on
 export function plainError(e) {

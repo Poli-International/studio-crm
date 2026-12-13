@@ -435,6 +435,18 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.64
+
+**The visit's records (plan 2026-12-13, release 1.0.64; approved by Patrick 2026-12-13).**
+- **Piercing record** (`src/piercings.js`, `public/js/piercings.js`): each piercing done at a visit is kept on the appointment (`appointment.piercings`: placement, material, gauge, length or diameter, threading `internal|external|threadless|none`, the lot from 1.0.61 with its number, downsize and check-up dates, notes). `POST /api/appointments/:id/piercings` (placement required), `DELETE /api/appointments/:id/piercings/:n`, `GET /api/clients/:id/piercings` (newest visit first). Recorded in the visit window (Lots used); the client record has a **Piercings** tab. A new piercing clears `sent.downsize`, so its reminder can go again.
+- **Two more messages** (`src/email.js`): `deposit` (the studio's payment link, http(s) only, 500 characters; an upcoming booking with `estimated_price` above 0 and no `deposit_paid`, from 30 days to 2 hours before) and `downsize` (some days, 0 to 30, before the earliest `downsize_date` of the visit's piercings, at 09:00, until 3 days after). Texts in the 8 languages; variables `{link}` and `{downsize}`.
+- **Calendar address per artist** (`src/calendar-feed.js`): `GET /calendar/<40 hex>.ics` answers before the sign-in gate (a calendar app cannot sign in), compares the token in constant time, and serves VEVENTs from 30 days back to a year ahead: the service and the client's first name only, nothing cancelled or no-show, lines folded at 75 octets, `Cache-Control: no-store`. The token (`staff.calendar_token`, 20 random bytes) is made, replaced and removed by `GET|POST|DELETE /api/staff/:id/calendar-address` (administrators); `GET /api/staff` sends only `calendar: true|false` and `PATCH /api/staff/:id` ignores the field. The CRM stays on the studio network, so a device updates the calendar only on the studio Wi-Fi; Google Calendar's From URL, fetched from Google's servers, cannot reach it.
+- **One person's data** (`GET /api/clients/:id/export`, administrators): one JSON attachment with the client, appointments, piercings, payments, waivers, consent forms, scans, work, gallery and incidents; logged as `CLIENT_DATA_EXPORTED`. **Export data** on the client record.
+- **Erase** (`scrubRecord`, `src/erase.js`): the personal fields are now also removed inside the lists a kept record holds, so a kept visit's piercings lose the placement and notes and keep the lot.
+- **Month report** (`src/month-report.js`, `GET /api/reports/month?month=YYYY-MM`, Money): completed payments less refunds (as For your accountant counts them) per artist, appointments, completed, no-shows, cancelled, clients seen and how many have a later booking, the 10 top services, purchase-order spend by payment day (else creation day). On the Finance screen, with PDF (jsPDF autoTable) and CSV (formula-safe cells).
+- **Fixes:** the team screen's messages (shift saved, password saved and the like) are translated.
+- **Tests:** `tests/visit-records-1064.test.js` (the piercing, the feed and its folding, the month figures, both message windows and texts, the erase of piercings, the route rules, and on a running CRM: a piercing on a client, the calendar address replaced and stopped, the export, a restart).
+
 ### 1.0.63
 
 **Connected tools (plan 2026-12-13: N4, D7, N6 in part; approved by Patrick 2026-12-13).**

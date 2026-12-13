@@ -102,12 +102,45 @@ async function renderStaffList() {
             </div>
             <div style="display:flex;gap:6px;">
                 ${logins ? '' : `<button type="button" onclick="selectActiveStaff(${id})" style="${btn}background:var(--ti-green, #10B981);color:#FFF;border:none;">Select</button>`}
+                ${admin ? `<button type="button" onclick="showCalendarAddress(${id}, this)" title="${escapeHtml(pdfLabel('A private address their phone calendar subscribes to'))}" style="${btn}background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);">${escapeHtml(pdfLabel('Calendar'))}</button>` : ''}
                 ${admin ? `<button type="button" onclick="openStaffFormModal(${id})" style="${btn}background:var(--ti-blue, #2563EB);color:#FFF;border:none;">Edit</button>
                 <button type="button" onclick="removeStaffMember(${id})" style="${btn}background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">Remove</button>` : ''}
             </div>
         </div>`;
     }).join('');
 }
+
+// An artist's calendar address (1.0.64, src/calendar-feed.js): Google, Apple or Outlook calendar subscribes to it.
+// Shown under the row, with Copy, a new address (the old one stops) and Stop. Administrators only.
+async function calendarBase() {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return location.origin;
+    try { const a = await (await fetch('/api/kiosk/addresses')).json(); if (a.http && a.http[0]) return a.http[0].replace(/\/kiosk$/, ''); } catch (e) { /* none known */ }
+    return location.origin;
+}
+async function showCalendarAddress(id, btn, change) {
+    const row = btn.closest('.staff-row');
+    let panel = row.nextElementSibling && row.nextElementSibling.classList.contains('staff-cal') ? row.nextElementSibling : null;
+    if (panel && !change) { panel.remove(); return; }
+    const call = (method) => fetch('/api/staff/' + id + '/calendar-address', { method }).then((r) => r.json());
+    let j = change ? await call(change) : await call('GET');
+    if (!change && !j.path) j = await call('POST');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'staff-cal'; row.after(panel); }
+    panel.style.cssText = 'margin:-4px 0 8px;padding:10px 12px;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;font-size:0.8rem;';
+    const b = 'padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);';
+    if (!j.path) { panel.innerHTML = escapeHtml(pdfLabel('No calendar address: the old one no longer works.')); return; }
+    const url = (await calendarBase()) + j.path;
+    panel.innerHTML = `<div style="margin-bottom:6px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('Add this address as a subscribed calendar: iPhone (Settings, Calendar, Accounts, Add Subscribed Calendar), Android with a free app such as ICSx⁵, or a computer\'s calendar. It updates while the device is on the studio Wi-Fi; Google Calendar\'s From URL does not work. Whoever has it sees this artist\'s bookings.'))}</div>
+        <input readonly class="staff-cal-url" value="${escapeHtml(url)}" aria-label="${escapeHtml(pdfLabel('Calendar address'))}" style="width:100%;box-sizing:border-box;padding:6px 8px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);font-family:monospace;font-size:0.75rem;margin-bottom:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="staff-cal-copy" style="${b}">${escapeHtml(pdfLabel('Copy'))}</button>
+            <button type="button" class="staff-cal-new" style="${b}">${escapeHtml(pdfLabel('New address'))}</button>
+            <button type="button" class="staff-cal-stop" style="${b}color:var(--ti-alert-ink, #FCA5A5);border-color:rgba(239,68,68,0.5);">${escapeHtml(pdfLabel('Stop'))}</button>
+        </div>`;
+    panel.querySelector('.staff-cal-copy').onclick = () => { const i = panel.querySelector('.staff-cal-url'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).catch(() => document.execCommand('copy')); showStudioToast(pdfLabel('Copied')); };
+    panel.querySelector('.staff-cal-new').onclick = () => showCalendarAddress(id, btn, 'POST');
+    panel.querySelector('.staff-cal-stop').onclick = () => showCalendarAddress(id, btn, 'DELETE');
+}
+window.showCalendarAddress = showCalendarAddress;
 
 async function openStaffLoginModal() {
     forceShowModal('staff-login-modal-overlay');

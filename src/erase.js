@@ -23,6 +23,8 @@ export function mentions(words) {
 const PERSONAL = /client|note|email|phone|description|comment|placement|medical|allerg|signature/i;
 export function scrubRecord(r) {
   for (const k of Object.keys(r)) if (PERSONAL.test(k)) delete r[k];
+  // and in the lists the record holds (the piercings of a visit, 1.0.64): the placement and notes go, the lot stays
+  for (const v of Object.values(r)) if (Array.isArray(v)) for (const x of v) if (x && typeof x === 'object') for (const k of Object.keys(x)) if (PERSONAL.test(k)) delete x[k];
   r.client_name = ERASED;
   r.erased = true;
   return r;

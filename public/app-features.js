@@ -93,6 +93,16 @@ async function openClientProfileModal(clientId) {
     }
 }
 window.openClientProfileModal = openClientProfileModal;
+// Export one person's data (1.0.64): one JSON file, downloaded
+function exportActiveClientData() {
+    const client = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
+    if (!client) return;
+    const a = document.createElement('a');
+    a.href = '/api/clients/' + encodeURIComponent(client.id) + '/export';
+    a.download = 'client-' + client.id + '-data.json';
+    document.body.appendChild(a); a.click(); a.remove();
+}
+window.exportActiveClientData = exportActiveClientData;
 
 // The studio's own team as note authors. The list was typed in with the demo staff's names (Jaxon Vance,
 // Maya Lin...), so a real studio could not pick its own people.
@@ -291,6 +301,8 @@ function renderClientProfileHeader(data) {
     if (archiveBtn) archiveBtn.innerHTML = `<svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-${client.archived ? 'refresh' : 'trash'}></use></svg> ${escapeHtml(pdfLabel(client.archived ? 'Restore' : 'Archive'))}`;
     const eraseBtn = document.getElementById('client-profile-erase-btn');
     if (eraseBtn) eraseBtn.style.display = client.archived && window.screenAllowed && window.screenAllowed('settings') ? '' : 'none';   // administrators
+    const exportBtn = document.getElementById('client-profile-export-btn');   // 1.0.64: administrators
+    if (exportBtn) exportBtn.style.display = window.screenAllowed && window.screenAllowed('settings') ? '' : 'none';
 
     if (avatarEl) {
         const savedPhoto = client.photo;   // a file on the CRM computer since 1.0.47, no longer kept in this browser
@@ -344,6 +356,7 @@ function switchClientProfileTab(tabName) {
     // an appointment's note shows here too, marked with where it came from (Henry, 2026-10-17: he looked for it here)
     const staffNotes = (data.staff_notes || client.staff_notes || []).concat(appointmentNotes(appointments));
 
+    if (tabName === 'piercings') { if (window.renderClientPiercings) window.renderClientPiercings(bodyEl, appointments); return; }   // 1.0.64, js/piercings.js
     if (tabName === 'overview') {
         const hasAllergies = client.allergies && client.allergies.toLowerCase() !== 'none' && client.allergies.trim() !== '';
         const allergiesKnown = !!(client.allergies && client.allergies.trim()); // nothing recorded is not "none": it was shown green as "None Reported"

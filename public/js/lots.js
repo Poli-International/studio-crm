@@ -107,16 +107,17 @@
       fillItems($('visit-item'));
       visitLots();
       renderVisit();
+      if (window.renderVisitPiercings) window.renderVisitPiercings(visit);
       window.forceShowModal('visit-modal-overlay');
     });
   };
   window.addLotUsed = function (e) {
     e.preventDefault();
     send('POST', '/api/appointments/' + visit.id + '/used', { item_id: $('visit-item').value, lot_id: $('visit-lot').value || null, qty: $('visit-qty').value })
-      .then(function (j) { visit.used = j.used; $('visit-qty').value = 1; renderVisit(); load(); }, function (err) { toast(err.message); });
+      .then(function (j) { visit.used = j.used; $('visit-qty').value = 1; renderVisit(); if (window.renderVisitPiercings) window.renderVisitPiercings(visit); load(); }, function (err) { toast(err.message); });
   };
   window.removeLotUsed = function (n) {
-    send('DELETE', '/api/appointments/' + visit.id + '/used/' + n).then(function (j) { visit.used = j.used; renderVisit(); load(); }, function (err) { toast(err.message); });
+    send('DELETE', '/api/appointments/' + visit.id + '/used/' + n).then(function (j) { visit.used = j.used; renderVisit(); if (window.renderVisitPiercings) window.renderVisitPiercings(visit); load(); }, function (err) { toast(err.message); });
   };
 
   document.addEventListener('DOMContentLoaded', function () {

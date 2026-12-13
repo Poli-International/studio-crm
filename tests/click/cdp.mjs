@@ -43,6 +43,8 @@ const PAGE_HELPER = `(() => {
   // on the page and not parked off to the side (a closed drawer slides out of the window)
   const shown = (el) => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    // inside a folded section (a closed <details>): nobody can press it until the section is opened
+    if (el.closest('details:not([open]) > :not(summary)')) return false;
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.right > 0 && r.left < innerWidth;
   };
   const ct = window.__ct = {

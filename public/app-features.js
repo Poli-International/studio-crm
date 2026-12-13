@@ -5519,6 +5519,9 @@ function setClientFormMode(client) {
     }
     const vip = document.getElementById("new-client-vip");
     if (vip) vip.checked = !!(client.is_vip || client.vip);
+    const lang = document.getElementById("new-client-language"), emailOk = document.getElementById("new-client-email-ok");
+    if (lang) lang.value = client.language || "";
+    if (emailOk) emailOk.checked = client.email_ok !== false;
 }
 
 function openNewClientModal() {
@@ -5561,6 +5564,9 @@ async function handleSaveNewClient(event) {
         emergency_contact: emergInput ? emergInput.value.trim() : "",
         allergies: allergiesInput ? allergiesInput.value.trim() : "",
         is_vip: vipInput ? vipInput.checked : false,
+        // the messages that go out by themselves (1.0.59): in this language, by email only if the client agrees
+        language: (document.getElementById("new-client-language") || {}).value || "",
+        email_ok: !!(document.getElementById("new-client-email-ok") || { checked: true }).checked,
     };
 
     if (!newClient.name) {

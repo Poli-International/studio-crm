@@ -85,7 +85,7 @@ Studio CRM non invia da solo email, SMS o messaggi di chat. Quando preparate un'
 
 ## Magazzino, scanner e ordini d'acquisto
 
-**Magazzino** tiene traccia di quantità, lotti, date di scadenza e fornitori. Gli articoli al livello di riordino o sotto di esso sono considerati scorte basse. L'elenco **Articoli di magazzino** mostra ogni articolo con quantità, soglia di riordino, lotto, scadenza e fornitore; cerca per nome, SKU o fornitore. **+ Aggiungi articolo** aggiunge un articolo a mano e **Modifica** lo modifica. **Fornitori** elenca i fornitori: **+ Aggiungi fornitore** e **Modifica**. Gli ordini partono all'email ordini del fornitore: controllala.
+**Magazzino** tiene traccia di quantità, lotti, date di scadenza e fornitori. Gli articoli al livello di riordino o sotto di esso sono considerati scorte basse. L'elenco **Articoli di magazzino** mostra ogni articolo con quantità, soglia di riordino, lotto, scadenza e fornitore; cerca per nome, codice articolo o fornitore. **+ Aggiungi articolo** aggiunge un articolo a mano e **Modifica** lo modifica. **Fornitori** elenca i fornitori: **+ Aggiungi fornitore** e **Modifica**. Gli ordini partono all'email ordini del fornitore: controllala.
 
 Lo scanner in **Registro attività** usa la fotocamera del dispositivo. Scansionate un codice articolo o un numero di lotto per vedere l'articolo, oppure un codice `CLIENT-<number>` per aprire un cliente. Potete anche scansionare un codice da una foto. I codici non riconosciuti sono elencati in **Registro errori**.
 
@@ -110,6 +110,8 @@ Il **Registro degli incidenti** (nella schermata Conformità) registra una puntu
 ## Strumenti Poli
 
 La schermata **Strumenti** apre gli strumenti Poli International (calendari di aftercare, generatore di moduli di consenso, convertitore di calibro, preventivatore prezzi e altro) all'interno del CRM.
+
+Gli strumenti si aprono nella lingua del CRM. Ciò che uno strumento conserva (contenitori per taglienti, formazione, manutenzione delle macchine, cicli dell'autoclave e test delle spore, spese, lotti di inchiostro, registro del magazzino, certificati dei fornitori, diari di guarigione, misure col calibro, piani di allargamento, formule degli inchiostri, lista per l'ispezione) viene salvato sul computer del CRM: è nei backup e su ogni dispositivo. Le spese del tracker delle detrazioni fiscali sono visibili solo con il permesso Finanze. Ciò che un browser conservava prima della versione 1.0.58 viene aggiunto la prima volta che quel browser apre lo strumento.
 
 Ogni scheda strumento ha una fascia colorata in alto, e la finestra dello strumento la stessa fascia nella barra del titolo, così la famiglia si riconosce a colpo d'occhio: nastro indicatore a strisce per sterilizzazione e conformità, i colori del titanio anodizzato per piercing e gioielli, viola stencil per tatuaggio e inchiostro, righe da modulo per clienti e salute, carta da registro per la gestione dello studio.
 

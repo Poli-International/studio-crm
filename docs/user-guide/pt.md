@@ -85,9 +85,9 @@ O Studio CRM não envia, por si próprio, e-mails, SMS ou mensagens de chat. Qua
 
 ## Stock, scanner e encomendas
 
-**Inventário** acompanha quantidades, lotes, datas de validade e fornecedores. Os artigos no nível de reposição ou abaixo dele contam como stock baixo. A lista **Artigos em stock** mostra cada artigo com quantidade, nível de encomenda, lote, validade e fornecedor; pesquise por nome, SKU ou fornecedor. **+ Adicionar artigo** acrescenta um artigo à mão e **Editar** altera-o. **Fornecedores** lista os fornecedores: **+ Adicionar fornecedor** e **Editar**. As encomendas seguem para o email de encomendas do fornecedor: confirme-o.
+**Inventário** acompanha quantidades, lotes, datas de validade e fornecedores. Os artigos no nível de reposição ou abaixo dele contam como stock baixo. A lista **Artigos em stock** mostra cada artigo com quantidade, nível de encomenda, lote, validade e fornecedor; pesquise por nome, referência ou fornecedor. **+ Adicionar artigo** acrescenta um artigo à mão e **Editar** altera-o. **Fornecedores** lista os fornecedores: **+ Adicionar fornecedor** e **Editar**. As encomendas seguem para o email de encomendas do fornecedor: confirme-o.
 
-O scanner em **Registo de atividade** usa a câmara do dispositivo. Digitalize um SKU de stock ou número de lote para ver o artigo, ou um código `CLIENT-<number>` para abrir um cliente. Também pode digitalizar um código a partir de uma fotografia. Os códigos desconhecidos são listados em **Registo de erros**.
+O scanner em **Registo de atividade** usa a câmara do dispositivo. Digitalize uma referência ou número de lote para ver o artigo, ou um código `CLIENT-<number>` para abrir um cliente. Também pode digitalizar um código a partir de uma fotografia. Os códigos desconhecidos são listados em **Registo de erros**.
 
 **Encomenda** lista os seus fornecedores e os respetivos artigos com stock baixo, cria um número de encomenda, descarrega um PDF e prepara o e-mail da encomenda.
 
@@ -110,6 +110,8 @@ O **Registo de incidentes** (no ecrã Conformidade) regista uma picada de agulha
 ## Ferramentas Poli
 
 O ecrã **Ferramentas** abre as ferramentas da Poli International (calendários de cuidados pós-procedimento, criador de formulários de consentimento, conversor de calibre, estimador de preços e mais) dentro do CRM.
+
+As ferramentas abrem no idioma do CRM. O que uma ferramenta guarda (contentores de cortantes, formações, manutenção das máquinas, ciclos de autoclave e testes de esporos, despesas, lotes de tinta, registo de stock, certificados de fornecedores, diários de cicatrização, medições com paquímetro, planos de alargamento, fórmulas de tinta, lista de inspeção) é guardado no computador do CRM: está nas cópias de segurança e em cada dispositivo. As despesas do registo de deduções fiscais só são visíveis para acessos com a permissão Finanças. O que um navegador guardava antes da versão 1.0.58 é acrescentado na primeira vez que esse navegador abre a ferramenta.
 
 Cada cartão de ferramenta tem uma faixa colorida no topo, e a janela da ferramenta a mesma faixa na barra de título, para reconhecer a família à primeira vista: fita indicadora às riscas para esterilização e conformidade, as cores do titânio anodizado para piercing e joalharia, violeta de stencil para tatuagem e tinta, linhas de formulário para clientes e saúde, e papel de livro-razão para a gestão do estúdio.
 

@@ -69,6 +69,8 @@ describe('the gate and the level check on a running server', () => {
     app.get('/api/staff/commissions', ok);
     app.get('/api/financials/margin-calculator', ok);
     app.get('/api/accounting/export/sage', ok);
+    app.get('/api/app-data', (req, res) => res.json({ money: req.may('finance') }));   // shows the expenses only with Money
+    app.put('/api/app-data/:key', ok);
     app.get('/api/something-new', ok);            // a route someone adds and forgets to put in the table
     app.post('/api/something-new', ok);
     app.get('/', (req, res) => res.send('the CRM'));
@@ -136,6 +138,14 @@ describe('the gate and the level check on a running server', () => {
     expect((await call('GET', '/api/staff/commissions', { cookie: admin })).status).toBe(200);
   });
 
+  it("the tools' saved records: the Tax Deduction Tracker's expenses only with the Money permission (1.0.58)", async () => {
+    expect(JSON.parse((await call('GET', '/api/app-data', { cookie: desk })).text).money).toBe(false);
+    expect(JSON.parse((await call('GET', '/api/app-data', { cookie: admin })).text).money).toBe(true);
+    expect((await call('PUT', '/api/app-data/poli-tax-tracker', { cookie: desk, body: { value: '[]' } })).status).toBe(403);
+    expect((await call('PUT', '/api/app-data/poli-sharps-disposal-v2', { cookie: desk, body: { value: '[]' } })).status).toBe(201);
+    expect((await call('PUT', '/api/app-data/poli-tax-tracker', { cookie: admin, body: { value: '[]' } })).status).toBe(201);
+  });
+
   it('deleting needs the right to delete as well as the area', async () => {
     expect((await call('DELETE', '/api/clients/4', { cookie: desk })).status).toBe(403);
     expect((await call('DELETE', '/API/clients/4/', { cookie: desk })).status).toBe(403);
@@ -159,6 +169,9 @@ describe('the gate and the level check on a running server', () => {
       expect(r.headers['content-security-policy']).toContain("frame-ancestors 'self'");
       expect(r.headers['content-security-policy']).toContain("object-src 'none'");
       expect(r.headers['content-security-policy']).toContain("base-uri 'self'");
+      // no font and no connection from outside the CRM computer (1.0.58: the form builder's Google font)
+      expect(r.headers['content-security-policy']).toContain("font-src 'self' data:");
+      expect(r.headers['content-security-policy']).toContain("connect-src 'self' data: blob:");
       expect(r.headers['x-powered-by']).toBeUndefined();
     }
   });

@@ -85,7 +85,7 @@ Studio CRM n'envoie pas lui-même d'e-mails, de SMS ou de messages de chat. Lors
 
 ## Stock, scanner et bons de commande
 
-**Inventaire** suit les quantités, les lots, les dates d'expiration et les fournisseurs. Les articles à leur seuil de réapprovisionnement ou en dessous sont considérés comme stock faible. La liste **Articles en stock** montre chaque article avec sa quantité, son seuil de commande, son lot, sa date de péremption et son fournisseur ; cherchez par nom, SKU ou fournisseur. **+ Ajouter un article** ajoute un article à la main et **Modifier** le modifie. **Fournisseurs** liste vos fournisseurs : **+ Ajouter un fournisseur** et **Modifier**. Les bons de commande partent à l'e-mail de commande du fournisseur : vérifiez-le.
+**Inventaire** suit les quantités, les lots, les dates d'expiration et les fournisseurs. Les articles à leur seuil de réapprovisionnement ou en dessous sont considérés comme stock faible. La liste **Articles en stock** montre chaque article avec sa quantité, son seuil de commande, son lot, sa date de péremption et son fournisseur ; cherchez par nom, référence ou fournisseur. **+ Ajouter un article** ajoute un article à la main et **Modifier** le modifie. **Fournisseurs** liste vos fournisseurs : **+ Ajouter un fournisseur** et **Modifier**. Les bons de commande partent à l'e-mail de commande du fournisseur : vérifiez-le.
 
 Le scanner dans **Journal d'activité** utilise la caméra de l'appareil. Scannez une référence de stock ou un numéro de lot pour voir l'article, ou un code `CLIENT-<number>` pour ouvrir un client. Vous pouvez aussi scanner un code à partir d'une photo. Les codes inconnus sont répertoriés dans **Journal des erreurs**.
 
@@ -110,6 +110,8 @@ Le **Registre des incidents** (sur l'écran Conformité) enregistre une piqûre 
 ## Outils Poli
 
 L'écran **Outils** ouvre les outils Poli International (calendriers de soins post-acte, créateur de formulaire de consentement, convertisseur de calibre, estimateur de prix et plus) à l'intérieur du CRM.
+
+Les outils s'ouvrent dans la langue du CRM. Ce qu'un outil garde (conteneurs à aiguilles, formations, entretien des machines, cycles d'autoclave et tests de spores, dépenses, lots d'encre, registre du stock, certificats des fournisseurs, journaux de cicatrisation, mesures au pied à coulisse, plans d'étirement, formules d'encre, liste d'inspection) est enregistré sur l'ordinateur du CRM : il est dans les sauvegardes et sur chaque appareil. Les dépenses du suivi des déductions fiscales ne sont visibles qu'avec le droit Finances. Ce qu'un navigateur gardait avant la version 1.0.58 est ajouté la première fois que ce navigateur ouvre l'outil.
 
 Chaque carte d'outil porte une bande de couleur en haut, et la fenêtre de l'outil la même bande sur sa barre de titre, pour reconnaître sa famille d'un coup d'œil : ruban indicateur rayé pour la stérilisation et la conformité, couleurs du titane anodisé pour le piercing et les bijoux, violet de stencil pour le tatouage et l'encre, lignes de formulaire pour les clients et la santé, papier de registre pour la gestion du studio.
 

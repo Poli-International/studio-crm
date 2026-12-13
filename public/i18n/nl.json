@@ -2544,5 +2544,14 @@
  "Lots used on visits": "Partijen gebruikt bij bezoeken",
  "Incidents": "Incidenten",
  "Autoclave tool": "Autoclaaf-tool",
- "CRM": "CRM"
+ "CRM": "CRM",
+ "Save to client": "Opslaan bij klant",
+ "Saved on the client record, in Notes.": "Opgeslagen in het klantdossier, bij Notities.",
+ "Nothing to save yet: work out the result first.": "Nog niets om op te slaan: bereken eerst het resultaat.",
+ "Pinned": "Vastgezet",
+ "Up to 5 tools can be pinned. Unpin one first.": "U kunt maximaal 5 tools vastzetten. Maak er eerst een los.",
+ "Search the tools": "Tools zoeken",
+ "No tool matches.": "Geen tool gevonden.",
+ "Tools for this client": "Tools voor deze klant",
+ "Open a tool for this client": "Een tool openen voor deze klant"
 }

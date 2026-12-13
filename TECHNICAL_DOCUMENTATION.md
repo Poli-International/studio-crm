@@ -435,6 +435,15 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.63
+
+**Connected tools (plan 2026-12-13: N4, D7, N6 in part; approved by Patrick 2026-12-13).**
+- **One code path for every tool window** (`public/js/tool-windows.js`): a table of 36 tools (key, the name in `open<Name>Modal` / `close<Name>Modal`, folder, title) replaces 36 copied blocks of about 65 lines in `index.html` (120 KB less). The element ids (`poli-<key>-modal`, `-frame`, `-status`, `-client`) and the global open/close functions are unchanged, so the family colours (`css/04-titanium.css`), `pricing-benchmark-bridge.js` and the tests still find them. On every open the window posts `{type:'crm-host'}` (the Price Estimator's bridge waits for it) and `{type:'crm-client', client, tool, user, labels, studio}` to the tool page. `window.studioTools` lists the tools. The form builder keeps its own block (consent forms and the kiosk).
+- **Client tools** (audit group 1): the client record has **Tools for this client** (Aftercare Schedule Generator, Tattoo Price Estimator, Healing Tracker, Allergy Patch Test, Ear Stretching Timeline, Piercing Migration Risk), which opens the tool with the client on its title bar. In the tool page `js/tool-frame.js` (added to every tool page by the server since 1.0.58) shows the client and **Save to client**: the text of the tool's result (`#result`, `#resultsSection`, `#studio-consultation-summary`, `#crm-studio-quote`; the whole page for the Ear Stretching Timeline), at most 8,000 characters, becomes a staff note (category = the tool's title) through `POST /api/clients/:id/staff-notes`. An empty result is refused. The words come from the CRM in its language. Opened without a client, the bar goes.
+- **Studio settings in tools** (group 3, in part): once per page the Equipment ROI Calculator takes the studio currency (when it offers it) and the Studio Pricing Benchmark the market region of that currency (GBP uk, USD us, EUR eu, AUD/NZD au, CAD ca, ZAR sa, THB/SGD/MYR/IDR/PHP/VND sea, PLN/CZK/HUF/RON/BGN cee), set through the value setter React watches. The Booth Rent tool gets the artists' terms in 1.0.68, when the Team has them.
+- **Tools screen** (`public/js/tools-screen.js`): a search box over the cards' text (the family headings and the ink checker group hide when empty; "No tool matches."), and **Pin** on each card: up to 5, kept in this browser (`studio_crm_pinned_tools`), shown as copies under **Pinned** at the top (a card inside the ink checker group could not move there).
+- **Tests:** a click flow (36 windows, the client record's tool list, the bar in the tool, an empty result refused, a worked-out schedule saved as a note, the bar gone without a client, search, pins across a reload and from the copy, currency and region).
+
 ### 1.0.62
 
 **Compliance records and the inspector pack (plan 2026-12-13, N1 step 2, L, H in part; approved by Patrick 2026-12-13).**

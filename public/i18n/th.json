@@ -2544,5 +2544,14 @@
  "Lots used on visits": "ล็อตที่ใช้กับลูกค้า",
  "Incidents": "เหตุการณ์",
  "Autoclave tool": "เครื่องมือหม้อนึ่ง",
- "CRM": "CRM"
+ "CRM": "CRM",
+ "Save to client": "บันทึกไว้กับลูกค้า",
+ "Saved on the client record, in Notes.": "บันทึกในประวัติลูกค้าแล้ว ในแท็บหมายเหตุ",
+ "Nothing to save yet: work out the result first.": "ยังไม่มีอะไรให้บันทึก: คำนวณผลลัพธ์ก่อน",
+ "Pinned": "ปักหมุดแล้ว",
+ "Up to 5 tools can be pinned. Unpin one first.": "ปักหมุดได้สูงสุด 5 เครื่องมือ เลิกปักหมุดหนึ่งรายการก่อน",
+ "Search the tools": "ค้นหาเครื่องมือ",
+ "No tool matches.": "ไม่พบเครื่องมือที่ตรงกัน",
+ "Tools for this client": "เครื่องมือสำหรับลูกค้ารายนี้",
+ "Open a tool for this client": "เปิดเครื่องมือสำหรับลูกค้ารายนี้"
 }

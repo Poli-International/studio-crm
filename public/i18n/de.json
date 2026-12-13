@@ -2544,5 +2544,14 @@
  "Lots used on visits": "Bei Besuchen verwendete Chargen",
  "Incidents": "Vorfälle",
  "Autoclave tool": "Autoklav-Werkzeug",
- "CRM": "CRM"
+ "CRM": "CRM",
+ "Save to client": "Beim Kunden speichern",
+ "Saved on the client record, in Notes.": "In der Kundenakte unter Notizen gespeichert.",
+ "Nothing to save yet: work out the result first.": "Noch nichts zu speichern: zuerst das Ergebnis ermitteln.",
+ "Pinned": "Angeheftet",
+ "Up to 5 tools can be pinned. Unpin one first.": "Höchstens 5 Werkzeuge können angeheftet werden. Lösen Sie zuerst eines.",
+ "Search the tools": "Werkzeuge durchsuchen",
+ "No tool matches.": "Kein Werkzeug passt.",
+ "Tools for this client": "Werkzeuge für diesen Kunden",
+ "Open a tool for this client": "Ein Werkzeug für diesen Kunden öffnen"
 }

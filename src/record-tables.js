@@ -1,4 +1,4 @@
-// Clients, appointments and payments: one row per record (1.0.49). The CRM keeps working on its lists in memory;
+// Clients, appointments and payments: one row per record (1.0.49); stock items and lots too (1.0.61). The CRM keeps working on its lists in memory;
 // a save writes only the records whose JSON changed since the last save, and removes the rows of records that
 // left the list. The fields a question needs are columns computed from the record (SQLite generated columns),
 // with an index: "the appointments of client 12", "the payments of March" are one query.
@@ -6,6 +6,9 @@
 export const RECORD_TABLES = {
   clients: { table: 'clients', columns: { name: 'TEXT', phone: 'TEXT', email: 'TEXT', archived: 'INTEGER' }, index: ['name'] },
   appointments: { table: 'appointments', columns: { client_id: 'INTEGER', staff_id: 'INTEGER', datetime: 'TEXT', status: 'TEXT' }, index: ['client_id', 'staff_id', 'datetime'] },
+  // 1.0.61: stock and its lots
+  inventory: { table: 'stock_items', columns: { name: 'TEXT', sku: 'TEXT', lot_number: 'TEXT', exp_date: 'TEXT' }, index: ['name', 'sku'] },
+  stockLots: { table: 'stock_lots', columns: { item_id: 'INTEGER', lot_number: 'TEXT', exp_date: 'TEXT' }, index: ['item_id', 'lot_number'] },
   financial: { table: 'payments', columns: { client_id: 'INTEGER', staff_id: 'INTEGER', amount: 'REAL', type: 'TEXT', status: 'TEXT', transaction_date: 'TEXT' }, index: ['client_id', 'transaction_date'] },
 };
 

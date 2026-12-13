@@ -5636,6 +5636,7 @@ async function renderAppointmentsList() {
             + `<td style="padding:8px;text-align:right;">` // may wrap: nowrap pushed Remove off a 768 px tablet
             + `<button type="button" onclick="openEditAppointment(${Number(a.id)})" style="${btn}background:var(--ti-line, #334155);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">Edit</button> `
             + (open ? `<button type="button" onclick="setAppointmentStatus(${Number(a.id)}, 'completed')" style="${btn}background:var(--ti-green, #10B981);color:#FFF;border:none;">Completed</button> ` : "")
+            + `<button type="button" onclick="openVisit(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">Lots used</button> `
             + `<button type="button" onclick="removeAppointment(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">Remove</button></td></tr>`;
     };
     tbody.innerHTML = coming.map(row).join("")

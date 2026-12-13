@@ -565,6 +565,36 @@
         <!-- =================================================================== -->
         <section id="dest-inventory" class="destination-view" style="display:none;">
           <!-- Every stock item, added and changed by hand (Henry: there was no way to add or edit an item) -->
+          <!-- Lots and recall (1.0.61, js/lots.js, src/lots.js) -->
+          <div id="lots-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:0.6rem;">
+              <h2 style="margin:0;font-size:1.2rem;font-weight:900;color:#FFF;">Lots and recall</h2>
+              <button type="button" id="lot-receive-btn" onclick="toggleLotForm()" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">+ Receive a lot</button>
+            </div>
+            <p style="margin:0 0 0.8rem;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Each delivery's lot number and expiry. Record the lots used on each visit (Today, or Lots used in the Calendar list): Recall then lists every client a lot was used on.</p>
+            <form id="lot-form" onsubmit="saveLot(event)" style="display:none;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:8px 12px;align-items:end;margin-bottom:0.9rem;">
+              <div><label for="lot-item" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Item</label><select id="lot-item" required style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></select></div>
+              <div><label for="lot-number" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Lot number</label><input type="text" id="lot-number" required maxlength="60" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></div>
+              <div><label for="lot-exp" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Expiry date</label><input type="date" id="lot-exp" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></div>
+              <div><label for="lot-qty" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Quantity received</label><input type="number" id="lot-qty" min="0" value="1" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></div>
+              <div><button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save the lot</button></div>
+            </form>
+            <div style="overflow-x:auto;"><table id="lots-table" style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;">
+              <thead><tr style="color:var(--ti-muted, #94A3B8);border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:6px 8px;">Item</th><th style="padding:6px 8px;">Lot number</th><th style="padding:6px 8px;">Expiry date</th><th style="padding:6px 8px;">Received</th><th style="padding:6px 8px;">Visits</th><th style="padding:6px 8px;"></th></tr></thead>
+              <tbody id="lots-tbody"></tbody>
+            </table></div>
+            <div id="recall-box" style="display:none;margin-top:1rem;border-top:1px solid var(--ti-line, #374151);padding-top:0.9rem;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <h3 id="recall-title" style="margin:0;font-size:1rem;font-weight:800;color:var(--ti-alert-ink, #F87171);"></h3>
+                <span style="display:flex;gap:8px;"><button type="button" onclick="exportRecall()" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Export CSV</button><button type="button" onclick="printRecall()" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);">Print</button></span>
+              </div>
+              <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;margin-top:8px;">
+                <thead><tr style="color:var(--ti-muted, #94A3B8);border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:6px 8px;">Date</th><th style="padding:6px 8px;">Client</th><th style="padding:6px 8px;">Phone</th><th style="padding:6px 8px;">Email</th><th style="padding:6px 8px;">Artist</th><th style="padding:6px 8px;">Service</th><th style="padding:6px 8px;">Quantity</th></tr></thead>
+                <tbody id="recall-tbody"></tbody>
+              </table></div>
+            </div>
+          </div>
+
           <div id="inventory-items-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:0.9rem;">
               <h2 style="margin:0;font-size:1.2rem;font-weight:900;color:#FFF;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Stock items</h2>
@@ -3137,6 +3167,24 @@ docker compose up -d</pre>
 
     <!-- STUDIO OWNER VAT & FINANCIAL TAX SETTINGS MODAL -->
     <!-- Incident log (Compliance): entries are kept as written; a correction is a new entry -->
+    <!-- The visit (1.0.61, js/lots.js): the lots used on an appointment -->
+    <div id="visit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="visit-title" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);z-index:2000008;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box;">
+        <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:620px;max-height:92vh;color:var(--ti-text, #F9FAFB);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="padding:1.1rem 1.4rem;border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                <div><h3 id="visit-title" style="margin:0;font-size:1.15rem;font-weight:800;">Lots used</h3><p id="visit-who" style="margin:4px 0 0;font-size:0.82rem;color:var(--ti-muted, #9CA3AF);"></p></div>
+                <button type="button" onclick="forceHideModal('visit-modal-overlay')" aria-label="Close" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div style="overflow-y:auto;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:0.9rem;">
+                <div id="visit-used"></div>
+                <form id="visit-form" onsubmit="addLotUsed(event)" style="display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:8px;align-items:end;">
+                    <div><label for="visit-item" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Item</label><select id="visit-item" required style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></select></div>
+                    <div><label for="visit-lot" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Lot number</label><select id="visit-lot" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></select></div>
+                    <div><label for="visit-qty" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Quantity</label><input type="number" id="visit-qty" min="1" value="1" required style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;width:100%;"></div>
+                    <div><button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Add</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
     <div id="incident-log-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="incident-log-title" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);z-index:2000008;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box;">
         <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:720px;max-height:92vh;color:var(--ti-text, #F9FAFB);box-shadow:0 25px 50px -12px rgba(0,0,0,0.7);display:flex;flex-direction:column;overflow:hidden;">
             <div style="padding:1.1rem 1.4rem;border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
@@ -4828,6 +4876,7 @@ docker compose up -d</pre>
 <script src="./js/incident-log.js"></script>
 <script src="./js/client-messages.js"></script>
 <script src="./js/day-views.js"></script>
+<script src="./js/lots.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 
 <!-- Consultation Form Builder, hosted in an iframe.

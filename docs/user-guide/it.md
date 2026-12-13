@@ -91,6 +91,8 @@ Quando preparate un'email di aftercare, un promemoria o un ordine al fornitore, 
 
 **Magazzino** tiene traccia di quantità, lotti, date di scadenza e fornitori. Gli articoli al livello di riordino o sotto di esso sono considerati scorte basse. L'elenco **Articoli di magazzino** mostra ogni articolo con quantità, soglia di riordino, lotto, scadenza e fornitore; cerca per nome, codice articolo o fornitore. **+ Aggiungi articolo** aggiunge un articolo a mano e **Modifica** lo modifica. **Fornitori** elenca i fornitori: **+ Aggiungi fornitore** e **Modifica**. Gli ordini partono all'email ordini del fornitore: controllala.
 
+**Lotti e richiamo** (nella schermata Magazzino) conserva il numero di lotto e la scadenza di ogni consegna: **+ Ricevi un lotto** aggiunge la quantità al magazzino, e l'articolo mostra il lotto più recente. Registrate ciò che è stato usato a ogni visita con **Lotti usati** (da Oggi nella dashboard, o nell'elenco del calendario): scegliete l'articolo, il lotto e la quantità, che escono dal magazzino; **Rimuovi** annulla un errore. **Richiamo** su un lotto elenca ogni cliente su cui è stato usato, con telefono ed email, da esportare in CSV o stampare, per esempio quando un fornitore richiama un lotto.
+
 Lo scanner in **Registro attività** usa la fotocamera del dispositivo. Scansionate un codice articolo o un numero di lotto per vedere l'articolo, oppure un codice `CLIENT-<number>` per aprire un cliente. Potete anche scansionare un codice da una foto. I codici non riconosciuti sono elencati in **Registro errori**.
 
 **Ordine d'acquisto** elenca i vostri fornitori e i loro articoli in scorta bassa, crea un numero d'ordine, scarica un PDF e prepara l'email d'ordine.

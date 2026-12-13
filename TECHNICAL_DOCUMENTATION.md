@@ -435,6 +435,15 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.61
+
+**The visit and lot traceability (plan 2026-12-13, B and C; approved by Patrick 2026-12-13).**
+- **Stock items and lots are rows of their tables** (`stock_items`, `stock_lots`, `src/record-tables.js`), like clients since 1.0.49, with the same one-time move from `app_state` after a backup of the database (`before-tables_*.sqlite`).
+- **Lots** (`src/lots.js`): each item's lots (number, expiry, quantity received, supplier, date received). Once, at the first start of 1.0.61 (`studioMeta.lots_from_items`), the lot each item names becomes its first lot. `POST /api/stock/lots` (Stock) receives a lot: the quantity goes into the item's stock and the item takes the lot's number and expiry, so the expiry warnings read it as before; the same number again adds to that lot. `GET /api/stock/lots` lists them with the number of visits each was used on. The quantity in stock stays per item, not per lot.
+- **The visit:** `POST /api/appointments/:id/used` (Clients) records a lot used on an appointment (`appointment.used`: item, lot, quantity): the quantity leaves the item's stock and a line goes into the materials records (`procedureConsumptions`, which the usage reports read). `DELETE /api/appointments/:id/used/:n` takes a mistake back. The window opens from Today (the new step "Lots used", after the form; done by itself for a studio that keeps no lots) and from **Lots used** in the Calendar list.
+- **Recall:** `GET /api/stock/lots/:id/recall` lists every visit a lot was used on (date, client, phone, email, artist, service, quantity); Inventory, Lots and recall shows it, exports it as CSV and prints it. Erasing a client leaves the visit for the recall without the name.
+- **Tests:** `tests/lots.test.js` (lots from the items, recall order, the route rules; on a real server: receive, the same lot again, used on a visit, Remove, a restart, Erase), the table test covers the two new tables, a click flow (Today to the visit window, the quantity, Today moving on, the recall).
+
 ### 1.0.60
 
 **A calendar you can see, and Today (plan 2026-12-13, D1 and D2; approved by Patrick 2026-12-13).**

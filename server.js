@@ -25,6 +25,7 @@ import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, remo
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
 import { installToday } from './src/today.js';
+import { installLots, lotsFromItems } from './src/lots.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -709,6 +710,8 @@ const inventory = [
   }
 ];
 
+// Lots (1.0.61, src/lots.js): each stock item's lots; made once from the lot each item named before
+const stockLots = [];
 const procedureConsumptions = [
   { id: 1, client_name: 'Alex Rivera', artist_name: 'Marcus Vance', procedure_type: 'Tattoo Session', date: '2025-01-20', items: [{ id: 1, name: 'Sterile Tattoo Needles 3RL', qty: 3 }, { id: 2, name: 'Black Tattoo Ink 8oz', qty: 1 }], notes: 'Upper arm tattoo sleeve outline' },
   { id: 2, client_name: 'Samantha Chen', artist_name: 'Elena Rostova', procedure_type: 'Helix Piercing', date: '2025-01-22', items: [{ id: 3, name: 'Titanium Helix Barbell 16G', qty: 1 }, { id: 4, name: 'Nitrile Gloves Box (M)', qty: 1 }], notes: 'Right ear helix piercing' }
@@ -5211,7 +5214,7 @@ app.post('/api/admin/start-empty', (req, res) => {
   nextMessageId = 1;
   kioskQueue.clear();   // the forms waiting on tablets were for demo clients
   try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs;'); } catch (e) {}
-  studioMeta = { demo: false, clearedAt: new Date().toISOString() };
+  studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
   res.json({ ok: true, removedKeys });
 });
 
@@ -5230,8 +5233,16 @@ const EMAIL_EVERY = Number(process.env.STUDIO_CRM_EMAIL_EVERY_MS) || 10 * 60 * 1
 setTimeout(emailPass, Math.min(60 * 1000, EMAIL_EVERY)).unref();
 setInterval(emailPass, EMAIL_EVERY).unref();
 
+// Lots and the visit (1.0.61)
+installLots(app, {
+  inventory: () => inventory, lots: () => stockLots, appointments: () => appointments, consumptions: () => procedureConsumptions,
+  clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, log: logActivity, save: () => scheduleStateSave(), today: () => studioDay(),
+  staffName: (a) => { const st = staff.find((s) => s.id === Number(a.staff_id)); return st ? st.name : (a.staff_name || ''); },
+});
+
 // Today (1.0.60): the day's appointments with their next step, on the Dashboard
 installToday(app, {
+  lotsKept: () => stockLots.length > 0,
   appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, financial: () => financial,
   forms: () => { try { return sqlite.prepare("SELECT entity_id, content, uploaded_at FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all().map((r) => {
     let responses = {}; try { responses = JSON.parse(r.content).responses || {}; } catch (e) { /* unreadable: not signed */ }
@@ -5270,6 +5281,7 @@ const PERSISTED = {
   appointments: [() => appointments],
   services: [() => services],
   inventory: [() => inventory],
+  stockLots: [() => stockLots],
   procedureConsumptions: [() => procedureConsumptions],
   inventoryCategories: [() => inventoryCategories],
   financial: [() => financial],
@@ -5418,6 +5430,12 @@ function scheduleStateSave() {
   }, 250);
 }
 recordsToTables(restoreState() > 0);
+// 1.0.61: the lot each stock item names becomes its first lot, once
+if (!studioMeta.lots_from_items) {
+  const made = lotsFromItems(inventory, stockLots);
+  if (made) console.log(`[lots] ${made} lot(s) made from the stock items`);
+  studioMeta.lots_from_items = true;
+}
 // the old reminder job marked appointments and wrote activity lines though nothing was ever sent: take them out of saved studios
 appointments.forEach((a) => { delete a.reminder_sent; delete a.reminder_sent_at; });
 for (let i = activityLogs.length - 1; i >= 0; i--) if (activityLogs[i].action === 'REMINDER_SENT') activityLogs.splice(i, 1);

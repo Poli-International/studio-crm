@@ -91,6 +91,8 @@ Cuando prepara un correo de cuidados posteriores, un recordatorio o un pedido a 
 
 **Inventario** hace seguimiento de cantidades, lotes, fechas de caducidad y proveedores. Los artículos en su nivel de reposición o por debajo cuentan como stock bajo. La lista **Artículos en stock** muestra cada artículo con su cantidad, nivel de pedido, lote, caducidad y proveedor; busque por nombre, código de artículo o proveedor. **+ Añadir artículo** añade uno a mano y **Editar** lo cambia. **Proveedores** lista sus proveedores: **+ Añadir proveedor** y **Editar**. Los pedidos se envían al correo de pedidos del proveedor; compruébelo.
 
+**Lotes y retirada** (en la pantalla de Inventario) guarda el número de lote y la caducidad de cada entrega: **+ Recibir un lote** suma la cantidad al stock, y el artículo muestra el lote más reciente. Registre lo usado en cada visita con **Lotes usados** (desde Hoy en el panel, o en la lista del calendario): elija el artículo, el lote y la cantidad, que salen del stock; **Quitar** deshace un error. **Retirada** en un lote lista a cada cliente en quien se usó, con su teléfono y correo, para exportar en CSV o imprimir, por ejemplo cuando un proveedor retira un lote.
+
 El escáner en **Registro de actividad** usa la cámara del dispositivo. Escanee un código de artículo o un número de lote para ver el artículo, o un código `CLIENT-<number>` para abrir un cliente. También puede escanear un código desde una foto. Los códigos desconocidos se listan en **Registro de errores**.
 
 **Pedido de compra** enumera sus proveedores y sus artículos con stock bajo, crea un número de pedido, descarga un PDF y prepara el correo del pedido.

@@ -91,6 +91,8 @@ Wanneer u een nazorg-e-mail, een herinnering of een leveranciersbestelling voorb
 
 **Voorraad** houdt hoeveelheden, partijen, vervaldatums en leveranciers bij. Artikelen op of onder hun bestelniveau tellen als lage voorraad. De lijst **Voorraadartikelen** toont elk artikel met aantal, bestelgrens, lot, vervaldatum en leverancier; zoek op naam, artikelnummer of leverancier. **+ Artikel toevoegen** voegt een artikel met de hand toe en **Bewerken** wijzigt het. **Leveranciers** toont uw leveranciers: **+ Leverancier toevoegen** en **Bewerken**. Bestellingen gaan naar het bestel-e-mailadres van de leverancier; controleer het.
 
+**Partijen en terugroeping** (op het scherm Voorraad) bewaart het partijnummer en de vervaldatum van elke levering: **+ Partij ontvangen** telt de hoeveelheid bij de voorraad op, en het artikel toont de nieuwste partij. Noteer bij elk bezoek wat is gebruikt met **Gebruikte partijen** (via Vandaag op het dashboard, of in de kalenderlijst): kies het artikel, de partij en het aantal, die uit de voorraad gaan; **Verwijderen** draait een vergissing terug. **Terugroepen** bij een partij toont elke klant bij wie die is gebruikt, met telefoon en e-mail, om als CSV te exporteren of af te drukken, bijvoorbeeld wanneer een leverancier een partij terugroept.
+
 De scanner in **Activiteitenlogboek** gebruikt de camera van het apparaat. Scan een artikelnummer of partijnummer om het artikel te zien, of een `CLIENT-<number>`-code om een klant te openen. U kunt ook een code van een foto scannen. Onbekende codes worden vermeld onder **Foutenlogboek**.
 
 **Inkooporder** toont uw leveranciers en hun artikelen met lage voorraad, maakt een inkoopordernummer, downloadt een PDF en bereidt de bestel-e-mail voor.

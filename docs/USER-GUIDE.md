@@ -91,6 +91,8 @@ When you prepare an aftercare email, a reminder or a supplier order, a **Message
 
 **Inventory** tracks quantities, lots, expiry dates and suppliers. Items at or below their reorder level count as low stock. The **Stock items** list shows every item with its quantity, reorder level, lot, expiry and supplier; search by name, item code or supplier. **+ Add item** adds one by hand and **Edit** changes it. **Suppliers** lists your suppliers: **+ Add supplier** and **Edit**. Purchase orders are emailed to the supplier's order email, so check it.
 
+**Lots and recall** (on the Inventory screen) keeps each delivery's lot number and expiry: **+ Receive a lot** adds the quantity to stock, and the item shows the newest lot. Record what was used on each visit with **Lots used** (from Today on the Dashboard, or in the Calendar list): choose the item, the lot and how many, and they come out of stock; **Remove** puts a mistake back. **Recall** on a lot lists every client it was used on, with their phone and email, to export as CSV or print, for example when a supplier recalls a lot.
+
 The scanner in **Log Activity** uses the device camera. Scan an item code or lot number to see the item, or a `CLIENT-<number>` code to open a client. You can also scan a code from a photo. Unknown codes are listed under **Error Logs**.
 
 **Purchase Order** lists your suppliers and their low-stock items, creates a PO number, downloads a PDF and prepares the order email.

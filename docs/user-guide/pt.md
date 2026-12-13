@@ -91,6 +91,8 @@ Quando prepara um e-mail de cuidados pós-procedimento, um recordatório ou uma 
 
 **Inventário** acompanha quantidades, lotes, datas de validade e fornecedores. Os artigos no nível de reposição ou abaixo dele contam como stock baixo. A lista **Artigos em stock** mostra cada artigo com quantidade, nível de encomenda, lote, validade e fornecedor; pesquise por nome, referência ou fornecedor. **+ Adicionar artigo** acrescenta um artigo à mão e **Editar** altera-o. **Fornecedores** lista os fornecedores: **+ Adicionar fornecedor** e **Editar**. As encomendas seguem para o email de encomendas do fornecedor: confirme-o.
 
+**Lotes e recolha** (no ecrã Stock) guarda o número de lote e a validade de cada entrega: **+ Receber um lote** soma a quantidade ao stock, e o artigo mostra o lote mais recente. Registe o que foi usado em cada visita com **Lotes usados** (a partir de Hoje no painel, ou na lista do calendário): escolha o artigo, o lote e a quantidade, que saem do stock; **Remover** desfaz um erro. **Recolha** num lote mostra cada cliente em quem foi usado, com telefone e email, para exportar em CSV ou imprimir, por exemplo quando um fornecedor recolhe um lote.
+
 O scanner em **Registo de atividade** usa a câmara do dispositivo. Digitalize uma referência ou número de lote para ver o artigo, ou um código `CLIENT-<number>` para abrir um cliente. Também pode digitalizar um código a partir de uma fotografia. Os códigos desconhecidos são listados em **Registo de erros**.
 
 **Encomenda** lista os seus fornecedores e os respetivos artigos com stock baixo, cria um número de encomenda, descarrega um PDF e prepara o e-mail da encomenda.

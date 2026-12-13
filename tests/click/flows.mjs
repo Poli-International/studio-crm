@@ -2470,6 +2470,40 @@ await flow('Calendar grid and Today: a booking shows in its artist column; a fre
   } finally { await fresh.stop(); }
 });
 
+// 1.0.61: the visit (lots used, from Today) and the recall (Inventory).
+await flow('Lots: Record lots used from Today takes the lot out of stock; Recall in Inventory lists the client', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 12);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    const c = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Lot Person', phone: '+66 81 444 5555' }) }).then((r) => r.json())`);
+    const artist = (await api('/api/staff')).find((p) => p.role !== 'manager');
+    const when = await b.evaluate(`(() => { const d = new Date(); d.setHours(9, 0, 0, 0); return d.toISOString(); })()`);
+    const booked = await b.evaluate(`fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: ${c.id}, staff_id: ${artist.id}, datetime: '${when}', duration_minutes: 60, service_type: 'Piercing', force: true }) }).then((r) => r.json())`);
+    // arrived and a signed form, so that lots are next
+    await b.evaluate(`fetch('/api/appointments/${booked.id}/arrived', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`fetch('/api/clients/${c.id}/consent-forms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ formName: 'Piercing consent', schema: { fields: [] }, responses: { sig: 'data:image/png;base64,iVBORw0KGgo=' } }) }).then((r) => r.status)`);
+    await b.evaluate(`(location.reload(), true)`);
+    const row = `[data-today-row="${booked.id}"]`;
+    await eventually(async () => (await text(row)).includes('Record lots used'), 'Today does not ask for the lots: ' + await text(row));
+    const lot = (await api('/api/stock/lots'))[0];
+    const before = (await api('/api/inventory')).find((i) => i.id === lot.item_id).quantity;
+    await b.evaluate(`(document.querySelector('${row} [data-today]').click(), true)`);
+    await eventually(async () => b.evaluate(`document.getElementById('visit-modal-overlay').style.display === 'flex'`), 'the visit window did not open');
+    await b.evaluate(`(() => { const s = document.getElementById('visit-item'); s.value = '${lot.item_id}'; s.dispatchEvent(new Event('change')); document.getElementById('visit-lot').value = '${lot.id}'; document.getElementById('visit-qty').value = '2'; return true; })()`);
+    await b.clickText('Add', '#visit-modal-overlay');
+    await eventually(async () => (await text('#visit-used')).includes(lot.lot_number), 'the lot is not listed on the visit');
+    check((await api('/api/inventory')).find((i) => i.id === lot.item_id).quantity === before - 2, 'the quantity did not go down by 2');
+    await b.evaluate(`(window.forceHideModal('visit-modal-overlay'), true)`);
+    await eventually(async () => (await text(row)).includes('Session done'), 'Today did not move on to Session done: ' + await text(row));
+    // the recall, in Inventory
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-inventory').click(); return !!document.querySelector('#lots-tbody [data-lot="${lot.id}"]'); })()`), 'the lot is not in Lots and recall');
+    await b.evaluate(`(document.querySelector('#lots-tbody [data-lot="${lot.id}"] button').click(), true)`);
+    await eventually(async () => (await text('#recall-box')).includes('Lot Person'), 'the recall does not list the client');
+    check((await text('#recall-box')).includes('+66 81 444 5555'), 'the recall has no phone number');
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

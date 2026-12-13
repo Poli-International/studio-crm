@@ -1,0 +1,114 @@
+// Compliance records (1.0.62): the records the compliance tools keep on the CRM computer since 1.0.58 (sterilisation
+// cycles and spore tests from the Autoclave tool, sharps containers, staff training, machine services), read together
+// with the CRM's own (its autoclave log, lots, incidents): what falls due, and the inspector pack for a date range.
+import { studioDay } from './studio-day.js';
+
+const list = (appData, key) => { try { const v = JSON.parse(appData[key] || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+const day = (v) => String(v || '').slice(0, 10);
+const inRange = (d, from, to) => !!d && (!from || d >= from) && (!to || d <= to);
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return studioDay(x); };
+export const SPORE_EVERY_DAYS = 7;   // a biological indicator once a week, the usual rule; the tool's own alert says the same
+export const CYCLES = 'autoclave_sterilization_cycle_logs';
+export const SPORES = 'autoclave_spore_history_records';
+
+// The Autoclave tool filled an empty log with invented cycles and spore tests (sample operators, serial numbers that
+// are nobody's). Since 1.0.58 these reach the CRM computer: they are taken out, once, and never shown.
+export const invented = {
+  cycle: (l) => l && l.serialNumber === 'TUTT-EZ10-98442' && /^log_\d{8}_\d$/.test(String(l.id || '')),
+  spore: (s) => s && s.autoclaveSerial === 'MD-M11-8841' && s.operator === 'Lead Sterilization Tech',
+};
+export function removeInvented(appData) {
+  let removed = 0;
+  for (const [key, isFake] of [[CYCLES, invented.cycle], [SPORES, invented.spore]]) {
+    if (!appData[key]) continue;
+    const all = list(appData, key);
+    const kept = all.filter((r) => !isFake(r));
+    if (kept.length < all.length) { appData[key] = JSON.stringify(kept); removed += all.length - kept.length; }
+  }
+  return removed;
+}
+
+// Everything, in one shape per kind (dates as YYYY-MM-DD)
+export function records(appData, { autoclaveLogs = [] } = {}) {
+  const training = Object.keys(appData).filter((k) => /^poli-bbp-tracker(_[A-Za-z0-9_-]+)?$/.test(k)).flatMap((k) => list(appData, k));
+  const crmCycles = autoclaveLogs.map((l) => ({ date: day(l.date_run), time: String(l.date_run || '').slice(11, 16), batch: l.cycle_number == null ? '' : String(l.cycle_number),
+    autoclave: l.autoclave_id || '', operator: l.technician || '', temperature: l.temperature_c, minutes: l.duration_minutes, result: '', status: l.status || '', source: 'CRM' }));
+  return {
+    cycles: list(appData, CYCLES).filter((l) => !invented.cycle(l)).map((l) => ({
+      date: day(l.date), time: l.time || '', batch: l.batchNumber || '', autoclave: l.autoclaveName || l.serialNumber || '', operator: l.operator || '',
+      temperature: l.temperature && l.temperature.c, minutes: l.totalCycle, result: l.integratorPassed === true ? 'pass' : l.integratorPassed === false ? 'fail' : '',
+      status: l.signOffStatus || '', source: 'Autoclave tool' })).concat(crmCycles).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
+    spores: list(appData, SPORES).filter((s) => !invented.spore(s)).map((s) => ({ date: day(s.date), result: s.result || '', lot: s.lotNumber || '', operator: s.operator || '', autoclave: s.autoclaveSerial || '' }))
+      .concat(autoclaveLogs.filter((l) => l.spore_test_result).map((l) => ({ date: day(l.date_run), result: String(l.spore_test_result).toLowerCase(), lot: '', operator: l.technician || '', autoclave: l.autoclave_id || '' })))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+    sharps: list(appData, 'poli-sharps-disposal-v2').map((c) => ({ ref: c.containerRef || c.id || '', station: c.station || '', size: c.size || '', status: c.status || '',
+      opened: day(c.dateOpened), sealed: day(c.dateSealed), collected: day(c.dateCollected), carrier: c.carrier || '', consignment: c.consignmentRef || '' })),
+    training: training.map((r) => ({ name: r.name || '', role: r.role || '', completed: day(r.completed || r.trainingDate), provider: r.provider || r.cert || '', expiry: day(r.expiry) })),
+    machines: list(appData, 'poli-maint-machines').filter((m) => m.status !== 'retired'),
+    services: list(appData, 'poli-maint-log').map((e) => ({ date: day(e.date), machineId: e.machineId, machine: e.machineName || e.machine || '', type: e.type || '', notes: e.notes || '', technician: e.technician || '' })),
+  };
+}
+
+// A machine's next service: the last one (or the purchase) plus its interval in days, as the logbook counts it
+export function nextService(machine, services) {
+  if (!(Number(machine.intervalDays) > 0)) return '';
+  const mine = services.filter((s) => s.machineId === machine.id || s.machine === machine.name).map((s) => s.date).sort();
+  const base = mine.at(-1) || day(machine.purchaseDate);
+  return base ? addDays(base, Number(machine.intervalDays)) : '';
+}
+
+// What falls due: overdue first, then within 14 days (a certificate: 30)
+export function dueList(r, today = studioDay()) {
+  const out = [];
+  const push = (kind, title, date, soon) => {
+    if (!date) return;
+    if (date <= today) out.push({ kind, title, due: date, overdue: true });
+    else if (date <= addDays(today, soon)) out.push({ kind, title, due: date, overdue: false });
+  };
+  if (r.spores.length || r.cycles.length) {
+    const last = r.spores.map((s) => s.date).filter(Boolean).sort().at(-1);
+    push('spore', 'Spore test', last ? addDays(last, SPORE_EVERY_DAYS) : today, 2);
+  }
+  for (const t of r.training) push('training', `Training certificate: ${t.name}${t.provider ? ` (${t.provider})` : ''}`, t.expiry, 30);
+  for (const m of r.machines) push('service', `Machine service: ${m.name || m.serialNumber || ''}`, nextService(m, r.services), 14);
+  return out.sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
+}
+
+// The inspector pack's content for a date range. Client names only when asked: the incident part says "Client" and
+// takes the name out of its text; the lot part leaves the client out.
+export function pack(r, { from, to, names = false, incidents = [], lots = [], items = [], appointments = [], clientOf = () => null }) {
+  const nameless = (text, name) => (!name || names ? text : String(text || '').split(name).join('Client'));
+  const itemName = (id) => (items.find((i) => Number(i.id) === Number(id)) || {}).name || '';
+  return {
+    from, to, names,
+    cycles: r.cycles.filter((c) => inRange(c.date, from, to)),
+    spores: r.spores.filter((s) => inRange(s.date, from, to)),
+    sharps: r.sharps.filter((c) => [c.opened, c.sealed, c.collected].some((d) => inRange(d, from, to)) || (c.opened && c.opened <= to && !c.collected)),
+    training: r.training,
+    services: r.services.filter((s) => inRange(s.date, from, to)),
+    machines: r.machines.map((m) => ({ name: m.name || '', serial: m.serialNumber || '', next: nextService(m, r.services) })),
+    lots: lots.filter((l) => inRange(l.received_at, from, to) || inRange(l.exp_date, from, to))
+      .map((l) => ({ item: itemName(l.item_id), lot: l.lot_number, expiry: l.exp_date || '', received: l.received_at || '', quantity: l.quantity })),
+    lotsUsed: appointments.flatMap((a) => (a.used || []).filter(() => inRange(day(a.datetime), from, to)).map((u) => ({
+      date: day(a.datetime), item: u.item_name, lot: u.lot_number || '', qty: u.qty, client: names ? ((clientOf(a) || {}).name || a.client_name || '') : '' })))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+    incidents: incidents.filter((i) => inRange(day(i.occurred_at), from, to)).map((i) => ({
+      when: String(i.occurred_at || '').replace('T', ' '), kind: i.kind, client: names ? i.client_name || '' : (i.client_name ? 'Client' : ''), staff: i.staff_name || '',
+      what: nameless(i.what_happened, i.client_name), done: nameless(i.action_taken, i.client_name), follow: nameless(i.follow_up, i.client_name) })),
+  };
+}
+
+export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clientOf }) {
+  const all = () => records(appData(), { autoclaveLogs: autoclaveLogs() });
+  app.get('/api/compliance/due', (req, res) => res.json(dueList(all())));
+  app.get('/api/compliance/records', (req, res) => {
+    const r = all();
+    res.json({ ...r, machines: r.machines.map((m) => ({ ...m, next: nextService(m, r.services) })) });
+  });
+  app.get('/api/compliance/pack', (req, res) => {
+    const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+    const { from, to } = req.query;
+    if (!ok(from) || !ok(to) || from > to) return res.status(400).json({ error: 'Choose the first and the last day' });
+    res.json(pack(all(), { from, to, names: req.query.names === '1', incidents: incidents(), lots: lots(), items: items(), appointments: appointments(), clientOf }));
+  });
+}

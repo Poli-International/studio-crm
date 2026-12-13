@@ -113,6 +113,8 @@ A **checklist de fecho** regista quais os itens realizados, o supervisor, o núm
 
 O **Registo de incidentes** (no ecrã Conformidade) regista uma picada de agulha ou lesão por objeto cortante, uma reação do cliente como uma alergia ou um desmaio, ou uma reclamação: a data e a hora, o cliente e o membro da equipa, o que aconteceu, o que foi feito e qualquer acompanhamento. As entradas são mantidas tal como foram escritas, como num registo em papel: para corrigir uma, registe uma nova entrada. Exporte o registo como CSV ou PDF para um inspetor ou para o seu seguro.
 
+**Registos de conformidade** (ecrã Conformidade) reúne o que as ferramentas Autoclave, Eliminação de cortantes, Formação BBP e Manutenção de máquinas registam: ciclos de esterilização e testes de esporos (com os registos de autoclave do CRM, numa só lista), contentores de cortantes, formação da equipa e manutenções. Ficam guardados no computador do CRM e nas suas cópias de segurança. O que está a vencer aparece aí e em **Hoje** no painel: um teste de esporos uma semana depois do último, um certificado de formação nos 30 dias antes de expirar, uma manutenção nos 14 dias antes da data. **Dossier para o inspetor** cria um PDF para as datas escolhidas: ciclos, testes de esporos, cortantes, formação, manutenções, lotes e incidentes. Os nomes dos clientes não aparecem, a não ser que marque a caixa. A ferramenta Autoclave já não enche um registo vazio com exemplos, e os que criou antes são retirados.
+
 ## Ferramentas Poli
 
 O ecrã **Ferramentas** abre as ferramentas da Poli International (calendários de cuidados pós-procedimento, criador de formulários de consentimento, conversor de calibre, estimador de preços e mais) dentro do CRM.

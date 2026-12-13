@@ -435,6 +435,16 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.62
+
+**Compliance records and the inspector pack (plan 2026-12-13, N1 step 2, L, H in part; approved by Patrick 2026-12-13).**
+- **Compliance records** (`src/compliance.js`, `public/js/compliance-records.js`): the records the compliance tools keep on the CRM computer since 1.0.58 are read together with the CRM's own: sterilisation cycles (`autoclave_sterilization_cycle_logs` and the CRM's autoclave log, one list), spore tests (`autoclave_spore_history_records` and the CRM log's spore results), sharps containers (`poli-sharps-disposal-v2`), training (`poli-bbp-tracker` and each profile's `poli-bbp-tracker_<id>`), machines and services (`poli-maint-machines`, `poli-maint-log`; retired machines left out). `GET /api/compliance/records`, anyone. The tools stay where the records are entered; the Compliance card shows a summary and opens each tool.
+- **What falls due** (`GET /api/compliance/due`): a spore test 7 days after the last (only for a studio with autoclave records; overdue the day it is due, shown 2 days before), a training certificate 30 days before it expires, a machine service 14 days before (the last service or the purchase date plus the interval, as the logbook counts). Shown on the Compliance card and under Today on the Dashboard.
+- **Inspector pack** (`GET /api/compliance/pack?from&to&names`, a PDF made in the browser with jsPDF): cycles, spore tests, sharps containers (opened, sealed or collected in the dates, or still open), training, machine services and next services, lots received or expiring, lots used on visits, incidents. Without `names=1` the incidents say "Client" (the name also taken out of their text) and the lots used have no client.
+- **Invented records:** the Autoclave tool filled an empty cycle log with 28 days of sample batches and an empty spore history with six sample passes, and offered two sample buttons (the spore one erased the history first). In the CRM's copy the seeding is off and both buttons are hidden; the samples already saved (recognised by their sample serial numbers and ids) are removed at each start and whenever a browser sends them again (`removeInvented`, also in `PUT /api/app-data/:key`).
+- **Not in this release:** training on the Team screen (it is in Compliance); sharps containers have no due date.
+- **Tests:** `tests/compliance-records.test.js` (the invented records and the tool patch, one cycle list, every training profile, the next service, what falls due, the pack with and without names, the route rules), a click flow (an invented spore test refused, an overdue spore test on Today and Compliance, the pack PDF).
+
 ### 1.0.61
 
 **The visit and lot traceability (plan 2026-12-13, B and C; approved by Patrick 2026-12-13).**

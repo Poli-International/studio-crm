@@ -26,6 +26,7 @@ import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
 import { installToday } from './src/today.js';
 import { installLots, lotsFromItems } from './src/lots.js';
+import { installCompliance, removeInvented } from './src/compliance.js';
 
 // A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
 const dayOf = (v) => {
@@ -5179,6 +5180,9 @@ app.put('/api/app-data/:key', (req, res) => {
     try { const tree = JSON.parse(value); if (photosToFiles(PHOTO_DIR, tree, { flush: !TRIAL }).moved) value = JSON.stringify(tree); } catch (e) { /* not a list: kept as it came */ }
   }
   appData[req.params.key] = value;
+  // a browser that still has the Autoclave tool's invented records sends them back: they stay out (1.0.62)
+  removeInvented(appData);
+  value = appData[req.params.key];
   res.json({ ok: true, value: value === req.body.value ? undefined : value });
 });
 app.delete('/api/app-data/:key', (req, res) => {
@@ -5238,6 +5242,12 @@ installLots(app, {
   inventory: () => inventory, lots: () => stockLots, appointments: () => appointments, consumptions: () => procedureConsumptions,
   clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, log: logActivity, save: () => scheduleStateSave(), today: () => studioDay(),
   staffName: (a) => { const st = staff.find((s) => s.id === Number(a.staff_id)); return st ? st.name : (a.staff_name || ''); },
+});
+
+// Compliance records, what falls due, the inspector pack (1.0.62)
+installCompliance(app, {
+  appData: () => appData, autoclaveLogs: () => autoclaveLogs, incidents: () => incidents, lots: () => stockLots, items: () => inventory,
+  appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
 });
 
 // Today (1.0.60): the day's appointments with their next step, on the Dashboard
@@ -5430,6 +5440,8 @@ function scheduleStateSave() {
   }, 250);
 }
 recordsToTables(restoreState() > 0);
+// 1.0.62: the Autoclave tool's invented cycles and spore tests out of the studio's records
+{ const n = removeInvented(appData); if (n) { console.log(`[compliance] ${n} invented sterilisation record(s) removed`); scheduleStateSave(); } }
 // 1.0.61: the lot each stock item names becomes its first lot, once
 if (!studioMeta.lots_from_items) {
   const made = lotsFromItems(inventory, stockLots);

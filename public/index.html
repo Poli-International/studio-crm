@@ -204,6 +204,7 @@
             <div id="today-card" style="margin:1rem 0;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-blue, #3B82F6);border-radius:12px;padding:1rem 1.2rem;">
               <h3 style="margin:0 0 6px 0;font-size:1rem;font-weight:800;color:var(--ti-blue, #38BDF8);">Today</h3>
               <div id="today-list"></div>
+              <div id="today-due" style="margin-top:8px;"></div>
             </div>
 
             <!-- To send today (1.0.59, js/client-messages.js): messages for clients without email, and emails that failed -->
@@ -777,6 +778,20 @@
                   Open incident log
                 </button>
               </div>
+            </div>
+            <!-- Compliance records and the inspector pack (1.0.62, js/compliance-records.js, src/compliance.js) -->
+            <div id="compliance-records-card" style="margin-top:1rem;background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+              <h3 style="margin:0 0 6px 0;font-size:1.1rem;font-weight:800;color:var(--ti-green, #34D399);">Compliance records</h3>
+              <p style="margin:0 0 10px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">What the Autoclave, Sharps, Training and Machine tools record, saved on this computer and in its backups, with what falls due.</p>
+              <div id="compliance-due" style="margin-bottom:10px;"></div>
+              <div id="compliance-summary" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px;"></div>
+              <form id="inspector-pack-form" onsubmit="downloadInspectorPack(event)" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:14px;border-top:1px solid var(--ti-line, #374151);padding-top:12px;">
+                <strong style="width:100%;font-size:0.95rem;">Inspector pack</strong>
+                <div><label for="pack-from" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">From</label><input type="date" id="pack-from" required style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;"></div>
+                <div><label for="pack-to" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">To</label><input type="date" id="pack-to" required style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.85rem;box-sizing:border-box;"></div>
+                <label style="display:flex;gap:6px;align-items:center;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);padding-bottom:9px;"><input type="checkbox" id="pack-names"> Client names in the incidents and lots</label>
+                <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Download the PDF</button>
+              </form>
             </div>
           </div>
         </section>
@@ -4877,6 +4892,7 @@ docker compose up -d</pre>
 <script src="./js/client-messages.js"></script>
 <script src="./js/day-views.js"></script>
 <script src="./js/lots.js"></script>
+<script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 
 <!-- Consultation Form Builder, hosted in an iframe.

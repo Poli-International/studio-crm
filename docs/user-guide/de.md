@@ -113,6 +113,8 @@ Die **Abschluss-Checkliste** erfasst, welche Punkte erledigt wurden, den Verantw
 
 Das **Vorfallprotokoll** (auf dem Bildschirm Compliance) erfasst eine Nadelstich- oder Schnittverletzung, eine Kundenreaktion wie eine Allergie oder Ohnmacht oder eine Beschwerde: Datum und Uhrzeit, den Kunden und die Person aus dem Team, was passiert ist, was unternommen wurde und jede etwaige Nachverfolgung. Einträge bleiben so, wie sie geschrieben wurden, wie in einem Papierregister: Zum Korrigieren erfassen Sie einen neuen Eintrag. Exportieren Sie das Protokoll als CSV oder PDF für einen Prüfer oder Ihre Versicherung.
 
+**Nachweise** (Bildschirm Compliance) sammelt, was die Werkzeuge Autoklav, Abwurfbehälter, BBP-Schulung und Maschinenwartung erfassen: Sterilisationszyklen und Sporentests (mit den Autoklav-Einträgen des CRM in einer Liste), Abwurfbehälter, Schulungen des Teams und Maschinenwartungen. Sie werden auf dem CRM-Computer und in seinen Sicherungen gespeichert. Was fällig wird, steht dort und unter **Heute** im Dashboard: ein Sporentest eine Woche nach dem letzten, ein Schulungsnachweis in den 30 Tagen vor seinem Ablauf, eine Maschinenwartung in den 14 Tagen vor dem Termin. **Unterlagen für die Prüfung** erstellt ein PDF für den gewählten Zeitraum: Zyklen, Sporentests, Abwurfbehälter, Schulungen, Wartungen, Chargen und Vorfälle. Kundennamen stehen nicht darin, außer Sie haken das Feld an. Das Autoklav-Werkzeug füllt ein leeres Protokoll nicht mehr mit Beispielen, und die früher erzeugten werden entfernt.
+
 ## Poli-Tools
 
 Der Bildschirm **Werkzeuge** öffnet die Poli-International-Tools (Nachsorgepläne, Einverständnisformular-Generator, Gauge-Umrechner, Preisschätzer und mehr) innerhalb des CRM.

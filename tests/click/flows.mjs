@@ -2504,6 +2504,30 @@ await flow('Lots: Record lots used from Today takes the lot out of stock; Recall
   } finally { await fresh.stop(); }
 });
 
+// 1.0.62: compliance records (the tools' records), what falls due, the inspector pack.
+await flow('Compliance records: an old spore test is overdue on Today and Compliance; the inspector pack downloads; the invented sample tests are gone', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 13);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    const old = await b.evaluate(`(() => { const d = new Date(); d.setDate(d.getDate() - 10); return d.toLocaleDateString('sv'); })()`);
+    const spores = JSON.stringify([{ id: 'mine', date: old, result: 'pass', operator: 'Maya', autoclaveSerial: 'SN-1' },
+      { id: 'spore_1', date: old, result: 'pass', operator: 'Lead Sterilization Tech', autoclaveSerial: 'MD-M11-8841' }]);
+    await b.evaluate(`fetch('/api/app-data/autoclave_spore_history_records', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value: ${JSON.stringify(spores)} }) }).then((r) => r.status)`);
+    const kept = JSON.parse((await api('/api/app-data')).autoclave_spore_history_records);
+    check(kept.length === 1 && kept[0].id === 'mine', 'the invented spore test was kept: ' + JSON.stringify(kept));
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => (await text('#today-due')).includes('Spore test'), 'the overdue spore test is not on Today');
+    check((await text('#today-due')).includes('Overdue'), 'it is not marked overdue');
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('compliance-records-card').offsetParent; })()`), 'the Compliance records card is not shown');
+    await eventually(async () => (await text('#compliance-summary')).includes(old), 'the last spore test date is not in the summary');
+    await b.evaluate(`(() => { window.__packSaved = ''; window.jspdf.jsPDF.API.save = function (name) { window.__packSaved = name; return this; }; return true; })()`);
+    await b.clickText('Download the PDF', '#compliance-records-card');
+    await eventually(async () => b.evaluate(`window.__packSaved`), 'no PDF was made');
+    check(/^inspector-pack-\d{4}-\d{2}-\d{2}-to-\d{4}-\d{2}-\d{2}\.pdf$/.test(await b.evaluate(`window.__packSaved`)), 'the PDF name is wrong: ' + await b.evaluate(`window.__packSaved`));
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

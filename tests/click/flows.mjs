@@ -2535,7 +2535,7 @@ await flow('Connected tools: every tool window opens; Aftercare from a client re
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
     await b.evaluate(`(location.reload(), true)`);
-    await eventually(async () => b.evaluate(`Array.isArray(window.studioTools) && typeof navigateToDestination === 'function' && typeof openClientProfileModal === 'function'`), 'the tool windows did not load');
+    await eventually(async () => b.evaluate(`Array.isArray(window.studioTools) && typeof navigateToDestination === 'function' && typeof openClientProfileModal === 'function' && document.readyState !== 'loading' && !!document.getElementById('poli-' + window.studioTools[0].key + '-modal')`), 'the tool windows did not load');   // they are built once the page has loaded
     const missing = await b.evaluate(`window.studioTools.filter((t) => !document.getElementById('poli-' + t.key + '-modal') || typeof t.open !== 'function').map((t) => t.key)`);
     check((await b.evaluate(`window.studioTools.length`)) === 36 && !missing.length, 'tool windows missing: ' + missing.join(', '));
     const made = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Tool Client', phone: '0800000001' }) }).then((r) => r.json())`);

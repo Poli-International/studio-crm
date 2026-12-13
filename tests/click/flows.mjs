@@ -2407,7 +2407,8 @@ await flow('Email and reminders: the settings save without showing the password;
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => { location.reload(); return true; })`);
-    await eventually(async () => b.evaluate(`!!document.getElementById('email-settings-card')`), 'no email card on the page', 15);
+    // the menu works once js/04-navigation.js has loaded (it is near the end of the page)
+    await eventually(async () => b.evaluate(`!!document.getElementById('email-settings-card') && typeof navigateToDestination === 'function'`), 'no email card on the page', 15);
     await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-settings').click(); return !!document.getElementById('email-settings-card').offsetParent; })()`), 'the email card is not shown in Settings');
     await set('email-host', 'smtp.example.com'); await set('email-port', '587'); await set('email-user', 'studio@example.com');
     await set('email-password', 'click-secret-9'); await set('email-from-email', 'studio@example.com');

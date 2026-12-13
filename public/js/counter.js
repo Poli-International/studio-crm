@@ -31,7 +31,7 @@
   // a scanned code (the scanner types it and presses Enter) or a name
   function addItem() {
     var q = $('counter-find').value.trim().toLowerCase();
-    if (!q) return;
+    if (!q) { say(tr('Scan the item or type its name first.')); $('counter-find').focus(); return; }
     var hit = items.filter(function (i) { return [i.sku, i.barcode].some(function (c) { return c && String(c).toLowerCase() === q; }); });
     if (!hit.length) hit = items.filter(function (i) { return String(i.name).toLowerCase() === q; });
     if (!hit.length) hit = items.filter(function (i) { return String(i.name).toLowerCase().indexOf(q) !== -1; });

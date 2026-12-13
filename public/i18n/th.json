@@ -2722,5 +2722,6 @@
  "Say how it was paid": "ระบุวิธีชำระเงิน",
  "That sale was not found": "ไม่พบการขายนี้",
  "Enter the amounts in the drawer, 0 or more.": "ใส่จำนวนเงินในลิ้นชัก ตั้งแต่ 0 ขึ้นไป",
+ "Scan the item or type its name first.": "สแกนสินค้าหรือพิมพ์ชื่อสินค้าก่อน",
  "Calendar addresses work from the CRM on your own computer, not in the online demo.": "ที่อยู่ปฏิทินใช้ได้จาก CRM บนคอมพิวเตอร์ของคุณเอง ไม่ใช่ในเดโมออนไลน์"
 }

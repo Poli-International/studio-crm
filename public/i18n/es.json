@@ -2722,5 +2722,6 @@
  "Say how it was paid": "Indique cómo se pagó",
  "That sale was not found": "No se encontró esa venta",
  "Enter the amounts in the drawer, 0 or more.": "Indique los importes de la caja, 0 o más.",
+ "Scan the item or type its name first.": "Escanee el artículo o escriba primero su nombre.",
  "Calendar addresses work from the CRM on your own computer, not in the online demo.": "Las direcciones de calendario funcionan desde el CRM en su propio ordenador, no en la demo en línea."
 }

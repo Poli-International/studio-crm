@@ -30,7 +30,7 @@ function check(ok, what) { if (!ok) throw new Error(what); }
 // 15 s: a fresh server and a reload on a slow Windows runner can take more than 5 (the check returns as soon as it holds);
 // a page caught mid-reload counts as not yet.
 async function eventually(fn, what, seconds = 15) {
-  for (let i = 0; i < seconds * 5; i++) { if (await fn().catch(() => false)) return; await sleep(200); }
+  for (let i = 0; i < seconds * 5; i++) { if (await Promise.resolve().then(fn).catch(() => false)) return; await sleep(200); }
   throw new Error(typeof what === 'function' ? await what() : what);
 }
 // clicks the visible button that runs the given onclick code

@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "product": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "ingredients": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "product",
+    "ingredients",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

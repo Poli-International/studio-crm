@@ -45,6 +45,30 @@
   var tr = function (s) { return window.pdfLabel ? window.pdfLabel(s) : s; };
   var $ = function (id) { return document.getElementById(id); };
   var clientOf = {};   // key -> the client the window was opened for
+  // Read with AI (1.0.72, js/ai-read.js): a photo read into the tool's own box or form; the tool then screens the ink
+  // or adds the expense by its own button. Shown when the reading's switch is on in Settings, AI.
+  var BOX = 'textarea';
+  var READS = {
+    inkdecoder: ['inklabel', { ingredients: '#ink_label_raw_input' }],
+    usinkcheck: ['inklabel', { ingredients: '#sds-text-input' }],
+    seainkcheck: ['inklabel', { ingredients: BOX }],
+    taxtracker: ['receipt', { date: '#expense-date', amount: '#expense-amount', supplier: '#expense-supplier', desc: '#expense-desc', ref: '#expense-receipt-ref' }],
+  };
+  // the setter React watches, then the events both React and plain pages listen to
+  function fillFrame(key, where, values) {
+    var doc = ($('poli-' + key + '-frame') || {}).contentDocument;
+    if (!doc) return;
+    Object.keys(where).forEach(function (k) {
+      var el = doc.querySelector(where[k]);
+      if (!el || values[k] == null || values[k] === '') return;
+      var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, values[k]);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    var first = doc.querySelector(where[Object.keys(where)[0]]);
+    if (first) first.scrollIntoView({ block: 'center' });
+  }
 
   function build(t) {
     var key = t[0];
@@ -73,7 +97,19 @@
     shut.style.cssText = 'margin-left:auto;padding:0.4rem 0.9rem;background:var(--ti-panel2, #1f2937);color:var(--ti-text, #e5e7eb);' +
       'border:1px solid var(--ti-line, #374151);border-radius:6px;cursor:pointer;font-weight:600;';
     shut.addEventListener('click', function () { close(key); });
-    bar.append(name, who, status, shut);
+    bar.append(name, who, status);
+    if (READS[key]) {
+      var read = document.createElement('button');
+      read.type = 'button';
+      read.id = 'poli-' + key + '-ai-read';
+      read.setAttribute('data-ai', READS[key][0]);
+      read.textContent = tr('Read with AI');
+      read.style.cssText = 'display:none;margin-left:auto;padding:0.4rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;cursor:pointer;font-weight:700;';
+      read.addEventListener('click', function () { window.aiRead(READS[key][0], function (v) { fillFrame(key, READS[key][1], v); }); });
+      bar.append(read);
+      shut.style.marginLeft = '0';
+    }
+    bar.append(shut);
     var frame = document.createElement('iframe');
     frame.id = 'poli-' + key + '-frame';
     frame.title = t[3];
@@ -111,6 +147,7 @@
       frame.addEventListener('load', function () { status.textContent = ''; tell(t); }, { once: true });
     } else tell(t);
     $('poli-' + key + '-modal').style.display = 'block';
+    if (READS[key] && window.refreshAiButtons) window.refreshAiButtons();
   }
 
   function close(key) {

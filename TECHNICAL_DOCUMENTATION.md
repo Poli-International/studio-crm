@@ -435,6 +435,23 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.72
+
+**AI reads into a tool (BYOK B, part 2; audit 7.5 items 4 and 6). Approved by Patrick 2026-12-14.**
+- Two reading kinds on `POST /api/ai/read`: `inklabel` (an ink bottle label or the composition section of an SDS:
+  `product`, `ingredients` as printed, one per line) and `receipt` (`date`, `total`, `currency`, `supplier`,
+  `description`, `receipt_ref`). Prompts and schemas in `src/ai-prompts/`. Access: an ink label needs Stock, a receipt
+  Money (finance).
+- Nothing is saved by these: `public/js/tool-windows.js` adds a "Read with AI" button (`data-ai`) to the window of the
+  Tattoo Ink Ingredient Decoder (`#ink_label_raw_input`), the US Tattoo Ink Checker (`#sds-text-input`), the
+  Southeast Asia Tattoo Ink Checker (its only `textarea`) and the Tax Deduction Tracker (`#expense-date`, `-amount`,
+  `-supplier`, `-desc`, `-receipt-ref`). `aiRead(kind, fill)` in `public/js/ai-read.js` shows the check screen, and
+  "Put in the tool" writes the checked values into the tool's page (same origin) through the value setter React
+  watches, then `input` and `change`. The checker gives its own verdict; the expense is added by the tool's own
+  button, after the person chooses its category.
+- Tests: `tests/ai-1072.test.js` (port 3494, pretend provider 3495); click flow "Read with AI into a tool"
+  (CLICK_PORT + 24, pretend provider + 25), which also checks the box to fill is on the first screen of each ink tool.
+
 ### 1.0.71
 
 **AI reads paperwork (BYOK B, part 1; audit 2026-12-13 sections 7.5 items 3, 5, 7 and 7.8; Patrick 2026-12-14: the

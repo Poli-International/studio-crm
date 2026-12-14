@@ -2872,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 5 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 7 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -3003,6 +3003,63 @@ await flow('Read with AI: the model for documents and the provider list in Setti
     await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-cycle') && document.getElementById('ai-read-cycle').value === '4321'`), async () => 'the printout was not read: ' + await text('#ai-read-status'));
     await b.clickText('Save', '#ai-read-modal');
     await eventually(async () => b.evaluate(`fetch('/api/compliance/records').then((r) => r.json()).then((x) => x.cycles.some((c) => c.batch === '4321' && c.date === '2026-12-10'))`), 'the cycle is not in the sterilisation log');
+  } finally { await fresh.stop(); fakeAi.close(); }
+});
+
+// 1.0.72: Read with AI into a tool: an ink label into the US Tattoo Ink Checker's box, a receipt into the Tax
+// Deduction Tracker's expense form; the tool keeps its own verdict and its own Add button.
+await flow('Read with AI into a tool: an ink label photo fills the ink checker, a receipt photo fills the expense form; nothing is saved by the reading', async () => {
+  const base = Number(process.env.CLICK_PORT || 3412);
+  const http = (await import('node:http')).default;
+  const fakeAi = http.createServer((req, res) => {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      const answer = raw.includes('ink bottle label') ? { product: 'Brand X, Triple Black', ingredients: 'Aqua\nCI 77266 (1333-86-4)\nGlycerin', unreadable: [] }
+        : { date: '2026-12-12', total: 42.5, currency: 'EUR', supplier: 'Click Supply', description: 'Gloves', receipt_ref: 'R-9', unreadable: [] };
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 2000, output_tokens: 300 } }));
+    });
+  });
+  await new Promise((r) => fakeAi.listen(base + 25, '127.0.0.1', r));
+  const fresh = await startFreshServer(base + 24);
+  const pick = () => b.evaluate(`(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 200);
+    return new Promise((ok) => c.toBlob((blob) => { const dt = new DataTransfer(); dt.items.add(new File([blob], 'doc.png', { type: 'image/png' })); document.getElementById('ai-read-file').files = dt.files; ok(true); }, 'image/png')); })()`);
+  const inFrame = (key, expr) => b.evaluate(`(() => { const d = document.getElementById('poli-${key}-frame').contentDocument; return d && (${expr}); })()`);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 25}', key: 'sk-ant-click-999', features: { inklabel: true, receipt: true } }) }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof aiRead === 'function' && typeof openUsTattooInkCheckerModal === 'function'`), 'the page did not load');
+    // the ink checker
+    await b.evaluate(`(openUsTattooInkCheckerModal(), true)`);
+    await eventually(async () => inFrame('usinkcheck', `!!d.querySelector('#sds-text-input')`), 'the US ink checker did not load');
+    await b.clickText('Read with AI', '#poli-usinkcheck-modal');
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-ingredients') && /CI 77266/.test(document.getElementById('ai-read-ingredients').value)`), async () => 'the label was not read: ' + await text('#ai-read-status'));
+    await b.clickText('Put in the tool', '#ai-read-modal');
+    await sleep(600);   // a React box the tool did not take would be set back by now
+    check(await inFrame('usinkcheck', `/CI 77266 \\(1333-86-4\\)/.test(d.querySelector('#sds-text-input').value)`), 'the ingredients are not in the ink checker');
+    await b.evaluate(`(closeUsTattooInkCheckerModal(), true)`);
+    // the other two ink tools: the box the reading fills is there when the tool opens
+    for (const [key, open, close, sel] of [['inkdecoder', 'openInkIngredientDecoderModal', 'closeInkIngredientDecoderModal', '#ink_label_raw_input'], ['seainkcheck', 'openSeaTattooInkCheckerModal', 'closeSeaTattooInkCheckerModal', 'textarea']]) {
+      await b.evaluate(`(${open}(), true)`);
+      await eventually(async () => inFrame(key, `!!d.querySelector('${sel}') && d.querySelector('${sel}').getBoundingClientRect().width > 0`), `the box to fill is not on the first screen of ${key}`);
+      await b.evaluate(`(${close}(), true)`);
+    }
+    // the expense form
+    await b.evaluate(`(openTaxDeductionTrackerModal(), true)`);
+    await eventually(async () => inFrame('taxtracker', `!!d.querySelector('#expense-amount')`), 'the Tax Deduction Tracker did not load');
+    await b.clickText('Read with AI', '#poli-taxtracker-modal');
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-total') && document.getElementById('ai-read-total').value === '42.5'`), async () => 'the receipt was not read: ' + await text('#ai-read-status'));
+    await b.clickText('Put in the tool', '#ai-read-modal');
+    check(await inFrame('taxtracker', `d.querySelector('#expense-amount').value === '42.5' && d.querySelector('#expense-supplier').value === 'Click Supply' && d.querySelector('#expense-date').value === '2026-12-12' && d.querySelector('#expense-receipt-ref').value === 'R-9'`), 'the receipt is not in the expense form');
+    check(await b.evaluate(`fetch('/api/app-data').then((r) => r.json()).then((a) => !Object.keys(a).some((k) => /^poli-tax-tracker/.test(k)))`), 'the reading saved an expense by itself');
+    check(await b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls[0].feature === 'receipt' && !!u.calls[0].accepted_by)`), 'the AI log does not show who used the receipt');
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 

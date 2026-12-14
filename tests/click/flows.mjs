@@ -2705,6 +2705,52 @@ await flow('Clearer screens: Team gathers the team cards; the Settings list goes
   } finally { await fresh.stop(); }
 });
 
+// 1.0.66: enquiries, from the first message to the booking.
+await flow('Enquiries: add one with a name and an email; consultation with an estimate that becomes the quote; the message of the stage; Book appointment makes a client and moves it to Booked', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 17);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`(location.reload(), true)`);
+    await eventually(async () => b.evaluate(`typeof loadEnquiries === 'function'`), 'the page did not load');
+    const get = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
+    await b.clickText('Enquiries');
+    await eventually(async () => b.evaluate(`document.getElementById('dest-enquiries').style.display === 'block' && /No enquiries yet/.test(document.getElementById('enquiry-rows').innerText)`), 'Enquiries did not open empty');
+    await b.clickText('New enquiry');
+    await b.type('#enquiry-name', 'Nina Click');
+    await b.clickText('Save', '#enquiry-form');
+    check(!(await get('/api/enquiries')).length, 'an enquiry was saved with no way to reach the person');
+    await b.type('#enquiry-email', 'nina.click@example.com');
+    await b.type('#enquiry-wants', 'A swallow on the wrist');
+    await b.clickText('Save', '#enquiry-form');
+    let e;
+    await eventually(async () => { e = (await get('/api/enquiries'))[0]; return !!e; }, 'the enquiry was not saved');
+    check(await b.evaluate(`/Nina Click/.test(document.getElementById('enquiry-rows').innerText)`), 'the enquiry is not in the list');
+    // consultation: a date and an estimate; the estimate becomes the quote
+    await b.evaluate(`(() => { const s = document.getElementById('enquiry-stage'); s.value = 'consultation'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    check(await b.evaluate(`document.getElementById('enquiry-estimate').getBoundingClientRect().width > 0 && document.getElementById('enquiry-deposit').getBoundingClientRect().width === 0`), 'the consultation fields are not the ones shown');
+    await b.evaluate(`(document.getElementById('enquiry-consultation_at').value = '2031-05-06T15:00', true)`);
+    await b.type('#enquiry-estimate', '240');
+    await b.clickText('Save', '#enquiry-form');
+    await eventually(async () => { e = (await get('/api/enquiries'))[0]; return e.stage === 'consultation' && e.quote === 240; }, 'the estimate did not become the quote');
+    // the message of the stage, ready to send from the studio's own app
+    await b.clickText('Message for this stage');
+    await eventually(async () => b.evaluate(`(() => { const p = document.getElementById('compose-message-panel'); return !!p && /nina.click@example.com/.test(p.innerText); })()`), 'the message of the stage did not open');
+    await b.evaluate(`(document.getElementById('compose-message-panel').remove(), true)`);
+    // Book appointment: the person becomes a client; the booking form opens filled in; saving moves it to Booked
+    await b.clickText('Book appointment', '#enquiry-form');
+    await eventually(async () => b.evaluate(`document.getElementById('new-appointment-modal-overlay').style.display !== 'none' && document.getElementById('new-appt-client').value === 'Nina Click' && document.getElementById('new-appt-price').value === '240'`), 'the booking form did not open filled in');
+    await b.evaluate(`(() => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }; set('new-appt-date', '2031-06-10'); set('new-appt-time', '12:00'); return true; })()`);
+    await b.clickText('Book appointment', '#new-appointment-modal-overlay');
+    await eventually(async () => { e = (await get('/api/enquiries'))[0]; return e.stage === 'booked' && !!e.appointment_id; }, 'the enquiry did not move to Booked');
+    const client = (await get('/api/clients')).find((c) => c.email === 'nina.click@example.com');
+    check(client && client.id === e.client_id, 'the person did not become the client of the booking');
+    await eventually(async () => b.evaluate(`/Nothing at this stage/.test(document.getElementById('enquiry-rows').innerText)`), 'a booked enquiry is still among the open ones');
+    await b.clickText('Booked', '#enquiry-filter');
+    check(await b.evaluate(`/Nina Click/.test(document.getElementById('enquiry-rows').innerText)`), 'the booked enquiry is not under Booked');
+  } finally { await fresh.stop(); }
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

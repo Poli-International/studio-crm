@@ -24,6 +24,7 @@ import { reorderAt } from './src/stock.js';
 import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
+import { installEnquiries } from './src/enquiries.js';
 import { installToday } from './src/today.js';
 import { installLots, lotsFromItems } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
@@ -71,6 +72,12 @@ app.use((req, res, next) => {
 });
 // New-artist assessment (Settings, New artists): its own tables in the SQLite file; the team list is staff above.
 installAssessment(app, sqlite, { staff: () => staff, country: () => { try { return JSON.parse(appData.poli_studio_profile || '{}').studioCountry; } catch (e) { return ''; } }, log: (e) => logActivity({ user: 'Admin Manager', badgeColor: 'purple', ...e }) });
+// Enquiries (1.0.66): before a person is a client; their own table. A booking made from one makes them a client.
+const enquiries = installEnquiries(app, sqlite, {
+  clients: () => clients, newClientId: () => (clients.length ? Math.max(...clients.map((c) => c.id)) + 1 : 1), appointments: () => appointments,
+  ctx: () => { const p = studioProfile(); return { studio: p.studioName || '', phone: p.studioPhone || '', lang: emailSettings.lang, link: (emailSettings.deposit || {}).link || '', money }; },
+  log: (e) => logActivity({ user: 'Admin Manager', ...e }), save: () => scheduleStateSave(),
+});
 app.use(express.urlencoded({ extended: true }));
 
 // Tool pages get, first of all: the CRM's language (js/tool-frame.js), the saving of their records on the CRM
@@ -1329,6 +1336,7 @@ app.post('/api/clients/:id/erase', (req, res) => {
   for (const w of waivers.filter(theirs)) { delete w.client_id; w.keep_until = keepUntil; w.erased = true; }
   for (const [k, item] of kioskQueue) if (Number(item.clientId) === id) kioskQueue.delete(k);
   for (const m of teamMessages) if (named.has(m.text)) m.text = named.swap(m.text);
+  enquiries.eraseClient(id);
   incidents.filter(theirs).forEach(scrubRecord);   // the entry stays (the log is kept), the client's name goes
   for (const i of incidents) for (const k of ['what_happened', 'action_taken', 'follow_up']) if (named.has(i[k])) i[k] = named.swap(i[k]);
   for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
@@ -1512,6 +1520,7 @@ app.get('/api/clients/:id/export', (req, res) => {
     client, appointments: appointments.filter(mine), piercings: piercingsOf(client.id, appointments), payments: financial.filter(mine),
     waivers: waivers.filter(mine), consent_forms: clientConsentForms(client.id), scans: clientScans(client.id),
     work: clientTattooWork.filter(mine), gallery: galleryWorks.filter(mine), incidents: incidents.filter((i) => named(i.client_name)),
+    enquiries: enquiries.ofClient(client.id),
   };
   logActivity({ category: 'client', action: 'CLIENT_DATA_EXPORTED', title: `Data exported: ${client.name}`, details: 'One file with everything held on this person', badgeColor: 'purple' });
   res.set('Content-Disposition', `attachment; filename="client-${client.id}-data.json"`).json(data);
@@ -1732,6 +1741,7 @@ app.post('/api/appointments', (req, res) => {
   const clash = findClash(newApp, appointments);
   if (clash && req.body.force !== true) return res.status(409).json(clashAnswer(clash));
   appointments.push(newApp);
+  if (req.body.enquiry_id) enquiries.booked(req.body.enquiry_id, newApp);
 
   const appDate = new Date(newApp.datetime);
   const appDateStr = !isNaN(appDate.getTime()) ? appDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : (newApp.datetime || 'Scheduled Time');
@@ -5241,7 +5251,7 @@ app.post('/api/admin/start-empty', (req, res) => {
   nextActivityId = 1;
   nextMessageId = 1;
   kioskQueue.clear();   // the forms waiting on tablets were for demo clients
-  try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs;'); } catch (e) {}
+  try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries;'); } catch (e) {}
   studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
   res.json({ ok: true, removedKeys });
 });

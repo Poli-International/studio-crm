@@ -435,6 +435,17 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.65
+
+**Clearer screens (plan 2026-12-13, audit D4, D5, D6, D10, N7; approved by Patrick 2026-12-13).**
+- **Team** (`#dest-team`, administrators, `SCREEN_NEEDS.team = 'admin'`): a menu entry after Finance with the cards that were in Settings (the team list, new artists, team messages, studio password and idle lock, roles; same element ids, so their scripts are unchanged) and two new ones: shifts and rota (`openShiftModal()`) and training (Compliance records). The Settings header lost its Team M Board button (it is on the Team card).
+- **Settings** (`#settings-layout`): a list on the left (sticky; a row of buttons under 900 px) and the remaining cards under group headings: Studio, Stations, Money and tax, Email and messages, Forms, Tablets, Backup and updates, Help; **Team and logins** opens Team. The list scrolls to its group and marks it (`aria-current`); every card stays on the page, so nothing is hidden behind a click.
+- **More** (`public/js/screen-actions.js`): on Clients, Calendar, Inventory and Finance the main button stays (New Client, Book Appointment, QR Scanner, Record Payment) and the others move into a `details.more-menu` with neutral styling (`css/04-titanium.css`); a choice, a click elsewhere or Escape closes it. The click driver (`tests/click/cdp.mjs` `clickText`, `flows.mjs` `pressOn`) opens a closed More menu when the button it needs is in one, as a person would; it also has `key(name)`.
+- **Labels and keyboard** (audit N7, same file): a `<label>` right before its field is linked to it (`for`, an id given when missing), and an element with `onclick` that is not a native control gets `tabindex=0` and `role=button`, pressed with Enter or Space; a MutationObserver does the same for screens drawn later. Measured in a running page: 289 fields, none without a name (was 2), 63 labels newly linked, 19 clickable boxes now reachable (was 0 of 19).
+- **The line under the name** and the page description: "Bookings, consent forms, sterilisation records and stock for tattoo and piercing studios."
+- Texts that sent people to Settings for the team (first set-up, the team window, the guide) now say Team, in the 8 languages.
+- **Tests:** a click flow (the tagline, the cards on Team, the team list from Team, the Settings list going to its group, Team and logins, the main button and More, Enter and Escape on More, choosing an action, no unnamed field, no unreachable clickable box, Enter on a box added later); the flows that set the studio password, the idle lock, roles, new artists and team messages go to Team; the phone check and the button crawl include Team.
+
 ### 1.0.64
 
 **The visit's records (plan 2026-12-13, release 1.0.64; approved by Patrick 2026-12-13).**

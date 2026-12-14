@@ -49,11 +49,11 @@
     if (step === 2) return '<p style="margin:0;color:var(--ti-text2, #CBD5E1);">The chairs or rooms where you work. Bookings can be made per station.</p>'
       + rowsOf(data.stations, 'station') + '<button type="button" id="first-setup-add-station" style="' + BTN + 'margin-top:10px;background:var(--ti-line, #334155);color:var(--ti-text, #F8FAFC);border:none;">+ Add a station</button>';
     if (step === 3) return field('first-setup-owner', 'Your name', data.owner)
-      + '<p style="margin:12px 0 0;color:var(--ti-text2, #CBD5E1);">The people who work with you. You can add the others later in Settings.</p>'
+      + '<p style="margin:12px 0 0;color:var(--ti-text2, #CBD5E1);">The people who work with you. You can add the others later in Team.</p>'
       + rowsOf(data.team, 'person') + '<button type="button" id="first-setup-add-person" style="' + BTN + 'margin-top:10px;background:var(--ti-line, #334155);color:var(--ti-text, #F8FAFC);border:none;">+ Add a person</button>';
     return (data.passwordSet
-        ? '<p style="margin:0;color:var(--ti-text2, #CBD5E1);">Your studio has a password. You can change it in Settings.</p>'
-        : '<p style="margin:0;color:var(--ti-text2, #CBD5E1);">Every device then signs in with it. Leave it empty to set it later in Settings.</p>'
+        ? '<p style="margin:0;color:var(--ti-text2, #CBD5E1);">Your studio has a password. You can change it in Team.</p>'
+        : '<p style="margin:0;color:var(--ti-text2, #CBD5E1);">Every device then signs in with it. Leave it empty to set it later in Team.</p>'
           + field('first-setup-password', 'Studio password (at least 8 characters)', data.password, 'password')
           + field('first-setup-password2', 'Type it again', data.password2, 'password'))
       + '<p style="margin:16px 0 0;color:var(--ti-text2, #CBD5E1);">A second copy of each daily backup, for example on a USB drive. Leave it empty to set it later.</p>'

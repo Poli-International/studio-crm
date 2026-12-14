@@ -349,7 +349,7 @@ const clients = [
         author: 'Jaxon Vance',
         author_role: 'Senior Tattoo Artist',
         category: 'Procedure Observation',
-        note: 'Client handles 3-hour line sessions well. Prefers Hustle Butter CBD soothing ointment during shading passes.',
+        note: 'Client handles 3-hour line sessions well. Prefers a fragrance-free soothing balm during shading passes.',
         timestamp: '2026-07-14T14:30:00.000Z'
       },
       {
@@ -4257,8 +4257,8 @@ const aftercareTemplates = [
     category: 'Fine-Line',
     description: 'Delicate single-needle and fine line preservation guide for optimal line clarity.',
     steps: [
-      'Keep SecondSkin / Saniderm foil on for 24 to 48 hours unless excessive fluid accumulates.',
-      'Remove foil under warm running water by pulling gently parallel to skin.',
+      'Keep the clear breathable adhesive film on for 24 to 48 hours, unless a lot of fluid builds up under it.',
+      'Remove the film under warm running water by pulling it gently parallel to the skin.',
       'Use ultra-light unscented lotion sparingly — fine line tattoos require minimal heavy grease.',
       'Avoid tight synthetic clothing rubbing directly over delicate line work.',
       'Apply high SPF 50+ sunscreen once completely healed to preserve crisp needle lines.'

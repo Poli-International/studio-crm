@@ -1215,7 +1215,6 @@
  "Studio Highlight": "ไฮไลต์สตูดิโอ",
  "Trad Flash": "ลายสักดั้งเดิม (Trad Flash)",
  "Artist Showcase": "ผลงานศิลปิน",
- "Custom Tattoo Aftercare Protocol (SecondSkin + Aquaphor)": "ขั้นตอนการดูแลรอยสักหลังทำแบบกำหนดเอง (SecondSkin + Aquaphor)",
  "Eternal Ink Direct (Pigments & Sets)": "Eternal Ink Direct (หมึกสีและชุดอุปกรณ์)",
  "Publish New Flash Sheet / Design": "เผยแพร่ Flash Sheet / ดีไซน์ใหม่",
  "Skin Tone Preview": "ดูตัวอย่างบนสีผิว",
@@ -2828,5 +2827,6 @@
  "Work not found": "ไม่พบงาน",
  "Wrong password": "รหัสผ่านไม่ถูกต้อง",
  "Scan the item or type its name first.": "สแกนสินค้าหรือพิมพ์ชื่อสินค้าก่อน",
- "Calendar addresses work from the CRM on your own computer, not in the online demo.": "ที่อยู่ปฏิทินใช้ได้จาก CRM บนคอมพิวเตอร์ของคุณเอง ไม่ใช่ในเดโมออนไลน์"
+ "Calendar addresses work from the CRM on your own computer, not in the online demo.": "ที่อยู่ปฏิทินใช้ได้จาก CRM บนคอมพิวเตอร์ของคุณเอง ไม่ใช่ในเดโมออนไลน์",
+ "Custom Tattoo Aftercare Protocol (adhesive film + ointment)": "ขั้นตอนการดูแลรอยสักหลังทำแบบกำหนดเอง (ฟิล์มกันน้ำแบบติดผิว + ขี้ผึ้ง)"
 }

@@ -435,6 +435,13 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.69
+
+**Sample aftercare texts without brand names (audit 2026-12-13, N5; Patrick 2026-12-14: neutral).**
+- `server.js` aftercare templates: the fine-line template says "the clear breathable adhesive film" and "the film" (was two brand names); the demo client note says "a fragrance-free soothing balm". The templates are served from the code, so updated installs get the new text too.
+- `public/index.html`: the template choice "Custom Tattoo Aftercare Protocol (adhesive film + ointment)", in the 7 phrase files; the old phrase is removed.
+- The website tools bundled in `public/tools/` keep their own texts (they follow the website).
+
 ### 1.0.68
 
 **Booth rent ledger and pay terms (plan 2026-12-13, H; approved by Patrick 2026-12-13).**

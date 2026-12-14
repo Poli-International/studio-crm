@@ -1215,7 +1215,6 @@
  "Studio Highlight": "In Evidenza nello Studio",
  "Trad Flash": "Flash Traditional",
  "Artist Showcase": "Vetrina Artisti",
- "Custom Tattoo Aftercare Protocol (SecondSkin + Aquaphor)": "Protocollo Cura Post-Tatuaggio Personalizzato (SecondSkin + Aquaphor)",
  "Eternal Ink Direct (Pigments & Sets)": "Eternal Ink Direct (Pigmenti e Set)",
  "Publish New Flash Sheet / Design": "Pubblica Nuovo Foglio Flash / Disegno",
  "Skin Tone Preview": "Anteprima sulla pelle",
@@ -2828,5 +2827,6 @@
  "Work not found": "Lavoro non trovato",
  "Wrong password": "Password errata",
  "Scan the item or type its name first.": "Scansiona l'articolo o scrivi prima il suo nome.",
- "Calendar addresses work from the CRM on your own computer, not in the online demo.": "Gli indirizzi del calendario funzionano dal CRM sul tuo computer, non nella demo online."
+ "Calendar addresses work from the CRM on your own computer, not in the online demo.": "Gli indirizzi del calendario funzionano dal CRM sul tuo computer, non nella demo online.",
+ "Custom Tattoo Aftercare Protocol (adhesive film + ointment)": "Protocollo personalizzato di cura del tatuaggio (pellicola adesiva + pomata)"
 }

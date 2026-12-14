@@ -33,6 +33,12 @@ async function eventually(fn, what, seconds = 15) {
   for (let i = 0; i < seconds * 5; i++) { if (await Promise.resolve().then(fn).catch(() => false)) return; await sleep(200); }
   throw new Error(typeof what === 'function' ? await what() : what);
 }
+// A reload: wait for the NEW page. The old one still has every function for a moment after location.reload(),
+// so a wait could pass on it and the next step run while the new page loads (macOS runner, 1.0.69).
+async function reloadPage() {
+  await b.evaluate(`(window.__oldPage = true, location.reload(), true)`);
+  await eventually(async () => b.evaluate(`!window.__oldPage && document.readyState !== 'loading'`), 'the page did not reload');
+}
 // clicks the visible button that runs the given onclick code
 async function pressOn(onclick) {
   // in a closed More menu (1.0.65): open it first, as a person would
@@ -2448,7 +2454,7 @@ await flow('Calendar grid and Today: a booking shows in its artist column; a fre
     const artist = (await api('/api/staff')).find((p) => p.role !== 'manager');
     const when = await b.evaluate(`(() => { const d = new Date(); d.setHours(10, 0, 0, 0); return d.toISOString(); })()`);
     const booked = await b.evaluate(`fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: ${c.id}, staff_id: ${artist.id}, datetime: '${when}', duration_minutes: 60, service_type: 'Tattoo', force: true }) }).then((r) => r.json())`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     // Today, on the Dashboard
     await eventually(async () => (await text('#today-list')).includes('Grid Person'), 'the booking is not in Today');
     const row = `[data-today-row="${booked.id}"]`;
@@ -2488,7 +2494,7 @@ await flow('Lots: Record lots used from Today takes the lot out of stock; Recall
     // arrived and a signed form, so that lots are next
     await b.evaluate(`fetch('/api/appointments/${booked.id}/arrived', { method: 'POST' }).then(() => true)`);
     await b.evaluate(`fetch('/api/clients/${c.id}/consent-forms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ formName: 'Piercing consent', schema: { fields: [] }, responses: { sig: 'data:image/png;base64,iVBORw0KGgo=' } }) }).then((r) => r.status)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     const row = `[data-today-row="${booked.id}"]`;
     await eventually(async () => (await text(row)).includes('Record lots used'), 'Today does not ask for the lots: ' + await text(row));
     const lot = (await api('/api/stock/lots'))[0];
@@ -2521,7 +2527,7 @@ await flow('Compliance records: an old spore test is overdue on Today and Compli
     await b.evaluate(`fetch('/api/app-data/autoclave_spore_history_records', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value: ${JSON.stringify(spores)} }) }).then((r) => r.status)`);
     const kept = JSON.parse((await api('/api/app-data')).autoclave_spore_history_records);
     check(kept.length === 1 && kept[0].id === 'mine', 'the invented spore test was kept: ' + JSON.stringify(kept));
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => (await text('#today-due')).includes('Spore test'), 'the overdue spore test is not on Today');
     check((await text('#today-due')).includes('Overdue'), 'it is not marked overdue');
     await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('compliance-records-card').offsetParent; })()`), 'the Compliance records card is not shown');
@@ -2539,7 +2545,7 @@ await flow('Connected tools: every tool window opens; Aftercare from a client re
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`Array.isArray(window.studioTools) && typeof navigateToDestination === 'function' && typeof openClientProfileModal === 'function' && document.readyState !== 'loading' && !!document.getElementById('poli-' + window.studioTools[0].key + '-modal')`), 'the tool windows did not load');   // they are built once the page has loaded
     const missing = await b.evaluate(`window.studioTools.filter((t) => !document.getElementById('poli-' + t.key + '-modal') || typeof t.open !== 'function').map((t) => t.key)`);
     check((await b.evaluate(`window.studioTools.length`)) === 36 && !missing.length, 'tool windows missing: ' + missing.join(', '));
@@ -2578,7 +2584,7 @@ await flow('Connected tools: every tool window opens; Aftercare from a client re
     await pin('openUsTattooInkCheckerModal'); await pin('openGaugeConverterModal');
     const pinnedNow = () => b.evaluate(`[...document.querySelectorAll('#dest-tools [data-pin-copy]')].map((c) => c.getAttribute('data-pin-copy')).join(',')`);
     check((await pinnedNow()) === 'openUsTattooInkCheckerModal,openGaugeConverterModal' && await b.evaluate(`!!document.getElementById('tools-pinned-heading').offsetParent`), 'pinned: ' + await pinnedNow());
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof navigateToDestination === 'function' && !!document.querySelector('#dest-tools [data-pin-copy]')`), 'the pins did not last after a reload');
     await b.evaluate(`(navigateToDestination('tools'), document.querySelector('#dest-tools [data-pin-copy="openGaugeConverterModal"] .tool-pin').click(), true)`);
     check((await pinnedNow()) === 'openUsTattooInkCheckerModal', 'unpinning from the copy did not work: ' + await pinnedNow());
@@ -2601,7 +2607,7 @@ await flow('Visit records: a piercing recorded on the visit shows on the client;
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof openVisit === 'function' && typeof renderVisitPiercings === 'function' && typeof openClientProfileModal === 'function' && typeof navigateToDestination === 'function'`), 'the 1.0.64 scripts did not load');
     const appt = (await api('/api/appointments')).find((a) => a.client_id);
     // the visit window: refused without a placement, then recorded
@@ -2664,7 +2670,7 @@ await flow('Clearer screens: Team gathers the team cards; the Settings list goes
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof navigateToDestination === 'function' && !!document.querySelector('details.more-menu')`), 'the page did not load');
     check(/tattoo and piercing studios/.test(await text('#studio-tagline')), 'the line under the name is not the new one');
     // Team: in the menu, with the cards that left Settings
@@ -2713,7 +2719,7 @@ await flow('Enquiries: add one with a name and an email; consultation with an es
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof loadEnquiries === 'function'`), 'the page did not load');
     const get = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
     await b.clickText('Enquiries');
@@ -2759,7 +2765,7 @@ await flow('Counter sales: a scanned code adds the item; Take payment lowers the
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof loadCounter === 'function'`), 'the page did not load');
     const get = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
     const item = (await get('/api/inventory')).find((i) => i.sku && i.quantity >= 2);
@@ -2804,7 +2810,7 @@ await flow('Booth rent: an artist on a weekly rent from two weeks ago is late; R
   try {
     await b.goto(fresh.url);
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof loadRent === 'function'`), 'the page did not load');
     const get = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
     const first = (await get('/api/rent')).team[0];

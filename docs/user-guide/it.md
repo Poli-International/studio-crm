@@ -123,6 +123,8 @@ Nella schermata **Finanze**, **Per il vostro commercialista** scarica un mese di
 
 **Vendite al banco:** per vendere prodotti per la cura o gioielli alla reception, apri **Vendite al banco**, scansiona il codice dell'articolo (o scrivi il nome e premi Invio), controlla quantità e prezzo, scegli il cliente o lascia «cliente di passaggio», scegli come è stato pagato e premi **Incassa**. Le scorte scendono, il pagamento è registrato con gli altri e puoi scegliere **Stampa la ricevuta** o **Invia la ricevuta per email**. A fine giornata, inserisci il fondo cassa iniziale e i contanti in cassa: **Salva il conteggio** dice se corrisponde ai pagamenti in contanti del giorno, o quanto manca o avanza.
 
+**Affitto postazione e compensi:** in fondo a **Finanze**, **Condizioni** dice come viene pagata ogni persona: una commissione (la sua quota in percentuale) o un affitto della postazione (un importo ogni settimana o mese, dalla data del primo affitto). Per chi affitta, il CRM mostra cosa è dovuto, cosa è in ritardo e da quando; **Affitto pagato** registra un pagamento (che entra anche nei conti come incasso dello studio), e **Estratto** stampa ogni affitto e pagamento con il saldo. Un nuovo affitto vale dal periodo successivo. In **Strumenti**, il calcolatore Affitto Postazione vs Commissione può riprendere le condizioni reali di un artista.
+
 ## Registri di conformità
 
 La **checklist di chiusura** registra quali attività sono state svolte, il supervisore, il numero di ciclo dell'autoclave e le vostre note. I **Registri autoclave** elencano i cicli di sterilizzazione, e la Dashboard avvisa sulle scorte oltre la data di scadenza. Questi sono i vostri registri: verificate le regole della vostra autorità sanitaria locale su cosa dovete conservare.

@@ -26,6 +26,7 @@ import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
 import { installEnquiries } from './src/enquiries.js';
 import { installSales } from './src/sales.js';
+import { installRent } from './src/rent.js';
 import { installToday } from './src/today.js';
 import { installLots, lotsFromItems } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
@@ -86,6 +87,11 @@ const sales = installSales(app, sqlite, {
   currency: () => studioProfile().currency, lang: () => emailSettings.lang, log: (e) => logActivity({ user: 'Admin Manager', ...e }),
   save: () => saveAll(),   // at once: the sale's row is already in its table, its payment and stock must not wait
   nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),
+});
+// Booth rent ledger and pay terms (1.0.68): their own tables; a rent payment also goes into the money ledger.
+const rent = installRent(app, sqlite, {
+  staff: () => staff, financial: () => financial, today: () => studioDay(), log: (e) => logActivity({ user: 'Admin Manager', ...e }),
+  save: () => saveAll(), nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),
 });
 app.use(express.urlencoded({ extended: true }));
 
@@ -4192,10 +4198,12 @@ app.post('/api/sync/config', (req, res) => {
 
 // Artist Commissions & Financial Splits
 app.get('/api/staff/commissions', (req, res) => {
-  const report = staff.map(s => {
+  // 1.0.68: a booth renter keeps their takings (no split); an artist with their own percent in Booth rent and pay uses it
+  const report = staff.filter((s) => (rent.termsOf(s.id) || {}).pay_type !== 'booth_rent').map(s => {
+    const terms = rent.termsOf(s.id);
     const artistTransactions = financial.filter(f => Number(f.staff_id) === Number(s.id));
     const grossRevenue = artistTransactions.reduce((sum, f) => sum + signedAmount(f), 0);   // a refund was counted as income
-    const splitPercent = s.role === 'artist' ? 60 : (s.role === 'piercer' ? 50 : (s.role === 'apprentice' ? 40 : 100));
+    const splitPercent = terms && terms.pay_type === 'commission' ? terms.commission_percent : (s.role === 'artist' ? 60 : (s.role === 'piercer' ? 50 : (s.role === 'apprentice' ? 40 : 100)));
     const artistCommission = (grossRevenue * splitPercent) / 100;
     const studioShare = grossRevenue - artistCommission;
 
@@ -5261,7 +5269,7 @@ app.post('/api/admin/start-empty', (req, res) => {
   nextActivityId = 1;
   nextMessageId = 1;
   kioskQueue.clear();   // the forms waiting on tablets were for demo clients
-  try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries; DELETE FROM sales; DELETE FROM cash_counts;'); } catch (e) {}
+  try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries; DELETE FROM sales; DELETE FROM cash_counts; DELETE FROM pay_terms; DELETE FROM rent_ledger;'); } catch (e) {}
   studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
   res.json({ ok: true, removedKeys });
 });

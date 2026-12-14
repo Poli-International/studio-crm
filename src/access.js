@@ -212,6 +212,8 @@ export const ROUTE_RULES = [
       '/api/assessment/candidates', '/api/assessment/candidates/:id', '/api/assessment/candidates/:id/decision', '/api/assessment/candidates/:id/items',
       '/api/assessment/candidates/:id/start-trial', '/api/assessment/questions', '/api/assessment/questions/:id', '/api/assessment/rules', '/api/assessment/trials'] },
   { area: 'The team and the stations', read: 'any', write: 'admin', routes: ['/api/staff', '/api/staff/:id', '/api/stations', '/api/stations/:id'] },
+  { area: 'Booth rent and pay terms: how each artist is paid, the rent due and paid, the statement', read: 'finance', write: 'finance',
+    routes: ['/api/rent', '/api/rent/terms/:staffId', '/api/rent/:staffId/payments', '/api/rent/payments/:id', '/api/rent/:staffId/statement'] },
   { area: 'Money: the ledger, the margin, the commissions, the accounting exports', read: 'finance', write: 'clients', remove: 'finance',
     routes: ['/api/financial', '/api/financial/:id', '/api/financials/margin-calculator', '/api/staff/commissions', '/api/accounting/export/quickbooks', '/api/accounting/export/sage', '/api/accounting/export/csv', '/api/reports/month'] },
   { area: 'Clients and bookings: enquiries, clients, appointments, waivers, signed forms, work photos, gallery, flash, sending a form to a tablet, the messages to send by hand today', read: 'any', write: 'clients',

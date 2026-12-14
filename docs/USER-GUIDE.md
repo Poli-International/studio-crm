@@ -123,6 +123,8 @@ On the **Finance** screen, **For your accountant** downloads one month of comple
 
 **Counter sales:** to sell aftercare or jewellery at the desk, open **Counter sales**, scan the item's code (or type its name and press Enter), check how many and the price, choose the client or leave it as a walk-in, choose how it was paid and press **Take payment**. The stock goes down, the payment is recorded with the others, and you can **Print receipt** or **Email receipt**. At the end of the day, enter the float you started with and the cash in the drawer: **Save the count** says whether it matches the day's cash payments, or how much is over or short.
 
+**Booth rent and pay terms:** at the end of **Finance**, **Terms** says how each person is paid: a commission (their share in percent) or a booth rent (an amount every week or month, from the date the first rent is due). For each renter the CRM shows what is due, what is late and since when; **Rent paid** records a payment (it also goes into the money ledger as studio income), and **Statement** prints every rent and payment with the balance. A new rent counts from the next period. In **Tools**, the Booth Rent vs Commission calculator can fill in an artist's real terms.
+
 ## Compliance records
 
 The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave records** list sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.

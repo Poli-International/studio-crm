@@ -20,6 +20,7 @@ function navigateToDestination(destId) {
   if (destId === 'enquiries' && typeof window.loadEnquiries === 'function') window.loadEnquiries();
   if (destId === 'counter' && typeof window.loadCounter === 'function') window.loadCounter();
   if (destId === 'finance' && typeof window.renderFinanceSummary === 'function') window.renderFinanceSummary();
+  if (destId === 'finance' && typeof window.loadRent === 'function') window.loadRent();
   if ((destId === 'inventory' || destId === 'dashboard') && typeof window.renderLowStockGrid === 'function') window.renderLowStockGrid();
   if (destId === 'settings' && typeof window.renderBackupCard === 'function') window.renderBackupCard();
   if (destId === 'settings' && typeof window.renderStudioDetailsCard === 'function') window.renderStudioDetailsCard();

@@ -93,7 +93,7 @@
       frame.contentWindow.postMessage({ type: 'crm-client', client: c, tool: t[3],
         user: ($('topbar-user-name') || {}).textContent || '',
         studio: { currency: ((window.StudioSettings && window.StudioSettings.get().currency) || {}).code || '' },
-        labels: { client: tr('Client:'), save: tr('Save to client'), saved: tr('Saved on the client record, in Notes.'),
+        labels: { client: tr('Client:'), save: tr('Save to client'), team: tr('Fill from the team:'), choose: tr('Choose an artist'), saved: tr('Saved on the client record, in Notes.'),
           empty: tr('Nothing to save yet: work out the result first.'), failed: tr('Could not save: the server did not answer') } }, window.location.origin);
     } catch (e) { /* the page is gone: nothing to tell */ }
   }

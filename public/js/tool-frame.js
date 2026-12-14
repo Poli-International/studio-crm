@@ -69,6 +69,7 @@
     if (e.origin !== location.origin || !e.data || e.data.type !== 'crm-client') return;
     msg = e.data;
     prefill(msg.studio || {});
+    if (folder === 'booth-rent-calculator') teamTerms(msg.labels || {});
     if (!msg.client) { if (bar) bar.style.display = 'none'; return; }
     if (!bar) {
       bar = document.createElement('div');
@@ -85,6 +86,38 @@
     bar.children[2].textContent = '';
     bar.style.display = 'flex';
   });
+  // Booth Rent vs Commission (1.0.68): the real terms of an artist from Finance, Booth rent and pay terms. Only
+  // someone who may see money gets them (/api/rent answers Finance only); the tool's own figures stay otherwise.
+  var teamDone = false;
+  function teamTerms(L) {
+    if (teamDone) return;
+    teamDone = true;
+    fetch('/api/rent').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var people = ((d && d.team) || []).filter(function (p) { return p.terms; });
+      if (!people.length) return;
+      var box = document.createElement('div');
+      box.id = 'crm-team-terms';
+      box.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 12px;background:#111827;color:#F8FAFC;font:600 13px system-ui,sans-serif;';
+      var sel = document.createElement('select');
+      sel.setAttribute('aria-label', L.team || 'Fill from the team:');
+      sel.style.cssText = 'padding:5px 8px;border-radius:6px;font:inherit;';
+      sel.innerHTML = '<option value="">' + (L.choose || 'Choose an artist') + '</option>';
+      people.forEach(function (p, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = p.name; sel.appendChild(o); });
+      var span = document.createElement('span');
+      span.textContent = L.team || 'Fill from the team:';
+      box.appendChild(span); box.appendChild(sel);
+      document.body.insertBefore(box, document.body.firstChild);
+      sel.addEventListener('change', function () { var p = people[Number(sel.value)]; if (p) fillTerms(p.terms); });
+    }, function () {});
+  }
+  // the tool's weekly rent (no upper limit) and the studio's commission (0 to 100); the setter React watches
+  function fillTerms(t) {
+    var nums = [].slice.call(document.querySelectorAll('input[type=number]'));
+    var rentEl = nums.find(function (e) { return e.min === '0' && !e.max; }), commEl = nums.find(function (e) { return e.max === '100'; });
+    var set = function (el, v) { if (!el) return; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    if (t.pay_type === 'booth_rent') set(rentEl, t.rent_period === 'week' ? t.rent_amount : Math.round(t.rent_amount * 12 / 52 * 100) / 100);
+    else set(commEl, Math.round((100 - t.commission_percent) * 100) / 100);   // the tool asks for the studio's share
+  }
   function save() {
     var L = msg.labels || {}, say = bar.children[2], text = resultText();
     if (!text) { say.textContent = L.empty || 'Nothing to save yet'; return; }

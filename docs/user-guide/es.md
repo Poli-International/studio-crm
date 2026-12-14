@@ -156,10 +156,13 @@ El CRM funciona por completo sin IA. Con una clave de un proveedor de IA, tambi�
 1. En **Ajustes**, abra **IA (su propia clave)**. Elija el proveedor (Claude es el predeterminado; Gemini, OpenAI, un modelo en este ordenador con Ollama o LM Studio, y otros están en la lista), pegue la clave y fije un **Límite de gasto mensual**. Al alcanzarlo, la IA se detiene hasta el mes siguiente.
 1. Pulse **Probar**: la IA responde con un breve saludo en el idioma del CRM.
 1. Active las funciones que quiera. Junto a cada interruptor, la pantalla indica lo que envía.
+1. **Modelo para leer documentos** (opcional): déjelo vacío para usar el modelo de arriba, o elija otro, por ejemplo uno más preciso para fotos malas. **Listar los modelos** muestra los nombres que puede usar su clave, y la pantalla indica cuál elegir con cada proveedor.
 1. Escriba sus precios y horarios de apertura en el recuadro bajo los interruptores. Los borradores solo usan esos para precios y horarios.
 
 **Redactar con IA** está en una consulta y en la ficha de un cliente. Elija qué escribir (una respuesta a un mensaje pegado desde Instagram, Facebook, WhatsApp, LINE o el correo, un recordatorio, una petición de depósito...). El CRM nunca envía a la IA el nombre, el correo ni el teléfono de la persona; solo lo que pega se envía tal cual. Lea el borrador, cámbielo y pulse **Usar este**: se abre en el panel de mensaje, para enviarlo desde su propio correo, WhatsApp o LINE.
 
 **¿Cómo hago...?** está arriba en **Ayuda**: escriba una pregunta sobre el CRM, y la IA responde solo a partir de esta guía.
+
+**Leer con IA** convierte una foto o un PDF en registros: en **Inventario**, **Leer una factura con IA** hace de cada línea de una factura o un albarán una línea de stock con su número de lote y su caducidad (una línea que coincide con un artículo que ya tiene se le suma, las demás pasan a ser artículos nuevos); en **Equipo**, **Leer un certificado con IA** añade la formación de un miembro del equipo con su caducidad, para que el aviso llegue solo; en **Cumplimiento**, **Leer un ticket con IA** añade un ciclo del autoclave al registro de esterilización, con su propia fecha. Los valores aparecen junto a la imagen: compruebe cada uno, corrija lo que esté mal y pulse **Guardar**. Antes no se guarda nada, y la foto no se conserva.
 
 La clave se queda en el ordenador del CRM, sellada en la base de datos: teléfonos, tabletas y navegadores nunca la ven. **Olvidar la clave** la elimina. **Este mes** lista cada llamada a la IA con su coste, nunca lo que se escribió. Solo un administrador puede cambiar los ajustes de la IA.

@@ -98,12 +98,34 @@ export function pack(r, { from, to, names = false, incidents = [], lots = [], it
   };
 }
 
-export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clientOf }) {
+// A certificate read by the AI (1.0.71) and checked by a person: one record in the Training Tracker's list (the default
+// profile's), in the tool's own shape, so the tool, Compliance and the reminders all see it.
+export function trainingRecord(b, now = Date.now()) {
+  const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const r = { name: t(b.person, 120), completed: t(b.completed, 10), expiry: t(b.expiry, 10) };
+  if (!r.name) return { error: 'Enter the name of the person' };
+  if (!isDay(r.completed)) return { error: 'Enter the date of the training' };
+  if (!isDay(r.expiry) || r.expiry <= r.completed) return { error: 'Enter the expiry date, after the date of the training' };
+  const [y1, m1] = r.completed.split('-').map(Number), [y2, m2] = r.expiry.split('-').map(Number);
+  return { record: { id: `rec_${now}_ai`, name: r.name, role: t(b.role, 80), completed: r.completed, provider: t(b.provider, 160),
+    renewalMonths: (y2 - y1) * 12 + (m2 - m1), expiry: r.expiry, filingRef: t(b.reference, 80), notes: t(b.title, 160) } };
+}
+
+export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clientOf, save = () => {} }) {
   const all = () => records(appData(), { autoclaveLogs: autoclaveLogs() });
   app.get('/api/compliance/due', (req, res) => res.json(dueList(all())));
   app.get('/api/compliance/records', (req, res) => {
     const r = all();
     res.json({ ...r, machines: r.machines.map((m) => ({ ...m, next: nextService(m, r.services) })) });
+  });
+  app.post('/api/team/training', (req, res) => {
+    const { record, error } = trainingRecord(req.body || {});
+    if (error) return res.status(400).json({ error });
+    const data = appData();
+    data['poli-bbp-tracker'] = JSON.stringify(list(data, 'poli-bbp-tracker').concat(record));
+    save();
+    res.status(201).json(record);
   });
   app.get('/api/compliance/pack', (req, res) => {
     const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');

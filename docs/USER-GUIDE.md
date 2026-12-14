@@ -156,10 +156,13 @@ The CRM works fully without AI. With a key from an AI provider, it can also writ
 1. In **Settings**, open **AI (your own key)**. Choose the provider (Claude is the default; Gemini, OpenAI, a model on this computer with Ollama or LM Studio, and others are in the list), paste the key, and set a **Monthly spending cap**. When the cap is reached, the AI stops until the next month.
 1. Press **Try it**: the AI answers with a short greeting in the CRM's language.
 1. Switch on the features you want. Beside each switch, the screen says what it sends.
+1. **Model for reading documents** (optional): leave it empty to use the model above, or choose another, for example a more accurate one for poor photos. **List the models** shows the names your key can use, and the screen says which to choose for each provider.
 1. Write your prices and opening hours in the box below the switches. The drafts use only those for prices and hours.
 
 **Write with AI** is on an enquiry and on a client's record. Choose what to write (a reply to a message you paste from Instagram, Facebook, WhatsApp, LINE or email, a reminder, a deposit request...). The CRM never sends the AI the person's name, email or phone; only what you paste goes as it is. Read the draft, change it, then press **Use this**: it opens in the message panel, to send from your own email, WhatsApp or LINE.
 
 **How do I...?** is at the top of **Help**: type a question about the CRM, and the AI answers from this guide only.
+
+**Read with AI** turns a photo or a PDF into records: in **Inventory**, **Read an invoice with AI** makes each line of a supplier invoice or delivery note a stock line with its lot number and expiry (a line that matches an item you have is added to it, the others become new items); in **Team**, **Read a certificate with AI** adds a team member's training with its expiry date, so the reminder comes by itself; in **Compliance**, **Read a printout with AI** adds an autoclave cycle to the sterilisation log, with its own date. The values appear beside the picture: check each one, change what is wrong, then press **Save**. Nothing is saved before, and the photo is not kept.
 
 The key stays on the CRM computer, sealed in the database: phones, tablets and browsers never see it. **Forget the key** removes it. **This month** lists each AI call with its cost, never what was written. Only an administrator can change the AI settings.

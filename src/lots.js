@@ -42,27 +42,67 @@ export function installLots(app, { inventory, lots, appointments, consumptions, 
   app.get('/api/stock/lots', (req, res) => res.json(lots().map((l) => ({ ...l, item_name: (itemOf(l.item_id) || {}).name || '', visits: visits(l) }))
     .sort((x, y) => String(y.received_at || y.exp_date).localeCompare(String(x.received_at || x.exp_date)))));
 
-  // a lot received: the quantity goes into stock
-  app.post('/api/stock/lots', (req, res) => {
-    const b = req.body || {};
-    const item = itemOf(b.item_id);
-    if (!item) return res.status(400).json({ error: 'Choose the item' });
-    const number = text(b.lot_number, 60);
-    if (!number) return res.status(400).json({ error: 'Enter the lot number' });
-    const qty = Math.max(0, Math.floor(Number(b.quantity) || 0));
-    const exp = /^\d{4}-\d{2}-\d{2}$/.test(b.exp_date || '') ? b.exp_date : '';
+  // a lot received: the quantity goes into stock (without a lot number: the quantity only)
+  const receive = (item, number, qty, exp, supplier) => {
+    if (!number) { item.quantity = (Number(item.quantity) || 0) + qty; return null; }
     let lot = lots().find((l) => Number(l.item_id) === Number(item.id) && l.lot_number === number);
     if (lot) { lot.quantity = (Number(lot.quantity) || 0) + qty; if (exp) lot.exp_date = exp; }
     else {
-      lot = { id: nextId(lots()), item_id: item.id, lot_number: number, exp_date: exp, quantity: qty, supplier: text(b.supplier, 120) || item.supplier || '', received_at: today() };
+      lot = { id: nextId(lots()), item_id: item.id, lot_number: number, exp_date: exp, quantity: qty, supplier: supplier || item.supplier || '', received_at: today() };
       lots().push(lot);
     }
     item.quantity = (Number(item.quantity) || 0) + qty;
     item.lot_number = lot.lot_number;
     item.exp_date = lot.exp_date || item.exp_date;
     log({ category: 'inventory', action: 'LOT_RECEIVED', title: `Lot received: ${item.name}`, details: `${number}, ${qty}${exp ? `, expires ${exp}` : ''}`, badgeColor: 'blue' });
+    return lot;
+  };
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+
+  app.post('/api/stock/lots', (req, res) => {
+    const b = req.body || {};
+    const item = itemOf(b.item_id);
+    if (!item) return res.status(400).json({ error: 'Choose the item' });
+    const number = text(b.lot_number, 60);
+    if (!number) return res.status(400).json({ error: 'Enter the lot number' });
+    const lot = receive(item, number, Math.max(0, Math.floor(Number(b.quantity) || 0)), isDay(b.exp_date) ? b.exp_date : '', text(b.supplier, 120));
     save();
     res.status(201).json(lot);
+  });
+
+  // a whole delivery (1.0.71, read from the invoice and checked by a person): every line is checked first, so
+  // nothing goes into stock unless all of it can. A line without an item makes a new item.
+  app.post('/api/stock/receive', (req, res) => {
+    const b = req.body || {};
+    const supplier = text(b.supplier, 120);
+    const lines = Array.isArray(b.lines) ? b.lines.slice(0, 100) : [];
+    if (!lines.length) return res.status(400).json({ error: 'There is no line to add' });
+    const plan = [];
+    for (const l of lines) {
+      const item = l.item_id ? itemOf(l.item_id) : null;
+      if (l.item_id && !item) return res.status(400).json({ error: 'An item of the list was not found' });
+      const name = text(l.name, 160);
+      if (!item && !name) return res.status(400).json({ error: 'Enter the name of each new item' });
+      const qty = Number(l.quantity);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 100000) return res.status(400).json({ error: 'Enter how many of each were received' });
+      if (l.exp_date && !isDay(l.exp_date)) return res.status(400).json({ error: 'An expiry date is not a date' });
+      const price = l.unit_price === null || l.unit_price === '' || l.unit_price === undefined ? null : Number(l.unit_price);
+      plan.push({ item, name, code: text(l.code, 60), qty, lot: text(l.lot_number, 60), exp: l.exp_date || '', price: Number.isFinite(price) && price >= 0 ? price : null });
+    }
+    let made = 0;
+    for (const p of plan) {
+      let item = p.item;
+      if (!item) {
+        item = { id: nextId(inventory()), name: p.name, sku: p.code, item_type: 'General', category: 'General', quantity: 0, supplier, lot_number: '', exp_date: '' };
+        if (p.price !== null) item.price = item.unit_cost = p.price;
+        inventory().push(item);
+        made++;
+      }
+      receive(item, p.lot, p.qty, p.exp, supplier);
+    }
+    log({ category: 'inventory', action: 'DELIVERY_RECEIVED', title: `Delivery received${supplier ? `: ${supplier}` : ''}`, details: `${plan.length} line(s), ${made} new item(s)`, badgeColor: 'blue' });
+    save();
+    res.status(201).json({ lines: plan.length, new_items: made });
   });
 
   app.get('/api/stock/lots/:id/recall', (req, res) => {

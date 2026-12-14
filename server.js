@@ -93,7 +93,7 @@ const sales = installSales(app, sqlite, {
 // Booth rent ledger and pay terms (1.0.68): their own tables; a rent payment also goes into the money ledger.
 // AI with the studio's own key (1.0.70): asleep until a key is saved; the key never reaches a browser
 const ai = installAi(app, sqlite, { dataDir: path.dirname(sqlite.name), today: () => studioDay() });
-installAiFeatures(app, { ai, sqlite, appointments: () => appointments, clients: () => clients, staff: () => staff,
+installAiFeatures(app, { ai, sqlite, inventory: () => inventory, appointments: () => appointments, clients: () => clients, staff: () => staff,
   studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '', currency: p.currency || '' }; } });
 const rent = installRent(app, sqlite, {
   staff: () => staff, financial: () => financial, today: () => studioDay(), log: (e) => logActivity({ user: 'Admin Manager', ...e }),
@@ -4988,7 +4988,7 @@ app.get('/api/compliance/autoclave-logs', (req, res) => {
 // "not recorded", never a passing value (it filled in 134 °C, 2.1 bar, 18 min, PASS, a strip that
 // turned black, an autoclave and a technician nobody entered).
 app.post('/api/compliance/autoclave-logs', (req, res) => {
-  const { autoclave_id, station, cycle_number, temperature_c, pressure_bar, duration_minutes, spore_test_result, indicator_strip, technician, notes } = req.body || {};
+  const { autoclave_id, station, cycle_number, temperature_c, pressure_bar, duration_minutes, spore_test_result, indicator_strip, technician, notes, date_run } = req.body || {};
   const text = (v) => String(v ?? '').trim();
   const num = (v) => (text(v) === '' || !Number.isFinite(Number(v)) ? null : Number(v));
   const result = ['PASS', 'FAIL'].includes(text(spore_test_result).toUpperCase()) ? text(spore_test_result).toUpperCase() : null;
@@ -5000,7 +5000,8 @@ app.post('/api/compliance/autoclave-logs', (req, res) => {
     autoclave_id: text(autoclave_id),
     station: text(station),
     cycle_number: num(cycle_number),
-    date_run: studioDay() + ' ' + new Date().toLocaleTimeString('sv').slice(0, 5),
+    // the cycle's own date and time when given (a printout read later, 1.0.71), otherwise now
+    date_run: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(text(date_run)) ? text(date_run) : studioDay() + ' ' + new Date().toLocaleTimeString('sv').slice(0, 5),
     temperature_c: num(temperature_c),
     pressure_bar: num(pressure_bar),
     duration_minutes: num(duration_minutes),
@@ -5313,7 +5314,7 @@ app.get('/api/reports/month', (req, res) => {
 // Compliance records, what falls due, the inspector pack (1.0.62)
 installCompliance(app, {
   appData: () => appData, autoclaveLogs: () => autoclaveLogs, incidents: () => incidents, lots: () => stockLots, items: () => inventory,
-  appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
+  appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, save: () => scheduleStateSave(),
 });
 
 // Today (1.0.60): the day's appointments with their next step, on the Dashboard

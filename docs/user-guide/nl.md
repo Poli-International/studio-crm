@@ -156,10 +156,13 @@ Het CRM werkt volledig zonder AI. Met een sleutel van een AI-aanbieder kan het o
 1. Open in **Instellingen** de groep **AI (uw eigen sleutel)**. Kies de aanbieder (Claude is de standaard; Gemini, OpenAI, een model op deze computer met Ollama of LM Studio, en andere staan in de lijst), plak de sleutel en stel een **Maandelijks uitgavenplafond** in. Is het plafond bereikt, dan stopt de AI tot de volgende maand.
 1. Druk op **Proberen**: de AI antwoordt met een korte groet in de taal van het CRM.
 1. Zet de functies aan die u wilt. Naast elke schakelaar staat wat er verzonden wordt.
+1. **Model voor het lezen van documenten** (optioneel): laat het leeg om het model hierboven te gebruiken, of kies een ander, bijvoorbeeld een nauwkeuriger model voor slechte foto's. **Modellen tonen** laat de namen zien die uw sleutel kan gebruiken, en het scherm zegt welk model u per aanbieder kiest.
 1. Schrijf uw prijzen en openingstijden in het vak onder de schakelaars. De concepten gebruiken alleen die voor prijzen en tijden.
 
 **Schrijven met AI** staat bij een aanvraag en op de kaart van een klant. Kies wat er geschreven moet worden (een antwoord op een bericht dat u plakt uit Instagram, Facebook, WhatsApp, LINE of e-mail, een herinnering, een vraag om aanbetaling...). Het CRM stuurt de AI nooit de naam, het e-mailadres of de telefoon van de persoon; alleen wat u plakt gaat mee zoals het is. Lees het concept, pas het aan en druk op **Dit gebruiken**: het opent in het berichtvenster, om te versturen vanuit uw eigen e-mail, WhatsApp of LINE.
 
 **Hoe doe ik...?** staat bovenaan **Help**: typ een vraag over het CRM, en de AI antwoordt alleen uit deze handleiding.
+
+**Lezen met AI** maakt van een foto of pdf gegevens: in **Voorraad** maakt **Factuur lezen met AI** van elke regel van een factuur of pakbon een voorraadregel met partijnummer en vervaldatum (een regel die bij een artikel past dat u al hebt, komt daarbij, de andere worden nieuwe artikelen); in **Team** voegt **Certificaat lezen met AI** de training van een teamlid toe met de vervaldatum, zodat de herinnering vanzelf komt; in **Naleving** voegt **Print lezen met AI** een autoclaafcyclus toe aan het sterilisatielogboek, met zijn eigen datum. De waarden verschijnen naast de afbeelding: controleer ze allemaal, verbeter wat niet klopt en klik dan op **Opslaan**. Daarvoor wordt niets opgeslagen, en de foto wordt niet bewaard.
 
 De sleutel blijft op de CRM-computer, verzegeld in de database: telefoons, tablets en browsers zien hem nooit. **Sleutel vergeten** verwijdert hem. **Deze maand** toont elke AI-aanroep met de kosten, nooit wat er geschreven is. Alleen een beheerder kan de AI-instellingen wijzigen.

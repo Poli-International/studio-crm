@@ -3,6 +3,8 @@
 //   studio pastes in. The client's name, email and phone never go to the provider: the AI writes {client} and the
 //   first name is put back here. A person reads and changes the draft, then sends it from their own app.
 // - How do I...?: an answer from the user guide only, in the CRM's language, with the section it comes from.
+// - Read a document (1.0.71): an invoice, a certificate or an autoclave printout, photo or PDF. The fields come back
+//   to a check screen; nothing is saved until a person presses Save (src/lots.js, src/compliance.js, server.js).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -37,18 +39,47 @@ export function guideSections(lang) {
     .map((p, i) => ({ n: i + 1, title: p.split('\n')[0].slice(3).trim(), text: p }));
 }
 
-// deps: { ai (installAi's), sqlite, appointments (), clients (), staff (), studio () -> { name, phone } }
+export const READ_KINDS = ['invoice', 'certificate', 'autoclave'];
+const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// An invoice line's item in stock: the same code, else the same name; none means a new item.
+export function matchItem(line, items) {
+  const code = norm(line.code), name = norm(line.name);
+  return (code && items.find((i) => norm(i.sku) === code)) || (name && items.find((i) => norm(i.name) === name)) || null;
+}
+
+// deps: { ai (installAi's), sqlite, inventory (), appointments (), clients (), staff (), studio () -> { name, phone } }
 export function installAiFeatures(app, deps) {
   const { ai } = deps;
   const off = (feature, res) => {
     if (ai.on(feature)) return false;
-    res.status(400).json({ error: feature === 'help' ? 'Switch on How do I...? in Settings, AI first.' : 'Switch on Write a message in Settings, AI first.' });
+    res.status(400).json({ error: {
+      message: 'Switch on Write a message in Settings, AI first.', help: 'Switch on How do I...? in Settings, AI first.',
+      invoice: 'Switch on Read an invoice in Settings, AI first.', certificate: 'Switch on Read a certificate in Settings, AI first.',
+      autoclave: 'Switch on Read an autoclave printout in Settings, AI first.' }[feature] });
     return true;
   };
   const fail = (res, e) => res.status(e.status || 502).json({ error: e.message });
 
   // which features are on, for the screens (no settings, no key)
-  app.get('/api/ai/features', (req, res) => res.json({ message: ai.on('message'), help: ai.on('help') }));
+  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS].map((k) => [k, ai.on(k)]))));
+
+  app.post('/api/ai/read', async (req, res) => {
+    const b = req.body || {};
+    if (!READ_KINDS.includes(b.kind)) return res.status(400).json({ error: 'Choose what to read.' });
+    if (off(b.kind, res)) return;
+    const f = b.file || {};
+    if (!MIMES.includes(f.mime) || typeof f.data !== 'string' || !f.data) return res.status(400).json({ error: 'Choose a photo (JPEG, PNG or WebP) or a PDF.' });
+    if (f.data.length > 14e6) return res.status(400).json({ error: 'The file is too big: 10 MB at most.' });
+    try {
+      const r = await ai.ask(b.kind, { ...ai.promptOf(b.kind), user: [{ mime: f.mime, data: f.data }, { text: 'Read this document.' }], maxTokens: 8000 });
+      const fields = r.data;
+      if (b.kind === 'invoice') {
+        fields.lines = fields.lines.map((l) => { const m = matchItem(l, deps.inventory ? deps.inventory() : []); return { ...l, item_id: m ? m.id : null, item_name: m ? m.name : '' }; });
+      }
+      res.json({ fields, cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
 
   app.post('/api/ai/draft', async (req, res) => {
     if (off('message', res)) return;

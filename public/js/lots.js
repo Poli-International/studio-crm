@@ -41,6 +41,7 @@
     var f = $('lot-form');
     f.style.display = f.style.display === 'none' ? 'grid' : 'none';
   };
+  window.reloadLots = function () { load(); };   // after a delivery read with AI (js/ai-read.js)
   window.saveLot = function (e) {
     e.preventDefault();
     send('POST', '/api/stock/lots', { item_id: $('lot-item').value, lot_number: $('lot-number').value, exp_date: $('lot-exp').value, quantity: $('lot-qty').value })

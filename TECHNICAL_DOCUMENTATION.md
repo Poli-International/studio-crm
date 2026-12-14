@@ -435,6 +435,36 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.70
+
+**AI with the studio's own key, the foundation (BYOK 0; audit 2026-12-13 section 7, Patrick's answers 2026-12-14:
+one download, two connectors with Gemini as a ready-made choice).**
+- `src/ai.js`, tables `ai_settings` (one row, JSON) and `ai_log`. Routes (administrators only, `src/access.js`):
+  `GET/PUT /api/ai/settings`, `POST /api/ai/test`, `GET /api/ai/usage`. `installAi` returns `ask(feature, { system,
+  user, schema, maxTokens })` for the features, `promptOf(name)`, `on(feature)` and `accepted(logId, who)`.
+- The key is sealed with `seal`/`unseal` from `src/email.js` (AES-256-GCM, key file `mail.key` beside the database)
+  and never sent to a browser: the settings a browser gets carry `key_set` only. An error message from a provider
+  has the key cut out before it is shown.
+- Connectors: Anthropic through `@anthropic-ai/sdk` (default `claude-haiku-5-5`, `output_config.effort: low`,
+  `output_config.format` JSON schema, `stop_reason` refusal and max_tokens handled; Haiku has no server-side
+  fallback). OpenAI-style providers by `POST {address}/chat/completions` with `response_format` json_schema; a 400
+  or 422 is retried once without it (the schema stays in the instructions). Presets: Gemini (its OpenAI-style
+  address), OpenAI, OpenRouter, DeepSeek, Mistral, Ollama and LM Studio on this computer (no key), any other.
+- An address must be https, or plain http to localhost only, so a key never travels unencrypted.
+- Every answer is parsed and checked by `schemaError` (type, properties, required, additionalProperties false, enum,
+  items, maxLength, minimum, maximum) before anyone sees it.
+- `ai_log`: feature, time, provider, model, tokens, cost, outcome (ok, refused, error), who accepted the draft;
+  never the content. Cost from `KNOWN_PRICES` (the three current Claude models) or the prices the studio entered.
+- Monthly cap (default 5 US dollars, required above 0): checked before every call; at the cap, 409 with the reason.
+- Prompts are files in `src/ai-prompts/`: `_rules.md` (the shared rules: only the facts given; describe, never
+  diagnose; no brand names; Patrick's never-assert positions on BioFlex, binding only when the subject comes up;
+  JSON only) before each feature's own `.md` and its `.schema.json`.
+- Screen: Settings, "AI (your own key)" (`public/js/ai-settings.js`): provider, key, address, model, prices (hidden
+  for known models), cap, Try it (answers in the screen's language), Forget the key, this month's calls.
+- Tests: `tests/ai-1070.test.js` (port 3488, a pretend provider on 3489 answering like Anthropic and like an
+  OpenAI-style service); click flow "AI with your own key" (CLICK_PORT + 20, pretend provider + 21).
+- Click tests: `reloadPage()` waits for the new page after a reload.
+
 ### 1.0.69
 
 **Sample aftercare texts without brand names (audit 2026-12-13, N5; Patrick 2026-12-14: neutral).**

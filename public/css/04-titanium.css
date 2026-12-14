@@ -230,3 +230,10 @@ details.more-menu > .more-list > button:hover, details.more-menu > .more-list > 
 .enquiry-stage { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--ti-line2, #475569); }
 .enquiry-stage-booked { border-color: var(--ti-green, #10B981); color: var(--ti-green, #10B981); }
 .enquiry-stage-lost { color: var(--ti-muted, #9CA3AF); }
+
+/* Counter sales (1.0.67) */
+#counter-lines td, #counter-day-rows td { padding: 6px; border-top: 1px solid var(--ti-panel2, #1F2937); vertical-align: middle; }
+.counter-num { width: 90px; box-sizing: border-box; padding: 6px 8px; background: var(--ti-panel2, #1E293B); border: 1px solid var(--ti-line2, #475569); border-radius: 6px; color: inherit; font: inherit; }
+.counter-remove, .counter-reprint { padding: 0.25rem 0.6rem; background: transparent; color: inherit; border: 1px solid var(--ti-line2, #475569); border-radius: 6px; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.counter-low { color: var(--ti-gold, #FBBF24); font-size: 0.75rem; font-weight: 700; }
+#counter-pay-btn:disabled { opacity: 0.45; cursor: not-allowed; }

@@ -121,6 +121,8 @@ En la pantalla **Finanzas**, **Para su contable** descarga un mes de pagos compl
 
 **Informe del mes** (pantalla Finanzas) muestra de un mes los ingresos por artista, las citas, ausencias y cancelaciones, los clientes atendidos y cuántos volvieron a reservar, los servicios más vendidos y el gasto en pedidos de compra. Descárguelo en PDF o CSV. El mes pasado ya está elegido.
 
+**Ventas en mostrador:** para vender productos de cuidado o joyas en recepción, abra **Ventas en mostrador**, escanee el código del artículo (o escriba su nombre y pulse Intro), compruebe la cantidad y el precio, elija el cliente o déjelo como cliente de paso, elija cómo se pagó y pulse **Cobrar**. Baja el stock, el pago queda registrado con los demás y puede **Imprimir recibo** o **Enviar recibo por correo**. Al final del día, introduzca el fondo de caja inicial y el efectivo en la caja: **Guardar el arqueo** indica si cuadra con los pagos en efectivo del día, o cuánto sobra o falta.
+
 ## Registros de cumplimiento
 
 La **lista de cierre** registra qué tareas se hicieron, el supervisor, el número de ciclo del autoclave y sus notas. Los **Registros de autoclave** enumeran los ciclos de esterilización, y el panel principal avisa sobre el stock pasado su fecha de caducidad. Estos son sus propios registros: consulte las normas de su autoridad sanitaria local sobre lo que debe conservar.

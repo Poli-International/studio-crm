@@ -121,6 +121,8 @@ Sur l'écran **Finances**, **Pour votre comptable** télécharge un mois de paie
 
 **Rapport du mois** (écran Finances) montre pour un mois les recettes par artiste, les rendez-vous, les absences et annulations, les clients reçus et combien ont repris rendez-vous, les prestations les plus vendues et les achats sur bons de commande. Téléchargez-le en PDF ou en CSV. Le mois dernier est choisi pour vous.
 
+**Ventes au comptoir :** pour vendre des soins ou des bijoux à l'accueil, ouvrez **Ventes au comptoir**, scannez le code de l'article (ou tapez son nom et appuyez sur Entrée), vérifiez la quantité et le prix, choisissez le client ou laissez « client de passage », choisissez le mode de paiement et appuyez sur **Encaisser**. Le stock baisse, le paiement est enregistré avec les autres, et vous pouvez choisir **Imprimer le reçu** ou **Envoyer le reçu par e-mail**. En fin de journée, saisissez le fond de caisse du matin et les espèces dans la caisse : **Enregistrer le comptage** indique si cela correspond aux paiements en espèces du jour, ou l'excédent ou le manque.
+
 ## Registres de conformité
 
 La **liste de clôture** enregistre les tâches effectuées, le responsable, le numéro de cycle d'autoclave et vos notes. Les **Registres d'autoclave** répertorient les cycles de stérilisation, et le tableau de bord signale les stocks dépassant leur date d'expiration. Ce sont vos propres registres : vérifiez les règles de votre autorité sanitaire locale quant à ce que vous devez conserver.

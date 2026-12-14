@@ -121,6 +121,8 @@ No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamen
 
 **Relatório do mês** (ecrã Finanças) mostra de um mês as receitas por artista, as marcações, faltas e cancelamentos, os clientes atendidos e quantos voltaram a marcar, os serviços mais vendidos e o gasto em encomendas. Descarregue-o em PDF ou CSV. O mês passado já vem escolhido.
 
+**Vendas ao balcão:** para vender produtos de cuidado ou joias na receção, abra **Vendas ao balcão**, leia o código do artigo (ou escreva o nome e prima Enter), confirme a quantidade e o preço, escolha o cliente ou deixe como cliente de passagem, escolha como foi pago e prima **Receber pagamento**. O stock desce, o pagamento fica registado com os outros e pode **Imprimir recibo** ou **Enviar recibo por email**. No fim do dia, indique o fundo de maneio inicial e o dinheiro na caixa: **Guardar a contagem** diz se bate certo com os pagamentos em dinheiro do dia, ou quanto sobra ou falta.
+
 ## Registos de conformidade
 
 A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. Os **Registos de autoclave** listam os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.

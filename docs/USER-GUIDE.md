@@ -121,6 +121,8 @@ On the **Finance** screen, **For your accountant** downloads one month of comple
 
 **Month report** (Finance screen) shows a month's takings per artist, appointments, no-shows and cancellations, the clients seen and how many booked again, the top services and what was spent on purchase orders. Download it as a PDF or a CSV. Last month is chosen for you.
 
+**Counter sales:** to sell aftercare or jewellery at the desk, open **Counter sales**, scan the item's code (or type its name and press Enter), check how many and the price, choose the client or leave it as a walk-in, choose how it was paid and press **Take payment**. The stock goes down, the payment is recorded with the others, and you can **Print receipt** or **Email receipt**. At the end of the day, enter the float you started with and the cash in the drawer: **Save the count** says whether it matches the day's cash payments, or how much is over or short.
+
 ## Compliance records
 
 The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave records** list sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.

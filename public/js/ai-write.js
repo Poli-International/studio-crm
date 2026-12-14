@@ -26,6 +26,7 @@
     fetch('/api/access').then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (a) { me = a.me || null; });
   }
   window.refreshAiButtons = refresh;
+  window.aiMe = function () { return me; };   // the person signed in, for the AI log (js/ai-read.js)
 
   var KINDS = [['reply', 'Reply to their message'], ['reminder', 'Appointment reminder'], ['deposit', 'Ask for the deposit'],
     ['aftercare', 'After the visit'], ['reschedule', 'Change the date'], ['other', 'Something else']];

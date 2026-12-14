@@ -156,10 +156,13 @@ Il CRM funziona completamente senza IA. Con una chiave di un fornitore di IA, pu
 1. In **Impostazioni**, aprite **IA (la vostra chiave)**. Scegliete il fornitore (Claude è quello predefinito; Gemini, OpenAI, un modello su questo computer con Ollama o LM Studio, e altri sono nell'elenco), incollate la chiave e impostate un **Tetto di spesa mensile**. Raggiunto il tetto, l'IA si ferma fino al mese successivo.
 1. Premete **Prova**: l'IA risponde con un breve saluto nella lingua del CRM.
 1. Attivate le funzioni che volete. Accanto a ogni interruttore, lo schermo dice cosa invia.
+1. **Modello per leggere i documenti** (facoltativo): lasciatelo vuoto per usare il modello qui sopra, o sceglietene un altro, per esempio più preciso per le foto scadenti. **Elenca i modelli** mostra i nomi che la vostra chiave può usare, e lo schermo dice quale scegliere per ogni fornitore.
 1. Scrivete i vostri prezzi e orari di apertura nel riquadro sotto gli interruttori. Le bozze usano solo quelli per prezzi e orari.
 
 **Scrivi con l'IA** si trova su una richiesta e sulla scheda di un cliente. Scegliete cosa scrivere (una risposta a un messaggio incollato da Instagram, Facebook, WhatsApp, LINE o email, un promemoria, una richiesta di acconto...). Il CRM non invia mai all'IA il nome, l'email o il telefono della persona; solo ciò che incollate parte così com'è. Leggete la bozza, modificatela, poi premete **Usa questa**: si apre nel pannello del messaggio, da inviare dalla vostra email, WhatsApp o LINE.
 
 **Come faccio...?** è in cima ad **Aiuto**: scrivete una domanda sul CRM, e l'IA risponde solo da questa guida.
+
+**Leggi con l'IA** trasforma una foto o un PDF in schede: in **Magazzino**, **Leggi una fattura con l'IA** fa di ogni riga di una fattura o di una bolla di consegna una riga di magazzino con numero di lotto e scadenza (una riga che corrisponde a un articolo che avete si aggiunge a quello, le altre diventano articoli nuovi); in **Team**, **Leggi un attestato con l'IA** aggiunge la formazione di una persona del team con la sua scadenza, così il promemoria arriva da solo; in **Conformità**, **Leggi uno scontrino con l'IA** aggiunge un ciclo dell'autoclave al registro di sterilizzazione, con la sua data. I valori compaiono accanto all'immagine: controllateli uno per uno, correggete ciò che è sbagliato, poi premete **Salva**. Prima non viene salvato nulla, e la foto non viene conservata.
 
 La chiave resta sul computer del CRM, sigillata nel database: telefoni, tablet e browser non la vedono mai. **Dimentica la chiave** la elimina. **Questo mese** elenca ogni chiamata all'IA con il suo costo, mai ciò che è stato scritto. Solo un amministratore può cambiare le impostazioni dell'IA.

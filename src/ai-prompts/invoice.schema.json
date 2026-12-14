@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "supplier": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "invoice_date": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "currency": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "lines": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "quantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lot_number": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "exp_date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "unit_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "quantity",
+          "lot_number",
+          "exp_date",
+          "unit_price"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "supplier",
+    "invoice_date",
+    "currency",
+    "lines",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

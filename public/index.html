@@ -690,6 +690,7 @@
           <div id="lots-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:0.6rem;">
               <h2 style="margin:0;font-size:1.2rem;font-weight:900;color:#FFF;">Lots and recall</h2>
+              <button type="button" id="ai-read-invoice-btn" data-ai="invoice" onclick="aiRead('invoice')" style="display:none;padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Read an invoice with AI</button>
               <button type="button" id="lot-receive-btn" onclick="toggleLotForm()" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">+ Receive a lot</button>
             </div>
             <p style="margin:0 0 0.8rem;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Each delivery's lot number and expiry. Record the lots used on each visit (Today, or Lots used in the Calendar list): Recall then lists every client a lot was used on.</p>
@@ -846,6 +847,7 @@
                 <button onclick="openAutoclaveVaultModal()" style="width:100%;padding:0.5rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-weight:800;font-size:0.82rem;cursor:pointer;">
                   Open autoclave records
                 </button>
+                <button type="button" id="ai-read-autoclave-btn" data-ai="autoclave" onclick="aiRead('autoclave')" style="display:none;margin-top:8px;width:100%;padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Read a printout with AI</button>
               </div>
 
               <!-- Module 2: Daily Sanitization Checklist -->
@@ -1485,6 +1487,13 @@
                 </button>
               </div>
 
+              <!-- Training certificates read with AI (1.0.71, js/ai-read.js): shown when the switch is on in Settings, AI -->
+              <div id="ai-read-certificate-card" data-ai="certificate" style="display:none;background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #DDD6FE);">Training certificates</h3>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Photograph a certificate: the AI fills in the training record, you check it. The expiry reminder then comes by itself.</p>
+                <button type="button" id="ai-read-certificate-btn" onclick="aiRead('certificate')" style="padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Read a certificate with AI</button>
+              </div>
+
               <!-- New artists: assessment before a work area, then the trial (js/assessment.js) -->
               <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-purple-ink, #DDD6FE);">New artists</h3>
@@ -1770,10 +1779,14 @@
                   <div id="ai-key-box"><label for="ai-key" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Key</label><input type="password" id="ai-key" autocomplete="new-password" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
                   <p id="ai-provider-note" style="grid-column:1 / -1;margin:0;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);"></p>
                   <div id="ai-base-box" style="grid-column:1 / -1;"><label for="ai-base" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Web address</label><input type="url" id="ai-base" placeholder="https://" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
-                  <div><label for="ai-model" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Model</label><input type="text" id="ai-model" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div><label for="ai-model" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Model</label><input type="text" id="ai-model" list="ai-model-list" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
                   <div><label for="ai-cap" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Monthly spending cap (US dollars)</label><input type="number" id="ai-cap" min="0" step="0.5" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
                   <div class="ai-price-box"><label for="ai-price-in" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Price per million tokens sent (US dollars)</label><input type="number" id="ai-price-in" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
                   <div class="ai-price-box"><label for="ai-price-out" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Price per million tokens received (US dollars)</label><input type="number" id="ai-price-out" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div style="grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" id="ai-models-btn" onclick="listAiModels()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">List the models</button><datalist id="ai-model-list"></datalist></div>
+                  <div style="grid-column:1 / -1;"><label for="ai-doc-model" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Model for reading documents</label><input type="text" id="ai-doc-model" list="ai-model-list" autocomplete="off" placeholder="Empty: the model above" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"><p id="ai-doc-advice" style="margin:4px 0 0;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);"></p></div>
+                  <div class="ai-doc-price-box" style="display:none;"><label for="ai-doc-price-in" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Its price per million tokens sent (US dollars)</label><input type="number" id="ai-doc-price-in" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div class="ai-doc-price-box" style="display:none;"><label for="ai-doc-price-out" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Its price per million tokens received (US dollars)</label><input type="number" id="ai-doc-price-out" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
                   <div id="ai-features" style="grid-column:1 / -1;display:grid;gap:8px;margin-top:4px;font-size:0.85rem;"></div><div style="grid-column:1 / -1;"><label for="ai-facts" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Your prices and opening hours, for the drafts</label><textarea id="ai-facts" rows="4" maxlength="3000" placeholder="Small tattoo from 3000. Piercing with jewellery from 800. Open Tuesday to Sunday, 11:00 to 20:00." style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F1F5F9);font:inherit;"></textarea><p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">The AI uses only what is written here for prices and hours. What is not here, it leaves for you to fill in.</p></div>
                   <p id="ai-status" role="status" style="grid-column:1 / -1;margin:4px 0 0;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);"></p>
                   <div style="grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;">
@@ -5155,6 +5168,7 @@ docker compose up -d</pre>
 <script src="./js/rent.js"></script>
 <script src="./js/ai-settings.js"></script>
     <script src="./js/ai-write.js"></script>
+    <script src="./js/ai-read.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

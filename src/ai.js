@@ -38,21 +38,38 @@ export const KNOWN_PRICES = {
 
 // The features, each with its own switch, and what each one sends (shown beside the switch).
 export const FEATURES = {
-  message: { name: 'Write a message',
+  message: { name: 'Write a message', claims: true,
     sends: "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer." },
-  help: { name: 'How do I...?', sends: 'Your question and the user guide. Nothing about your clients.' },
+  help: { name: 'How do I...?', claims: true, sends: 'Your question and the user guide. Nothing about your clients.' },
+  // 1.0.71: reading paperwork (reads: the model for documents, when one is chosen)
+  invoice: { name: 'Read an invoice', reads: true, sends: 'The photo or PDF of the supplier invoice or delivery note. An invoice holds no client data.' },
+  certificate: { name: 'Read a certificate', reads: true, sends: "The photo or PDF of the certificate. It holds the team member's name." },
+  autoclave: { name: 'Read an autoclave printout', reads: true, sends: 'The photo of the printout. It holds no client data.' },
 };
 
-const DEFAULTS = { provider: 'anthropic', base_url: '', model: 'claude-haiku-5-5', price_in: null, price_out: null, cap: 5, features: {}, studio_facts: '' };
+// Promises the CRM never lets a draft make (audit 7.8), in the 8 languages. "Medical-grade" is not here: the rules
+// call BioFlex a medical-grade PP-R plastic.
+const BANNED = [/hypo-?allerg|hipo-?alerg|ipoallerg|ไฮโปอัลเลอร์เจนิก/i, /guarantee|garanti|gegarandeerd|รับประกัน/i, /100\s*%\s*(safe|s[uû]r|sicur|sicher|segur|veilig)|ปลอดภัย\s*100/i, /risk-?free|sans risque|senza rischi|risikofrei|sin riesgo|sem risco|zonder risico|ไม่มีความเสี่ยง/i];
+export function bannedIn(data) {
+  const text = JSON.stringify(data);
+  const hit = BANNED.map((r) => text.match(r)).find(Boolean);
+  return hit ? hit[0] : '';
+}
+
+const DEFAULTS = { provider: 'anthropic', base_url: '', model: 'claude-haiku-5-5', price_in: null, price_out: null, cap: 5, features: {}, studio_facts: '',
+  doc_model: '', doc_price_in: null, doc_price_out: null };   // doc_model empty: documents use the model above
 const round = (n, d = 6) => Math.round(n * 10 ** d) / 10 ** d;
 
 export const priceOf = (s) => KNOWN_PRICES[s.model] || [Number(s.price_in) || 0, Number(s.price_out) || 0];
 export const costOf = (s, tin, tout) => { const [pi, po] = priceOf(s); return round((tin * pi + tout * po) / 1e6); };
+// The settings a feature's call runs with: a reading feature takes the model for documents, when one is chosen.
+export const modelFor = (s, feature) => ((FEATURES[feature] || {}).reads && s.doc_model
+  ? { ...s, model: s.doc_model, price_in: s.doc_price_in, price_out: s.doc_price_out } : s);
 
 // What a browser may see: everything but the key.
 export const publicSettings = (s) => {
   const { key_sealed, ...rest } = { ...DEFAULTS, ...s };
-  return { ...rest, key_set: !!key_sealed, price_known: !!KNOWN_PRICES[rest.model] };
+  return { ...rest, key_set: !!key_sealed, price_known: !!KNOWN_PRICES[rest.model], doc_price_known: !rest.doc_model || !!KNOWN_PRICES[rest.doc_model] };
 };
 
 // An address the key may be sent to: https, or plain http to this computer only (Ollama, LM Studio, a test).
@@ -71,13 +88,14 @@ export function nextSettings(old, b, dataDir) {
   if (b.provider !== undefined) {
     if (!PROVIDERS[b.provider]) return { error: 'Choose a provider from the list.' };
     if (b.provider !== n.provider) {   // a new provider starts from its own address and model
-      n.provider = b.provider; n.base_url = PROVIDERS[b.provider].base; n.model = PROVIDERS[b.provider].model;
+      n.provider = b.provider; n.base_url = PROVIDERS[b.provider].base; n.model = PROVIDERS[b.provider].model; n.doc_model = '';
     }
   }
   if (b.base_url !== undefined) n.base_url = str(b.base_url, 300).replace(/\/+$/, '');
   if (b.studio_facts !== undefined) n.studio_facts = str(b.studio_facts, 3000);
   if (b.model !== undefined) n.model = str(b.model, 120);
-  for (const k of ['price_in', 'price_out']) {
+  if (b.doc_model !== undefined) n.doc_model = str(b.doc_model, 120);
+  for (const k of ['price_in', 'price_out', 'doc_price_in', 'doc_price_out']) {
     if (b[k] === undefined) continue;
     if (b[k] === null || b[k] === '') { n[k] = null; continue; }
     const v = Number(b[k]);
@@ -147,6 +165,11 @@ export function promptOf(name) {
   return { system: read('_rules.md') + '\n\n' + read(name + '.md'), schema: JSON.parse(read(name + '.schema.json')) };
 }
 
+// A request's user message: a string, or parts { text } and { mime, data } (a photo or a PDF, base64).
+const partsOf = (user) => (typeof user === 'string' ? [{ text: user }] : user);
+const hasFile = (user) => partsOf(user).some((p) => p.data);
+const NO_FILE = 'This model could not read the document. Try a photo, or a model that reads images (Settings, AI).';
+
 class AiError extends Error { constructor(message, status = 502, outcome = 'error') { super(message); this.status = status; this.outcome = outcome; } }
 
 // The two connectors. Each returns { text, tokens_in, tokens_out } or throws an AiError with a plain reason.
@@ -156,10 +179,12 @@ async function viaAnthropic(s, key, { system, user, schema, maxTokens }) {
   try {
     r = await client.messages.create({
       model: s.model, max_tokens: maxTokens, system,
-      messages: [{ role: 'user', content: user }],
+      messages: [{ role: 'user', content: typeof user === 'string' ? user : partsOf(user).map((p) => (p.data == null ? { type: 'text', text: p.text }
+        : { type: p.mime === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: p.mime, data: p.data } })) }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: sentSchema(schema) } },
     });
   } catch (e) {
+    if (e instanceof Anthropic.BadRequestError && hasFile(user)) throw new AiError(NO_FILE, 502);
     if (e instanceof Anthropic.AuthenticationError) throw new AiError('The provider refused the key: check it in Settings, AI.', 502);
     if (e instanceof Anthropic.PermissionDeniedError) throw new AiError('The key is not allowed to use this model.', 502);
     if (e instanceof Anthropic.NotFoundError) throw new AiError('The provider does not know this model: check its name.', 502);
@@ -182,13 +207,17 @@ async function viaOpenAiStyle(s, key, { system, user, schema, maxTokens }) {
   const body = {
     model: s.model, max_tokens: maxTokens,
     messages: [{ role: 'system', content: system + '\n\nAnswer with JSON only, matching this JSON schema:\n' + JSON.stringify(schema) },
-      { role: 'user', content: user }],
+      { role: 'user', content: typeof user === 'string' ? user : partsOf(user).map((p) => (p.data == null ? { type: 'text', text: p.text }
+        : p.mime === 'application/pdf' ? { type: 'file', file: { filename: 'document.pdf', file_data: `data:${p.mime};base64,${p.data}` } }
+          : { type: 'image_url', image_url: { url: `data:${p.mime};base64,${p.data}` } })) }],
     response_format: { type: 'json_schema', json_schema: { name: 'answer', schema: sentSchema(schema), strict: true } },
   };
   const send = (b) => fetch(url, { method: 'POST', headers, body: JSON.stringify(b), signal: AbortSignal.timeout(90000) });
   let res;
   try {
     res = await send(body);
+    // newer OpenAI models take max_completion_tokens only
+    if (res.status === 400 && /max_tokens/.test(await res.clone().text())) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; res = await send(body); }
     // some providers do not take a schema: ask again with the schema in the instructions only
     if (res.status === 400 || res.status === 422) { delete body.response_format; res = await send(body); }
   } catch (e) {
@@ -197,6 +226,7 @@ async function viaOpenAiStyle(s, key, { system, user, schema, maxTokens }) {
   if (res.status === 401 || res.status === 403) throw new AiError('The provider refused the key: check it in Settings, AI.', 502);
   if (res.status === 404) throw new AiError('The provider does not know this model or address: check them.', 502);
   if (res.status === 429) throw new AiError('The provider says too many requests, or the account has no credit left.', 502);
+  if ((res.status === 400 || res.status === 422) && hasFile(user)) throw new AiError(NO_FILE, 502);
   if (!res.ok) throw new AiError(`The provider answered with an error (${res.status}).`, 502);
   const j = await res.json().catch(() => ({}));
   const c = (j.choices || [])[0] || {};
@@ -230,7 +260,7 @@ export function installAi(app, sqlite, deps) {
 
   // The one way any feature calls the AI. Returns { data, cost, log_id } or throws an AiError.
   async function ask(feature, { system, user, schema, maxTokens = 4000 }) {
-    const s = settings();
+    const s = modelFor(settings(), feature);
     const p = PROVIDERS[s.provider] || PROVIDERS.anthropic;
     const key = keyOf(s);
     if (!key && !p.keyless) throw new AiError('Enter the key from your AI provider in Settings, AI first.', 400);
@@ -255,6 +285,9 @@ export function installAi(app, sqlite, deps) {
     const bad = data === undefined ? 'the answer is not JSON' : schemaError(schema, data);
     const id = logLine(bad ? 'error' : 'ok', r);
     if (bad) throw new AiError(`The AI answered in the wrong shape (${bad}). Try again, or another model.`, 502);
+    const promise = (FEATURES[feature] || {}).claims ? bannedIn(data) : '';
+    // the word found goes in the server's log only; the screen shows one sentence, translated
+    if (promise) { console.log(`[ai] a draft was blocked: "${promise}"`); throw new AiError('The draft promised something the CRM never allows (a guarantee, "hypoallergenic", "100% safe"). Press Write the draft again.', 502); }
     return { data, cost: costOf(s, r.tokens_in, r.tokens_out), log_id: id };
   }
 
@@ -276,6 +309,30 @@ export function installAi(app, sqlite, deps) {
       res.json({ ok: true, words: r.data.words, cost: r.cost });
     } catch (e) {
       res.status(e.status || 502).json({ error: e.message });
+    }
+  });
+
+  // The models the studio's key can use, from the provider itself (no list is kept here: it changes every month).
+  app.get('/api/ai/models', async (req, res) => {
+    const s = settings();
+    const p = PROVIDERS[s.provider] || PROVIDERS.anthropic;
+    const key = keyOf(s);
+    if (!key && !p.keyless) return res.status(400).json({ error: 'Enter the key from your AI provider in Settings, AI first.' });
+    try {
+      let ids = [];
+      if (p.kind === 'anthropic') {
+        const client = new Anthropic({ apiKey: key, baseURL: s.base_url || undefined, timeout: 30000, maxRetries: 1 });
+        for await (const m of client.models.list({ limit: 100 })) ids.push(m.id);
+      } else {
+        const r = await fetch(s.base_url + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {}, signal: AbortSignal.timeout(30000) });
+        if (r.status === 401 || r.status === 403) return res.status(502).json({ error: 'The provider refused the key: check it in Settings, AI.' });
+        if (!r.ok) return res.status(502).json({ error: `The provider answered with an error (${r.status}).` });
+        const j = await r.json().catch(() => ({}));
+        ids = (j.data || j.models || []).map((m) => String(m.id || m.name || '').replace(/^models\//, '')).filter(Boolean);
+      }
+      res.json({ models: [...new Set(ids)].sort() });
+    } catch (e) {
+      res.status(502).json({ error: e instanceof Anthropic.AuthenticationError ? 'The provider refused the key: check it in Settings, AI.' : 'The provider could not be reached: check the internet connection.' });
     }
   });
 

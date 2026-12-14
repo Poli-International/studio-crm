@@ -2872,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 2 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 5 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -2925,6 +2925,84 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('Forget the key', '#ai-settings-form');
     await eventually(async () => /forgotten/.test(await text('#ai-status')), 'Forget the key did nothing');
     check(!(await b.evaluate(`fetch('/api/ai/settings').then((r) => r.json()).then((s) => s.key_set)`)), 'the key is still saved');
+  } finally { await fresh.stop(); fakeAi.close(); }
+});
+
+// 1.0.71: Read with AI, against a pretend provider: an invoice into stock, a certificate into the training records,
+// an autoclave printout into the sterilisation log; the model for documents and the provider's list in Settings.
+await flow('Read with AI: the model for documents and the provider list in Settings; an invoice photo checked and added to stock with its lot; a certificate to the training records; an autoclave printout to the log', async () => {
+  const base = Number(process.env.CLICK_PORT || 3412);
+  const http = (await import('node:http')).default;
+  const fakeAi = http.createServer((req, res) => {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      if (req.url.startsWith('/v1/models')) {
+        return res.end(JSON.stringify({ data: ['claude-haiku-5-5', 'claude-sonnet-5-5'].map((id) => ({ id, type: 'model', display_name: id, created_at: '2026-01-01T00:00:00Z' })), has_more: false, first_id: 'a', last_id: 'b' }));
+      }
+      const answer = raw.includes("supplier's invoice") ? { supplier: 'Needle Co', invoice_date: '2026-12-01', currency: 'EUR', unreadable: ['the price of line 2'], lines: [
+          { name: 'Click needles 5RL', code: 'CLK-5RL', quantity: 3, lot_number: 'LOT-CLICK-1', exp_date: '2028-01-31', unit_price: 20 },
+          { name: 'Click gloves L', code: '', quantity: 4, lot_number: '', exp_date: '', unit_price: null }] }
+        : raw.includes('training certificate') ? { person: 'Click Person', title: 'Bloodborne pathogens', provider: 'Red Cross', completed: '2026-02-01', expiry: '2027-02-01', reference: 'C-1', unreadable: [] }
+          : { date: '2026-12-10', time: '09:42', cycle_number: 4321, autoclave: 'Statim', temperature_c: 134, pressure_bar: 2.1, minutes: 4, result: 'pass', unreadable: [] };
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 3000, output_tokens: 800 } }));
+    });
+  });
+  await new Promise((r) => fakeAi.listen(base + 23, '127.0.0.1', r));
+  const fresh = await startFreshServer(base + 22);
+  // a photo of the document, put in the file box as a person would choose it
+  const pick = () => b.evaluate(`(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#000'; g.fillText('DOCUMENT', 20, 40);
+    return new Promise((ok) => c.toBlob((blob) => { const dt = new DataTransfer(); dt.items.add(new File([blob], 'doc.png', { type: 'image/png' })); document.getElementById('ai-read-file').files = dt.files; ok(true); }, 'image/png')); })()`);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 23}', key: 'sk-ant-click-888', features: { invoice: true, certificate: true, autoclave: true } }) }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof aiRead === 'function' && typeof renderAiSettingsCard === 'function'`), 'the page did not load');
+    // Settings, AI: the advice, the provider's own list, the model for documents
+    await b.clickText('Settings');
+    await b.clickText('AI (your own key)', '#settings-list');
+    await eventually(async () => /claude-sonnet-5-5/.test(await text('#ai-doc-advice')), 'no advice on the model for documents');
+    await b.clickText('List the models', '#ai-settings-form');
+    await eventually(async () => b.evaluate(`document.querySelectorAll('#ai-model-list option').length === 2`), async () => "the provider's models are not offered: " + await text('#ai-status'));
+    await b.type('#ai-doc-model', 'claude-sonnet-5-5');
+    await b.clickText('Save', '#ai-settings-form');
+    await eventually(async () => (await text('#ai-status')) === 'Saved', async () => 'not saved: ' + await text('#ai-status'));
+    check(await b.evaluate(`fetch('/api/ai/settings').then((r) => r.json()).then((s) => s.doc_model === 'claude-sonnet-5-5' && s.doc_price_known)`), 'the model for documents was not saved');
+    // an invoice: read, one line changed by the person, added to stock
+    await b.clickText('Inventory');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-read-invoice-btn').getBoundingClientRect().width > 0`), 'no Read an invoice with AI in Inventory');
+    await b.clickText('Read an invoice with AI');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-read-modal').style.display === 'flex'`), 'the reading window did not open');
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`document.querySelectorAll('.ai-read-line').length === 2 && !!document.querySelector('#ai-read-preview img')`), async () => 'the invoice was not read: ' + await text('#ai-read-status'));
+    check(/price of line 2/.test(await text('#ai-read-unreadable')), 'what could not be read is not said');
+    await b.evaluate(`(document.querySelectorAll('.ai-read-line')[1].querySelector('.ai-l-qty').value = '5', true)`);
+    await b.clickText('Save', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-read-modal').style.display === 'none'`), async () => 'the delivery was not added: ' + await text('#ai-read-status'));
+    await eventually(async () => b.evaluate(`fetch('/api/inventory').then((r) => r.json()).then((l) => l.some((i) => i.name === 'Click needles 5RL' && i.quantity === 3 && i.lot_number === 'LOT-CLICK-1') && l.some((i) => i.name === 'Click gloves L' && i.quantity === 5))`), 'the stock is not what was checked');
+    await eventually(async () => (await text('#lots-tbody')).includes('LOT-CLICK-1'), 'the new lot is not in the lots list');
+    check(await b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls[0].feature === 'invoice' && u.calls[0].model === 'claude-sonnet-5-5' && !!u.calls[0].accepted_by)`), 'the AI log does not show the invoice, its model and who saved it');
+    // a certificate, from Team
+    await b.clickText('Team');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-read-certificate-btn').getBoundingClientRect().width > 0`), 'no Read a certificate with AI in Team');
+    await b.clickText('Read a certificate with AI');
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-person') && document.getElementById('ai-read-person').value === 'Click Person'`), async () => 'the certificate was not read: ' + await text('#ai-read-status'));
+    await b.clickText('Save', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`fetch('/api/compliance/records').then((r) => r.json()).then((x) => x.training.some((t) => t.name === 'Click Person' && t.expiry === '2027-02-01'))`), 'the certificate is not in the training records');
+    // an autoclave printout, from Compliance
+    await b.clickText('Compliance');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-read-autoclave-btn').getBoundingClientRect().width > 0`), 'no Read a printout with AI in Compliance');
+    await b.clickText('Read a printout with AI');
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-cycle') && document.getElementById('ai-read-cycle').value === '4321'`), async () => 'the printout was not read: ' + await text('#ai-read-status'));
+    await b.clickText('Save', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`fetch('/api/compliance/records').then((r) => r.json()).then((x) => x.cycles.some((c) => c.batch === '4321' && c.date === '2026-12-10'))`), 'the cycle is not in the sterilisation log');
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 

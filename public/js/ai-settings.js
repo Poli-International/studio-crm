@@ -20,6 +20,19 @@
     lmstudio: 'LM Studio runs a model on this computer: nothing leaves the building, and it costs nothing. Start its local server first.',
     custom: 'Any provider that offers an OpenAI-style address. Enter its address, the model name and its prices.',
   };
+  // Which model to choose for reading documents (1.0.71): named for Claude; for the others the studio's own provider
+  // lists its models (List the models), since their names and prices change every few months.
+  var DOC_ADVICE = {
+    anthropic: 'Recommended: claude-haiku-5-5 reads clear photos and PDFs for under a tenth of a US cent a page. For poor photos or handwriting: claude-sonnet-5-5, about 1.5 US cents a page.',
+    gemini: 'Recommended: a Gemini "Flash" model for clear photos and PDFs, a "Pro" model for poor photos. Press List the models for the names your key can use, and enter the prices from Google\'s price page. Use a paid key for certificates: the free tier may use what you send.',
+    openai: 'Recommended: a "mini" model for clear photos and PDFs, the full model for poor photos. Press List the models for the names your key can use, and enter the prices from OpenAI\'s price page.',
+    openrouter: 'Choose a model that reads images (OpenRouter lists "image" among its inputs). Press List the models to see them all.',
+    deepseek: 'DeepSeek\'s own models may not read images. If a reading fails, choose another provider.',
+    mistral: 'Choose a Mistral model that reads images. Press List the models for the names your key can use.',
+    local: 'Choose a model that reads images (often "vision" or "vl" in its name). Slower and less accurate than the online ones, but nothing leaves the building.',
+    lmstudio: 'Choose a model that reads images (often "vision" or "vl" in its name). Slower and less accurate than the online ones, but nothing leaves the building.',
+    custom: 'The model must read images. Press List the models to see what the address offers.',
+  };
   var current = null;
   var status = function (text, bad) { var p = $('ai-status'); if (p) { p.textContent = text; p.style.color = bad ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)'; } };
 
@@ -28,6 +41,7 @@
     $('ai-key-box').style.display = p.keyless ? 'none' : '';
     $('ai-base-box').style.display = p.kind === 'anthropic' ? 'none' : '';
     $('ai-provider-note').textContent = tr(NOTES[id] || '');
+    $('ai-doc-advice').textContent = tr(DOC_ADVICE[id] || '');
   }
   function fill(s) {
     current = s;
@@ -43,6 +57,10 @@
     $('ai-price-out').value = s.price_out == null ? '' : s.price_out;
     [].forEach.call(document.querySelectorAll('.ai-price-box'), function (b) { b.style.display = s.price_known ? 'none' : ''; });
     $('ai-forget-btn').style.display = s.key_set ? '' : 'none';
+    $('ai-doc-model').value = s.doc_model || '';
+    $('ai-doc-price-in').value = s.doc_price_in == null ? '' : s.doc_price_in;
+    $('ai-doc-price-out').value = s.doc_price_out == null ? '' : s.doc_price_out;
+    [].forEach.call(document.querySelectorAll('.ai-doc-price-box'), function (b) { b.style.display = s.doc_price_known ? 'none' : ''; });
     // each feature: its switch, and what it sends
     $('ai-features').innerHTML = Object.keys(s.features_list || {}).map(function (k) {
       var f = s.features_list[k];
@@ -58,7 +76,7 @@
     $('ai-log').innerHTML = u.calls.length ? '<table style="width:100%;border-collapse:collapse;"><thead><tr>' +
       ['When', 'Feature', 'Model', 'Tokens', 'Cost', 'Result'].map(function (h) { return '<th style="text-align:left;padding:3px 6px;border-bottom:1px solid var(--ti-line2, #475569);">' + esc(tr(h)) + '</th>'; }).join('') +
       '</tr></thead><tbody>' + u.calls.slice(0, 10).map(function (c) {
-        return '<tr>' + [new Date(c.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }), tr({ test: 'Test', message: 'Write a message', help: 'How do I...?' }[c.feature] || c.feature), c.model,
+        return '<tr>' + [new Date(c.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }), tr({ test: 'Test', message: 'Write a message', help: 'How do I...?', invoice: 'Read an invoice', certificate: 'Read a certificate', autoclave: 'Read an autoclave printout' }[c.feature] || c.feature), c.model,
           c.tokens_in + ' + ' + c.tokens_out, usd(c.cost), tr(OUT[c.outcome] || c.outcome) + (c.accepted_by ? ' (' + c.accepted_by + ')' : '')].map(function (v) { return '<td style="padding:3px 6px;">' + esc(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>' : esc(tr('No AI call yet.'));
   }
@@ -81,6 +99,8 @@
     var id = $('ai-provider').value, p = current.providers[id] || {};
     $('ai-base').value = p.base || '';
     $('ai-model').value = p.model || '';
+    $('ai-doc-model').value = '';
+    $('ai-model-list').innerHTML = '';
     var known = { 'claude-haiku-5-5': 1, 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }[p.model];
     [].forEach.call(document.querySelectorAll('.ai-price-box'), function (b) { b.style.display = known ? 'none' : ''; });
     showFor(id);
@@ -90,7 +110,8 @@
   window.saveAiSettings = function (e) {
     if (e) e.preventDefault();
     var body = { provider: $('ai-provider').value, base_url: $('ai-base').value, model: $('ai-model').value, cap: $('ai-cap').value,
-      price_in: $('ai-price-in').value, price_out: $('ai-price-out').value, studio_facts: $('ai-facts').value, features: {} };
+      price_in: $('ai-price-in').value, price_out: $('ai-price-out').value, studio_facts: $('ai-facts').value, features: {},
+      doc_model: $('ai-doc-model').value, doc_price_in: $('ai-doc-price-in').value, doc_price_out: $('ai-doc-price-out').value };
     [].forEach.call(document.querySelectorAll('[data-ai-feature]'), function (c) { body.features[c.getAttribute('data-ai-feature')] = c.checked; });
     if ($('ai-key').value) body.key = $('ai-key').value;
     return put(body).then(function (x) {
@@ -111,6 +132,19 @@
           status(x.ok ? tr('It works. The AI answered: "{0}" (cost {1}).', x.j.words, usd(x.j.cost)) : tr(x.j.error || 'The AI did not answer'), !x.ok);
           loadUsage();
         }, function () { status(tr('The AI did not answer'), true); });
+    });
+  };
+  // the provider's own list, offered in both model boxes
+  window.listAiModels = function () {
+    status(tr('Asking the provider...'));
+    window.saveAiSettings().then(function (saved) {
+      if (!saved) return;
+      if (!saved.key_set && !(saved.providers[saved.provider] || {}).keyless) { status(tr('Enter the key from your AI provider in Settings, AI first.'), true); return; }
+      fetch('/api/ai/models').then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
+        if (!x.ok) { status(tr(x.j.error || 'The provider did not answer'), true); return; }
+        $('ai-model-list').innerHTML = x.j.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
+        status(tr('{0} models: choose one in a Model box (click it, or start typing).', x.j.models.length));
+      }, function () { status(tr('The provider did not answer'), true); });
     });
   };
   window.forgetAiKey = function () {

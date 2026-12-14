@@ -148,3 +148,18 @@ Il gruppo **Verifiche normative sugli inchiostri** ha una verifica per regione: 
 ## Backup
 
 I record dello studio sono in `data/studio_crm.sqlite` (o nel percorso impostato in `SQLITE_DB_PATH`) e le sue foto sono file in `storage/photos/`. Per fare il backup dello studio a mano, copiateli entrambi. **Esegui il backup ora** in **Impostazioni** scrive una copia del database in `storage/backups/`. Il CRM vi salva anche una copia ogni giorno e conserva gli ultimi 30 giorni. In **Impostazioni**, **Backup Database**, potete copiare ogni backup anche in una seconda cartella (chiavetta USB, altro disco, cartella Google Drive, OneDrive o Dropbox), così un disco guasto o un computer rubato non porta via tutte le copie; anche le foto vengono copiate lì, in una cartella `photos`. Per ripristinare uno studio, ripristinate il file del database e la cartella `photos`.
+
+## L'IA con la vostra chiave (facoltativo)
+
+Il CRM funziona completamente senza IA. Con una chiave di un fornitore di IA, può anche scrivere bozze. Pagate il fornitore direttamente, di solito una frazione di centesimo a bozza; Poli International non vede nulla e non addebita nulla.
+
+1. In **Impostazioni**, aprite **IA (la vostra chiave)**. Scegliete il fornitore (Claude è quello predefinito; Gemini, OpenAI, un modello su questo computer con Ollama o LM Studio, e altri sono nell'elenco), incollate la chiave e impostate un **Tetto di spesa mensile**. Raggiunto il tetto, l'IA si ferma fino al mese successivo.
+1. Premete **Prova**: l'IA risponde con un breve saluto nella lingua del CRM.
+1. Attivate le funzioni che volete. Accanto a ogni interruttore, lo schermo dice cosa invia.
+1. Scrivete i vostri prezzi e orari di apertura nel riquadro sotto gli interruttori. Le bozze usano solo quelli per prezzi e orari.
+
+**Scrivi con l'IA** si trova su una richiesta e sulla scheda di un cliente. Scegliete cosa scrivere (una risposta a un messaggio incollato da Instagram, Facebook, WhatsApp, LINE o email, un promemoria, una richiesta di acconto...). Il CRM non invia mai all'IA il nome, l'email o il telefono della persona; solo ciò che incollate parte così com'è. Leggete la bozza, modificatela, poi premete **Usa questa**: si apre nel pannello del messaggio, da inviare dalla vostra email, WhatsApp o LINE.
+
+**Come faccio...?** è in cima ad **Aiuto**: scrivete una domanda sul CRM, e l'IA risponde solo da questa guida.
+
+La chiave resta sul computer del CRM, sigillata nel database: telefoni, tablet e browser non la vedono mai. **Dimentica la chiave** la elimina. **Questo mese** elenca ogni chiamata all'IA con il suo costo, mai ciò che è stato scritto. Solo un amministratore può cambiare le impostazioni dell'IA.

@@ -91,6 +91,17 @@ code{background:#1E293B;padding:1px 5px;border-radius:4px;font-size:0.9em}strong
 <p>Il gruppo <strong>Verifiche normative sugli inchiostri</strong> ha una verifica per regione: USA (MoCRA e Proposition 65 della California), Europa (REACH) e Sud-est asiatico (Thailandia, anche in thailandese). Ognuna vale solo per la propria regione.</p>
 <h2>Backup</h2>
 <p>I record dello studio sono in <code>data/studio_crm.sqlite</code> (o nel percorso impostato in <code>SQLITE_DB_PATH</code>) e le sue foto sono file in <code>storage/photos/</code>. Per fare il backup dello studio a mano, copiateli entrambi. <strong>Esegui il backup ora</strong> in <strong>Impostazioni</strong> scrive una copia del database in <code>storage/backups/</code>. Il CRM vi salva anche una copia ogni giorno e conserva gli ultimi 30 giorni. In <strong>Impostazioni</strong>, <strong>Backup Database</strong>, potete copiare ogni backup anche in una seconda cartella (chiavetta USB, altro disco, cartella Google Drive, OneDrive o Dropbox), così un disco guasto o un computer rubato non porta via tutte le copie; anche le foto vengono copiate lì, in una cartella <code>photos</code>. Per ripristinare uno studio, ripristinate il file del database e la cartella <code>photos</code>.</p>
+<h2>L'IA con la vostra chiave (facoltativo)</h2>
+<p>Il CRM funziona completamente senza IA. Con una chiave di un fornitore di IA, può anche scrivere bozze. Pagate il fornitore direttamente, di solito una frazione di centesimo a bozza; Poli International non vede nulla e non addebita nulla.</p>
+<ol>
+<li>In <strong>Impostazioni</strong>, aprite <strong>IA (la vostra chiave)</strong>. Scegliete il fornitore (Claude è quello predefinito; Gemini, OpenAI, un modello su questo computer con Ollama o LM Studio, e altri sono nell'elenco), incollate la chiave e impostate un <strong>Tetto di spesa mensile</strong>. Raggiunto il tetto, l'IA si ferma fino al mese successivo.</li>
+<li>Premete <strong>Prova</strong>: l'IA risponde con un breve saluto nella lingua del CRM.</li>
+<li>Attivate le funzioni che volete. Accanto a ogni interruttore, lo schermo dice cosa invia.</li>
+<li>Scrivete i vostri prezzi e orari di apertura nel riquadro sotto gli interruttori. Le bozze usano solo quelli per prezzi e orari.</li>
+</ol>
+<p><strong>Scrivi con l'IA</strong> si trova su una richiesta e sulla scheda di un cliente. Scegliete cosa scrivere (una risposta a un messaggio incollato da Instagram, Facebook, WhatsApp, LINE o email, un promemoria, una richiesta di acconto...). Il CRM non invia mai all'IA il nome, l'email o il telefono della persona; solo ciò che incollate parte così com'è. Leggete la bozza, modificatela, poi premete <strong>Usa questa</strong>: si apre nel pannello del messaggio, da inviare dalla vostra email, WhatsApp o LINE.</p>
+<p><strong>Come faccio...?</strong> è in cima ad <strong>Aiuto</strong>: scrivete una domanda sul CRM, e l'IA risponde solo da questa guida.</p>
+<p>La chiave resta sul computer del CRM, sigillata nel database: telefoni, tablet e browser non la vedono mai. <strong>Dimentica la chiave</strong> la elimina. <strong>Questo mese</strong> elenca ogni chiamata all'IA con il suo costo, mai ciò che è stato scritto. Solo un amministratore può cambiare le impostazioni dell'IA.</p>
 </main>
 </body>
 </html>

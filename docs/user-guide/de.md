@@ -148,3 +148,18 @@ Die Gruppe **Prüfer für Farbvorschriften** hat einen Prüfer je Region: USA (M
 ## Backups
 
 Die Datensätze des Studios befinden sich in `data/studio_crm.sqlite` (oder dem in `SQLITE_DB_PATH` festgelegten Pfad) und seine Fotos sind Dateien in `storage/photos/`. Um das Studio von Hand zu sichern, kopieren Sie beides. **Jetzt sichern** in **Einstellungen** schreibt eine Kopie der Datenbank nach `storage/backups/`. Das CRM speichert dort außerdem jeden Tag eine Kopie und behält die letzten 30 Tage. Unter **Einstellungen**, **Datenbanksicherung** können Sie jede Sicherung zusätzlich in einen zweiten Ordner kopieren lassen (USB-Stick, andere Festplatte, Google-Drive-, OneDrive- oder Dropbox-Ordner), damit eine defekte Festplatte oder ein gestohlener Computer nicht alle Kopien mitnimmt; die Fotos werden auch dorthin kopiert, in einen Ordner `photos`. Um ein Studio wiederherzustellen, stellen Sie die Datenbankdatei und den Ordner `photos` wieder her.
+
+## KI mit Ihrem eigenen Schlüssel (optional)
+
+Das CRM funktioniert vollständig ohne KI. Mit einem Schlüssel eines KI-Anbieters kann es auch Entwürfe schreiben. Sie bezahlen den Anbieter direkt, meist einen Bruchteil eines Cents pro Entwurf; Poli International sieht nichts und berechnet nichts.
+
+1. Öffnen Sie unter **Einstellungen** den Punkt **KI (eigener Schlüssel)**. Wählen Sie den Anbieter (Claude ist voreingestellt; Gemini, OpenAI, ein Modell auf diesem Computer mit Ollama oder LM Studio und andere stehen in der Liste), fügen Sie den Schlüssel ein und legen Sie ein **Monatliches Ausgabenlimit** fest. Ist das Limit erreicht, hält die KI bis zum nächsten Monat an.
+1. Drücken Sie **Ausprobieren**: Die KI antwortet mit einem kurzen Gruß in der Sprache des CRM.
+1. Schalten Sie die gewünschten Funktionen ein. Neben jedem Schalter steht, was gesendet wird.
+1. Schreiben Sie Ihre Preise und Öffnungszeiten in das Feld unter den Schaltern. Die Entwürfe nutzen für Preise und Zeiten nur diese.
+
+**Mit KI schreiben** finden Sie bei einer Anfrage und in der Kundenakte. Wählen Sie, was geschrieben werden soll (eine Antwort auf eine aus Instagram, Facebook, WhatsApp, LINE oder E-Mail eingefügte Nachricht, eine Erinnerung, eine Bitte um Anzahlung...). Das CRM sendet der KI nie Namen, E-Mail oder Telefon der Person; nur was Sie einfügen, geht unverändert mit. Lesen Sie den Entwurf, ändern Sie ihn und drücken Sie **Verwenden**: Er öffnet sich im Nachrichtenfeld, zum Senden über Ihre eigene E-Mail, WhatsApp oder LINE.
+
+**Wie mache ich...?** steht oben unter **Hilfe**: Stellen Sie eine Frage zum CRM, und die KI antwortet nur aus diesem Handbuch.
+
+Der Schlüssel bleibt auf dem CRM-Computer, versiegelt in der Datenbank: Telefone, Tablets und Browser sehen ihn nie. **Schlüssel vergessen** entfernt ihn. **Dieser Monat** listet jeden KI-Aufruf mit seinen Kosten, nie das Geschriebene. Nur ein Administrator kann die KI-Einstellungen ändern.

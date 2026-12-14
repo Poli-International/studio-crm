@@ -148,3 +148,18 @@ Le groupe **Vérificateurs de réglementation des encres** compte un vérificate
 ## Sauvegardes
 
 Les enregistrements du studio sont dans `data/studio_crm.sqlite` (ou le chemin défini dans `SQLITE_DB_PATH`) et ses photos sont des fichiers dans `storage/photos/`. Pour sauvegarder le studio à la main, copiez les deux. **Sauvegarder maintenant** dans **Paramètres** écrit une copie de la base de données dans `storage/backups/`. Le CRM y enregistre aussi une copie chaque jour et garde les 30 derniers jours. Dans **Paramètres**, **Sauvegarde de la base de données**, vous pouvez aussi copier chaque sauvegarde dans un second dossier (clé USB, autre disque, dossier Google Drive, OneDrive ou Dropbox) : un disque en panne ou un ordinateur volé n'emporte pas toutes les copies ; les photos y sont aussi copiées, dans un dossier `photos`. Pour restaurer un studio, remettez le fichier de base de données et le dossier `photos`.
+
+## L'IA avec votre propre clé (facultatif)
+
+Le CRM fonctionne entièrement sans IA. Avec une clé d'un fournisseur d'IA, il peut aussi rédiger des brouillons. Vous payez le fournisseur directement, en général une fraction de centime par brouillon ; Poli International ne voit rien et ne facture rien.
+
+1. Dans **Paramètres**, ouvrez **IA (votre propre clé)**. Choisissez le fournisseur (Claude par défaut ; Gemini, OpenAI, un modèle sur cet ordinateur avec Ollama ou LM Studio, et d'autres sont dans la liste), collez la clé, et fixez un **Plafond de dépenses mensuel**. Une fois le plafond atteint, l'IA s'arrête jusqu'au mois suivant.
+1. Appuyez sur **Essayer** : l'IA répond par un court bonjour dans la langue du CRM.
+1. Activez les fonctions voulues. À côté de chaque interrupteur, l'écran indique ce qui est envoyé.
+1. Écrivez vos prix et horaires d'ouverture dans la case sous les interrupteurs. Les brouillons n'utilisent que ceux-là pour les prix et les horaires.
+
+**Rédiger avec l'IA** se trouve sur une demande et sur la fiche d'un client. Choisissez quoi écrire (une réponse à un message collé depuis Instagram, Facebook, WhatsApp, LINE ou l'e-mail, un rappel, une demande d'acompte...). Le CRM n'envoie jamais à l'IA le nom, l'e-mail ni le téléphone de la personne ; seul ce que vous collez part tel quel. Lisez le brouillon, modifiez-le, puis appuyez sur **Utiliser** : il s'ouvre dans le panneau de message, à envoyer depuis votre propre e-mail, WhatsApp ou LINE.
+
+**Comment faire... ?** est en haut de **Aide** : tapez une question sur le CRM, et l'IA répond à partir de ce guide uniquement.
+
+La clé reste sur l'ordinateur du CRM, scellée dans la base de données : les téléphones, tablettes et navigateurs ne la voient jamais. **Oublier la clé** la supprime. **Ce mois-ci** liste chaque appel à l'IA avec son coût, jamais ce qui a été écrit. Seul un administrateur peut modifier les réglages de l'IA.

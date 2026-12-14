@@ -69,6 +69,7 @@
     $('enquiry-stage-fields').style.display = e ? '' : 'none';
     ['enquiry-message-btn', 'enquiry-book-btn', 'enquiry-delete-btn'].forEach(function (id) { $(id).style.display = e ? '' : 'none'; });
     $('enquiry-book-btn').style.display = e && !['booked', 'lost'].includes(e.stage) ? '' : 'none';
+    if (window.refreshAiButtons) window.refreshAiButtons();
     showStageFields();
     $('enquiry-editor').style.display = '';
     $('enquiry-name').focus();
@@ -153,6 +154,7 @@
   window.openNewEnquiry = function () { fillForm(null); };
   window.closeEnquiryForm = closeForm;
   window.sendEnquiryMessage = message;
+  window.currentEnquiry = function () { return editing; };
   window.bookEnquiry = book;
   window.deleteEnquiry = remove;
 })();

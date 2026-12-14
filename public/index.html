@@ -451,7 +451,7 @@
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
                   <button type="submit" style="padding:0.45rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Save</button>
                   <button type="button" id="enquiry-book-btn" onclick="bookEnquiry()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Book appointment</button>
-                  <button type="button" id="enquiry-message-btn" onclick="sendEnquiryMessage()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Message for this stage</button>
+                  <button type="button" id="enquiry-message-btn" onclick="sendEnquiryMessage()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Message for this stage</button><button type="button" id="enquiry-ai-btn" data-ai="message" data-ai-when="currentEnquiry" onclick="aiWriteForEnquiry()" style="display:none;padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-blue, #38BDF8);border-radius:6px;font-weight:700;cursor:pointer;">Write with AI</button>
                   <button type="button" onclick="closeEnquiryForm()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">Close</button>
                   <button type="button" id="enquiry-delete-btn" onclick="deleteEnquiry()" style="padding:0.45rem 0.9rem;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;margin-left:auto;color:var(--ti-red, #F87171);">Delete</button>
                 </div>
@@ -1584,6 +1584,7 @@
                 <button type="button" data-goto="settings-g-forms" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Forms</button>
                 <button type="button" data-goto="settings-g-tablets" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Tablets</button>
                 <button type="button" data-goto="settings-g-backup" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Backup and updates</button>
+                <button type="button" data-goto="settings-g-ai" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">AI (your own key)</button>
                 <button type="button" onclick="navigateToDestination('team')" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Team and logins</button>
                 <button type="button" data-goto="tab-docs" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Help</button>
               </nav>
@@ -1756,6 +1757,37 @@
               </div>
                 </div>
               </section>
+              <!-- AI with the studio's own key (1.0.70, js/ai-settings.js, src/ai.js): administrators only -->
+              <section id="settings-g-ai" class="settings-group" aria-labelledby="settings-gt-ai">
+                <h3 id="settings-gt-ai" class="settings-group-title">AI (your own key)</h3>
+                <div class="settings-group-cards">
+              <div id="ai-settings-card" style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue, #38BDF8);">AI with your own key</h3>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Optional. With a key from an AI provider, the CRM can write drafts for you. You pay the provider directly, usually a fraction of a cent a draft; Poli International sees nothing and charges nothing. A person checks every draft before it is used. Without a key, nothing changes.</p>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The key stays on this computer, sealed in the database. Phones, tablets and browsers never see it.</p>
+                <form id="ai-settings-form" onsubmit="saveAiSettings(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;">
+                  <div><label for="ai-provider" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">AI provider</label><select id="ai-provider" onchange="aiProviderChanged()" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></select></div>
+                  <div id="ai-key-box"><label for="ai-key" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Key</label><input type="password" id="ai-key" autocomplete="new-password" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <p id="ai-provider-note" style="grid-column:1 / -1;margin:0;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);"></p>
+                  <div id="ai-base-box" style="grid-column:1 / -1;"><label for="ai-base" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Web address</label><input type="url" id="ai-base" placeholder="https://" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div><label for="ai-model" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Model</label><input type="text" id="ai-model" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div><label for="ai-cap" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Monthly spending cap (US dollars)</label><input type="number" id="ai-cap" min="0" step="0.5" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div class="ai-price-box"><label for="ai-price-in" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Price per million tokens sent (US dollars)</label><input type="number" id="ai-price-in" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div class="ai-price-box"><label for="ai-price-out" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Price per million tokens received (US dollars)</label><input type="number" id="ai-price-out" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div id="ai-features" style="grid-column:1 / -1;display:grid;gap:8px;margin-top:4px;font-size:0.85rem;"></div><div style="grid-column:1 / -1;"><label for="ai-facts" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Your prices and opening hours, for the drafts</label><textarea id="ai-facts" rows="4" maxlength="3000" placeholder="Small tattoo from 3000. Piercing with jewellery from 800. Open Tuesday to Sunday, 11:00 to 20:00." style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F1F5F9);font:inherit;"></textarea><p style="margin:2px 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">The AI uses only what is written here for prices and hours. What is not here, it leaves for you to fill in.</p></div>
+                  <p id="ai-status" role="status" style="grid-column:1 / -1;margin:4px 0 0;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);"></p>
+                  <div style="grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="submit" id="ai-save-btn" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save</button>
+                    <button type="button" id="ai-test-btn" onclick="testAiSettings()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Try it</button>
+                    <button type="button" id="ai-forget-btn" onclick="forgetAiKey()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #F87171);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Forget the key</button>
+                  </div>
+                </form>
+                <h4 style="margin:16px 0 6px 0;font-size:0.9rem;font-weight:800;color:var(--ti-text, #F8FAFC);">This month</h4>
+                <p id="ai-month" style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);"></p>
+                <div id="ai-log" style="font-size:0.78rem;color:var(--ti-text2, #D1D5DB);"></div>
+              </div>
+                </div>
+              </section>
               </div>
             </div>
 
@@ -1763,6 +1795,7 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;">
               <div id="tab-docs" class="wrapper-tab-content" style="display:block;background:var(--ti-bg2, #0F172A);padding:1rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 
+        <form id="ai-help-form" data-ai="help" onsubmit="askAiHelp(event)" style="display:none;margin-bottom:12px;"><label for="ai-help-q" style="display:block;font-weight:800;margin-bottom:4px;">How do I...?</label><div style="display:flex;gap:8px;"><input id="ai-help-q" maxlength="500" placeholder="How do I send a form to the tablet?" style="flex:1;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F1F5F9);"><button type="submit" id="ai-help-btn" style="padding:8px 14px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;cursor:pointer;">Ask</button></div><p id="ai-help-answer" role="status" style="white-space:pre-line;margin:8px 0 0;"></p><p style="margin:4px 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Answered by the AI from this guide only.</p></form>
         <iframe id="user-guide-frame" src="./guide/en.html" title="User guide" style="width:100%;min-height:800px;border:none;background:var(--ti-bg2, #0F172A);"></iframe>
     </div>
 
@@ -5120,6 +5153,8 @@ docker compose up -d</pre>
 <script src="./js/enquiries.js"></script>
 <script src="./js/counter.js"></script>
 <script src="./js/rent.js"></script>
+<script src="./js/ai-settings.js"></script>
+    <script src="./js/ai-write.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 
@@ -5326,6 +5361,7 @@ docker compose up -d</pre>
                     <option value="ear-stretching-timeline">Ear Stretching Timeline Planner</option>
                     <option value="piercing-migration-risk">Piercing Migration & Rejection Risk</option>
                 </select>
+                <button type="button" id="client-profile-ai-btn" data-ai="message" onclick="aiWriteForClient()" style="display:none;padding:8px 14px;background:transparent;color:inherit;border:1px solid var(--ti-blue, #38BDF8);border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;">Write with AI</button>
                 <button type="button" id="client-profile-edit-btn" onclick="openEditClientModal()" style="padding:8px 14px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pen></use></svg> Edit client</button>
                 <button type="button" id="client-profile-export-btn" onclick="exportActiveClientData()" title="Everything the CRM holds on this person, in one file (a data-access request)" style="display:none;padding:8px 14px;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;">Export data</button>
                 <button type="button" id="client-profile-erase-btn" onclick="openEraseClientModal()" style="display:none;padding:8px 14px;background:var(--ti-alert, #EF4444);color:#FFF;border:none;border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;">Erase data</button>

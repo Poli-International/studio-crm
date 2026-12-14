@@ -148,3 +148,18 @@ De groep **Inktregelgeving-checkers** heeft één checker per regio: de VS (MoCR
 ## Backups
 
 De records van de studio staan in `data/studio_crm.sqlite` (of het pad dat is ingesteld in `SQLITE_DB_PATH`) en de foto's ervan zijn bestanden in `storage/photos/`. Om met de hand een back-up van de studio te maken, kopieert u beide. **Nu back-up maken** in **Instellingen** schrijft een kopie van de database naar `storage/backups/`. Het CRM bewaart daar ook elke dag een kopie en houdt de laatste 30 dagen. In **Instellingen**, **Database-back-up** kunt u elke back-up ook naar een tweede map laten kopiëren (USB-stick, andere schijf, Google Drive-, OneDrive- of Dropbox-map), zodat een kapotte schijf of een gestolen computer niet alle kopieën meeneemt; de foto's worden daar ook naartoe gekopieerd, in een map `photos`. Om een studio terug te zetten, zet u het databasebestand en de map `photos` terug.
+
+## AI met uw eigen sleutel (optioneel)
+
+Het CRM werkt volledig zonder AI. Met een sleutel van een AI-aanbieder kan het ook concepten schrijven. U betaalt de aanbieder rechtstreeks, meestal een fractie van een cent per concept; Poli International ziet niets en rekent niets.
+
+1. Open in **Instellingen** de groep **AI (uw eigen sleutel)**. Kies de aanbieder (Claude is de standaard; Gemini, OpenAI, een model op deze computer met Ollama of LM Studio, en andere staan in de lijst), plak de sleutel en stel een **Maandelijks uitgavenplafond** in. Is het plafond bereikt, dan stopt de AI tot de volgende maand.
+1. Druk op **Proberen**: de AI antwoordt met een korte groet in de taal van het CRM.
+1. Zet de functies aan die u wilt. Naast elke schakelaar staat wat er verzonden wordt.
+1. Schrijf uw prijzen en openingstijden in het vak onder de schakelaars. De concepten gebruiken alleen die voor prijzen en tijden.
+
+**Schrijven met AI** staat bij een aanvraag en op de kaart van een klant. Kies wat er geschreven moet worden (een antwoord op een bericht dat u plakt uit Instagram, Facebook, WhatsApp, LINE of e-mail, een herinnering, een vraag om aanbetaling...). Het CRM stuurt de AI nooit de naam, het e-mailadres of de telefoon van de persoon; alleen wat u plakt gaat mee zoals het is. Lees het concept, pas het aan en druk op **Dit gebruiken**: het opent in het berichtvenster, om te versturen vanuit uw eigen e-mail, WhatsApp of LINE.
+
+**Hoe doe ik...?** staat bovenaan **Help**: typ een vraag over het CRM, en de AI antwoordt alleen uit deze handleiding.
+
+De sleutel blijft op de CRM-computer, verzegeld in de database: telefoons, tablets en browsers zien hem nooit. **Sleutel vergeten** verwijdert hem. **Deze maand** toont elke AI-aanroep met de kosten, nooit wat er geschreven is. Alleen een beheerder kan de AI-instellingen wijzigen.

@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "subject": { "type": "string", "maxLength": 150 },
+    "body": { "type": "string", "maxLength": 2000 },
+    "missing": { "type": "array", "items": { "type": "string", "maxLength": 100 } }
+  },
+  "required": ["subject", "body", "missing"],
+  "additionalProperties": false
+}

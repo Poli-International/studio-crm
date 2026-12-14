@@ -148,3 +148,18 @@ O grupo **Verificadores de regulamentação de tintas** tem um verificador por r
 ## Cópias de segurança
 
 Os registos do estúdio estão em `data/studio_crm.sqlite` (ou no caminho definido em `SQLITE_DB_PATH`) e as suas fotos são ficheiros em `storage/photos/`. Para fazer uma cópia de segurança do estúdio à mão, copie ambos. **Fazer cópia agora** em **Definições** escreve uma cópia da base de dados em `storage/backups/`. O CRM também guarda lá uma cópia todos os dias e mantém os últimos 30 dias. Em **Definições**, **Cópia de Segurança da Base de Dados**, pode copiar também cada cópia para uma segunda pasta (pen USB, outro disco, pasta do Google Drive, OneDrive ou Dropbox), para que um disco avariado ou um computador roubado não leve todas as cópias; as fotos também são copiadas para lá, numa pasta `photos`. Para restaurar um estúdio, reponha o ficheiro da base de dados e a pasta `photos`.
+
+## IA com a sua própria chave (opcional)
+
+O CRM funciona por completo sem IA. Com uma chave de um fornecedor de IA, também pode escrever rascunhos. Paga ao fornecedor diretamente, normalmente uma fração de cêntimo por rascunho; a Poli International não vê nada e não cobra nada.
+
+1. Em **Definições**, abra **IA (a sua própria chave)**. Escolha o fornecedor (o Claude é o predefinido; Gemini, OpenAI, um modelo neste computador com Ollama ou LM Studio, e outros estão na lista), cole a chave e defina um **Limite de gastos mensal**. Atingido o limite, a IA para até ao mês seguinte.
+1. Carregue em **Experimentar**: a IA responde com uma curta saudação na língua do CRM.
+1. Ative as funções que quiser. Ao lado de cada interruptor, o ecrã diz o que é enviado.
+1. Escreva os seus preços e horários de abertura na caixa por baixo dos interruptores. Os rascunhos usam só esses para preços e horários.
+
+**Escrever com IA** está num pedido e na ficha de um cliente. Escolha o que escrever (uma resposta a uma mensagem colada do Instagram, Facebook, WhatsApp, LINE ou email, um lembrete, um pedido de sinal...). O CRM nunca envia à IA o nome, o email ou o telefone da pessoa; só o que cola segue tal como está. Leia o rascunho, altere-o e carregue em **Usar este**: abre no painel da mensagem, para enviar do seu próprio email, WhatsApp ou LINE.
+
+**Como faço...?** está no topo de **Ajuda**: escreva uma pergunta sobre o CRM, e a IA responde só a partir deste guia.
+
+A chave fica no computador do CRM, selada na base de dados: telemóveis, tablets e navegadores nunca a veem. **Esquecer a chave** apaga-a. **Este mês** mostra cada chamada à IA com o seu custo, nunca o que foi escrito. Só um administrador pode mudar as definições da IA.

@@ -148,3 +148,18 @@ The **Ink regulation checkers** group has one checker for each region: the USA (
 ## Backups
 
 The studio's records are in `data/studio_crm.sqlite` (or the path set in `SQLITE_DB_PATH`) and its photos are files in `storage/photos/`. To back up the studio by hand, copy both. **Back up now** in **Settings** writes a copy of the database to `storage/backups/`. The CRM also saves a copy there every day and keeps the last 30 days. In **Settings**, **Database Backup**, **Also copy every backup to** a second folder (a USB stick, another disk, or a Google Drive, OneDrive or Dropbox folder) so a dead disk or a stolen computer does not take every copy with it; the photos are copied there too, in a `photos` folder. To put a studio back, put back the database file and the `photos` folder.
+
+## AI with your own key (optional)
+
+The CRM works fully without AI. With a key from an AI provider, it can also write drafts. You pay the provider directly, usually a fraction of a cent a draft; Poli International sees nothing and charges nothing.
+
+1. In **Settings**, open **AI (your own key)**. Choose the provider (Claude is the default; Gemini, OpenAI, a model on this computer with Ollama or LM Studio, and others are in the list), paste the key, and set a **Monthly spending cap**. When the cap is reached, the AI stops until the next month.
+1. Press **Try it**: the AI answers with a short greeting in the CRM's language.
+1. Switch on the features you want. Beside each switch, the screen says what it sends.
+1. Write your prices and opening hours in the box below the switches. The drafts use only those for prices and hours.
+
+**Write with AI** is on an enquiry and on a client's record. Choose what to write (a reply to a message you paste from Instagram, Facebook, WhatsApp, LINE or email, a reminder, a deposit request...). The CRM never sends the AI the person's name, email or phone; only what you paste goes as it is. Read the draft, change it, then press **Use this**: it opens in the message panel, to send from your own email, WhatsApp or LINE.
+
+**How do I...?** is at the top of **Help**: type a question about the CRM, and the AI answers from this guide only.
+
+The key stays on the CRM computer, sealed in the database: phones, tablets and browsers never see it. **Forget the key** removes it. **This month** lists each AI call with its cost, never what was written. Only an administrator can change the AI settings.

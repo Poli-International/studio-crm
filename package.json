@@ -1,6 +1,6 @@
 {
   "name": "studio-crm",
-  "version": "1.0.69",
+  "version": "1.0.70",
   "uiDesign": 3,
   "description": "Professional Studio Management System for Tattoo & Piercing Studios",
   "type": "module",
@@ -17,6 +17,7 @@
     "guide": "node scripts/build-guide.cjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "better-sqlite3": "^12.11.1",
     "dotenv": "^17.4.2",
     "express": "^4.21.2",

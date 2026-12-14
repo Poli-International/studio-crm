@@ -464,6 +464,30 @@ one download, two connectors with Gemini as a ready-made choice).**
 - Tests: `tests/ai-1070.test.js` (port 3488, a pretend provider on 3489 answering like Anthropic and like an
   OpenAI-style service); click flow "AI with your own key" (CLICK_PORT + 20, pretend provider + 21).
 - Click tests: `reloadPage()` waits for the new page after a reload.
+- Schemas sent to a provider go through `sentSchema`: Claude's structured output refuses (400) `minimum`, `maximum`,
+  `minLength`, `maxLength` and the like, so they move into the field's description; `schemaError` still checks the
+  answer against the full schema. The pretend provider in the tests refuses them too.
+
+**The first two features (BYOK A), `src/ai-features.js`, each off until its switch is on (`features` in the settings):**
+- **Write a message** (`POST /api/ai/draft`, level clients): `{ kind, enquiry_id | client_id, pasted, note, lang }`. Kinds:
+  reply (to a message pasted from Instagram, Facebook, WhatsApp, LINE or email), reminder, deposit, aftercare,
+  reschedule, other. Sent: the kind, the language (the one asked, else the person's, else English), the studio's name,
+  phone and currency, the enquiry's stage, wants, source, dates and amounts or the client's next (else last)
+  appointment (service, first name of the artist, price, deposit), the studio's own **prices and hours** box
+  (`studio_facts`, Settings, AI), the times already booked in the next 14 days (time and length only), the note and
+  the pasted text. Never the person's name, email, phone or health notes: the AI writes `{client}`, and the first
+  name is put back here. Answer `{ subject, body, missing }`; `missing` lists the facts it needed and did not have.
+- The draft opens in boxes the person can change (`public/js/ai-write.js`); **Use this** writes their name on the AI
+  log (`POST /api/ai/accepted`) and opens the usual message panel (`showComposeMessage`: email, WhatsApp, LINE, Copy).
+  Buttons: **Write with AI** on the enquiry window and the client record, shown only when the feature is on
+  (`GET /api/ai/features`, any staff level; `data-ai` on the element).
+- **How do I...?** (`POST /api/ai/help`, any staff level): the question and the user guide in the CRM's language,
+  section by section (`guideSections`, numbered `[n]`). Answer `{ found, answer, section }`; the screen shows the
+  section's title and scrolls the guide to it. At the top of Help.
+- Prompts: `src/ai-prompts/message.md`, `help.md` and their `.schema.json`, after `_rules.md`.
+- User guide: a new last section, "AI with your own key (optional)", in the 8 languages.
+- Tests: `tests/ai-1070.test.js` (21), click flow "AI with your own key" (the draft in an enquiry, changed, used in
+  the message panel; How do I...? in Help).
 
 ### 1.0.69
 

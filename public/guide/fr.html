@@ -91,6 +91,17 @@ code{background:#1E293B;padding:1px 5px;border-radius:4px;font-size:0.9em}strong
 <p>Le groupe <strong>Vérificateurs de réglementation des encres</strong> compte un vérificateur par région : les États-Unis (MoCRA et Proposition 65 de Californie), l'Europe (REACH) et l'Asie du Sud-Est (Thaïlande, aussi en thaï). Chacun ne répond que pour sa propre région.</p>
 <h2>Sauvegardes</h2>
 <p>Les enregistrements du studio sont dans <code>data/studio_crm.sqlite</code> (ou le chemin défini dans <code>SQLITE_DB_PATH</code>) et ses photos sont des fichiers dans <code>storage/photos/</code>. Pour sauvegarder le studio à la main, copiez les deux. <strong>Sauvegarder maintenant</strong> dans <strong>Paramètres</strong> écrit une copie de la base de données dans <code>storage/backups/</code>. Le CRM y enregistre aussi une copie chaque jour et garde les 30 derniers jours. Dans <strong>Paramètres</strong>, <strong>Sauvegarde de la base de données</strong>, vous pouvez aussi copier chaque sauvegarde dans un second dossier (clé USB, autre disque, dossier Google Drive, OneDrive ou Dropbox) : un disque en panne ou un ordinateur volé n'emporte pas toutes les copies ; les photos y sont aussi copiées, dans un dossier <code>photos</code>. Pour restaurer un studio, remettez le fichier de base de données et le dossier <code>photos</code>.</p>
+<h2>L'IA avec votre propre clé (facultatif)</h2>
+<p>Le CRM fonctionne entièrement sans IA. Avec une clé d'un fournisseur d'IA, il peut aussi rédiger des brouillons. Vous payez le fournisseur directement, en général une fraction de centime par brouillon ; Poli International ne voit rien et ne facture rien.</p>
+<ol>
+<li>Dans <strong>Paramètres</strong>, ouvrez <strong>IA (votre propre clé)</strong>. Choisissez le fournisseur (Claude par défaut ; Gemini, OpenAI, un modèle sur cet ordinateur avec Ollama ou LM Studio, et d'autres sont dans la liste), collez la clé, et fixez un <strong>Plafond de dépenses mensuel</strong>. Une fois le plafond atteint, l'IA s'arrête jusqu'au mois suivant.</li>
+<li>Appuyez sur <strong>Essayer</strong> : l'IA répond par un court bonjour dans la langue du CRM.</li>
+<li>Activez les fonctions voulues. À côté de chaque interrupteur, l'écran indique ce qui est envoyé.</li>
+<li>Écrivez vos prix et horaires d'ouverture dans la case sous les interrupteurs. Les brouillons n'utilisent que ceux-là pour les prix et les horaires.</li>
+</ol>
+<p><strong>Rédiger avec l'IA</strong> se trouve sur une demande et sur la fiche d'un client. Choisissez quoi écrire (une réponse à un message collé depuis Instagram, Facebook, WhatsApp, LINE ou l'e-mail, un rappel, une demande d'acompte...). L'IA ne reçoit jamais le nom, l'e-mail ni le téléphone de la personne. Lisez le brouillon, modifiez-le, puis appuyez sur <strong>Utiliser</strong> : il s'ouvre dans le panneau de message, à envoyer depuis votre propre e-mail, WhatsApp ou LINE.</p>
+<p><strong>Comment faire... ?</strong> est en haut de <strong>Aide</strong> : tapez une question sur le CRM, et l'IA répond à partir de ce guide uniquement.</p>
+<p>La clé reste sur l'ordinateur du CRM, scellée dans la base de données : les téléphones, tablettes et navigateurs ne la voient jamais. <strong>Oublier la clé</strong> la supprime. <strong>Ce mois-ci</strong> liste chaque appel à l'IA avec son coût, jamais ce qui a été écrit. Seul un administrateur peut modifier les réglages de l'IA.</p>
 </main>
 </body>
 </html>

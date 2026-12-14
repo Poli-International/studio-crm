@@ -4,7 +4,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { schemaError, addressError, nextSettings, publicSettings, costOf, promptOf } from '../src/ai.js';
+import { schemaError, sentSchema, addressError, nextSettings, publicSettings, costOf, promptOf } from '../src/ai.js';
+import { bookedTimes, guideSections } from '../src/ai-features.js';
 import { needOf } from '../src/access.js';
 
 // 1.0.70: AI with the studio's own key, the foundation (BYOK 0).
@@ -54,18 +55,41 @@ describe('1.0.70, by themselves', () => {
     expect(costOf({ model: 'other', price_in: 1, price_out: 2 }, 1e6, 1e6)).toBe(3);
     expect(costOf({ model: 'other' }, 1e6, 1e6)).toBe(0);
   });
+  it('the schema sent to a provider has no length or number limits (Claude refuses them); they go in the description', () => {
+    const sent = sentSchema(promptOf('help').schema);
+    expect(JSON.stringify(sent)).not.toMatch(/"(maxLength|minimum)"/);
+    expect(sent.properties.answer.description).toBe('{maxLength: 1500}');
+    expect(sent.required).toEqual(['found', 'answer', 'section']);
+    expect(schemaError(promptOf('help').schema, { found: true, answer: 'x', section: -1 })).toMatch(/out of range/);
+  });
+  it('the booked times sent: when and how long, never who; cancelled ones and past ones left out', () => {
+    const now = new Date('2026-12-14T10:00:00');
+    const t = bookedTimes([{ datetime: '2026-12-15T14:00:00', duration_minutes: 90, client_id: 1 }, { datetime: '2026-12-15T16:00:00', status: 'cancelled' },
+      { datetime: '2026-12-13T14:00:00' }, { datetime: '2027-01-30T14:00:00' }], now);
+    expect(t).toEqual(['2026-12-15 14:00, 90 min']);
+    expect(guideSections('fr').length).toBe(guideSections('en').length);
+  });
   it('Settings, AI is for administrators only', () => {
     expect(needOf('GET', '/api/ai/settings')).toEqual(['admin']);
     expect(needOf('PUT', '/api/ai/settings')).toEqual(['admin']);
     expect(needOf('POST', '/api/ai/test')).toEqual(['admin']);
     expect(needOf('GET', '/api/ai/usage')).toEqual(['admin']);
+    expect(needOf('POST', '/api/ai/draft')).toEqual(['clients']);
+    expect(needOf('POST', '/api/ai/accepted')).toEqual(['clients']);
+    expect(needOf('POST', '/api/ai/help')).toEqual(['any']);
+    expect(needOf('GET', '/api/ai/features')).toEqual(['any']);
   });
 });
 
 // A pretend provider on this computer: Anthropic's /v1/messages and the OpenAI-style /v1/chat/completions.
 const FAKE = 3489;
 let fake, mode = 'ok', last = null;
-const answerText = () => (mode === 'badshape' ? '{"ok":"yes"}' : JSON.stringify({ ok: true, words: 'Bonjour à toute l\'équipe' }));
+const answerText = (body) => {
+  const all = JSON.stringify(body);
+  if (all.includes('Call the person {client}')) return JSON.stringify({ subject: 'Votre projet', body: 'Bonjour {client}, merci pour votre message.', missing: ['opening hours'] });
+  if (all.includes('Answer from the user guide')) return JSON.stringify({ found: true, answer: 'Settings, Backup, Back up now.', section: 2 });
+  return mode === 'badshape' ? '{"ok":"yes"}' : JSON.stringify({ ok: true, words: 'Bonjour à toute l\'équipe' });
+};
 const startFake = () => new Promise((resolve) => {
   fake = http.createServer((req, res) => {
     let raw = '';
@@ -76,14 +100,16 @@ const startFake = () => new Promise((resolve) => {
       const send = (status, j) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(j)); };
       if (req.url === '/v1/messages') {
         if (req.headers['x-api-key'] !== 'sk-ant-test-123' && req.headers.authorization !== 'Bearer sk-ant-test-123') return send(401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } });
+        // like the real API: limits in a structured-output schema are a 400
+        if (/"(maxLength|minLength|minimum|maximum)"/.test(JSON.stringify(body.output_config || {}))) return send(400, { type: 'error', error: { type: 'invalid_request_error', message: 'unsupported schema' } });
         return send(200, { id: 'msg_1', type: 'message', role: 'assistant', model: body.model,
-          content: mode === 'refusal' ? [] : [{ type: 'text', text: answerText() }],
+          content: mode === 'refusal' ? [] : [{ type: 'text', text: answerText(body) }],
           stop_reason: mode === 'refusal' ? 'refusal' : 'end_turn', stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 200 } });
       }
       if (req.url === '/v1/chat/completions') {
         if (req.headers.authorization !== 'Bearer sk-oa-456') return send(401, { error: { message: 'bad key' } });
         if (mode === 'noschema' && body.response_format) return send(400, { error: { message: 'response_format not supported' } });
-        return send(200, { choices: [{ index: 0, message: { role: 'assistant', content: answerText() }, finish_reason: 'stop' }], usage: { prompt_tokens: 500, completion_tokens: 100 } });
+        return send(200, { choices: [{ index: 0, message: { role: 'assistant', content: answerText(body) }, finish_reason: 'stop' }], usage: { prompt_tokens: 500, completion_tokens: 100 } });
       }
       send(404, {});
     });
@@ -197,5 +223,56 @@ describe('1.0.70 on the running CRM, with a pretend provider', () => {
     await stop(); await start();
     expect((await call('GET', '/api/ai/settings')).body).toMatchObject({ provider: 'custom', model: 'test-model', key_set: false });
     expect((await call('GET', '/api/ai/usage')).body.calls.length).toBe(6);
+  });
+});
+
+// 1.0.70, BYOK A: Write a message, and How do I...?
+describe('1.0.70, the AI features', () => {
+  const KEY = 'sk-ant-test-123';
+  let enq;
+  it('off until switched on, even with a key', async () => {
+    await call('PUT', '/api/ai/settings', { provider: 'anthropic', key: KEY, base_url: `http://127.0.0.1:${FAKE}` });
+    expect((await call('GET', '/api/ai/features')).body).toEqual({ message: false, help: false });
+    enq = (await call('POST', '/api/enquiries', { name: 'Marie Dupont', email: 'marie@example.com', phone: '0811111111', language: 'fr', wants: 'Small rose on the wrist', source: 'Instagram' })).body;
+    const d = await call('POST', '/api/ai/draft', { kind: 'reply', enquiry_id: enq.id, pasted: 'How much?' });
+    expect(d.status).toBe(400);
+    expect(d.body.error).toMatch(/Switch on Write a message/);
+    const s = (await call('PUT', '/api/ai/settings', { features: { message: true, help: true, nothing: true }, studio_facts: 'Small tattoo from 3000 THB.' })).body;
+    expect(s.features).toEqual({ message: true, help: true });
+    expect(s.studio_facts).toBe('Small tattoo from 3000 THB.');
+    expect((await call('GET', '/api/ai/features')).body).toEqual({ message: true, help: true });
+  });
+  it('a reply to an enquiry: in their language, with the prices, never their name, email or phone; the first name put back here', async () => {
+    const d = await call('POST', '/api/ai/draft', { kind: 'reply', enquiry_id: enq.id, pasted: 'Hi, how much for a small rose?' });
+    expect(d.status).toBe(200);
+    expect(d.body.draft).toMatchObject({ subject: 'Votre projet', body: 'Bonjour Marie, merci pour votre message.', to_email: 'marie@example.com', to_phone: '0811111111' });
+    expect(d.body.missing).toEqual(['opening hours']);
+    expect(d.body.lang).toBe('fr');
+    const sent = last.body.messages[0].content;
+    expect(sent).toMatch(/Language: French/);
+    expect(sent).toMatch(/Small tattoo from 3000 THB/);
+    expect(sent).toMatch(/Hi, how much for a small rose\?/);
+    expect(sent).toMatch(/Small rose on the wrist/);
+    for (const secret of ['Marie', 'Dupont', 'marie@example.com', '0811111111']) expect(JSON.stringify(last.body)).not.toContain(secret);
+    expect(JSON.stringify(last.body.output_config)).not.toMatch(/"maxLength"/);
+    // a person used it: their name on its line of the log
+    expect((await call('POST', '/api/ai/accepted', { log_id: d.body.log_id, who: 'Anna' })).status).toBe(200);
+    expect((await call('GET', '/api/ai/usage')).body.calls[0]).toMatchObject({ feature: 'message', outcome: 'ok', accepted_by: 'Anna' });
+  });
+  it('a draft needs what it is about, and someone it is for', async () => {
+    expect((await call('POST', '/api/ai/draft', { kind: 'reply', enquiry_id: enq.id })).body.error).toMatch(/Paste the message/);
+    expect((await call('POST', '/api/ai/draft', { kind: 'nonsense', enquiry_id: enq.id })).body.error).toMatch(/Choose what to write/);
+    expect((await call('POST', '/api/ai/draft', { kind: 'reminder' })).body.error).toMatch(/Choose a client or an enquiry/);
+    expect((await call('POST', '/api/ai/draft', { kind: 'reminder', client_id: 99999 })).status).toBe(404);
+  });
+  it('How do I...?: an answer from the user guide, with the section it comes from, in the language asked', async () => {
+    const h = await call('POST', '/api/ai/help', { question: 'How do I make a backup?', lang: 'de' });
+    expect(h.status).toBe(200);
+    expect(h.body).toMatchObject({ found: true, answer: 'Settings, Backup, Back up now.', section: 2, title: guideSections('de')[1].title });
+    const sent = last.body.messages[0].content;
+    expect(sent).toMatch(/Language: German/);
+    expect(sent).toMatch(/\[1\] ## /);
+    expect(sent).not.toMatch(/Marie/);
+    expect((await call('POST', '/api/ai/help', { question: '  ' })).body.error).toMatch(/Type your question/);
   });
 });

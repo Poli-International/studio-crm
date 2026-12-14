@@ -2844,7 +2844,7 @@ await flow('Booth rent: an artist on a weekly rent from two weeks ago is late; R
 });
 
 // 1.0.70: AI with the studio's own key, against a pretend provider on this computer.
-await flow('AI with your own key: the group in Settings; a key saved and never shown back; Try it answers; Ollama asks for no key; Forget the key', async () => {
+await flow('AI with your own key: the group in Settings; a key saved and never shown back; Try it answers; Write with AI on an enquiry, used in the message panel; How do I...? in Help; Ollama asks for no key; Forget the key', async () => {
   const base = Number(process.env.CLICK_PORT || 3412);
   const http = (await import('node:http')).default;
   const KEY = 'sk-ant-click-777';
@@ -2852,7 +2852,9 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     let raw = ''; req.on('data', (c) => { raw += c; });
     req.on('end', () => {
       res.writeHead(req.headers.authorization === 'Bearer ' + KEY || req.headers['x-api-key'] === KEY ? 200 : 401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [{ type: 'text', text: '{"ok":true,"words":"Hello to the whole team"}' }],
+      const answer = raw.includes('Call the person {client}') ? { subject: 'Votre rose', body: 'Bonjour {client}, une petite rose coûte 3000.', missing: [] }
+        : raw.includes('Answer from the user guide') ? { found: true, answer: 'Open Settings, then Backup.', section: 2 } : { ok: true, words: 'Hello to the whole team' };
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [{ type: 'text', text: JSON.stringify(answer) }],
         stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 100 } }));
     });
   });
@@ -2870,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(/No AI feature yet/.test(await text('#ai-features')), 'no word about the features to come');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 2 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -2879,6 +2881,36 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await eventually(async () => /Test/.test(await text('#ai-log')) && /Spent this month/.test(await text('#ai-month')), 'the call is not in this month\'s list');
     check(!(await b.evaluate(`document.documentElement.outerHTML.includes(${JSON.stringify(KEY)}) || document.getElementById('ai-key').value !== ''`)), 'the key is shown back in the page');
     check(/Saved/.test(await b.evaluate(`document.getElementById('ai-key').placeholder`)), 'the key field does not say a key is saved');
+    // the two features on, with the studio's prices
+    await b.evaluate(`(document.querySelectorAll('#ai-features [data-ai-feature]').forEach((c) => c.click()), true)`);
+    await b.type('#ai-facts', 'Small tattoo from 3000.');
+    await b.clickText('Save', '#ai-settings-form');
+    await eventually(async () => (await text('#ai-status')) === 'Saved', async () => 'the features were not saved: ' + await text('#ai-status'));
+    // Write with AI on an enquiry: the draft, changed by the person, goes to the message panel
+    await b.evaluate(`fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Marie Dupont', email: 'marie@example.com', language: 'fr' }) }).then(() => true)`);
+    await b.clickText('Enquiries');
+    await eventually(async () => b.evaluate(`!!document.querySelector('#enquiry-rows .enquiry-open')`), 'the enquiry is not in the list');
+    await b.evaluate(`(document.querySelector('#enquiry-rows .enquiry-open').click(), true)`);
+    await eventually(async () => b.evaluate(`document.getElementById('enquiry-ai-btn').getBoundingClientRect().width > 0`), 'no Write with AI on the enquiry');
+    await b.clickText('Write with AI', '#enquiry-form');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-write-modal').style.display === 'flex'`), 'the AI window did not open');
+    await b.type('#ai-write-pasted', 'Hi, how much for a small rose?');
+    await b.clickText('Write the draft', '#ai-write-modal');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-write-body').value === 'Bonjour Marie, une petite rose coûte 3000.'`), async () => 'no draft: ' + await text('#ai-write-status'));
+    await b.evaluate(`(document.getElementById('ai-write-body').value += ' A bientôt.', true)`);
+    await b.clickText('Use this', '#ai-write-modal');
+    await eventually(async () => b.evaluate(`(() => { const p = document.getElementById('compose-message-panel'); const wa = p && p.querySelector('a[href*="wa.me"]'); return !!wa && decodeURIComponent(wa.href).includes('coûte 3000. A bientôt.') && /marie@example\\.com/.test(p.innerText); })()`), 'the changed draft is not in the message panel');
+    await eventually(async () => b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls[0].feature === 'message' && !!u.calls[0].accepted_by)`), 'the log does not say who used the draft');
+    await b.evaluate(`(document.getElementById('compose-message-panel').remove(), true)`);
+    // How do I...? in Help
+    await b.clickText('Settings');
+    await b.clickText('Help', '#settings-list');
+    await eventually(async () => b.evaluate(`document.getElementById('ai-help-form').getBoundingClientRect().width > 0`), 'no How do I...? in Help');
+    await b.type('#ai-help-q', 'How do I make a backup?');
+    await b.clickText('Ask', '#ai-help-form');
+    await eventually(async () => /Open Settings, then Backup\./.test(await text('#ai-help-answer')) && /From the guide/.test(await text('#ai-help-answer')), async () => 'no answer: ' + await text('#ai-help-answer'));
+    await b.clickText('Settings');
+    await b.clickText('AI (your own key)', '#settings-list');
     // Ollama: no key, its address, a model to type, prices to enter
     await b.evaluate(`(() => { const s = document.getElementById('ai-provider'); s.value = 'local'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
     check(await b.evaluate(`document.getElementById('ai-key-box').style.display === 'none' && document.getElementById('ai-base').value === 'http://localhost:11434/v1' && document.getElementById('ai-model').value === '' && document.querySelectorAll('.ai-price-box')[0].style.display === ''`), 'Ollama does not show its address, or asks for a key');

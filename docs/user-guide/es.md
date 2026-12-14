@@ -148,3 +148,18 @@ El grupo **Comprobadores de normativa de tintas** tiene un comprobador por regi�
 ## Copias de seguridad
 
 Los registros del estudio están en `data/studio_crm.sqlite` (o la ruta establecida en `SQLITE_DB_PATH`) y sus fotos son archivos en `storage/photos/`. Para hacer una copia de seguridad del estudio a mano, copie ambos. **Hacer copia ahora** en **Ajustes** escribe una copia de la base de datos en `storage/backups/`. El CRM también guarda allí una copia cada día y conserva los últimos 30 días. En **Ajustes**, **Copia de seguridad de la base de datos**, puede copiar además cada copia en una segunda carpeta (una memoria USB, otro disco o una carpeta de Google Drive, OneDrive o Dropbox), para que un disco averiado o un ordenador robado no se lleve todas las copias; las fotos también se copian allí, en una carpeta `photos`. Para restaurar un estudio, vuelva a colocar el archivo de base de datos y la carpeta `photos`.
+
+## IA con su propia clave (opcional)
+
+El CRM funciona por completo sin IA. Con una clave de un proveedor de IA, también puede redactar borradores. Usted paga al proveedor directamente, normalmente una fracción de céntimo por borrador; Poli International no ve nada y no cobra nada.
+
+1. En **Ajustes**, abra **IA (su propia clave)**. Elija el proveedor (Claude es el predeterminado; Gemini, OpenAI, un modelo en este ordenador con Ollama o LM Studio, y otros están en la lista), pegue la clave y fije un **Límite de gasto mensual**. Al alcanzarlo, la IA se detiene hasta el mes siguiente.
+1. Pulse **Probar**: la IA responde con un breve saludo en el idioma del CRM.
+1. Active las funciones que quiera. Junto a cada interruptor, la pantalla indica lo que envía.
+1. Escriba sus precios y horarios de apertura en el recuadro bajo los interruptores. Los borradores solo usan esos para precios y horarios.
+
+**Redactar con IA** está en una consulta y en la ficha de un cliente. Elija qué escribir (una respuesta a un mensaje pegado desde Instagram, Facebook, WhatsApp, LINE o el correo, un recordatorio, una petición de depósito...). La IA nunca recibe el nombre, el correo ni el teléfono de la persona. Lea el borrador, cámbielo y pulse **Usar este**: se abre en el panel de mensaje, para enviarlo desde su propio correo, WhatsApp o LINE.
+
+**¿Cómo hago...?** está arriba en **Ayuda**: escriba una pregunta sobre el CRM, y la IA responde solo a partir de esta guía.
+
+La clave se queda en el ordenador del CRM, sellada en la base de datos: teléfonos, tabletas y navegadores nunca la ven. **Olvidar la clave** la elimina. **Este mes** lista cada llamada a la IA con su coste, nunca lo que se escribió. Solo un administrador puede cambiar los ajustes de la IA.

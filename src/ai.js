@@ -36,10 +36,14 @@ export const KNOWN_PRICES = {
   'claude-opus-5-5': [4, 20],
 };
 
-// The features and what each one sends. Empty in 1.0.70: the foundation only.
-export const FEATURES = {};
+// The features, each with its own switch, and what each one sends (shown beside the switch).
+export const FEATURES = {
+  message: { name: 'Write a message',
+    sends: "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer." },
+  help: { name: 'How do I...?', sends: 'Your question and the user guide. Nothing about your clients.' },
+};
 
-const DEFAULTS = { provider: 'anthropic', base_url: '', model: 'claude-haiku-5-5', price_in: null, price_out: null, cap: 5, features: {} };
+const DEFAULTS = { provider: 'anthropic', base_url: '', model: 'claude-haiku-5-5', price_in: null, price_out: null, cap: 5, features: {}, studio_facts: '' };
 const round = (n, d = 6) => Math.round(n * 10 ** d) / 10 ** d;
 
 export const priceOf = (s) => KNOWN_PRICES[s.model] || [Number(s.price_in) || 0, Number(s.price_out) || 0];
@@ -71,6 +75,7 @@ export function nextSettings(old, b, dataDir) {
     }
   }
   if (b.base_url !== undefined) n.base_url = str(b.base_url, 300).replace(/\/+$/, '');
+  if (b.studio_facts !== undefined) n.studio_facts = str(b.studio_facts, 3000);
   if (b.model !== undefined) n.model = str(b.model, 120);
   for (const k of ['price_in', 'price_out']) {
     if (b[k] === undefined) continue;
@@ -98,6 +103,22 @@ export function nextSettings(old, b, dataDir) {
 
 // A small JSON-schema check, for the parts the prompt schemas use: type, properties, required,
 // additionalProperties false, enum, items, maxLength, minimum, maximum.
+// The schema sent to a provider: Claude's structured output refuses (400) numeric and length limits, and so do
+// some OpenAI-style services. They go into the field's description instead; schemaError still checks the answer
+// against the full schema here.
+const LIMITS = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'maxItems'];
+export function sentSchema(schema) {
+  if (Array.isArray(schema)) return schema.map(sentSchema);
+  if (!schema || typeof schema !== 'object') return schema;
+  const out = {}, cut = [];
+  for (const [k, v] of Object.entries(schema)) {
+    if (LIMITS.includes(k) || (k === 'minItems' && v > 1)) cut.push(`${k}: ${v}`);
+    else out[k] = k === 'properties' ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, sentSchema(x)])) : sentSchema(v);
+  }
+  if (cut.length) out.description = [schema.description, `{${cut.join(', ')}}`].filter(Boolean).join(' ');
+  return out;
+}
+
 export function schemaError(schema, v, at = 'answer') {
   const t = schema.type;
   const is = { object: (x) => x && typeof x === 'object' && !Array.isArray(x), array: Array.isArray, string: (x) => typeof x === 'string',
@@ -136,7 +157,7 @@ async function viaAnthropic(s, key, { system, user, schema, maxTokens }) {
     r = await client.messages.create({
       model: s.model, max_tokens: maxTokens, system,
       messages: [{ role: 'user', content: user }],
-      output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: sentSchema(schema) } },
     });
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) throw new AiError('The provider refused the key: check it in Settings, AI.', 502);
@@ -162,7 +183,7 @@ async function viaOpenAiStyle(s, key, { system, user, schema, maxTokens }) {
     model: s.model, max_tokens: maxTokens,
     messages: [{ role: 'system', content: system + '\n\nAnswer with JSON only, matching this JSON schema:\n' + JSON.stringify(schema) },
       { role: 'user', content: user }],
-    response_format: { type: 'json_schema', json_schema: { name: 'answer', schema, strict: true } },
+    response_format: { type: 'json_schema', json_schema: { name: 'answer', schema: sentSchema(schema), strict: true } },
   };
   const send = (b) => fetch(url, { method: 'POST', headers, body: JSON.stringify(b), signal: AbortSignal.timeout(90000) });
   let res;
@@ -266,7 +287,7 @@ export function installAi(app, sqlite, deps) {
   });
 
   return {
-    ask, promptOf,
+    ask, promptOf, settings,
     on: (feature) => { const s = settings(); return !!s.features[feature] && (!!s.key_sealed || !!(PROVIDERS[s.provider] || {}).keyless); },
     accepted: (logId, who) => sqlite.prepare('UPDATE ai_log SET accepted_by = ?, accepted_at = ? WHERE id = ?').run(String(who || '').slice(0, 120), new Date().toISOString(), Number(logId)),
   };

@@ -28,6 +28,7 @@ import { installEnquiries } from './src/enquiries.js';
 import { installSales } from './src/sales.js';
 import { installRent } from './src/rent.js';
 import { installAi } from './src/ai.js';
+import { installAiFeatures } from './src/ai-features.js';
 import { installToday } from './src/today.js';
 import { installLots, lotsFromItems } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
@@ -92,6 +93,8 @@ const sales = installSales(app, sqlite, {
 // Booth rent ledger and pay terms (1.0.68): their own tables; a rent payment also goes into the money ledger.
 // AI with the studio's own key (1.0.70): asleep until a key is saved; the key never reaches a browser
 const ai = installAi(app, sqlite, { dataDir: path.dirname(sqlite.name), today: () => studioDay() });
+installAiFeatures(app, { ai, sqlite, appointments: () => appointments, clients: () => clients, staff: () => staff,
+  studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '', currency: p.currency || '' }; } });
 const rent = installRent(app, sqlite, {
   staff: () => staff, financial: () => financial, today: () => studioDay(), log: (e) => logActivity({ user: 'Admin Manager', ...e }),
   save: () => saveAll(), nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),

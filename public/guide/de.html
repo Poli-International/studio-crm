@@ -91,6 +91,17 @@ code{background:#1E293B;padding:1px 5px;border-radius:4px;font-size:0.9em}strong
 <p>Die Gruppe <strong>Prüfer für Farbvorschriften</strong> hat einen Prüfer je Region: USA (MoCRA und California Proposition 65), Europa (REACH) und Südostasien (Thailand, auch auf Thai). Jeder gilt nur für seine eigene Region.</p>
 <h2>Backups</h2>
 <p>Die Datensätze des Studios befinden sich in <code>data/studio_crm.sqlite</code> (oder dem in <code>SQLITE_DB_PATH</code> festgelegten Pfad) und seine Fotos sind Dateien in <code>storage/photos/</code>. Um das Studio von Hand zu sichern, kopieren Sie beides. <strong>Jetzt sichern</strong> in <strong>Einstellungen</strong> schreibt eine Kopie der Datenbank nach <code>storage/backups/</code>. Das CRM speichert dort außerdem jeden Tag eine Kopie und behält die letzten 30 Tage. Unter <strong>Einstellungen</strong>, <strong>Datenbanksicherung</strong> können Sie jede Sicherung zusätzlich in einen zweiten Ordner kopieren lassen (USB-Stick, andere Festplatte, Google-Drive-, OneDrive- oder Dropbox-Ordner), damit eine defekte Festplatte oder ein gestohlener Computer nicht alle Kopien mitnimmt; die Fotos werden auch dorthin kopiert, in einen Ordner <code>photos</code>. Um ein Studio wiederherzustellen, stellen Sie die Datenbankdatei und den Ordner <code>photos</code> wieder her.</p>
+<h2>KI mit Ihrem eigenen Schlüssel (optional)</h2>
+<p>Das CRM funktioniert vollständig ohne KI. Mit einem Schlüssel eines KI-Anbieters kann es auch Entwürfe schreiben. Sie bezahlen den Anbieter direkt, meist einen Bruchteil eines Cents pro Entwurf; Poli International sieht nichts und berechnet nichts.</p>
+<ol>
+<li>Öffnen Sie unter <strong>Einstellungen</strong> den Punkt <strong>KI (eigener Schlüssel)</strong>. Wählen Sie den Anbieter (Claude ist voreingestellt; Gemini, OpenAI, ein Modell auf diesem Computer mit Ollama oder LM Studio und andere stehen in der Liste), fügen Sie den Schlüssel ein und legen Sie ein <strong>Monatliches Ausgabenlimit</strong> fest. Ist das Limit erreicht, hält die KI bis zum nächsten Monat an.</li>
+<li>Drücken Sie <strong>Ausprobieren</strong>: Die KI antwortet mit einem kurzen Gruß in der Sprache des CRM.</li>
+<li>Schalten Sie die gewünschten Funktionen ein. Neben jedem Schalter steht, was gesendet wird.</li>
+<li>Schreiben Sie Ihre Preise und Öffnungszeiten in das Feld unter den Schaltern. Die Entwürfe nutzen für Preise und Zeiten nur diese.</li>
+</ol>
+<p><strong>Mit KI schreiben</strong> finden Sie bei einer Anfrage und in der Kundenakte. Wählen Sie, was geschrieben werden soll (eine Antwort auf eine aus Instagram, Facebook, WhatsApp, LINE oder E-Mail eingefügte Nachricht, eine Erinnerung, eine Bitte um Anzahlung...). Die KI bekommt nie Namen, E-Mail oder Telefon der Person. Lesen Sie den Entwurf, ändern Sie ihn und drücken Sie <strong>Verwenden</strong>: Er öffnet sich im Nachrichtenfeld, zum Senden über Ihre eigene E-Mail, WhatsApp oder LINE.</p>
+<p><strong>Wie mache ich...?</strong> steht oben unter <strong>Hilfe</strong>: Stellen Sie eine Frage zum CRM, und die KI antwortet nur aus diesem Handbuch.</p>
+<p>Der Schlüssel bleibt auf dem CRM-Computer, versiegelt in der Datenbank: Telefone, Tablets und Browser sehen ihn nie. <strong>Schlüssel vergessen</strong> entfernt ihn. <strong>Dieser Monat</strong> listet jeden KI-Aufruf mit seinen Kosten, nie das Geschriebene. Nur ein Administrator kann die KI-Einstellungen ändern.</p>
 </main>
 </body>
 </html>

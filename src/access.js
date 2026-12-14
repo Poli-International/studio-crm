@@ -214,6 +214,8 @@ export const ROUTE_RULES = [
   { area: 'The team and the stations', read: 'any', write: 'admin', routes: ['/api/staff', '/api/staff/:id', '/api/stations', '/api/stations/:id'] },
   { area: 'AI with the studio\'s own key: the provider, the key, the monthly cap, the test call, the AI log', read: 'admin', write: 'admin',
     routes: ['/api/ai/settings', '/api/ai/test', '/api/ai/usage'] },
+  { area: 'AI drafts: a message for a client or an enquiry, and the person who used it', read: 'clients', write: 'clients', routes: ['/api/ai/draft', '/api/ai/accepted'] },
+  { area: 'AI help: which AI features are on, and How do I...? from the user guide', read: 'any', write: 'any', routes: ['/api/ai/features', '/api/ai/help'] },
   { area: 'Booth rent and pay terms: how each artist is paid, the rent due and paid, the statement', read: 'finance', write: 'finance',
     routes: ['/api/rent', '/api/rent/terms/:staffId', '/api/rent/:staffId/payments', '/api/rent/payments/:id', '/api/rent/:staffId/statement'] },
   { area: 'Money: the ledger, the margin, the commissions, the accounting exports', read: 'finance', write: 'clients', remove: 'finance',

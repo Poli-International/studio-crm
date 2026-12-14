@@ -43,7 +43,13 @@
     $('ai-price-out').value = s.price_out == null ? '' : s.price_out;
     [].forEach.call(document.querySelectorAll('.ai-price-box'), function (b) { b.style.display = s.price_known ? 'none' : ''; });
     $('ai-forget-btn').style.display = s.key_set ? '' : 'none';
-    $('ai-features').textContent = Object.keys(s.features_list || {}).length ? '' : tr('No AI feature yet: each one will have its own switch here, with what it sends.');
+    // each feature: its switch, and what it sends
+    $('ai-features').innerHTML = Object.keys(s.features_list || {}).map(function (k) {
+      var f = s.features_list[k];
+      return '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" data-ai-feature="' + esc(k) + '"' + (s.features[k] ? ' checked' : '') +
+        ' style="margin-top:3px;"><span><strong>' + esc(tr(f.name)) + '</strong><br><span style="color:var(--ti-muted, #9CA3AF);font-size:0.8rem;">' + esc(tr('It sends: {0}', tr(f.sends))) + '</span></span></label>';
+    }).join('');
+    $('ai-facts').value = s.studio_facts || '';
     showFor(s.provider);
   }
   function renderUsage(u) {
@@ -52,8 +58,8 @@
     $('ai-log').innerHTML = u.calls.length ? '<table style="width:100%;border-collapse:collapse;"><thead><tr>' +
       ['When', 'Feature', 'Model', 'Tokens', 'Cost', 'Result'].map(function (h) { return '<th style="text-align:left;padding:3px 6px;border-bottom:1px solid var(--ti-line2, #475569);">' + esc(tr(h)) + '</th>'; }).join('') +
       '</tr></thead><tbody>' + u.calls.slice(0, 10).map(function (c) {
-        return '<tr>' + [new Date(c.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }), tr(c.feature === 'test' ? 'Test' : c.feature), c.model,
-          c.tokens_in + ' + ' + c.tokens_out, usd(c.cost), tr(OUT[c.outcome] || c.outcome)].map(function (v) { return '<td style="padding:3px 6px;">' + esc(v) + '</td>'; }).join('') + '</tr>';
+        return '<tr>' + [new Date(c.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }), tr({ test: 'Test', message: 'Write a message', help: 'How do I...?' }[c.feature] || c.feature), c.model,
+          c.tokens_in + ' + ' + c.tokens_out, usd(c.cost), tr(OUT[c.outcome] || c.outcome) + (c.accepted_by ? ' (' + c.accepted_by + ')' : '')].map(function (v) { return '<td style="padding:3px 6px;">' + esc(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>' : esc(tr('No AI call yet.'));
   }
   function load() {
@@ -84,11 +90,12 @@
   window.saveAiSettings = function (e) {
     if (e) e.preventDefault();
     var body = { provider: $('ai-provider').value, base_url: $('ai-base').value, model: $('ai-model').value, cap: $('ai-cap').value,
-      price_in: $('ai-price-in').value, price_out: $('ai-price-out').value };
+      price_in: $('ai-price-in').value, price_out: $('ai-price-out').value, studio_facts: $('ai-facts').value, features: {} };
+    [].forEach.call(document.querySelectorAll('[data-ai-feature]'), function (c) { body.features[c.getAttribute('data-ai-feature')] = c.checked; });
     if ($('ai-key').value) body.key = $('ai-key').value;
     return put(body).then(function (x) {
       if (!x.ok) { status(tr(x.j.error || 'Could not save'), true); return false; }
-      fill(x.j); status(tr('Saved')); return x.j;
+      fill(x.j); status(tr('Saved')); if (window.refreshAiButtons) window.refreshAiButtons(); return x.j;
     }, function () { status(tr('Could not save'), true); return false; });
   };
   window.testAiSettings = function () {

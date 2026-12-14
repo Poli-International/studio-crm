@@ -11,13 +11,17 @@
     return fetch(url, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
   };
-  var TITLES = { invoice: 'Read an invoice with AI', certificate: 'Read a certificate with AI', autoclave: 'Read an autoclave printout with AI' };
+  var TITLES = { invoice: 'Read an invoice with AI', certificate: 'Read a certificate with AI', autoclave: 'Read an autoclave printout with AI',
+    inklabel: 'Read an ink label with AI', receipt: 'Read a receipt with AI' };
   var SENDS = {
     invoice: 'The photo or PDF of the supplier invoice or delivery note. An invoice holds no client data.',
     certificate: "The photo or PDF of the certificate. It holds the team member's name.",
     autoclave: 'The photo of the printout. It holds no client data.',
+    inklabel: 'The photo of the ink bottle label or of the safety data sheet. It holds no client data.',
+    receipt: 'The photo or PDF of the receipt: the shop, what was bought and the amount. It holds no client data.',
   };
-  var kind = null, file = null, logId = null, items = [];
+  // fill: for a tool's own box or form (1.0.72, js/tool-windows.js): the checked values go there, not to the server
+  var kind = null, file = null, logId = null, items = [], fill = null;
   var box = 'width:100%;box-sizing:border-box;margin-top:3px;padding:7px 9px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F1F5F9);font:inherit;font-weight:400;';
   var btn = 'padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;border:1px solid var(--ti-line2, #475569);background:transparent;color:inherit;';
   function field(id, label, value, type, extra) {
@@ -59,9 +63,10 @@
   function close() { var m = $('ai-read-modal'); if (m) m.style.display = 'none'; }
   function status(t, bad) { var p = $('ai-read-status'); p.textContent = t; p.style.color = bad ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)'; }
 
-  window.aiRead = function (k) {
+  window.aiRead = function (k, into) {
     var m = $('ai-read-modal') || build();
-    kind = k; file = null; logId = null;
+    kind = k; file = null; logId = null; fill = into || null;
+    $('ai-read-save').textContent = tr(fill ? 'Put in the tool' : 'Save');
     $('ai-read-title').textContent = tr(TITLES[k]);
     $('ai-read-sends').textContent = tr('It sends: {0}', tr(SENDS[k]));
     $('ai-read-file').value = '';
@@ -126,6 +131,13 @@
       html = field('ai-read-person', 'Name of the person', f.person) + field('ai-read-ctitle', 'Training', f.title) + field('ai-read-provider', 'Issued by', f.provider) +
         field('ai-read-completed', 'Date of the training', f.completed, 'date') + field('ai-read-expiry', 'Expiry date (your renewal rule if none is printed)', f.expiry, 'date') +
         field('ai-read-reference', 'Certificate number', f.reference);
+    } else if (kind === 'inklabel') {
+      html = field('ai-read-product', 'Ink', f.product) +
+        '<label style="display:block;margin-top:8px;font-size:0.8rem;font-weight:700;color:var(--ti-text2, #D1D5DB);">' + esc(tr('Ingredients, as printed')) +
+        '<textarea id="ai-read-ingredients" rows="10" style="' + box + 'font-family:monospace;">' + esc(f.ingredients) + '</textarea></label>';
+    } else if (kind === 'receipt') {
+      html = field('ai-read-date', 'Date', f.date, 'date') + field('ai-read-total', f.currency ? tr('Amount paid ({0})', f.currency) : 'Amount paid', f.total, 'number', ' min="0" step="0.01"') +
+        field('ai-read-supplier', 'Supplier', f.supplier) + field('ai-read-desc', 'What was bought', f.description) + field('ai-read-ref', 'Receipt number', f.receipt_ref);
     } else {
       html = field('ai-read-date', 'Date', f.date, 'date') + field('ai-read-time', 'Time', f.time, 'time') + field('ai-read-cycle', 'Cycle number', f.cycle_number, 'number') +
         field('ai-read-autoclave', 'Autoclave', f.autoclave) + field('ai-read-temp', 'Temperature (°C)', f.temperature_c, 'number', ' step="any"') +
@@ -165,6 +177,12 @@
   function save() {
     var v = function (id) { return $(id) ? $(id).value.trim() : ''; };
     var num = function (s) { return s === '' ? null : Number(s); };
+    if (fill) {
+      fill(kind === 'inklabel' ? { ingredients: v('ai-read-ingredients') }
+        : { date: v('ai-read-date'), amount: v('ai-read-total'), supplier: v('ai-read-supplier'), desc: v('ai-read-desc'), ref: v('ai-read-ref') });
+      saved(kind === 'inklabel' ? 'In the checker: press its screening button.' : 'In the expense form: choose the category, then add it.');
+      return;
+    }
     if (kind === 'invoice') {
       var lines = [].map.call(document.querySelectorAll('.ai-read-line'), function (el) {
         var q = function (c) { return el.querySelector(c).value.trim(); };

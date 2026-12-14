@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "total": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "supplier": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "receipt_ref": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "date",
+    "total",
+    "currency",
+    "supplier",
+    "description",
+    "receipt_ref",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

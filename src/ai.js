@@ -45,6 +45,9 @@ export const FEATURES = {
   invoice: { name: 'Read an invoice', reads: true, sends: 'The photo or PDF of the supplier invoice or delivery note. An invoice holds no client data.' },
   certificate: { name: 'Read a certificate', reads: true, sends: "The photo or PDF of the certificate. It holds the team member's name." },
   autoclave: { name: 'Read an autoclave printout', reads: true, sends: 'The photo of the printout. It holds no client data.' },
+  // 1.0.72: into a tool's own box or form; the tool's code gives the verdict or keeps the expense
+  inklabel: { name: 'Read an ink label', reads: true, sends: 'The photo of the ink bottle label or of the safety data sheet. It holds no client data.' },
+  receipt: { name: 'Read a receipt', reads: true, sends: 'The photo or PDF of the receipt: the shop, what was bought and the amount. It holds no client data.' },
 };
 
 // Promises the CRM never lets a draft make (audit 7.8), in the 8 languages. "Medical-grade" is not here: the rules

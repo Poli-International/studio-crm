@@ -39,7 +39,7 @@ export function guideSections(lang) {
     .map((p, i) => ({ n: i + 1, title: p.split('\n')[0].slice(3).trim(), text: p }));
 }
 
-export const READ_KINDS = ['invoice', 'certificate', 'autoclave'];
+export const READ_KINDS = ['invoice', 'certificate', 'autoclave', 'inklabel', 'receipt'];
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
 const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // An invoice line's item in stock: the same code, else the same name; none means a new item.
@@ -56,7 +56,8 @@ export function installAiFeatures(app, deps) {
     res.status(400).json({ error: {
       message: 'Switch on Write a message in Settings, AI first.', help: 'Switch on How do I...? in Settings, AI first.',
       invoice: 'Switch on Read an invoice in Settings, AI first.', certificate: 'Switch on Read a certificate in Settings, AI first.',
-      autoclave: 'Switch on Read an autoclave printout in Settings, AI first.' }[feature] });
+      autoclave: 'Switch on Read an autoclave printout in Settings, AI first.', inklabel: 'Switch on Read an ink label in Settings, AI first.',
+      receipt: 'Switch on Read a receipt in Settings, AI first.' }[feature] });
     return true;
   };
   const fail = (res, e) => res.status(e.status || 502).json({ error: e.message });

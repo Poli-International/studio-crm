@@ -1,0 +1,112 @@
+// Settings, AI (your own key) (1.0.70, src/ai.js): the provider, the key (never shown back), the model, the
+// monthly cap, a test call, and this month's calls. Administrators only: for anyone else the group is hidden.
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var tr = function (en, a, b) {
+    var t = (window.i18nPhrases && window.i18nPhrases.translate(en)) || en;
+    return t.replace('{0}', a == null ? '' : a).replace('{1}', b == null ? '' : b);
+  };
+  var usd = function (n) { n = Number(n) || 0; return '$' + (n > 0 && n < 0.01 ? n.toFixed(4) : n.toFixed(2)); };
+  var NOTES = {
+    anthropic: 'Make a key at console.anthropic.com (API keys). claude-haiku-5-5 is the cheapest Claude model and is enough for drafts.',
+    gemini: "Make a key at aistudio.google.com. Google's free tier may use what is sent to improve its products: use a paid key for anything with client details, and check Google's terms.",
+    openai: "Make a key at platform.openai.com. Enter the model's name and prices from OpenAI's pricing page.",
+    openrouter: 'One key for many models, at openrouter.ai. Enter the model name as OpenRouter writes it, and its prices.',
+    deepseek: 'Make a key at platform.deepseek.com, and enter the model name and prices from its pricing page.',
+    mistral: 'Make a key at console.mistral.ai, and enter the model name and prices from its pricing page.',
+    local: 'Ollama runs a model on this computer: nothing leaves the building, and it costs nothing. It needs a fairly strong computer, and the drafts are simpler.',
+    lmstudio: 'LM Studio runs a model on this computer: nothing leaves the building, and it costs nothing. Start its local server first.',
+    custom: 'Any provider that offers an OpenAI-style address. Enter its address, the model name and its prices.',
+  };
+  var current = null;
+  var status = function (text, bad) { var p = $('ai-status'); if (p) { p.textContent = text; p.style.color = bad ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)'; } };
+
+  function showFor(id) {
+    var p = (current && current.providers[id]) || {};
+    $('ai-key-box').style.display = p.keyless ? 'none' : '';
+    $('ai-base-box').style.display = p.kind === 'anthropic' ? 'none' : '';
+    $('ai-provider-note').textContent = tr(NOTES[id] || '');
+  }
+  function fill(s) {
+    current = s;
+    var sel = $('ai-provider');
+    sel.innerHTML = Object.keys(s.providers).map(function (k) { return '<option value="' + esc(k) + '">' + esc(tr(s.providers[k].label)) + '</option>'; }).join('');
+    sel.value = s.provider;
+    $('ai-key').value = '';
+    $('ai-key').placeholder = s.key_set ? tr('Saved: type a new one to change it') : '';
+    $('ai-base').value = s.base_url || '';
+    $('ai-model').value = s.model || '';
+    $('ai-cap').value = s.cap;
+    $('ai-price-in').value = s.price_in == null ? '' : s.price_in;
+    $('ai-price-out').value = s.price_out == null ? '' : s.price_out;
+    [].forEach.call(document.querySelectorAll('.ai-price-box'), function (b) { b.style.display = s.price_known ? 'none' : ''; });
+    $('ai-forget-btn').style.display = s.key_set ? '' : 'none';
+    $('ai-features').textContent = Object.keys(s.features_list || {}).length ? '' : tr('No AI feature yet: each one will have its own switch here, with what it sends.');
+    showFor(s.provider);
+  }
+  function renderUsage(u) {
+    $('ai-month').textContent = tr('Spent this month: {0} of {1}.', usd(u.month_cost), usd(u.cap));
+    var OUT = { ok: 'Used', refused: 'Declined by the provider', error: 'Failed' };
+    $('ai-log').innerHTML = u.calls.length ? '<table style="width:100%;border-collapse:collapse;"><thead><tr>' +
+      ['When', 'Feature', 'Model', 'Tokens', 'Cost', 'Result'].map(function (h) { return '<th style="text-align:left;padding:3px 6px;border-bottom:1px solid var(--ti-line2, #475569);">' + esc(tr(h)) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + u.calls.slice(0, 10).map(function (c) {
+        return '<tr>' + [new Date(c.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }), tr(c.feature === 'test' ? 'Test' : c.feature), c.model,
+          c.tokens_in + ' + ' + c.tokens_out, usd(c.cost), tr(OUT[c.outcome] || c.outcome)].map(function (v) { return '<td style="padding:3px 6px;">' + esc(v) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>' : esc(tr('No AI call yet.'));
+  }
+  function load() {
+    var card = $('ai-settings-card');
+    if (!card) return;
+    fetch('/api/ai/settings').then(function (r) {
+      if (r.status === 403) { var g = $('settings-g-ai'), b = document.querySelector('button[data-goto="settings-g-ai"]'); if (g) g.style.display = 'none'; if (b) b.style.display = 'none'; return null; }
+      return r.ok ? r.json() : null;
+    }).then(function (s) { if (s) { fill(s); loadUsage(); } }, function () {});
+  }
+  function loadUsage() { fetch('/api/ai/usage').then(function (r) { return r.ok ? r.json() : null; }).then(function (u) { if (u) renderUsage(u); }, function () {}); }
+  function put(body) {
+    return fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
+  window.aiProviderChanged = function () {
+    // on screen only: the new provider's address and model; Save keeps them (the key stays)
+    var id = $('ai-provider').value, p = current.providers[id] || {};
+    $('ai-base').value = p.base || '';
+    $('ai-model').value = p.model || '';
+    var known = { 'claude-haiku-5-5': 1, 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }[p.model];
+    [].forEach.call(document.querySelectorAll('.ai-price-box'), function (b) { b.style.display = known ? 'none' : ''; });
+    showFor(id);
+    status('');
+    if (!p.model) $('ai-model').focus();
+  };
+  window.saveAiSettings = function (e) {
+    if (e) e.preventDefault();
+    var body = { provider: $('ai-provider').value, base_url: $('ai-base').value, model: $('ai-model').value, cap: $('ai-cap').value,
+      price_in: $('ai-price-in').value, price_out: $('ai-price-out').value };
+    if ($('ai-key').value) body.key = $('ai-key').value;
+    return put(body).then(function (x) {
+      if (!x.ok) { status(tr(x.j.error || 'Could not save'), true); return false; }
+      fill(x.j); status(tr('Saved')); return x.j;
+    }, function () { status(tr('Could not save'), true); return false; });
+  };
+  window.testAiSettings = function () {
+    status(tr('Asking the AI...'));
+    window.saveAiSettings().then(function (saved) {
+      if (!saved) return;
+      var lang = (window.i18n && window.i18n.getLanguage && window.i18n.getLanguage()) || 'en';
+      fetch('/api/ai/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: lang }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          status(x.ok ? tr('It works. The AI answered: "{0}" (cost {1}).', x.j.words, usd(x.j.cost)) : tr(x.j.error || 'The AI did not answer'), !x.ok);
+          loadUsage();
+        }, function () { status(tr('The AI did not answer'), true); });
+    });
+  };
+  window.forgetAiKey = function () {
+    put({ forget_key: true }).then(function (x) { if (x.ok) { fill(x.j); status(tr('The key is forgotten: the AI is off.')); } });
+  };
+
+  window.renderAiSettingsCard = load;
+})();

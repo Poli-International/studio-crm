@@ -1584,6 +1584,7 @@
                 <button type="button" data-goto="settings-g-forms" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Forms</button>
                 <button type="button" data-goto="settings-g-tablets" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Tablets</button>
                 <button type="button" data-goto="settings-g-backup" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Backup and updates</button>
+                <button type="button" data-goto="settings-g-ai" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">AI (your own key)</button>
                 <button type="button" onclick="navigateToDestination('team')" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Team and logins</button>
                 <button type="button" data-goto="tab-docs" style="padding:8px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;text-align:left;cursor:pointer;background:transparent;color:var(--ti-text2, #CBD5E1);border:1px solid transparent;">Help</button>
               </nav>
@@ -1753,6 +1754,37 @@
                 <button id="update-now-btn" onclick="startStudioUpdate()" style="display:none;padding:0.45rem 0.9rem;background:var(--ti-blue, #0284C7);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Update now</button>
                 <button id="update-check-btn" onclick="checkStudioUpdate(true)" style="padding:0.45rem 0.9rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line, #334155);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Check again</button>
                 <p style="margin:10px 0 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Your data stays where it is and is backed up first. The new version is tried on a copy before it is installed, and the CRM restarts by itself.</p>
+              </div>
+                </div>
+              </section>
+              <!-- AI with the studio's own key (1.0.70, js/ai-settings.js, src/ai.js): administrators only -->
+              <section id="settings-g-ai" class="settings-group" aria-labelledby="settings-gt-ai">
+                <h3 id="settings-gt-ai" class="settings-group-title">AI (your own key)</h3>
+                <div class="settings-group-cards">
+              <div id="ai-settings-card" style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
+                <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue, #38BDF8);">AI with your own key</h3>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Optional. With a key from an AI provider, the CRM can write drafts for you. You pay the provider directly, usually a fraction of a cent a draft; Poli International sees nothing and charges nothing. A person checks every draft before it is used. Without a key, nothing changes.</p>
+                <p style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">The key stays on this computer, sealed in the database. Phones, tablets and browsers never see it.</p>
+                <form id="ai-settings-form" onsubmit="saveAiSettings(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;">
+                  <div><label for="ai-provider" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">AI provider</label><select id="ai-provider" onchange="aiProviderChanged()" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></select></div>
+                  <div id="ai-key-box"><label for="ai-key" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Key</label><input type="password" id="ai-key" autocomplete="new-password" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <p id="ai-provider-note" style="grid-column:1 / -1;margin:0;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);"></p>
+                  <div id="ai-base-box" style="grid-column:1 / -1;"><label for="ai-base" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Web address</label><input type="url" id="ai-base" placeholder="https://" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div><label for="ai-model" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Model</label><input type="text" id="ai-model" autocomplete="off" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div><label for="ai-cap" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Monthly spending cap (US dollars)</label><input type="number" id="ai-cap" min="0" step="0.5" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div class="ai-price-box"><label for="ai-price-in" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Price per million tokens sent (US dollars)</label><input type="number" id="ai-price-in" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <div class="ai-price-box"><label for="ai-price-out" style="font-size:0.8rem;color:var(--ti-text2, #D1D5DB);font-weight:700;">Price per million tokens received (US dollars)</label><input type="number" id="ai-price-out" min="0" step="any" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);width:100%;box-sizing:border-box;"></div>
+                  <p id="ai-features" style="grid-column:1 / -1;margin:4px 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);"></p>
+                  <p id="ai-status" role="status" style="grid-column:1 / -1;margin:4px 0 0;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);"></p>
+                  <div style="grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="submit" id="ai-save-btn" style="padding:0.45rem 0.9rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Save</button>
+                    <button type="button" id="ai-test-btn" onclick="testAiSettings()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Try it</button>
+                    <button type="button" id="ai-forget-btn" onclick="forgetAiKey()" style="padding:0.45rem 0.9rem;background:transparent;color:var(--ti-alert-ink, #F87171);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Forget the key</button>
+                  </div>
+                </form>
+                <h4 style="margin:16px 0 6px 0;font-size:0.9rem;font-weight:800;color:var(--ti-text, #F8FAFC);">This month</h4>
+                <p id="ai-month" style="margin:0 0 8px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);"></p>
+                <div id="ai-log" style="font-size:0.78rem;color:var(--ti-text2, #D1D5DB);"></div>
               </div>
                 </div>
               </section>
@@ -5120,6 +5152,7 @@ docker compose up -d</pre>
 <script src="./js/enquiries.js"></script>
 <script src="./js/counter.js"></script>
 <script src="./js/rent.js"></script>
+<script src="./js/ai-settings.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

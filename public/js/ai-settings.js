@@ -102,6 +102,8 @@
     status(tr('Asking the AI...'));
     window.saveAiSettings().then(function (saved) {
       if (!saved) return;
+      // no key yet: say so here, without a call the server would refuse
+      if (!saved.key_set && !(saved.providers[saved.provider] || {}).keyless) { status(tr('Enter the key from your AI provider in Settings, AI first.'), true); return; }
       var lang = (window.i18n && window.i18n.getLanguage && window.i18n.getLanguage()) || 'en';
       fetch('/api/ai/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: lang }) })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })

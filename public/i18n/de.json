@@ -2891,7 +2891,6 @@
  "Write with AI": "Mit KI schreiben",
  "Write a message": "Eine Nachricht schreiben",
  "How do I...?": "Wie mache ich...?",
- "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer.": "Was Sie einfügen, die Sprache, die Leistung und das Datum der Buchung oder Anfrage, Ihre Preise und Öffnungszeiten aus dem Feld unten und die bereits gebuchten Zeiten der nächsten zwei Wochen. Nie den Namen, die E-Mail, das Telefon oder Gesundheitsnotizen des Kunden: Das CRM setzt den Vornamen auf diesem Computer wieder ein.",
  "Your question and the user guide. Nothing about your clients.": "Ihre Frage und das Benutzerhandbuch. Nichts über Ihre Kunden.",
  "It sends: {0}": "Gesendet wird: {0}",
  "Your prices and opening hours, for the drafts": "Ihre Preise und Öffnungszeiten, für die Entwürfe",
@@ -2905,7 +2904,6 @@
  "Something else": "Etwas anderes",
  "Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)": "Die Nachricht (aus Instagram, Facebook, WhatsApp, LINE oder E-Mail einfügen)",
  "Anything to add (optional)": "Etwas hinzufügen (optional)",
- "The AI never gets their name, email or phone. Check the draft before you send it.": "Die KI bekommt nie Namen, E-Mail oder Telefon. Prüfen Sie den Entwurf vor dem Senden.",
  "Write the draft": "Entwurf schreiben",
  "Subject": "Betreff",
  "Message": "Nachricht",
@@ -2924,5 +2922,7 @@
  "Say what the message is about.": "Sagen Sie, worum es in der Nachricht geht.",
  "Choose a client or an enquiry.": "Wählen Sie einen Kunden oder eine Anfrage.",
  "Type your question first.": "Geben Sie zuerst Ihre Frage ein.",
- "Which draft?": "Welcher Entwurf?"
+ "Which draft?": "Welcher Entwurf?",
+ "The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.": "Das CRM sendet der KI nie Namen, E-Mail oder Telefon; nur was Sie einfügen, geht unverändert mit. Prüfen Sie den Entwurf vor dem Senden.",
+ "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer.": "Was Sie einfügen, die Sprache, die Leistung und das Datum der Buchung oder Anfrage, Ihre Preise und Öffnungszeiten aus dem Feld unten und die bereits gebuchten Zeiten der nächsten zwei Wochen. Das CRM fügt nie Namen, E-Mail, Telefon oder Gesundheitsnotizen des Kunden hinzu (nur was Sie einfügen, geht unverändert mit): Es setzt den Vornamen auf diesem Computer wieder ein."
 }

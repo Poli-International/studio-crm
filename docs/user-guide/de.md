@@ -158,7 +158,7 @@ Das CRM funktioniert vollständig ohne KI. Mit einem Schlüssel eines KI-Anbiete
 1. Schalten Sie die gewünschten Funktionen ein. Neben jedem Schalter steht, was gesendet wird.
 1. Schreiben Sie Ihre Preise und Öffnungszeiten in das Feld unter den Schaltern. Die Entwürfe nutzen für Preise und Zeiten nur diese.
 
-**Mit KI schreiben** finden Sie bei einer Anfrage und in der Kundenakte. Wählen Sie, was geschrieben werden soll (eine Antwort auf eine aus Instagram, Facebook, WhatsApp, LINE oder E-Mail eingefügte Nachricht, eine Erinnerung, eine Bitte um Anzahlung...). Die KI bekommt nie Namen, E-Mail oder Telefon der Person. Lesen Sie den Entwurf, ändern Sie ihn und drücken Sie **Verwenden**: Er öffnet sich im Nachrichtenfeld, zum Senden über Ihre eigene E-Mail, WhatsApp oder LINE.
+**Mit KI schreiben** finden Sie bei einer Anfrage und in der Kundenakte. Wählen Sie, was geschrieben werden soll (eine Antwort auf eine aus Instagram, Facebook, WhatsApp, LINE oder E-Mail eingefügte Nachricht, eine Erinnerung, eine Bitte um Anzahlung...). Das CRM sendet der KI nie Namen, E-Mail oder Telefon der Person; nur was Sie einfügen, geht unverändert mit. Lesen Sie den Entwurf, ändern Sie ihn und drücken Sie **Verwenden**: Er öffnet sich im Nachrichtenfeld, zum Senden über Ihre eigene E-Mail, WhatsApp oder LINE.
 
 **Wie mache ich...?** steht oben unter **Hilfe**: Stellen Sie eine Frage zum CRM, und die KI antwortet nur aus diesem Handbuch.
 

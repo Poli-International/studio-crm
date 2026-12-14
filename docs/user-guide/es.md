@@ -158,7 +158,7 @@ El CRM funciona por completo sin IA. Con una clave de un proveedor de IA, tambi�
 1. Active las funciones que quiera. Junto a cada interruptor, la pantalla indica lo que envía.
 1. Escriba sus precios y horarios de apertura en el recuadro bajo los interruptores. Los borradores solo usan esos para precios y horarios.
 
-**Redactar con IA** está en una consulta y en la ficha de un cliente. Elija qué escribir (una respuesta a un mensaje pegado desde Instagram, Facebook, WhatsApp, LINE o el correo, un recordatorio, una petición de depósito...). La IA nunca recibe el nombre, el correo ni el teléfono de la persona. Lea el borrador, cámbielo y pulse **Usar este**: se abre en el panel de mensaje, para enviarlo desde su propio correo, WhatsApp o LINE.
+**Redactar con IA** está en una consulta y en la ficha de un cliente. Elija qué escribir (una respuesta a un mensaje pegado desde Instagram, Facebook, WhatsApp, LINE o el correo, un recordatorio, una petición de depósito...). El CRM nunca envía a la IA el nombre, el correo ni el teléfono de la persona; solo lo que pega se envía tal cual. Lea el borrador, cámbielo y pulse **Usar este**: se abre en el panel de mensaje, para enviarlo desde su propio correo, WhatsApp o LINE.
 
 **¿Cómo hago...?** está arriba en **Ayuda**: escriba una pregunta sobre el CRM, y la IA responde solo a partir de esta guía.
 

@@ -2891,7 +2891,6 @@
  "Write with AI": "Scrivi con l'IA",
  "Write a message": "Scrivi un messaggio",
  "How do I...?": "Come faccio...?",
- "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer.": "Ciò che incollate, la lingua, il servizio e la data della prenotazione o della richiesta, i vostri prezzi e orari dal riquadro qui sotto, e gli orari già prenotati nelle prossime due settimane. Mai il nome, l'email, il telefono o le note sulla salute del cliente: il CRM rimette il nome su questo computer.",
  "Your question and the user guide. Nothing about your clients.": "La vostra domanda e la guida d'uso. Nulla sui vostri clienti.",
  "It sends: {0}": "Cosa invia: {0}",
  "Your prices and opening hours, for the drafts": "I vostri prezzi e orari di apertura, per le bozze",
@@ -2905,7 +2904,6 @@
  "Something else": "Altro",
  "Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)": "Il suo messaggio (incollatelo da Instagram, Facebook, WhatsApp, LINE o email)",
  "Anything to add (optional)": "Da aggiungere (facoltativo)",
- "The AI never gets their name, email or phone. Check the draft before you send it.": "L'IA non riceve mai il nome, l'email o il telefono. Controllate la bozza prima di inviarla.",
  "Write the draft": "Scrivi la bozza",
  "Subject": "Oggetto",
  "Message": "Messaggio",
@@ -2924,5 +2922,7 @@
  "Say what the message is about.": "Dite di cosa parla il messaggio.",
  "Choose a client or an enquiry.": "Scegliete un cliente o una richiesta.",
  "Type your question first.": "Scrivete prima la vostra domanda.",
- "Which draft?": "Quale bozza?"
+ "Which draft?": "Quale bozza?",
+ "The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.": "Il CRM non invia mai all'IA il nome, l'email o il telefono; solo ciò che incollate parte così com'è. Controllate la bozza prima di inviarla.",
+ "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer.": "Ciò che incollate, la lingua, il servizio e la data della prenotazione o della richiesta, i vostri prezzi e orari dal riquadro qui sotto, e gli orari già prenotati nelle prossime due settimane. Il CRM non aggiunge mai il nome, l'email, il telefono o le note sulla salute del cliente (solo ciò che incollate parte così com'è): rimette il nome su questo computer."
 }

@@ -158,7 +158,7 @@ Le CRM fonctionne entièrement sans IA. Avec une clé d'un fournisseur d'IA, il 
 1. Activez les fonctions voulues. À côté de chaque interrupteur, l'écran indique ce qui est envoyé.
 1. Écrivez vos prix et horaires d'ouverture dans la case sous les interrupteurs. Les brouillons n'utilisent que ceux-là pour les prix et les horaires.
 
-**Rédiger avec l'IA** se trouve sur une demande et sur la fiche d'un client. Choisissez quoi écrire (une réponse à un message collé depuis Instagram, Facebook, WhatsApp, LINE ou l'e-mail, un rappel, une demande d'acompte...). L'IA ne reçoit jamais le nom, l'e-mail ni le téléphone de la personne. Lisez le brouillon, modifiez-le, puis appuyez sur **Utiliser** : il s'ouvre dans le panneau de message, à envoyer depuis votre propre e-mail, WhatsApp ou LINE.
+**Rédiger avec l'IA** se trouve sur une demande et sur la fiche d'un client. Choisissez quoi écrire (une réponse à un message collé depuis Instagram, Facebook, WhatsApp, LINE ou l'e-mail, un rappel, une demande d'acompte...). Le CRM n'envoie jamais à l'IA le nom, l'e-mail ni le téléphone de la personne ; seul ce que vous collez part tel quel. Lisez le brouillon, modifiez-le, puis appuyez sur **Utiliser** : il s'ouvre dans le panneau de message, à envoyer depuis votre propre e-mail, WhatsApp ou LINE.
 
 **Comment faire... ?** est en haut de **Aide** : tapez une question sur le CRM, et l'IA répond à partir de ce guide uniquement.
 

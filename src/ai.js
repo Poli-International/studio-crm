@@ -39,7 +39,7 @@ export const KNOWN_PRICES = {
 // The features, each with its own switch, and what each one sends (shown beside the switch).
 export const FEATURES = {
   message: { name: 'Write a message',
-    sends: "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer." },
+    sends: "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer." },
   help: { name: 'How do I...?', sends: 'Your question and the user guide. Nothing about your clients.' },
 };
 

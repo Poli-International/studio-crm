@@ -2891,7 +2891,6 @@
  "Write with AI": "Escrever com IA",
  "Write a message": "Escrever uma mensagem",
  "How do I...?": "Como faço...?",
- "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer.": "O que cola, a língua, o serviço e a data da marcação ou do pedido, os seus preços e horários da caixa abaixo, e as horas já marcadas nas próximas duas semanas. Nunca o nome, o email, o telefone ou as notas de saúde do cliente: o CRM volta a pôr o nome próprio neste computador.",
  "Your question and the user guide. Nothing about your clients.": "A sua pergunta e o guia de utilização. Nada sobre os seus clientes.",
  "It sends: {0}": "O que envia: {0}",
  "Your prices and opening hours, for the drafts": "Os seus preços e horários de abertura, para os rascunhos",
@@ -2905,7 +2904,6 @@
  "Something else": "Outra coisa",
  "Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)": "A mensagem (cole-a do Instagram, Facebook, WhatsApp, LINE ou email)",
  "Anything to add (optional)": "Algo a acrescentar (opcional)",
- "The AI never gets their name, email or phone. Check the draft before you send it.": "A IA nunca recebe o nome, o email ou o telefone. Verifique o rascunho antes de o enviar.",
  "Write the draft": "Escrever o rascunho",
  "Subject": "Assunto",
  "Message": "Mensagem",
@@ -2924,5 +2922,7 @@
  "Say what the message is about.": "Diga do que trata a mensagem.",
  "Choose a client or an enquiry.": "Escolha um cliente ou um pedido.",
  "Type your question first.": "Escreva primeiro a sua pergunta.",
- "Which draft?": "Que rascunho?"
+ "Which draft?": "Que rascunho?",
+ "The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.": "O CRM nunca envia à IA o nome, o email ou o telefone; só o que cola segue tal como está. Verifique o rascunho antes de o enviar.",
+ "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer.": "O que cola, a língua, o serviço e a data da marcação ou do pedido, os seus preços e horários da caixa abaixo, e as horas já marcadas nas próximas duas semanas. O CRM nunca acrescenta o nome, o email, o telefone ou as notas de saúde do cliente (só o que cola segue tal como está): volta a pôr o nome próprio neste computador."
 }

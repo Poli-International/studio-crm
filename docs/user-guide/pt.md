@@ -158,7 +158,7 @@ O CRM funciona por completo sem IA. Com uma chave de um fornecedor de IA, també
 1. Ative as funções que quiser. Ao lado de cada interruptor, o ecrã diz o que é enviado.
 1. Escreva os seus preços e horários de abertura na caixa por baixo dos interruptores. Os rascunhos usam só esses para preços e horários.
 
-**Escrever com IA** está num pedido e na ficha de um cliente. Escolha o que escrever (uma resposta a uma mensagem colada do Instagram, Facebook, WhatsApp, LINE ou email, um lembrete, um pedido de sinal...). A IA nunca recebe o nome, o email ou o telefone da pessoa. Leia o rascunho, altere-o e carregue em **Usar este**: abre no painel da mensagem, para enviar do seu próprio email, WhatsApp ou LINE.
+**Escrever com IA** está num pedido e na ficha de um cliente. Escolha o que escrever (uma resposta a uma mensagem colada do Instagram, Facebook, WhatsApp, LINE ou email, um lembrete, um pedido de sinal...). O CRM nunca envia à IA o nome, o email ou o telefone da pessoa; só o que cola segue tal como está. Leia o rascunho, altere-o e carregue em **Usar este**: abre no painel da mensagem, para enviar do seu próprio email, WhatsApp ou LINE.
 
 **Como faço...?** está no topo de **Ajuda**: escreva uma pergunta sobre o CRM, e a IA responde só a partir deste guia.
 

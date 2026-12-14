@@ -158,7 +158,7 @@ Il CRM funziona completamente senza IA. Con una chiave di un fornitore di IA, pu
 1. Attivate le funzioni che volete. Accanto a ogni interruttore, lo schermo dice cosa invia.
 1. Scrivete i vostri prezzi e orari di apertura nel riquadro sotto gli interruttori. Le bozze usano solo quelli per prezzi e orari.
 
-**Scrivi con l'IA** si trova su una richiesta e sulla scheda di un cliente. Scegliete cosa scrivere (una risposta a un messaggio incollato da Instagram, Facebook, WhatsApp, LINE o email, un promemoria, una richiesta di acconto...). L'IA non riceve mai il nome, l'email o il telefono della persona. Leggete la bozza, modificatela, poi premete **Usa questa**: si apre nel pannello del messaggio, da inviare dalla vostra email, WhatsApp o LINE.
+**Scrivi con l'IA** si trova su una richiesta e sulla scheda di un cliente. Scegliete cosa scrivere (una risposta a un messaggio incollato da Instagram, Facebook, WhatsApp, LINE o email, un promemoria, una richiesta di acconto...). Il CRM non invia mai all'IA il nome, l'email o il telefono della persona; solo ciò che incollate parte così com'è. Leggete la bozza, modificatela, poi premete **Usa questa**: si apre nel pannello del messaggio, da inviare dalla vostra email, WhatsApp o LINE.
 
 **Come faccio...?** è in cima ad **Aiuto**: scrivete una domanda sul CRM, e l'IA risponde solo da questa guida.
 

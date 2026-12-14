@@ -2891,7 +2891,6 @@
  "Write with AI": "Redactar con IA",
  "Write a message": "Redactar un mensaje",
  "How do I...?": "¿Cómo hago...?",
- "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer.": "Lo que pega, el idioma, el servicio y la fecha de la reserva o la consulta, sus precios y horarios del recuadro de abajo, y las horas ya reservadas en las próximas dos semanas. Nunca el nombre, el correo, el teléfono ni las notas de salud del cliente: el CRM vuelve a poner el nombre en este ordenador.",
  "Your question and the user guide. Nothing about your clients.": "Su pregunta y la guía de uso. Nada sobre sus clientes.",
  "It sends: {0}": "Lo que envía: {0}",
  "Your prices and opening hours, for the drafts": "Sus precios y horarios de apertura, para los borradores",
@@ -2905,7 +2904,6 @@
  "Something else": "Otra cosa",
  "Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)": "Su mensaje (péguelo desde Instagram, Facebook, WhatsApp, LINE o el correo)",
  "Anything to add (optional)": "Algo que añadir (opcional)",
- "The AI never gets their name, email or phone. Check the draft before you send it.": "La IA nunca recibe su nombre, correo ni teléfono. Revise el borrador antes de enviarlo.",
  "Write the draft": "Redactar el borrador",
  "Subject": "Asunto",
  "Message": "Mensaje",
@@ -2924,5 +2922,7 @@
  "Say what the message is about.": "Diga de qué trata el mensaje.",
  "Choose a client or an enquiry.": "Elija un cliente o una consulta.",
  "Type your question first.": "Escriba primero su pregunta.",
- "Which draft?": "¿Qué borrador?"
+ "Which draft?": "¿Qué borrador?",
+ "The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.": "El CRM nunca envía a la IA su nombre, correo ni teléfono; solo lo que pega se envía tal cual. Revise el borrador antes de enviarlo.",
+ "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer.": "Lo que pega, el idioma, el servicio y la fecha de la reserva o la consulta, sus precios y horarios del recuadro de abajo, y las horas ya reservadas en las próximas dos semanas. El CRM nunca añade el nombre, el correo, el teléfono ni las notas de salud del cliente (solo lo que pega se envía tal cual): vuelve a poner el nombre en este ordenador."
 }

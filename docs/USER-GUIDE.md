@@ -158,7 +158,7 @@ The CRM works fully without AI. With a key from an AI provider, it can also writ
 1. Switch on the features you want. Beside each switch, the screen says what it sends.
 1. Write your prices and opening hours in the box below the switches. The drafts use only those for prices and hours.
 
-**Write with AI** is on an enquiry and on a client's record. Choose what to write (a reply to a message you paste from Instagram, Facebook, WhatsApp, LINE or email, a reminder, a deposit request...). The AI never gets the person's name, email or phone. Read the draft, change it, then press **Use this**: it opens in the message panel, to send from your own email, WhatsApp or LINE.
+**Write with AI** is on an enquiry and on a client's record. Choose what to write (a reply to a message you paste from Instagram, Facebook, WhatsApp, LINE or email, a reminder, a deposit request...). The CRM never sends the AI the person's name, email or phone; only what you paste goes as it is. Read the draft, change it, then press **Use this**: it opens in the message panel, to send from your own email, WhatsApp or LINE.
 
 **How do I...?** is at the top of **Help**: type a question about the CRM, and the AI answers from this guide only.
 

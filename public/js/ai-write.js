@@ -51,7 +51,7 @@
       '<div id="ai-write-pasted-box">' + field(tr('Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)'), '<textarea id="ai-write-pasted" rows="4" maxlength="4000" style="' + box + '"></textarea>') + '</div>' +
       field(tr('Anything to add (optional)'), '<textarea id="ai-write-note" rows="2" maxlength="1000" style="' + box + '"></textarea>') +
       field(tr('Language'), '<select id="ai-write-lang" style="' + box + '">' + LANGS.map(function (l) { return '<option value="' + l[0] + '">' + (l[0] ? l[1] : tr(l[1])) + '</option>'; }).join('') + '</select>') +
-      '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">' + tr("The AI never gets their name, email or phone. Check the draft before you send it.") + '</p>' +
+      '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">' + tr("The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.") + '</p>' +
       '<div style="margin-top:10px;"><button type="button" id="ai-write-go" style="' + btn + 'background:var(--ti-blue, #2563EB);color:#FFF;border:none;">' + tr('Write the draft') + '</button></div>' +
       '<p id="ai-write-status" role="status" style="margin:8px 0 0;font-size:0.85rem;"></p>' +
       '<div id="ai-write-result" style="display:none;">' +

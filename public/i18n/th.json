@@ -2891,7 +2891,6 @@
  "Write with AI": "เขียนด้วย AI",
  "Write a message": "เขียนข้อความ",
  "How do I...?": "ทำอย่างไร...?",
- "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer.": "สิ่งที่คุณวาง ภาษา บริการและวันที่ของการจองหรือคำถาม ราคาและเวลาเปิดจากช่องด้านล่าง และเวลาที่ถูกจองแล้วในสองสัปดาห์ข้างหน้า ไม่ส่งชื่อ อีเมล เบอร์โทร หรือบันทึกสุขภาพของลูกค้าเลย CRM จะใส่ชื่อจริงกลับเข้าไปบนคอมพิวเตอร์เครื่องนี้",
  "Your question and the user guide. Nothing about your clients.": "คำถามของคุณและคู่มือการใช้งาน ไม่มีข้อมูลลูกค้าของคุณ",
  "It sends: {0}": "สิ่งที่ส่ง: {0}",
  "Your prices and opening hours, for the drafts": "ราคาและเวลาเปิดร้านของคุณ สำหรับฉบับร่าง",
@@ -2905,7 +2904,6 @@
  "Something else": "เรื่องอื่น",
  "Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)": "ข้อความของลูกค้า (วางจาก Instagram, Facebook, WhatsApp, LINE หรืออีเมล)",
  "Anything to add (optional)": "สิ่งที่ต้องการเพิ่ม (ไม่บังคับ)",
- "The AI never gets their name, email or phone. Check the draft before you send it.": "AI จะไม่ได้รับชื่อ อีเมล หรือเบอร์โทรของลูกค้าเลย ตรวจฉบับร่างก่อนส่ง",
  "Write the draft": "เขียนฉบับร่าง",
  "Subject": "หัวเรื่อง",
  "Message": "ข้อความ",
@@ -2924,5 +2922,7 @@
  "Say what the message is about.": "บอกว่าข้อความเกี่ยวกับเรื่องอะไร",
  "Choose a client or an enquiry.": "เลือกลูกค้าหรือคำถาม",
  "Type your question first.": "พิมพ์คำถามก่อน",
- "Which draft?": "ฉบับร่างไหน?"
+ "Which draft?": "ฉบับร่างไหน?",
+ "The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.": "CRM จะไม่ส่งชื่อ อีเมล หรือเบอร์โทรของลูกค้าให้ AI เลย มีเพียงสิ่งที่คุณวางเท่านั้นที่ส่งไปตามเดิม ตรวจฉบับร่างก่อนส่ง",
+ "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer.": "สิ่งที่คุณวาง ภาษา บริการและวันที่ของการจองหรือคำถาม ราคาและเวลาเปิดจากช่องด้านล่าง และเวลาที่ถูกจองแล้วในสองสัปดาห์ข้างหน้า CRM จะไม่เพิ่มชื่อ อีเมล เบอร์โทร หรือบันทึกสุขภาพของลูกค้าเลย (มีเพียงสิ่งที่คุณวางที่ส่งไปตามเดิม) และจะใส่ชื่อจริงกลับเข้าไปบนคอมพิวเตอร์เครื่องนี้"
 }

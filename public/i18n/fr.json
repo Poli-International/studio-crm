@@ -2891,7 +2891,6 @@
  "Write with AI": "Rédiger avec l'IA",
  "Write a message": "Rédiger un message",
  "How do I...?": "Comment faire... ?",
- "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. Never the client's name, email, phone or health notes: the CRM puts the first name back in on this computer.": "Ce que vous collez, la langue, la prestation et la date de la réservation ou de la demande, vos prix et horaires de la case ci-dessous, et les créneaux déjà réservés pour les deux semaines à venir. Jamais le nom, l'e-mail, le téléphone ou les notes de santé du client : le CRM remet le prénom sur cet ordinateur.",
  "Your question and the user guide. Nothing about your clients.": "Votre question et le guide d'utilisation. Rien sur vos clients.",
  "It sends: {0}": "Ce qui est envoyé : {0}",
  "Your prices and opening hours, for the drafts": "Vos prix et horaires d'ouverture, pour les brouillons",
@@ -2905,7 +2904,6 @@
  "Something else": "Autre chose",
  "Their message (paste it from Instagram, Facebook, WhatsApp, LINE or email)": "Son message (collez-le depuis Instagram, Facebook, WhatsApp, LINE ou l'e-mail)",
  "Anything to add (optional)": "À ajouter (facultatif)",
- "The AI never gets their name, email or phone. Check the draft before you send it.": "L'IA ne reçoit jamais son nom, son e-mail ni son téléphone. Vérifiez le brouillon avant de l'envoyer.",
  "Write the draft": "Rédiger le brouillon",
  "Subject": "Objet",
  "Message": "Message",
@@ -2924,5 +2922,7 @@
  "Say what the message is about.": "Dites de quoi parle le message.",
  "Choose a client or an enquiry.": "Choisissez un client ou une demande.",
  "Type your question first.": "Tapez d'abord votre question.",
- "Which draft?": "Quel brouillon ?"
+ "Which draft?": "Quel brouillon ?",
+ "The CRM never sends the AI their name, email or phone; only what you paste goes as it is. Check the draft before you send it.": "Le CRM n'envoie jamais à l'IA son nom, son e-mail ni son téléphone ; seul ce que vous collez part tel quel. Vérifiez le brouillon avant de l'envoyer.",
+ "What you paste, the language, the service and date of the booking or enquiry, your prices and hours from the box below, and the times already booked in the next two weeks. The CRM never adds the client's name, email, phone or health notes (only what you paste goes as it is): it puts the first name back in on this computer.": "Ce que vous collez, la langue, la prestation et la date de la réservation ou de la demande, vos prix et horaires de la case ci-dessous, et les créneaux déjà réservés pour les deux semaines à venir. Le CRM n'ajoute jamais le nom, l'e-mail, le téléphone ou les notes de santé du client (seul ce que vous collez part tel quel) : il remet le prénom sur cet ordinateur."
 }

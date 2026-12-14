@@ -158,7 +158,7 @@ Het CRM werkt volledig zonder AI. Met een sleutel van een AI-aanbieder kan het o
 1. Zet de functies aan die u wilt. Naast elke schakelaar staat wat er verzonden wordt.
 1. Schrijf uw prijzen en openingstijden in het vak onder de schakelaars. De concepten gebruiken alleen die voor prijzen en tijden.
 
-**Schrijven met AI** staat bij een aanvraag en op de kaart van een klant. Kies wat er geschreven moet worden (een antwoord op een bericht dat u plakt uit Instagram, Facebook, WhatsApp, LINE of e-mail, een herinnering, een vraag om aanbetaling...). De AI krijgt nooit de naam, het e-mailadres of de telefoon van de persoon. Lees het concept, pas het aan en druk op **Dit gebruiken**: het opent in het berichtvenster, om te versturen vanuit uw eigen e-mail, WhatsApp of LINE.
+**Schrijven met AI** staat bij een aanvraag en op de kaart van een klant. Kies wat er geschreven moet worden (een antwoord op een bericht dat u plakt uit Instagram, Facebook, WhatsApp, LINE of e-mail, een herinnering, een vraag om aanbetaling...). Het CRM stuurt de AI nooit de naam, het e-mailadres of de telefoon van de persoon; alleen wat u plakt gaat mee zoals het is. Lees het concept, pas het aan en druk op **Dit gebruiken**: het opent in het berichtvenster, om te versturen vanuit uw eigen e-mail, WhatsApp of LINE.
 
 **Hoe doe ik...?** staat bovenaan **Help**: typ een vraag over het CRM, en de AI antwoordt alleen uit deze handleiding.
 

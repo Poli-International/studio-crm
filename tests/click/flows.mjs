@@ -27,8 +27,10 @@ const api = (path) => b.evaluate(`fetch(${JSON.stringify(path)}).then(r => r.jso
 const rowButton = (rowSel, rowText, label) => b.evaluate(`(() => { const row = [...document.querySelectorAll(${JSON.stringify(rowSel)})].find(r => r.innerText.includes(${JSON.stringify(rowText)})); const el = row && [...row.querySelectorAll('button')].find(x => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`);
 function check(ok, what) { if (!ok) throw new Error(what); }
 // for something the app shows a moment after the click: looks again for five seconds
-async function eventually(fn, what, seconds = 5) {
-  for (let i = 0; i < seconds * 5; i++) { if (await fn()) return; await sleep(200); }
+// 15 s: a fresh server and a reload on a slow Windows runner can take more than 5 (the check returns as soon as it holds);
+// a page caught mid-reload counts as not yet.
+async function eventually(fn, what, seconds = 15) {
+  for (let i = 0; i < seconds * 5; i++) { if (await fn().catch(() => false)) return; await sleep(200); }
   throw new Error(typeof what === 'function' ? await what() : what);
 }
 // clicks the visible button that runs the given onclick code

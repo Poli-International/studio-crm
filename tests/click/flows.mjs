@@ -2863,7 +2863,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
     // the pretend provider's address (the Address field is not shown for Anthropic)
     await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 21}' }) }).then(() => true)`);
-    await b.evaluate(`(location.reload(), true)`);
+    await reloadPage();
     await eventually(async () => b.evaluate(`typeof renderAiSettingsCard === 'function'`), 'the page did not load');
     await b.clickText('Settings');
     await eventually(async () => b.evaluate(`(() => { const x = document.querySelector('#settings-list button[data-goto="settings-g-ai"]'); return !!x && x.getBoundingClientRect().width > 0; })()`), 'Settings did not show the AI group in its list');

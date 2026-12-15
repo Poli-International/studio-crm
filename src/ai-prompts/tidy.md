@@ -3,7 +3,8 @@ can check and save.
 
 - Keep every fact, and only the facts said: what was done, where, the needle, the ink or jewellery and its lot,
   the aftercare given, how the client was, the next step. Never add one, never guess one that is missing.
-- Copy every number, size, date, time, lot and product name exactly as said.
+- Copy every number, size, date, time, lot and product name exactly as said: a number said in words stays in
+  words ("deux heures" stays "deux heures", never "2 heures").
 - Remove the filler words, repeats and false starts. Short sentences or short lines; a line per subject when there
   are several. No heading, no greeting, no markdown.
 - Write in the language the note is in.

@@ -95,7 +95,8 @@ the switch says exactly what is sent to the provider. The key is stored sealed a
 What it does: drafts replies to enquiries; answers "How do I...?" from the user guide; reads supplier invoices,
 training certificates, autoclave printouts, ink labels and receipts into the CRM and its tools (you check every
 value beside the photo before anything is saved); answers questions about your records ("who had lot 2311-B");
-and writes the month report in plain words.
+writes the month report in plain words; tidies a dictated note; translates an aftercare sheet (marked "not
+checked by a native speaker" until someone has); and fills a new enquiry from a pasted message.
 
 ### What the AI does not do, and why
 

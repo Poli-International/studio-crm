@@ -458,8 +458,8 @@ checks only what changed. Approved by Patrick 2026-12-15 ("go with 2 releases").
   and never showed. Restored from the original (`media-backup/studio_crm_logo.jpg` in the website repository): the
   emblem (`assets/studio_crm_icon.png`) in the sidebar, on the sign-in and welcome pages (served before sign-in by the
   gate, `src/access.js`: no studio data), as `favicon.ico`, and as `pwa-192x192.png` / `pwa-512x512.png`, which
-  `manifest.json` named but did not exist. README shows the full logo. `assets/accounting_logo.jpg` is damaged the
-  same way and unused: left in place.
+  `manifest.json` named but did not exist. README shows the full logo. `assets/accounting_logo.jpg`, damaged the
+  same way and never used, is removed (Patrick, 2026-12-15).
 - **CI** (`.github/workflows/release.yml`): on a tag, the click test is skipped when a green pull-request run had the
   same tree (`tool-list` output `same`); the tool crawls run again only when the harness itself changed
   (`crawl.mjs`, `app.mjs`, `cdp.mjs`, `public/tools/shared`), not for a new flow in `flows.mjs`.

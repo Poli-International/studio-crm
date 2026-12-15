@@ -94,6 +94,8 @@ try {
   await b.evaluate(`setLanguage('th')`); await sleep(3000);
   await go('dashboard'); await top();
   await shoot(b, 'thai');
+  // the website's dashboard in each of its languages (the English one is 'dashboard')
+  for (const lang of ['fr', 'it', 'de', 'es', 'nl', 'pt', 'th']) { await b.evaluate(`setLanguage('${lang}')`); await sleep(2500); await go('dashboard'); await top(); await shoot(b, 'dashboard-' + lang); }
   await b.evaluate(`setLanguage('en')`);
   // tests/docs.test.js fails while these pictures show an older design than package.json "uiDesign"
   const uiDesign = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).uiDesign;

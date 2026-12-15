@@ -39,7 +39,20 @@ export function guideSections(lang) {
     .map((p, i) => ({ n: i + 1, title: p.split('\n')[0].slice(3).trim(), text: p }));
 }
 
-export const READ_KINDS = ['invoice', 'certificate', 'autoclave', 'inklabel', 'receipt'];
+// a tool's settings as its page sends them, kept short: at most 20 settings of 60 choices. A setting keeps its place
+// in the page's list as its key (f0, f1...), even when one before it is dropped: the page sets them back by place.
+export function wordFields(raw) {
+  const s = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
+  const num = (x) => (x === '' || x == null || !Number.isFinite(Number(x)) ? null : Number(x));
+  return (Array.isArray(raw) ? raw : []).slice(0, 20).map((f, i) => {
+    const out = { key: 'f' + i, label: s(f && f.label, 120) || 'Setting ' + (i + 1) };
+    if (Array.isArray(f && f.options)) out.options = f.options.slice(0, 60).map((o) => ({ v: s(o && o.v, 80), t: s(o && o.t, 120) })).filter((o) => o.v);
+    else { out.min = num(f && f.min); out.max = num(f && f.max); }
+    return out;
+  }).filter((f) => !f.options || f.options.length);
+}
+
+export const READ_KINDS = ['invoice', 'certificate', 'autoclave', 'inklabel', 'receipt', 'packet', 'collection', 'service'];
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
 const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // An invoice line's item in stock: the same code, else the same name; none means a new item.
@@ -97,13 +110,15 @@ export function installAiFeatures(app, deps) {
       autoclave: 'Switch on Read an autoclave printout in Settings, AI first.', inklabel: 'Switch on Read an ink label in Settings, AI first.',
       receipt: 'Switch on Read a receipt in Settings, AI first.', ask: 'Switch on Ask the records in Settings, AI first.',
       month: 'Switch on The month in plain words in Settings, AI first.', tidy: 'Switch on Tidy a note in Settings, AI first.',
-      translate: 'Switch on Translate a sheet in Settings, AI first.', intake: 'Switch on Message to enquiry in Settings, AI first.' }[feature] });
+      translate: 'Switch on Translate a sheet in Settings, AI first.', intake: 'Switch on Message to enquiry in Settings, AI first.',
+      packet: 'Switch on Read a jewellery packet in Settings, AI first.', collection: 'Switch on Read a sharps collection note in Settings, AI first.',
+      service: 'Switch on Read a repair invoice in Settings, AI first.', words: 'Switch on Say it in words in Settings, AI first.' }[feature] });
     return true;
   };
   const fail = (res, e) => res.status(e.status || 502).json({ error: e.message });
 
   // which features are on, for the screens (no settings, no key)
-  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS, 'ask', 'month', 'tidy', 'translate', 'intake'].map((k) => [k, ai.on(k)]))));
+  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS, 'ask', 'month', 'tidy', 'translate', 'intake', 'words'].map((k) => [k, ai.on(k)]))));
 
   app.post('/api/ai/read', async (req, res) => {
     const b = req.body || {};
@@ -251,6 +266,30 @@ export function installAiFeatures(app, deps) {
     try {
       const r = await ai.ask('intake', { ...ai.promptOf('intake'), user: text, maxTokens: 3000 });
       res.json({ fields: cleanIntake(r.data, text), cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
+
+  // 1.0.76, Say it in words: a tool's own settings, chosen from a sentence. The page sends the settings it shows
+  // (lists, number boxes, groups of choice buttons); the answer can only be one of their choices, or nothing.
+  app.post('/api/ai/words', async (req, res) => {
+    if (off('words', res)) return;
+    const b = req.body || {};
+    const text = String(b.text || '').trim().slice(0, 1000);
+    if (!text) return res.status(400).json({ error: 'Say what the job is first.' });
+    const fields = wordFields(b.fields);
+    if (!fields.length) return res.status(400).json({ error: 'This tool has no settings to fill.' });
+    const schema = { type: 'object', additionalProperties: false, required: fields.map((f) => f.key),
+      properties: Object.fromEntries(fields.map((f) => [f.key, f.options ? { type: 'string', enum: [...f.options.map((o) => o.v), ''] } : { type: ['number', 'null'] }])) };
+    const list = fields.map((f) => `- ${f.key}: ${f.label}` + (f.options ? `. Choices: ${f.options.map((o) => `"${o.v}" = ${o.t}`).join('; ')}`
+      : `. A number${f.min != null ? ` from ${f.min}` : ''}${f.max != null ? ` to ${f.max}` : ''}`)).join('\n');
+    try {
+      const r = await ai.ask('words', { ...ai.promptOf('words'), schema, user: `Tool: ${String(b.tool || '').slice(0, 80)}\nSettings:\n${list}\n\nDescription: ${text}`, maxTokens: 2000 });
+      const set = {};
+      for (const f of fields) {
+        const v = r.data[f.key];
+        if (f.options ? v !== '' && f.options.some((o) => o.v === v) : typeof v === 'number' && (f.min == null || v >= f.min) && (f.max == null || v <= f.max)) set[f.key] = v;
+      }
+      res.json({ set, cost: r.cost, log_id: r.log_id });
     } catch (e) { fail(res, e); }
   });
 

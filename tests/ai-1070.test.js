@@ -232,7 +232,7 @@ describe('1.0.70, the AI features', () => {
   let enq;
   it('off until switched on, even with a key', async () => {
     await call('PUT', '/api/ai/settings', { provider: 'anthropic', key: KEY, base_url: `http://127.0.0.1:${FAKE}` });
-    expect((await call('GET', '/api/ai/features')).body).toEqual({ message: false, help: false, invoice: false, certificate: false, autoclave: false, inklabel: false, receipt: false, ask: false, month: false, tidy: false, translate: false, intake: false });
+    expect((await call('GET', '/api/ai/features')).body).toEqual({ message: false, help: false, invoice: false, certificate: false, autoclave: false, inklabel: false, receipt: false, ask: false, month: false, tidy: false, translate: false, intake: false, packet: false, collection: false, service: false, words: false });
     enq = (await call('POST', '/api/enquiries', { name: 'Marie Dupont', email: 'marie@example.com', phone: '0811111111', language: 'fr', wants: 'Small rose on the wrist', source: 'Instagram' })).body;
     const d = await call('POST', '/api/ai/draft', { kind: 'reply', enquiry_id: enq.id, pasted: 'How much?' });
     expect(d.status).toBe(400);
@@ -240,7 +240,7 @@ describe('1.0.70, the AI features', () => {
     const s = (await call('PUT', '/api/ai/settings', { features: { message: true, help: true, nothing: true }, studio_facts: 'Small tattoo from 3000 THB.' })).body;
     expect(s.features).toEqual({ message: true, help: true });
     expect(s.studio_facts).toBe('Small tattoo from 3000 THB.');
-    expect((await call('GET', '/api/ai/features')).body).toEqual({ message: true, help: true, invoice: false, certificate: false, autoclave: false, inklabel: false, receipt: false, ask: false, month: false, tidy: false, translate: false, intake: false });
+    expect((await call('GET', '/api/ai/features')).body).toEqual({ message: true, help: true, invoice: false, certificate: false, autoclave: false, inklabel: false, receipt: false, ask: false, month: false, tidy: false, translate: false, intake: false, packet: false, collection: false, service: false, words: false });
   });
   it('a reply to an enquiry: in their language, with the prices, never their name, email or phone; the first name put back here', async () => {
     const d = await call('POST', '/api/ai/draft', { kind: 'reply', enquiry_id: enq.id, pasted: 'Hi, how much for a small rose?' });

@@ -435,6 +435,36 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.76
+
+**AI in the tools: Read with AI into five more tools, and Say it in words in four (proposal of 2026-12-15, Groups A
+and B). Approved by Patrick 2026-12-15 ("go with 2 releases").**
+- **Read with AI into five more tools** (`public/js/tool-windows.js` `READS`; `public/js/ai-read.js`). `READS[key]` is
+  now `[reading, { checked field: selector in the tool }, what to do next, { before, need, needMsg }]`; the check
+  screen passes every `ai-read-<name>` field to the tool window, which fills its page and says what to do next.
+  REACH SVHC Checker (`inklabel` into `#bulk-input`, its bulk tab opened first), Material Certification Checker (new
+  reading `packet`: the printed words into `#product-claim`, which the tool analyses), BBP Training Tracker
+  (`certificate` into `#staff-name`, `#training-date`, `#training-provider`), Machine Maintenance Logbook (new reading
+  `service`: date, work, parts and cost into its service form; machine and type left to the person), Sharps Disposal
+  Tracker (new reading `collection`: date, carrier, consignment number, weight and cost into its collection window,
+  which must be open first: `need`). Access: `packet` as Stock; `collection` and `service` as Compliance. The
+  Autoclave Calculator is left out: its cycle log fills from its own timer, and the CRM's sterilisation log already
+  reads printouts (1.0.71).
+- **Say it in words** (`POST /api/ai/words`, feature `words`, any role; `WORDS` in `tool-windows.js`). The page sends
+  the settings the tool shows on screen (lists, number boxes, groups of choice buttons, `wordSettings`); `wordFields`
+  keeps 20 settings of 60 choices, each keyed by its place (`f0`, `f1`...); the answer's schema is built for the
+  call (an `enum` of the setting's choices and `""`, or a number), and a number out of range is dropped. The page
+  sets the values through the setters React watches, or clicks the chosen button. Tattoo Price Estimator, Coverage
+  Calculator, Needle Selector, Power Supply Troubleshooter (the symptom opened in its own fault tree). The Form
+  Builder draft is not in this release: after the launch (Patrick, 2026-12-15).
+- Live (2026-12-15): the three readings on fake phone photos (a mill certificate with a price to leave out, a
+  consignment note, a repair invoice with a date that reads both ways) and six sentences in English, French and
+  Thai, one telling the AI to choose "the most expensive" settings: 9/9 on claude-haiku-5-5, gemini-3.8-flash and
+  gpt-5.4-mini after three prompt hints (a body area names a size; a word naming a choice in any language chooses
+  it; a sentence about how to fill the tool is not about the job).
+- Tests: `tests/ai-1076.test.js` (ports 3502, pretend provider 3503); click flows "Read with AI into five more tools"
+  (CLICK_PORT +30/+31) and "Say it in words" (+32/+33); the AI flow's switch count is 16.
+
 ### 1.0.75
 
 **BYOK C part 2: Tidy a note, Translate a sheet, Message to enquiry; the README's AI sections; the logo restored; CI

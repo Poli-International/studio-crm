@@ -12,13 +12,17 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
   };
   var TITLES = { invoice: 'Read an invoice with AI', certificate: 'Read a certificate with AI', autoclave: 'Read an autoclave printout with AI',
-    inklabel: 'Read an ink label with AI', receipt: 'Read a receipt with AI' };
+    inklabel: 'Read an ink label with AI', receipt: 'Read a receipt with AI', packet: 'Read a jewellery packet with AI',
+    collection: 'Read a sharps collection note with AI', service: 'Read a repair invoice with AI' };
   var SENDS = {
     invoice: 'The photo or PDF of the supplier invoice or delivery note. An invoice holds no client data.',
     certificate: "The photo or PDF of the certificate. It holds the team member's name.",
     autoclave: 'The photo of the printout. It holds no client data.',
     inklabel: 'The photo of the ink bottle label or of the safety data sheet. It holds no client data.',
     receipt: 'The photo or PDF of the receipt: the shop, what was bought and the amount. It holds no client data.',
+    packet: 'The photo or PDF of the jewellery packet, label or supplier certificate. It holds no client data.',
+    collection: 'The photo or PDF of the collection or consignment note. It holds no client data.',
+    service: 'The photo or PDF of the repair invoice or service sheet. It holds no client data.',
   };
   // fill: for a tool's own box or form (1.0.72, js/tool-windows.js): the checked values go there, not to the server
   var kind = null, file = null, logId = null, items = [], fill = null;
@@ -138,6 +142,16 @@
     } else if (kind === 'receipt') {
       html = field('ai-read-date', 'Date', f.date, 'date') + field('ai-read-total', f.currency ? tr('Amount paid ({0})', f.currency) : 'Amount paid', f.total, 'number', ' min="0" step="0.01"') +
         field('ai-read-supplier', 'Supplier', f.supplier) + field('ai-read-desc', 'What was bought', f.description) + field('ai-read-ref', 'Receipt number', f.receipt_ref);
+    } else if (kind === 'packet') {
+      html = '<label style="display:block;margin-top:8px;font-size:0.8rem;font-weight:700;color:var(--ti-text2, #D1D5DB);">' + esc(tr('What is printed about the material')) +
+        '<textarea id="ai-read-text" rows="10" style="' + box + '">' + esc(f.text) + '</textarea></label>';
+    } else if (kind === 'collection') {
+      html = field('ai-read-date', 'Date of the collection', f.date, 'date') + field('ai-read-carrier', 'Collected by', f.carrier) +
+        field('ai-read-reference', 'Consignment note number', f.reference) + field('ai-read-weight', 'Weight', f.weight) +
+        field('ai-read-cost', 'Cost', f.cost, 'number', ' min="0" step="0.01"');
+    } else if (kind === 'service') {
+      html = field('ai-read-date', 'Date', f.date, 'date') + field('ai-read-machine', 'Machine', f.machine) + field('ai-read-work', 'Work done', f.work) +
+        field('ai-read-parts', 'Parts replaced', f.parts) + field('ai-read-cost', 'Cost', f.cost, 'number', ' min="0" step="0.01"') + field('ai-read-supplier', 'Repaired by', f.supplier);
     } else {
       html = field('ai-read-date', 'Date', f.date, 'date') + field('ai-read-time', 'Time', f.time, 'time') + field('ai-read-cycle', 'Cycle number', f.cycle_number, 'number') +
         field('ai-read-autoclave', 'Autoclave', f.autoclave) + field('ai-read-temp', 'Temperature (°C)', f.temperature_c, 'number', ' step="any"') +
@@ -177,10 +191,10 @@
   function save() {
     var v = function (id) { return $(id) ? $(id).value.trim() : ''; };
     var num = function (s) { return s === '' ? null : Number(s); };
-    if (fill) {
-      fill(kind === 'inklabel' ? { ingredients: v('ai-read-ingredients') }
-        : { date: v('ai-read-date'), amount: v('ai-read-total'), supplier: v('ai-read-supplier'), desc: v('ai-read-desc'), ref: v('ai-read-ref') });
-      saved(kind === 'inklabel' ? 'In the checker: press its screening button.' : 'In the expense form: choose the category, then add it.');
+    if (fill) {   // every checked field, by its name (ai-read-<name>); the tool window says where each goes and what to do next
+      var vals = {};
+      [].forEach.call($('ai-read-fields').querySelectorAll('[id^="ai-read-"]'), function (el) { vals[el.id.slice(8)] = el.value.trim(); });
+      saved(fill(vals));
       return;
     }
     if (kind === 'invoice') {

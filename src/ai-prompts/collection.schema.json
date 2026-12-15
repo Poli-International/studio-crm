@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "carrier": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "reference": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "weight": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "cost": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "date",
+    "carrier",
+    "reference",
+    "weight",
+    "cost",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

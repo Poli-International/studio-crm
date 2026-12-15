@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "text",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

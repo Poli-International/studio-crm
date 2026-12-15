@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "machine": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "work": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "parts": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "cost": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "supplier": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "date",
+    "machine",
+    "work",
+    "parts",
+    "cost",
+    "supplier",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

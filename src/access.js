@@ -221,7 +221,7 @@ export const ROUTE_RULES = [
   { area: 'AI, tidy a note and a message to an enquiry: nothing saved, the person saves it as usual', read: 'clients', write: 'clients', routes: ['/api/ai/tidy', '/api/ai/intake'] },
   { area: 'AI, translate an aftercare sheet: a draft for the sheet editor', read: 'forms', write: 'forms', routes: ['/api/ai/translate'] },
   { area: 'AI reading a document: an invoice or an ink label (Stock), a receipt (Money), a certificate or an autoclave printout (Compliance)', read: 'admin',
-    write: (req) => ({ invoice: 'stock', inklabel: 'stock', receipt: 'finance' }[((req || {}).body || {}).kind] || 'compliance'), routes: ['/api/ai/read'] },
+    write: (req) => ({ invoice: 'stock', inklabel: 'stock', packet: 'stock', receipt: 'finance' }[((req || {}).body || {}).kind] || 'compliance'), routes: ['/api/ai/read'] },
   { area: 'Booth rent and pay terms: how each artist is paid, the rent due and paid, the statement', read: 'finance', write: 'finance',
     routes: ['/api/rent', '/api/rent/terms/:staffId', '/api/rent/:staffId/payments', '/api/rent/payments/:id', '/api/rent/:staffId/statement'] },
   { area: 'Money: the ledger, the margin, the commissions, the accounting exports', read: 'finance', write: 'clients', remove: 'finance',

@@ -39,7 +39,7 @@ export function guideSections(lang) {
     .map((p, i) => ({ n: i + 1, title: p.split('\n')[0].slice(3).trim(), text: p }));
 }
 
-export const READ_KINDS = ['invoice', 'certificate', 'autoclave', 'inklabel', 'receipt'];
+export const READ_KINDS = ['invoice', 'certificate', 'autoclave', 'inklabel', 'receipt', 'packet', 'collection', 'service'];
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
 const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // An invoice line's item in stock: the same code, else the same name; none means a new item.
@@ -97,7 +97,9 @@ export function installAiFeatures(app, deps) {
       autoclave: 'Switch on Read an autoclave printout in Settings, AI first.', inklabel: 'Switch on Read an ink label in Settings, AI first.',
       receipt: 'Switch on Read a receipt in Settings, AI first.', ask: 'Switch on Ask the records in Settings, AI first.',
       month: 'Switch on The month in plain words in Settings, AI first.', tidy: 'Switch on Tidy a note in Settings, AI first.',
-      translate: 'Switch on Translate a sheet in Settings, AI first.', intake: 'Switch on Message to enquiry in Settings, AI first.' }[feature] });
+      translate: 'Switch on Translate a sheet in Settings, AI first.', intake: 'Switch on Message to enquiry in Settings, AI first.',
+      packet: 'Switch on Read a jewellery packet in Settings, AI first.', collection: 'Switch on Read a sharps collection note in Settings, AI first.',
+      service: 'Switch on Read a repair invoice in Settings, AI first.' }[feature] });
     return true;
   };
   const fail = (res, e) => res.status(e.status || 502).json({ error: e.message });

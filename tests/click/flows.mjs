@@ -2872,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 12 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 15 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -3060,6 +3060,79 @@ await flow('Read with AI into a tool: an ink label photo fills the ink checker, 
     check(await inFrame('taxtracker', `d.querySelector('#expense-amount').value === '42.5' && d.querySelector('#expense-supplier').value === 'Click Supply' && d.querySelector('#expense-date').value === '2026-12-12' && d.querySelector('#expense-receipt-ref').value === 'R-9'`), 'the receipt is not in the expense form');
     check(await b.evaluate(`fetch('/api/app-data').then((r) => r.json()).then((a) => !Object.keys(a).some((k) => /^poli-tax-tracker/.test(k)))`), 'the reading saved an expense by itself');
     check(await b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls[0].feature === 'receipt' && !!u.calls[0].accepted_by)`), 'the AI log does not show who used the receipt');
+  } finally { await fresh.stop(); fakeAi.close(); }
+});
+
+// 1.0.76, Group A: Read with AI into five more tools; the Sharps tracker's needs its collection window open first.
+await flow('Read with AI into five more tools: REACH checker, material certificate checker, BBP tracker, maintenance logbook, sharps tracker; nothing saved by the reading', async () => {
+  const base = Number(process.env.CLICK_PORT || 3412);
+  const http = (await import('node:http')).default;
+  const fakeAi = http.createServer((req, res) => {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      const answer = raw.includes('ink bottle label') ? { product: 'Brand X', ingredients: 'Aqua\nCI 77266 (1333-86-4)', unreadable: [] }
+        : raw.includes('body jewellery packet') ? { text: 'ASTM F136\nTi-6Al-4V ELI\nHeat 4471-B', unreadable: [] }
+        : raw.includes('training certificate') ? { person: 'Mali Click', title: 'Bloodborne pathogens', provider: 'Safe Course Ltd', completed: '2026-11-02', expiry: '2027-11-02', reference: 'BBP-7', unreadable: [] }
+        : raw.includes('repair invoice') ? { date: '2026-12-03', machine: 'Rotary R1', work: 'Motor replaced', parts: 'Motor, bearing', cost: 85, supplier: 'Machine Fix', unreadable: [] }
+        : { date: '2026-12-10', carrier: 'Clean Waste Co', reference: 'CN-5512', weight: '2.4 kg', cost: 30, unreadable: [] };
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 2000, output_tokens: 300 } }));
+    });
+  });
+  await new Promise((r) => fakeAi.listen(base + 31, '127.0.0.1', r));
+  const fresh = await startFreshServer(base + 30);
+  const pick = () => b.evaluate(`(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 200);
+    return new Promise((ok) => c.toBlob((blob) => { const dt = new DataTransfer(); dt.items.add(new File([blob], 'doc.png', { type: 'image/png' })); document.getElementById('ai-read-file').files = dt.files; ok(true); }, 'image/png')); })()`);
+  const inFrame = (key, expr) => b.evaluate(`(() => { const d = document.getElementById('poli-${key}-frame').contentDocument; return d && (${expr}); })()`);
+  const readInto = async (key, open, ready, field, value) => {
+    await b.evaluate(`(${open}(), true)`);
+    await eventually(async () => inFrame(key, `!!d.querySelector('${ready}')`), `${key} did not load`);
+    await b.clickText('Read with AI', `#poli-${key}-modal`);
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-${field}') && document.getElementById('ai-read-${field}').value === ${JSON.stringify(value)}`), async () => `${key}: not read: ` + await text('#ai-read-status'));
+    await b.clickText('Put in the tool', '#ai-read-modal');
+    await sleep(600);   // a box the tool did not take would be set back by now
+  };
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 31}', key: 'sk-ant-click-999', features: { inklabel: true, packet: true, certificate: true, service: true, collection: true } }) }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof aiRead === 'function' && typeof openReachSvhcCheckerModal === 'function'`), 'the page did not load');
+    // REACH: its bulk tab opened, the ingredients in its box
+    await readInto('svhccheck', 'openReachSvhcCheckerModal', '#bulk-input', 'ingredients', 'Aqua\nCI 77266 (1333-86-4)');
+    check(await inFrame('svhccheck', `/CI 77266/.test(d.querySelector('#bulk-input').value) && d.querySelector('#bulk-input').getBoundingClientRect().width > 0`), 'the ingredients are not in the REACH bulk box, or its tab is not open');
+    await b.evaluate(`(closeReachSvhcCheckerModal(), true)`);
+    // Material certificate checker: the printed words in its phrasing box
+    await readInto('materialcert', 'openMaterialCertificationCheckerModal', '#product-claim', 'text', 'ASTM F136\nTi-6Al-4V ELI\nHeat 4471-B');
+    check(await inFrame('materialcert', `/ASTM F136/.test(d.querySelector('#product-claim').value)`), 'the packet text is not in the material checker');
+    await b.evaluate(`(closeMaterialCertificationCheckerModal(), true)`);
+    // BBP tracker: name, date, provider
+    await readInto('bbptraining', 'openBbpTrainingTrackerModal', '#staff-name', 'person', 'Mali Click');
+    check(await inFrame('bbptraining', `d.querySelector('#staff-name').value === 'Mali Click' && d.querySelector('#training-date').value === '2026-11-02' && d.querySelector('#training-provider').value === 'Safe Course Ltd'`), 'the certificate did not fill the BBP form');
+    await b.evaluate(`(closeBbpTrainingTrackerModal(), true)`);
+    // Maintenance logbook: date, work, parts, cost
+    await readInto('maintlog', 'openMachineMaintenanceLogbookModal', '#entry-date', 'work', 'Motor replaced');
+    check(await inFrame('maintlog', `d.querySelector('#entry-date').value === '2026-12-03' && d.querySelector('#entry-notes').value === 'Motor replaced' && d.querySelector('#entry-parts').value === 'Motor, bearing' && d.querySelector('#entry-cost').value === '85'`), 'the repair invoice did not fill the service entry');
+    await b.evaluate(`(closeMachineMaintenanceLogbookModal(), true)`);
+    // Sharps tracker: refused until the collection window is open, then filled
+    await b.evaluate(`(openSharpsDisposalTrackerModal(), true)`);
+    await eventually(async () => inFrame('sharpstracker', `typeof d.defaultView.promptCollectContainer === 'function'`), 'the sharps tracker did not load');
+    await b.clickText('Read with AI', '#poli-sharpstracker-modal');
+    await sleep(400);
+    check(!(await shown('ai-read-modal')), 'Read with AI opened with no collection window to fill');
+    await inFrame('sharpstracker', `(d.defaultView.eval("containers.push({ id: 'c-click', station: 'Room 1', containerRef: 'S-1', dateOpened: '2026-12-01', status: 'sealed' }); promptCollectContainer('c-click')"), true)`);
+    await eventually(async () => inFrame('sharpstracker', `!!d.querySelector('#modal-collect-date')`), 'the collection window did not open');
+    await b.clickText('Read with AI', '#poli-sharpstracker-modal');
+    await pick();
+    await b.clickText('Read it', '#ai-read-modal');
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-read-reference') && document.getElementById('ai-read-reference').value === 'CN-5512'`), async () => 'the collection note was not read: ' + await text('#ai-read-status'));
+    await b.clickText('Put in the tool', '#ai-read-modal');
+    check(await inFrame('sharpstracker', `d.querySelector('#modal-collect-date').value === '2026-12-10' && d.querySelector('#modal-carrier').value === 'Clean Waste Co' && d.querySelector('#modal-ref').value === 'CN-5512' && d.querySelector('#modal-weight').value === '2.4 kg' && d.querySelector('#modal-cost').value === '30'`), 'the collection note did not fill the collection window');
+    await b.evaluate(`(closeSharpsDisposalTrackerModal(), true)`);
+    check(await b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls.length === 5 && u.calls.every((c) => !!c.accepted_by))`), 'the AI log does not show the five readings, each accepted');
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 

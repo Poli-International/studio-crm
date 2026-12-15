@@ -48,16 +48,29 @@
   // Read with AI (1.0.72, js/ai-read.js): a photo read into the tool's own box or form; the tool then screens the ink
   // or adds the expense by its own button. Shown when the reading's switch is on in Settings, AI.
   var BOX = 'textarea';
+  // [the reading, { checked field: where it goes in the tool }, what to do next, { before: a tab to open first,
+  //  need: a box that must be open already, and what to say if it is not }]. 1.0.76 added the last five.
+  var SCREEN = 'In the checker: press its screening button.';
   var READS = {
-    inkdecoder: ['inklabel', { ingredients: '#ink_label_raw_input' }],
-    usinkcheck: ['inklabel', { ingredients: '#sds-text-input' }],
-    seainkcheck: ['inklabel', { ingredients: BOX }],
-    taxtracker: ['receipt', { date: '#expense-date', amount: '#expense-amount', supplier: '#expense-supplier', desc: '#expense-desc', ref: '#expense-receipt-ref' }],
+    inkdecoder: ['inklabel', { ingredients: '#ink_label_raw_input' }, SCREEN],
+    usinkcheck: ['inklabel', { ingredients: '#sds-text-input' }, SCREEN],
+    seainkcheck: ['inklabel', { ingredients: BOX }, SCREEN],
+    taxtracker: ['receipt', { date: '#expense-date', total: '#expense-amount', supplier: '#expense-supplier', desc: '#expense-desc', ref: '#expense-receipt-ref' },
+      'In the expense form: choose the category, then add it.'],
+    svhccheck: ['inklabel', { ingredients: '#bulk-input' }, SCREEN, { before: '[data-tab="bulk"]' }],
+    materialcert: ['packet', { text: '#product-claim' }, 'In the checker: press its button to analyse the wording.'],
+    bbptraining: ['certificate', { person: '#staff-name', completed: '#training-date', provider: '#training-provider' }, 'In the form: check it, then save the record.'],
+    maintlog: ['service', { date: '#entry-date', work: '#entry-notes', parts: '#entry-parts', cost: '#entry-cost' },
+      'In the form: choose the machine and the type of service, then add it.', { before: '[data-tab="view-log"]' }],
+    sharpstracker: ['collection', { date: '#modal-collect-date', carrier: '#modal-carrier', reference: '#modal-ref', weight: '#modal-weight', cost: '#modal-cost' },
+      'In the collection window: check it, then confirm.', { need: '#modal-collect-date', needMsg: "First open the container's collection window in the tool (Record Collection), then press Read with AI." }],
   };
   // the setter React watches, then the events both React and plain pages listen to
   function fillFrame(key, where, values) {
     var doc = ($('poli-' + key + '-frame') || {}).contentDocument;
-    if (!doc) return;
+    if (!doc) return READS[key][2];
+    var tab = (READS[key][3] || {}).before && doc.querySelector(READS[key][3].before);
+    if (tab) tab.click();
     Object.keys(where).forEach(function (k) {
       var el = doc.querySelector(where[k]);
       if (!el || values[k] == null || values[k] === '') return;
@@ -68,6 +81,7 @@
     });
     var first = doc.querySelector(where[Object.keys(where)[0]]);
     if (first) first.scrollIntoView({ block: 'center' });
+    return READS[key][2];
   }
 
   function build(t) {
@@ -105,7 +119,11 @@
       read.setAttribute('data-ai', READS[key][0]);
       read.textContent = tr('Read with AI');
       read.style.cssText = 'display:none;margin-left:auto;padding:0.4rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;cursor:pointer;font-weight:700;';
-      read.addEventListener('click', function () { window.aiRead(READS[key][0], function (v) { fillFrame(key, READS[key][1], v); }); });
+      read.addEventListener('click', function () {
+        var r = READS[key], doc = ($('poli-' + key + '-frame') || {}).contentDocument;
+        if (r[3] && r[3].need && !(doc && doc.querySelector(r[3].need))) { if (window.showStudioToast) window.showStudioToast(tr(r[3].needMsg)); return; }
+        window.aiRead(r[0], function (v) { return fillFrame(key, r[1], v); });
+      });
       bar.append(read);
       shut.style.marginLeft = '0';
     }

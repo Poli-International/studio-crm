@@ -96,7 +96,10 @@ What it does: drafts replies to enquiries; answers "How do I...?" from the user 
 training certificates, autoclave printouts, ink labels and receipts into the CRM and its tools (you check every
 value beside the photo before anything is saved); answers questions about your records ("who had lot 2311-B");
 writes the month report in plain words; tidies a dictated note; translates an aftercare sheet (marked "not
-checked by a native speaker" until someone has); and fills a new enquiry from a pasted message.
+checked by a native speaker" until someone has); fills a new enquiry from a pasted message; reads a jewellery
+packet or mill certificate, a sharps collection note and a repair invoice into the tools that keep them; and sets
+the Price Estimator, Coverage Calculator, Needle Selector and Power Supply Troubleshooter from a sentence ("half
+sleeve, Japanese, full colour, senior artist").
 
 ### What the AI does not do, and why
 
@@ -112,6 +115,9 @@ answer that sounds sure but is wrong can hurt a client or fail an inspection.
 - **Reading paperwork:** the AI fills the fields; you check them beside the photo and save. On a blurred photo a
   good model leaves the field empty; a small model may guess. Use the model the Settings screen recommends for
   poor photos.
+- **Say it in words:** the AI can only choose among the tool's own settings, and leaves alone what you did not
+  say. The tool does the calculation; the Power Supply Troubleshooter's fixes are its own written steps, never
+  the AI's.
 
 **No AI in these tools:**
 - **Health, anatomy and safety tools** (Medication Interaction Checker, Piercing Migration Risk, Healing
@@ -127,6 +133,8 @@ answer that sounds sure but is wrong can hurt a client or fail an inspection.
   Calculator, Machine Voltage Configurator, Ink Mixer, Booth Rent Calculator, Equipment ROI Calculator): exact
   maths and drawings; an AI adds nothing and could round wrongly.
 - **Tattoo Font Previewer:** a matter of taste, not facts.
+- **Autoclave Calculator:** its cycle log fills from its own timer, with no form to type a printout into; the
+  CRM's sterilisation log reads autoclave printouts instead.
 
 **Features we chose not to build:**
 - **A chat that answers clients' aftercare questions:** a client describing pain or swelling needs a person, not

@@ -95,7 +95,8 @@ const sales = installSales(app, sqlite, {
 const ai = installAi(app, sqlite, { dataDir: path.dirname(sqlite.name), today: () => studioDay() });
 installAiFeatures(app, { ai, sqlite, inventory: () => inventory, appointments: () => appointments, clients: () => clients, staff: () => staff,
   studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '', currency: p.currency || '' }; },
-  monthReport: (m) => monthReport(m, { appointments, financial, staff, purchaseOrders }), today: () => studioDay() });
+  monthReport: (m) => monthReport(m, { appointments, financial, staff, purchaseOrders }), today: () => studioDay(),
+  aftercareTemplates: () => aftercareTemplates });
 const rent = installRent(app, sqlite, {
   staff: () => staff, financial: () => financial, today: () => studioDay(), log: (e) => logActivity({ user: 'Admin Manager', ...e }),
   save: () => saveAll(), nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),
@@ -4366,6 +4367,8 @@ app.patch('/api/aftercare/templates/:id', (req, res) => {
       : (req.body.steps ? String(req.body.steps).split('\n').map(s => s.trim()).filter(Boolean) : []);
     target.steps = rawSteps;
   }
+  // 1.0.75: a translation is "not checked by a native speaker" until someone ticks Checked; the sheet says so
+  if (lang !== 'en' && req.body.checked !== undefined) { if (req.body.checked) delete target.unchecked; else target.unchecked = true; }
   if (!template.steps || !template.steps.length) template.steps = ['Follow the studio\'s aftercare advice.'];
 
   logActivity({

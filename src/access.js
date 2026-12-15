@@ -62,7 +62,7 @@ form{background:#0F172A;border:1px solid #334155;border-radius:16px;padding:28px
 p{color:#94A3B8;font-size:.85rem;margin:0 0 18px}input{width:100%;box-sizing:border-box;padding:11px 12px;background:#1E293B;border:1px solid #475569;border-radius:8px;color:#F8FAFC;font-size:1rem}
 button{margin-top:14px;width:100%;padding:11px;background:#2563EB;color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer}
 #error{color:#FCA5A5;font-size:.85rem;min-height:1.2em;margin-top:10px}</style></head>
-<body><form id="login-form"><h1>Studio CRM</h1><p>This studio is protected by a password.</p>
+<body><form id="login-form"><img src="/assets/studio_crm_icon.png" alt="" width="72" height="72" style="display:block;margin:0 auto 12px;border-radius:14px"><h1>Studio CRM</h1><p>This studio is protected by a password.</p>
 <label for="login-password" style="display:block;font-size:.8rem;color:#94A3B8;margin-bottom:4px">Studio password</label>
 <div id="login-who-row" style="display:none;margin-bottom:10px;"><label for="login-who" style="display:block;font-size:.8rem;color:#94A3B8;margin-bottom:4px">Who are you?</label>
 <select id="login-who" style="width:100%;box-sizing:border-box;padding:11px 12px;background:#1E293B;border:1px solid #475569;border-radius:8px;color:#F8FAFC;font-size:1rem"></select></div>
@@ -115,7 +115,7 @@ input{width:100%;box-sizing:border-box;padding:11px 12px;background:#1E293B;bord
 button{margin-top:16px;width:100%;padding:11px;background:#2563EB;color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer}
 .skip{display:block;margin-top:14px;background:none;border:none;color:#94A3B8;font-size:.82rem;text-decoration:underline;cursor:pointer;width:auto;padding:0;font-weight:400}
 #error{color:#FCA5A5;font-size:.85rem;min-height:1.2em;margin-top:10px}</style></head>
-<body><form id="setup-form"><h1>Welcome to Studio CRM</h1>
+<body><form id="setup-form"><img src="/assets/studio_crm_icon.png" alt="" width="72" height="72" style="display:block;margin:0 auto 12px;border-radius:14px"><h1>Welcome to Studio CRM</h1>
 <p>Create the studio password. Every computer, tablet and phone will ask for it once before it opens the CRM, so nobody else on your network can see or change your clients.</p>
 <label for="setup-password">Studio password (at least 8 characters)</label>
 <input type="password" id="setup-password" autocomplete="new-password" required minlength="8" autofocus>
@@ -218,6 +218,8 @@ export const ROUTE_RULES = [
   { area: 'AI help: which AI features are on, and How do I...? from the user guide', read: 'any', write: 'any', routes: ['/api/ai/features', '/api/ai/help'] },
   { area: 'AI, Ask the records: the AI only chooses the question; each answer comes from a list the person may already read', read: 'any', write: 'any', routes: ['/api/ai/ask'] },
   { area: 'AI, the month in plain words: from the month report (Money)', read: 'finance', write: 'finance', routes: ['/api/ai/month'] },
+  { area: 'AI, tidy a note and a message to an enquiry: nothing saved, the person saves it as usual', read: 'clients', write: 'clients', routes: ['/api/ai/tidy', '/api/ai/intake'] },
+  { area: 'AI, translate an aftercare sheet: a draft for the sheet editor', read: 'forms', write: 'forms', routes: ['/api/ai/translate'] },
   { area: 'AI reading a document: an invoice or an ink label (Stock), a receipt (Money), a certificate or an autoclave printout (Compliance)', read: 'admin',
     write: (req) => ({ invoice: 'stock', inklabel: 'stock', receipt: 'finance' }[((req || {}).body || {}).kind] || 'compliance'), routes: ['/api/ai/read'] },
   { area: 'Booth rent and pay terms: how each artist is paid, the rent due and paid, the statement', read: 'finance', write: 'finance',
@@ -439,6 +441,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   app.use((req, res, next) => {
     const p = cleanPath(req.path);
     const api = p === '/api' || p.startsWith('/api/');
+    if (p === '/assets/studio_crm_icon.png' || p === '/favicon.ico') return next();   // the logo on the welcome and sign-in pages: no studio data
     if (!chosen()) {
       // first start: any device may create the password; only the CRM's own computer may go on without one
       if (p === '/api/access' || p === '/api/access/password' || (p === '/api/access/skip' && isLocal(req))) return next();

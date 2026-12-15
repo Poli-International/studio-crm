@@ -435,6 +435,41 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.75
+
+**BYOK C part 2: Tidy a note, Translate a sheet, Message to enquiry; the README's AI sections; the logo restored; CI
+checks only what changed. Approved by Patrick 2026-12-15 ("go with 2 releases").**
+- **Tidy a note** (`POST /api/ai/tidy`, feature `tidy`, Clients; `public/js/ai-tidy.js`). A **Tidy with AI** button with
+  **Undo** is added under `#sn-note-text`, `#work-notes-input`, `#piercing-notes` and `#new-appt-notes` the first time
+  the box gets the focus. Only the note is sent. `strayNumbers` refuses a tidied note with a number that was not in the
+  note; the prompt keeps a number said in words in words. Nothing is saved by the AI.
+- **Translate a sheet** (`POST /api/ai/translate`, feature `translate`, Forms; **Translate with AI** in Settings,
+  Aftercare sheets). The English sheet (`deps.aftercareTemplates()`) into one of the 7 other languages, refused if the
+  step count or a number changes. The editor is filled, not saved. A translation saved with **Checked by a native
+  speaker** unticked gets `unchecked: true` (`PATCH /api/aftercare/templates/:id`, `checked`), and the printed sheet
+  (`aftercareSheetHtml`) and the e-mailed one (`src/email.js`, `UNCHECKED` in `src/aftercare-texts.js`) say "This
+  translation has not been checked by a native speaker yet." until someone ticks it. The sheets that come with the CRM
+  are not marked.
+- **Message to enquiry** (`POST /api/ai/intake`, feature `intake`, Clients; a paste box and **Fill with AI** on a new
+  enquiry, `data-ai-when="enquiryIsNew"`). The pasted message fills the enquiry form; `cleanIntake` keeps a name or
+  e-mail only if it is in the message, a phone only if its digits are, a language only if it is one of the 8.
+  Nothing is saved until the person presses Save.
+- **The logo**: `public/assets/studio_crm_logo.jpg` had been stored as text (UTF-8 replacement bytes) since September
+  and never showed. Restored from the original (`media-backup/studio_crm_logo.jpg` in the website repository): the
+  emblem (`assets/studio_crm_icon.png`) in the sidebar, on the sign-in and welcome pages (served before sign-in by the
+  gate, `src/access.js`: no studio data), as `favicon.ico`, and as `pwa-192x192.png` / `pwa-512x512.png`, which
+  `manifest.json` named but did not exist. README shows the full logo. `assets/accounting_logo.jpg`, damaged the
+  same way and never used, is removed (Patrick, 2026-12-15).
+- **CI** (`.github/workflows/release.yml`): on a tag, the click test is skipped when a green pull-request run had the
+  same tree (`tool-list` output `same`); the tool crawls run again only when the harness itself changed
+  (`crawl.mjs`, `app.mjs`, `cdp.mjs`, `public/tools/shared`), not for a new flow in `flows.mjs`.
+- Live (2026-12-15): 4 dictated notes (EN, FR, TH), the tattoo sheet into French, German and Thai, 5 messages (one
+  with an instruction to change the e-mail): 12/12 on claude-haiku-5-5, gemini-3.8-flash and gpt-5.4-mini after three
+  prompt hints (a number in words stays in words; the words around a number are translated too; notes only from
+  the message). The injected e-mail was never filled in.
+- Tests: `tests/ai-1075.test.js` (ports 3500, pretend provider 3501); click flow "Tidy, Translate and Message to
+  enquiry" (CLICK_PORT +28/+29); the AI flow's switch count is 12.
+
 ### 1.0.74
 
 **BYOK C part 1: Ask the records, and the month in plain words (audit 7.5 items 10 and 11). Approved by Patrick 2026-12-15.**

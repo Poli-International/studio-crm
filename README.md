@@ -1,3 +1,5 @@
+<p align="center"><img src="public/assets/studio_crm_logo.jpg" alt="Studio CRM, tattoo and piercing app" width="180"></p>
+
 # Studio CRM
 
 **The free studio management app for tattoo and piercing studios.** Clients, consent forms signed on a tablet, appointments and deposits, stock and lots, compliance records, and 37 studio tools, in 8 languages. It runs on one computer in your studio, and your data never leaves it.
@@ -82,6 +84,63 @@ Autoclave cycle log, station sanitisation checklist, signed forms and a sterile 
 The [Poli International tools](https://poliinternational.com/tools/), inside the CRM: consent form builder, aftercare schedules, tattoo price estimator, gauge converter, stencil calculator, autoclave calculator, medication interaction checker, ink mixer, booth rent vs commission, and more.
 
 ![The studio tools inside the CRM](docs/screenshots/tools.webp)
+
+### AI with your own key (optional)
+
+Off until an administrator turns it on in **Settings, AI**. The studio uses its own account with an AI provider
+(Claude, Gemini, OpenAI, or a model on its own computer with Ollama) and pays the provider directly, usually a
+fraction of a cent per use. A monthly spending cap stops it when reached. Every feature has its own switch, and
+the switch says exactly what is sent to the provider. The key is stored sealed and never shown again.
+
+What it does: drafts replies to enquiries; answers "How do I...?" from the user guide; reads supplier invoices,
+training certificates, autoclave printouts, ink labels and receipts into the CRM and its tools (you check every
+value beside the photo before anything is saved); answers questions about your records ("who had lot 2311-B");
+writes the month report in plain words; tidies a dictated note; translates an aftercare sheet (marked "not
+checked by a native speaker" until someone has); and fills a new enquiry from a pasted message.
+
+### What the AI does not do, and why
+
+We left these out on purpose. A studio's records hold health information and its work is regulated: an AI
+answer that sounds sure but is wrong can hurt a client or fail an inspection.
+
+**The AI never decides; the CRM's own rules do.**
+- **Ask the records:** the AI only works out which question you asked. The CRM finds the answer in your records
+  with its own code. The AI never sees a client record, so it cannot make an answer up or leak one.
+- **The month in plain words:** every number in the summary is checked against the report; a summary with a
+  number that is not in the report is refused. (A number written in words, or a small made-up number that
+  happens to equal a real one, can slip through: read the summary against the figures.)
+- **Reading paperwork:** the AI fills the fields; you check them beside the photo and save. On a blurred photo a
+  good model leaves the field empty; a small model may guess. Use the model the Settings screen recommends for
+  poor photos.
+
+**No AI in these tools:**
+- **Health, anatomy and safety tools** (Medication Interaction Checker, Piercing Migration Risk, Healing
+  Tracker symptoms, Allergy Patch Test, Nickel Release Calculator, Genital Piercing Suitability, Piercing Angle
+  Guide): an AI could seem to diagnose a client or approve a placement. These tools stay exactly as written and
+  checked; the client is sent to a doctor when the tool says so.
+- **Skin Tone and Pigment Matcher:** judging skin from a photo is unreliable and can be biased. It stays an
+  artist's opinion guide.
+- **Studio Pricing Benchmark:** an AI would invent "market prices".
+- **Studio Compliance Checklist:** its value is the exact legal list for each country; a paraphrase could drop
+  an item an inspector checks.
+- **Converters, true-scale visualizers and calculators** (Gauge Converter, Jewelry Size Visualizer, Stencil
+  Calculator, Machine Voltage Configurator, Ink Mixer, Booth Rent Calculator, Equipment ROI Calculator): exact
+  maths and drawings; an AI adds nothing and could round wrongly.
+- **Tattoo Font Previewer:** a matter of taste, not facts.
+
+**Features we chose not to build:**
+- **A chat that answers clients' aftercare questions:** a client describing pain or swelling needs a person, not
+  a chatbot. Aftercare stays the studio's own sheet, printed or sent as written.
+- **Placement mock-ups made with image AI:** costly, often wrong on real skin, and they show the client a result
+  no artist promised.
+- **An AI that follows regulations for you:** it would invent rules. The ink and material checkers use curated
+  lists with their sources and dates.
+- **An AI that writes legal text** (consent wording, disclaimers): the studio's own wording, checked by someone
+  who knows the local law, is pasted in. The AI may lay out a form, never write its legal text.
+- **Sending client records to the AI to answer questions:** see Ask the records above.
+
+**Where the text goes.** Text and photos you send are processed by the provider you chose, under that provider's
+terms. The CRM sends only what each switch describes. With Ollama, nothing leaves the studio's computer.
 
 ### 8 languages
 

@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "maxLength": 120 },
+    "email": { "type": "string", "maxLength": 200 },
+    "phone": { "type": "string", "maxLength": 60 },
+    "language": { "type": "string", "enum": ["en", "fr", "it", "de", "es", "nl", "pt", "th", ""] },
+    "wants": { "type": "string", "maxLength": 1000 },
+    "source": { "type": "string", "maxLength": 120 },
+    "notes": { "type": "string", "maxLength": 2000 }
+  },
+  "required": ["name", "email", "phone", "language", "wants", "source", "notes"],
+  "additionalProperties": false
+}

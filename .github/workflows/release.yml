@@ -20,8 +20,12 @@ permissions:
 jobs:
   # A dead button blocks the release: nothing is packed or published unless every
   # daily job and every button passes a real click in a real browser.
+  # Skipped on a release tag whose files are exactly those of a PR whose run passed (tool-list says so):
+  # that run already did these clicks on the same files. The ZIPs are still packed and tested on all 4 systems.
   click:
     name: Click test
+    needs: tool-list
+    if: needs.tool-list.outputs.same != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -50,6 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tools: ${{ steps.list.outputs.tools }}
+      same: ${{ steps.list.outputs.same }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -64,25 +69,27 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then base=$(git describe --tags --abbrev=0 HEAD^ 2> /dev/null || true); else base=$(git describe --tags --abbrev=0 HEAD 2> /dev/null || true); fi
           if [ "$EVENT" = "schedule" ] || [ "$EVENT" = "workflow_dispatch" ] || [ -z "$base" ]; then
             tools="$all"
-          elif git diff --quiet "$base" HEAD -- tests/click public/tools/shared; then
+          elif git diff --quiet "$base" HEAD -- tests/click/crawl.mjs tests/click/app.mjs tests/click/cdp.mjs public/tools/shared; then
             tools=$(git diff --name-only "$base" HEAD -- public/tools | cut -d/ -f3 | sort -u | grep -x -F "$all" || true)
           else
             tools="$all"
           fi
           # A tag on the squash commit of a PR whose own run passed, with the same files: that run
           # already crawled these tools. Skip them (the ZIPs are still packed and tested on all 4 systems).
-          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ -n "$tools" ]; then
+          same=false
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$EVENT" = "push" ]; then   # a manual run checks everything
             tree=$(git rev-parse "HEAD^{tree}")
             for pr in $(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[].number' || true); do
               head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.sha || true)
               [ -n "$head" ] || continue
               [ "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha || true)" = "$tree" ] || { echo "PR #$pr head has other files: crawling"; continue; }
               green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?head_sha=$head&event=pull_request&status=success" --jq .total_count || echo 0)
-              if [ "$green" -gt 0 ]; then echo "same files as PR #$pr ($head), whose run passed: no tool crawl"; tools=""; break; fi
+              if [ "$green" -gt 0 ]; then echo "same files as PR #$pr ($head), whose run passed: no click test, no tool crawl"; tools=""; same=true; break; fi
               echo "PR #$pr head has no green run: crawling"
             done
           fi
           echo "since ${base:-the start}:" $tools
+          echo "same=$same" >> "$GITHUB_OUTPUT"
           echo "tools=$(printf '%s\n' $tools | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
 
   tools:
@@ -115,9 +122,10 @@ jobs:
 
   pack:
     name: ${{ matrix.name }}
-    needs: [click, tools]
-    # no tool changed: the tool crawl is skipped, not failed (the weekly crawl packs nothing)
-    if: ${{ !cancelled() && github.event_name != 'schedule' && needs.click.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.tools.result) }}
+    needs: [tool-list, click, tools]
+    # no tool changed: the tool crawl is skipped, not failed; a tag already checked by its PR: the click test is
+    # skipped (only when tool-list said so, never because something failed)
+    if: ${{ !cancelled() && github.event_name != 'schedule' && needs.tool-list.result == 'success' && (needs.click.result == 'success' || (needs.click.result == 'skipped' && needs.tool-list.outputs.same == 'true')) && contains(fromJSON('["success","skipped"]'), needs.tools.result) }}
     strategy:
       fail-fast: false
       matrix:

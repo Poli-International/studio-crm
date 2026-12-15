@@ -75,6 +75,18 @@ export function strayNumbers(text, facts) {
 }
 
 // deps: { ai (installAi's), sqlite, inventory (), appointments (), clients (), staff (), studio () -> { name, phone }, monthReport (month), today () }
+// 1.0.75, Message to enquiry: a name, e-mail or phone the AI gives is kept only when it is in the message itself,
+// so an invented contact can never reach the form. The language must be one of the CRM's.
+export function cleanIntake(f, message) {
+  const text = String(message || '').toLowerCase(), digits = (s) => String(s || '').replace(/\D/g, '');
+  const inText = (v) => { v = String(v || '').trim(); return v && text.includes(v.toLowerCase()) ? v : ''; };
+  const phone = String(f.phone || '').trim();
+  return { name: inText(f.name), email: inText(f.email),
+    phone: digits(phone).length >= 6 && digits(message).includes(digits(phone)) ? phone : '',
+    language: ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'].includes(f.language) ? f.language : '',
+    wants: String(f.wants || '').trim(), source: String(f.source || '').trim(), notes: String(f.notes || '').trim() };
+}
+
 export function installAiFeatures(app, deps) {
   const { ai } = deps;
   const off = (feature, res) => {
@@ -84,13 +96,14 @@ export function installAiFeatures(app, deps) {
       invoice: 'Switch on Read an invoice in Settings, AI first.', certificate: 'Switch on Read a certificate in Settings, AI first.',
       autoclave: 'Switch on Read an autoclave printout in Settings, AI first.', inklabel: 'Switch on Read an ink label in Settings, AI first.',
       receipt: 'Switch on Read a receipt in Settings, AI first.', ask: 'Switch on Ask the records in Settings, AI first.',
-      month: 'Switch on The month in plain words in Settings, AI first.' }[feature] });
+      month: 'Switch on The month in plain words in Settings, AI first.', tidy: 'Switch on Tidy a note in Settings, AI first.',
+      translate: 'Switch on Translate a sheet in Settings, AI first.', intake: 'Switch on Message to enquiry in Settings, AI first.' }[feature] });
     return true;
   };
   const fail = (res, e) => res.status(e.status || 502).json({ error: e.message });
 
   // which features are on, for the screens (no settings, no key)
-  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS, 'ask', 'month'].map((k) => [k, ai.on(k)]))));
+  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS, 'ask', 'month', 'tidy', 'translate', 'intake'].map((k) => [k, ai.on(k)]))));
 
   app.post('/api/ai/read', async (req, res) => {
     const b = req.body || {};
@@ -191,6 +204,53 @@ export function installAiFeatures(app, deps) {
     try {
       const r = await ai.ask('ask', { ...ai.promptOf('ask'), user: `Today: ${today} (${weekday})\nQuestion: ${q}`, maxTokens: 1500 });
       res.json({ pick: cleanPick(r.data), today, cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
+
+  // 1.0.75, Tidy a note: a dictated or typed note made clean; nothing saved here, the person saves it as usual
+  app.post('/api/ai/tidy', async (req, res) => {
+    if (off('tidy', res)) return;
+    const text = String((req.body || {}).text || '').trim().slice(0, 4000);
+    if (!text) return res.status(400).json({ error: 'Dictate or type the note first.' });
+    try {
+      const r = await ai.ask('tidy', { ...ai.promptOf('tidy'), user: text, maxTokens: 3000 });
+      const stray = strayNumbers(r.data.text, { text });
+      if (stray.length) {
+        console.log(`[ai] a tidied note was blocked: numbers not in the note: ${stray.join(', ')}`);
+        return res.status(502).json({ error: 'The tidied note had a number that was not in yours. Press Tidy with AI again.' });
+      }
+      res.json({ text: r.data.text, cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
+
+  // 1.0.75, Translate a sheet: the English aftercare sheet into another of the CRM's languages, as a draft for the
+  // editor; saved by the person, marked "not checked by a native speaker" until they tick it (server.js PATCH)
+  app.post('/api/ai/translate', async (req, res) => {
+    if (off('translate', res)) return;
+    const b = req.body || {};
+    const t = (deps.aftercareTemplates ? deps.aftercareTemplates() : []).find((x) => String(x.id) === String(b.template_id));
+    if (!t) return res.status(400).json({ error: 'Choose an aftercare sheet' });
+    if (!LANG_NAMES[b.lang] || b.lang === 'en') return res.status(400).json({ error: 'Choose the language to translate into first.' });
+    const sheet = { title: t.title || '', description: t.description || '', steps: t.steps || [] };
+    try {
+      const r = await ai.ask('translate', { ...ai.promptOf('translate'), user: `Into: ${LANG_NAMES[b.lang]}\n\n${JSON.stringify(sheet, null, 1)}`, maxTokens: 6000 });
+      const stray = strayNumbers(JSON.stringify(r.data), sheet);
+      if (r.data.steps.length !== sheet.steps.length || stray.length) {
+        console.log(`[ai] a translation was blocked: ${r.data.steps.length} steps for ${sheet.steps.length}; numbers not in the sheet: ${stray.join(', ')}`);
+        return res.status(502).json({ error: 'The translation changed a step or a number. Press Translate with AI again.' });
+      }
+      res.json({ ...r.data, cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
+
+  // 1.0.75, Message to enquiry: a pasted message fills the new-enquiry form, to check; nothing saved here
+  app.post('/api/ai/intake', async (req, res) => {
+    if (off('intake', res)) return;
+    const text = String((req.body || {}).text || '').trim().slice(0, 6000);
+    if (!text) return res.status(400).json({ error: 'Paste the message first.' });
+    try {
+      const r = await ai.ask('intake', { ...ai.promptOf('intake'), user: text, maxTokens: 3000 });
+      res.json({ fields: cleanIntake(r.data, text), cost: r.cost, log_id: r.log_id });
     } catch (e) { fail(res, e); }
   });
 

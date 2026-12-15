@@ -2872,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 9 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 12 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -3123,6 +3123,78 @@ await flow('Ask the records and In plain words: the question the CRM understood,
     madeUp = true;
     await b.clickText('In plain words', '#month-report-card');
     await eventually(async () => /not in the report/.test(await text('#month-report-words')), async () => 'a made-up number was shown: ' + await text('#month-report-words'));
+  } finally { await fresh.stop(); fakeAi.close(); }
+});
+
+await flow('Tidy, Translate and Message to enquiry: hidden while off; a tidied note with Undo; a translated sheet marked until checked; a message filling a new enquiry', async () => {
+  const base = Number(process.env.CLICK_PORT || 3412);
+  const http = (await import('node:http')).default;
+  const fakeAi = http.createServer((req, res) => {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      const user = JSON.parse(raw).messages[0].content;
+      let answer;
+      if (/^Into: /.test(user)) {
+        const sheet = JSON.parse(user.slice(user.indexOf('{')));
+        answer = { title: 'Soins du tatouage (IA)', description: sheet.description, steps: sheet.steps.map((s) => 'FR: ' + s) };
+      } else if (/Instagram/.test(user)) {
+        answer = { name: 'Lena', email: 'lena.k@example.com', phone: '', language: 'de', wants: 'Ein kleiner Lotus am Handgelenk', source: 'Instagram', notes: '' };
+      } else {
+        answer = { text: '3RL on the wrist. Back in 6 weeks.' };
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 500, output_tokens: 60 } }));
+    });
+  });
+  await new Promise((r) => fakeAi.listen(base + 29, '127.0.0.1', r));
+  const fresh = await startFreshServer(base + 28);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof aiIntake === 'function' && typeof openNewAppointmentModal === 'function'`), 'the page did not load');
+    check(!(await shown('aftercare-translate-btn')), 'Translate with AI shows while its switch is off');
+    await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 29}', key: 'sk-ant-click-999', features: { tidy: true, translate: true, intake: true } }) }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof openNewAppointmentModal === 'function'`), 'the page did not reload');
+    // Tidy with AI under the appointment notes, and Undo
+    const note = 'so um 3RL on the wrist ehm back in 6 weeks';
+    await b.evaluate(`(openNewAppointmentModal(), true)`);
+    await b.type('#new-appt-notes', note);
+    await eventually(async () => shown('new-appt-notes-tidy'), 'Tidy with AI did not show under the appointment notes');
+    await b.clickText('Tidy with AI', '#new-appt-notes-tidy');
+    await eventually(async () => (await b.evaluate(`document.getElementById('new-appt-notes').value`)) === '3RL on the wrist. Back in 6 weeks.', 'the note was not tidied');
+    await b.clickText('Undo', '#new-appt-notes-tidy');
+    check((await b.evaluate(`document.getElementById('new-appt-notes').value`)) === note, 'Undo did not put the note back');
+    await b.evaluate(`(closeNewAppointmentModal(), true)`);
+    // Translate with AI in Settings, Aftercare sheets: unsaved, then saved unchecked, then checked
+    await b.clickText('Settings');
+    await eventually(async () => b.evaluate(`document.getElementById('aftercare-edit-template').options.length > 0`), 'the aftercare sheet editor is empty');
+    await b.evaluate(`(() => { const t = document.getElementById('aftercare-edit-template'); t.value = 'tattoo'; t.dispatchEvent(new Event('change')); const l = document.getElementById('aftercare-edit-lang'); l.value = 'fr'; l.dispatchEvent(new Event('change')); })()`);
+    check(await shown('aftercare-translate-btn'), 'Translate with AI is not in the sheet editor');
+    check(await b.evaluate(`document.getElementById('aftercare-edit-checked').checked`), 'the sheet that came with the CRM is not shown as checked');
+    await b.clickText('Translate with AI');
+    await eventually(async () => (await b.evaluate(`document.getElementById('aftercare-edit-title').value`)) === 'Soins du tatouage (IA)', 'the translation did not fill the editor');
+    check(!(await b.evaluate(`document.getElementById('aftercare-edit-checked').checked`)), 'an AI translation is ticked as checked');
+    const api = async (p) => b.evaluate(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
+    check(!(await api('/api/aftercare/templates')).find((t) => t.id === 'tattoo').translations.fr.unchecked, 'the translation was saved before Save sheet');
+    await b.evaluate(`(document.getElementById('aftercare-edit-template').options[0].dataset.old = '1', true)`);   // gone once the editor is drawn again after saving
+    await b.clickText('Save sheet');
+    await eventually(async () => (await api('/api/aftercare/templates')).find((t) => t.id === 'tattoo').translations.fr.unchecked === true, 'the saved AI translation is not marked unchecked');
+    await eventually(async () => b.evaluate(`!document.querySelector('#aftercare-edit-template option[data-old]')`), 'the editor was not drawn again after saving');
+    // ticked and saved in one go: the box is drawn again (unticked) by any refresh of the editor in between
+    await b.evaluate(`(document.getElementById('aftercare-edit-checked').checked = true, saveAftercareSheet().then(() => true))`);
+    await eventually(async () => !(await api('/api/aftercare/templates')).find((t) => t.id === 'tattoo').translations.fr.unchecked, 'ticking Checked did not clear the mark');
+    // Message to enquiry: on a new enquiry only, fills the form, saves nothing
+    await b.clickText('Enquiries');
+    await b.clickText('New enquiry');
+    await eventually(async () => shown('enquiry-intake'), 'the message box is not on a new enquiry');
+    await b.type('#enquiry-intake-text', 'Hallo! Lena hier, ich habe euch auf Instagram gesehen. Ein kleiner Lotus am Handgelenk? lena.k@example.com');
+    await b.clickText('Fill with AI', '#enquiry-intake');
+    await eventually(async () => (await b.evaluate(`document.getElementById('enquiry-name').value`)) === 'Lena', 'the message did not fill the enquiry');
+    check((await b.evaluate(`[document.getElementById('enquiry-email').value, document.getElementById('enquiry-language').value].join()`)) === 'lena.k@example.com,de', 'the e-mail or language was not filled');
+    check(!(await api('/api/enquiries')).length, 'Fill with AI saved an enquiry');
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 

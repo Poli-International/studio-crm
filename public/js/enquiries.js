@@ -155,6 +155,7 @@
   window.closeEnquiryForm = closeForm;
   window.sendEnquiryMessage = message;
   window.currentEnquiry = function () { return editing; };
+  window.enquiryIsNew = function () { return !editing; };   // Message to enquiry (1.0.75)
   window.bookEnquiry = book;
   window.deleteEnquiry = remove;
 })();

@@ -3111,7 +3111,7 @@ await flow('Ask the records and In plain words: the question the CRM understood,
     const name = await b.evaluate(`document.querySelector('#ai-ask-rows .ai-ask-client').textContent`);
     await b.evaluate(`(document.querySelector('#ai-ask-rows .ai-ask-client').click(), true)`);
     await eventually(async () => shown('client-profile-modal-overlay'), 'a client in the answer did not open');
-    check((await text('#client-profile-name')) === name, `the wrong client opened (${name})`);
+    await eventually(async () => (await text('#client-profile-name')) === name, async () => `the wrong client opened: ${await text('#client-profile-name')}, not ${name}`);
     await b.evaluate(`(closeClientProfileModal ? closeClientProfileModal() : document.getElementById('client-profile-modal-overlay').style.display = 'none', true)`);
     // the month in plain words, on Finance
     await b.evaluate(`(navigateToDestination('finance'), true)`);

@@ -219,6 +219,7 @@ export const ROUTE_RULES = [
   { area: 'AI, Ask the records: the AI only chooses the question; each answer comes from a list the person may already read', read: 'any', write: 'any', routes: ['/api/ai/ask'] },
   { area: 'AI, the month in plain words: from the month report (Money)', read: 'finance', write: 'finance', routes: ['/api/ai/month'] },
   { area: 'AI, tidy a note and a message to an enquiry: nothing saved, the person saves it as usual', read: 'clients', write: 'clients', routes: ['/api/ai/tidy', '/api/ai/intake'] },
+  { area: 'AI, say it in words: a tool\'s settings from a sentence; the tool calculates, nothing saved', read: 'any', write: 'any', routes: ['/api/ai/words'] },
   { area: 'AI, translate an aftercare sheet: a draft for the sheet editor', read: 'forms', write: 'forms', routes: ['/api/ai/translate'] },
   { area: 'AI reading a document: an invoice or an ink label (Stock), a receipt (Money), a certificate or an autoclave printout (Compliance)', read: 'admin',
     write: (req) => ({ invoice: 'stock', inklabel: 'stock', packet: 'stock', receipt: 'finance' }[((req || {}).body || {}).kind] || 'compliance'), routes: ['/api/ai/read'] },

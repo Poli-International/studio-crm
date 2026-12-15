@@ -65,6 +65,61 @@
     sharpstracker: ['collection', { date: '#modal-collect-date', carrier: '#modal-carrier', reference: '#modal-ref', weight: '#modal-weight', cost: '#modal-cost' },
       'In the collection window: check it, then confirm.', { need: '#modal-collect-date', needMsg: "First open the container's collection window in the tool (Record Collection), then press Read with AI." }],
   };
+  // Say it in words (1.0.76, /api/ai/words): the settings this tool shows on screen (lists, number boxes, groups of
+  // choice buttons) go with the sentence; the AI can only pick among them, and the tool does its own calculation.
+  var WORDS = {
+    'price-estimator': { selects: ['#region-select-input'], groups: '.grid' },
+    coverage: { selects: ['#needle-config', '#technique', '#work-speed', '#secondary-needle-config', '#skin-elasticity'], numbers: ['#session-hours', '#passes'] },
+    needleselector: { selects: ['#technique', '#style', '#skin-type'] },
+    psutrouble: { groups: '#step-options' },
+  };
+  function wordSettings(doc, w) {
+    var shown = function (el) { return el && el.getBoundingClientRect().width > 0; };
+    var label = function (el) { return ((el.id && doc.querySelector('label[for="' + el.id + '"]')) || el.closest('label') || {}).textContent || el.getAttribute('aria-label') || ''; };
+    var clean = function (x) { return String(x || '').trim().replace(/\s+/g, ' '); };
+    var out = [];
+    (w.selects || []).forEach(function (q) {
+      var el = doc.querySelector(q);
+      if (shown(el)) out.push({ el: el, label: clean(label(el)), options: [].filter.call(el.options, function (o) { return o.value; }).map(function (o) { return { v: o.value, t: clean(o.text) }; }) });
+    });
+    (w.numbers || []).forEach(function (q) {
+      var el = doc.querySelector(q);
+      if (shown(el)) out.push({ el: el, label: clean(label(el)), min: el.min, max: el.max });
+    });
+    if (w.groups) [].forEach.call(doc.querySelectorAll(w.groups), function (g) {
+      var buttons = [].filter.call(g.querySelectorAll(':scope > button'), shown);
+      if (buttons.length < 2) return;
+      var head = g.previousElementSibling || (g.parentElement && g.parentElement.firstElementChild !== g ? g.parentElement.firstElementChild : null);
+      out.push({ buttons: buttons, label: clean(head && head.textContent).slice(0, 120), options: buttons.map(function (bt, i) { return { v: String(i), t: clean(bt.textContent) }; }) });
+    });
+    return out;
+  }
+  function setValue(el, v) {
+    var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, String(v));
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function sayInWords(key, name) {
+    var doc = ($('poli-' + key + '-frame') || {}).contentDocument, st = $('poli-' + key + '-words-status');
+    var settings = doc ? wordSettings(doc, WORDS[key]) : [];
+    st.textContent = tr('Asking the AI...');
+    fetch('/api/ai/words', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: name, text: $('poli-' + key + '-words-text').value,
+      fields: settings.map(function (f) { return { label: f.label, options: f.options, min: f.min, max: f.max }; }) }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { st.textContent = tr(x.j.error || 'The AI did not answer'); return; }
+        var n = 0;
+        settings.forEach(function (f, i) {
+          var v = x.j.set['f' + i];
+          if (v == null) return;
+          n++;
+          if (f.buttons) f.buttons[Number(v)].click(); else setValue(f.el, v);
+        });
+        st.textContent = tr(n ? 'Set by the AI: check every setting, then use the tool.' : 'Nothing you said matched a setting of this tool.');
+      }, function () { st.textContent = tr('The AI did not answer'); });
+  }
+
   // the setter React watches, then the events both React and plain pages listen to
   function fillFrame(key, where, values) {
     var doc = ($('poli-' + key + '-frame') || {}).contentDocument;
@@ -127,12 +182,46 @@
       bar.append(read);
       shut.style.marginLeft = '0';
     }
+    var say = null;
+    if (WORDS[key]) {
+      var words = document.createElement('button');
+      words.type = 'button';
+      words.id = 'poli-' + key + '-ai-words';
+      words.setAttribute('data-ai', 'words');
+      words.textContent = tr('Say it in words');
+      words.style.cssText = 'display:none;' + (READS[key] ? '' : 'margin-left:auto;') + 'padding:0.4rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;cursor:pointer;font-weight:700;';
+      say = document.createElement('div');
+      say.id = 'poli-' + key + '-words';
+      say.style.cssText = 'display:none;gap:0.5rem;align-items:center;flex-wrap:wrap;padding:0.5rem 1rem;border-bottom:1px solid var(--ti-panel3, #2a3441);flex-shrink:0;';
+      var said = document.createElement('input');
+      said.id = 'poli-' + key + '-words-text';
+      said.type = 'text';
+      said.setAttribute('aria-label', tr('Describe the job in your own words'));
+      said.placeholder = tr('Describe the job in your own words');
+      said.style.cssText = 'flex:1;min-width:14rem;padding:0.45rem 0.6rem;background:var(--ti-panel2, #1f2937);color:var(--ti-text, #e5e7eb);border:1px solid var(--ti-line, #374151);border-radius:6px;font:inherit;';
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = tr('Fill the tool');
+      go.style.cssText = 'padding:0.4rem 0.9rem;background:var(--ti-purple, #7C3AED);color:#FFF;border:none;border-radius:6px;cursor:pointer;font-weight:700;';
+      var wst = document.createElement('span');
+      wst.id = 'poli-' + key + '-words-status';
+      wst.setAttribute('role', 'status');
+      wst.style.cssText = 'color:var(--ti-muted, #8b98a9);font-size:0.85rem;';
+      go.addEventListener('click', function () { sayInWords(key, t[3]); });
+      said.addEventListener('keydown', function (e) { if (e.key === 'Enter') sayInWords(key, t[3]); });
+      say.append(said, go, wst);
+      words.addEventListener('click', function () { say.style.display = say.style.display === 'none' ? 'flex' : 'none'; if (say.style.display === 'flex') said.focus(); });
+      bar.append(words);
+      shut.style.marginLeft = '0';
+    }
     bar.append(shut);
     var frame = document.createElement('iframe');
     frame.id = 'poli-' + key + '-frame';
     frame.title = t[3];
     frame.style.cssText = 'flex:1;width:100%;border:0;background:var(--ti-bg, #0d1117);';
-    shell.append(bar, frame);
+    shell.append(bar);
+    if (say) shell.append(say);
+    shell.append(frame);
     modal.appendChild(shell);
     document.body.appendChild(modal);
   }

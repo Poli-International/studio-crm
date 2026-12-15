@@ -2872,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 15 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 16 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -3133,6 +3133,84 @@ await flow('Read with AI into five more tools: REACH checker, material certifica
     check(await inFrame('sharpstracker', `d.querySelector('#modal-collect-date').value === '2026-12-10' && d.querySelector('#modal-carrier').value === 'Clean Waste Co' && d.querySelector('#modal-ref').value === 'CN-5512' && d.querySelector('#modal-weight').value === '2.4 kg' && d.querySelector('#modal-cost').value === '30'`), 'the collection note did not fill the collection window');
     await b.evaluate(`(closeSharpsDisposalTrackerModal(), true)`);
     check(await b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls.length === 5 && u.calls.every((c) => !!c.accepted_by))`), 'the AI log does not show the five readings, each accepted');
+  } finally { await fresh.stop(); fakeAi.close(); }
+});
+
+// 1.0.76, Group B: Say it in words sets a tool's own settings (lists and choice buttons); the tool calculates.
+await flow('Say it in words: the AI picks among the tool\'s own choices, the CRM sets them, the tool calculates (price estimator, needle selector, power supply troubleshooter, coverage calculator)', async () => {
+  const base = Number(process.env.CLICK_PORT || 3412);
+  const http = (await import('node:http')).default;
+  let lastSettings = '';
+  const fakeAi = http.createServer((req, res) => {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      const user = JSON.parse(raw).messages[0].content;
+      lastSettings = user;
+      const said = user.slice(user.indexOf('Description: ') + 13).toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4);
+      const answer = {};
+      for (const line of user.split('\n').filter((l) => /^- f\d+: /.test(l))) {
+        const key = line.slice(2, line.indexOf(':'));
+        const choices = [...line.matchAll(/"([^"]*)" = ([^;]*)/g)].map((m) => [m[1], m[2].toLowerCase()]);
+        const hit = choices.find(([, t]) => said.some((w) => t.includes(w)));
+        const hours = /hour/i.test(line) && user.match(/Description: .*?(\d+) hours/);
+        answer[key] = choices.length ? (hit ? hit[0] : '') : hours ? Number(hours[1]) : null;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 80 } }));
+    });
+  });
+  await new Promise((r) => fakeAi.listen(base + 33, '127.0.0.1', r));
+  const fresh = await startFreshServer(base + 32);
+  const inFrame = (key, expr) => b.evaluate(`(() => { const d = document.getElementById('poli-${key}-frame').contentDocument; return d && (${expr}); })()`);
+  const say = async (key, words) => {
+    await b.clickText('Say it in words', `#poli-${key}-modal`);
+    await b.type(`#poli-${key}-words-text`, words);
+    await b.clickText('Fill the tool', `#poli-${key}-words`);
+    await eventually(async () => /check every setting/.test(await text(`#poli-${key}-words-status`)), async () => `${key}: not set: ` + await text(`#poli-${key}-words-status`));
+  };
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof openNeedleSelectorModal === 'function'`), 'the page did not load');
+    await b.evaluate(`(openNeedleSelectorModal(), true)`);
+    check(!(await shown('poli-needleselector-ai-words')), 'Say it in words shows while its switch is off');
+    await b.evaluate(`(closeNeedleSelectorModal(), true)`);
+    await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 33}', key: 'sk-ant-click-999', features: { words: true } }) }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`typeof openNeedleSelectorModal === 'function'`), 'the page did not reload');
+    // Needle selector: its three lists
+    await b.evaluate(`(openNeedleSelectorModal(), true)`);
+    await eventually(async () => inFrame('needleselector', `!!d.querySelector('#technique') && d.querySelector('#technique').options.length > 2`), 'the needle selector did not load');
+    await say('needleselector', 'Shading, realism portrait, thin delicate wrist');
+    check(await inFrame('needleselector', `d.querySelector('#technique').value === 'shading' && d.querySelector('#style').value === 'realism' && d.querySelector('#skin-type').value === 'thin'`),
+      'the needle selector was not set: ' + await inFrame('needleselector', `[d.querySelector('#technique').value, d.querySelector('#style').value, d.querySelector('#skin-type').value].join()`));
+    check(/Choices: /.test(lastSettings) && !/language/i.test(lastSettings), 'the settings sent were not the tool\'s own lists');
+    await b.evaluate(`(closeNeedleSelectorModal(), true)`);
+    // Price estimator (React): a list and five groups of choice buttons; its estimate changes
+    await b.evaluate(`(openTattooPriceEstimatorModal(), true)`);
+    await eventually(async () => inFrame('price-estimator', `!!d.querySelector('#region-select-input')`), 'the price estimator did not load');
+    const before = await inFrame('price-estimator', `d.body.innerText`);
+    await say('price-estimator', 'London, large piece, full colour, senior artist');
+    check(await inFrame('price-estimator', `d.querySelector('#region-select-input').value === 'london'`), 'the region was not set in the price estimator');
+    check((await inFrame('price-estimator', `d.body.innerText`)) !== before, 'the price estimator did not change with the settings');
+    check((lastSettings.match(/^- f\d+: /gm) || []).length === 6, 'the price estimator did not send its list and its five groups: ' + lastSettings.slice(0, 300));
+    await b.evaluate(`(closeTattooPriceEstimatorModal(), true)`);
+    // Power supply troubleshooter: the symptom is opened in its own fault tree
+    await b.evaluate(`(openPowerSupplyTroubleshooterModal(), true)`);
+    await eventually(async () => inFrame('psutrouble', `!!d.querySelector('#step-options button')`), 'the troubleshooter did not load');
+    const step = await inFrame('psutrouble', `d.querySelector('#step-options').innerText`);
+    await say('psutrouble', 'The machine keeps overheating');
+    await eventually(async () => (await inFrame('psutrouble', `d.querySelector('#step-options') ? d.querySelector('#step-options').innerText : ''`)) !== step, 'the troubleshooter did not open the symptom');
+    await b.evaluate(`(closePowerSupplyTroubleshooterModal(), true)`);
+    // Coverage calculator: lists and a number box
+    await b.evaluate(`(openCoverageCalculatorModal(), true)`);
+    await eventually(async () => inFrame('coverage', `!!d.querySelector('#work-speed') && d.querySelector('#work-speed').getBoundingClientRect().width > 0`), 'the coverage calculator did not load');
+    await say('coverage', 'Whip, slow, 3 hours');
+    check(await inFrame('coverage', `d.querySelector('#technique').value === 'whip-shading' && d.querySelector('#work-speed').value === 'slow' && d.querySelector('#session-hours').value === '3'`),
+      'the coverage calculator was not set: ' + await inFrame('coverage', `[d.querySelector('#technique').value, d.querySelector('#work-speed').value, d.querySelector('#session-hours').value].join()`));
+    await b.evaluate(`(closeCoverageCalculatorModal(), true)`);
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 

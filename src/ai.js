@@ -55,6 +55,8 @@ export const FEATURES = {
   // 1.0.74: the AI chooses the question, the CRM answers; the month report's figures in words
   ask: { name: 'Ask the records', sends: "Your question and today's date, nothing else: the AI never sees a record. A client's name you type in the question goes with it." },
   month: { name: 'The month in plain words', sends: "The month report's figures for this month and the month before, with the team's first names. No client." },
+  // 1.0.76: a tool's settings from a sentence; the tool calculates
+  words: { name: 'Say it in words', sends: "What you type, and the names of the tool's settings and choices. Nothing from your records." },
   // 1.0.75: a note made clean; an aftercare sheet translated; a pasted message into a new enquiry
   tidy: { name: 'Tidy a note', sends: 'The note you dictated or typed, which can hold health details. Nothing else from the record.' },
   translate: { name: 'Translate a sheet', claims: true, sends: "The aftercare sheet's text, to translate. No client." },

@@ -41,7 +41,7 @@ describe('1.0.70, by themselves', () => {
     const pub = publicSettings(settings);
     expect(pub.key_set).toBe(true);
     expect(pub.key_sealed).toBeUndefined();
-    expect(nextSettings(settings, { provider: 'gemini' }, dir).error).toMatch(/model/);
+    expect(nextSettings(settings, { provider: 'gemini' }, dir).settings.model).toBe('');   // 1.0.73: saved without a model, to list the models
     const g = nextSettings(settings, { provider: 'gemini', model: 'gemini-test' }, dir).settings;
     expect(g.base_url).toBe('https://generativelanguage.googleapis.com/v1beta/openai');
     expect(g.key_sealed).toBe(settings.key_sealed);   // an empty key keeps the saved one

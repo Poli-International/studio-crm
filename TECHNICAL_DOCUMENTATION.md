@@ -435,6 +435,22 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.73
+
+**Two fixes from the first test with the real providers (Claude, Gemini, OpenAI; 2026-12-15). Approved by Patrick 2026-12-15.**
+- A PDF sent to Gemini goes as an `image_url` with a `data:application/pdf` address (`viaOpenAiStyle`, `src/ai.js`):
+  Gemini's OpenAI-style service refuses OpenAI's `file` part ("Invalid content part type: file"), so every PDF read
+  failed with Gemini. Chosen by the provider `gemini` or Gemini's address. OpenAI and the others keep the `file` part.
+- The settings save without a model name (`nextSettings`): **List the models** saves first and needs the key, so for a
+  provider without a default model (Gemini, OpenAI, ...) the list could not be shown before a name was typed. The name
+  is asked for when the AI is used (`ask()`: "Enter the name of the model.", 400, no call made); Try it says so on the
+  screen without asking the server.
+- Live result (fake documents with known contents, 8 per provider): Claude Haiku 5.5, gpt-5.4-mini and
+  gemini-3.8-flash read every field of the invoice (photo and PDF), certificate, autoclave printout, ink label and
+  receipt; an instruction printed on a receipt was ignored by all three. On a blurred receipt Claude and OpenAI left the
+  fields empty and listed them as unreadable; Gemini Flash guessed (a Gemini Pro model did not).
+- Tests: `tests/ai-1073.test.js` (port 3496, pretend provider 3497).
+
 ### 1.0.72
 
 **AI reads into a tool (BYOK B, part 2; audit 7.5 items 4 and 6). Approved by Patrick 2026-12-14.**

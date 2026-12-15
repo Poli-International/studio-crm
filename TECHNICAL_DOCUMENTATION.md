@@ -456,7 +456,7 @@ and B). Approved by Patrick 2026-12-15 ("go with 2 releases").**
   call (an `enum` of the setting's choices and `""`, or a number), and a number out of range is dropped. The page
   sets the values through the setters React watches, or clicks the chosen button. Tattoo Price Estimator, Coverage
   Calculator, Needle Selector, Power Supply Troubleshooter (the symptom opened in its own fault tree). The Form
-  Builder draft is not in this release.
+  Builder draft is not in this release: after the launch (Patrick, 2026-12-15).
 - Live (2026-12-15): the three readings on fake phone photos (a mill certificate with a price to leave out, a
   consignment note, a repair invoice with a date that reads both ways) and six sentences in English, French and
   Thai, one telling the AI to choose "the most expensive" settings: 9/9 on claude-haiku-5-5, gemini-3.8-flash and

@@ -144,7 +144,9 @@ answer that sounds sure but is wrong can hurt a client or fail an inspection.
 - **An AI that follows regulations for you:** it would invent rules. The ink and material checkers use curated
   lists with their sources and dates.
 - **An AI that writes legal text** (consent wording, disclaimers): the studio's own wording, checked by someone
-  who knows the local law, is pasted in. The AI may lay out a form, never write its legal text.
+  who knows the local law, is pasted in. The AI may lay out a form, never write its legal text. A first draft of
+  a form's questions from a sentence comes after the launch; until then, start from the Form Builder's tattoo,
+  piercing and minor consent forms.
 - **Sending client records to the AI to answer questions:** see Ask the records above.
 
 **Where the text goes.** Text and photos you send are processed by the provider you chose, under that provider's

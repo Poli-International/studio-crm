@@ -204,10 +204,23 @@ export function addAftercareTranslations(templates) {
   return changed;
 }
 
+// 1.0.75: the line under a translation nobody has checked yet (also in the browser's phrase files)
+export const UNCHECKED = {
+  en: 'This translation has not been checked by a native speaker yet.',
+  fr: "Cette traduction n'a pas encore été vérifiée par une personne de langue maternelle.",
+  it: 'Questa traduzione non è ancora stata controllata da un madrelingua.',
+  de: 'Diese Übersetzung wurde noch nicht von einem Muttersprachler geprüft.',
+  es: 'Esta traducción aún no ha sido revisada por un hablante nativo.',
+  nl: 'Deze vertaling is nog niet nagekeken door een moedertaalspreker.',
+  pt: 'Esta tradução ainda não foi verificada por um falante nativo.',
+  th: 'คำแปลนี้ยังไม่ได้ตรวจสอบโดยเจ้าของภาษา',
+};
+
 // A sheet's text in a language: that language's version, or the English one.
 export function aftercareText(t, lang) {
   const tr = lang && lang !== 'en' && t.translations && t.translations[lang];
   return {
+    unchecked: !!(tr && tr.unchecked && Array.isArray(tr.steps) && tr.steps.length),
     title: (tr && tr.title) || t.title,
     description: (tr && tr.description !== undefined ? tr.description : t.description) || '',
     steps: tr && Array.isArray(tr.steps) && tr.steps.length ? tr.steps : t.steps || [],

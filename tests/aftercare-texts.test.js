@@ -21,7 +21,7 @@ describe('aftercare sheets in every language', () => {
   });
   it('a language with no text falls back to the English', () => {
     const t = { title: 'Tattoo care', description: 'd', steps: ['one'], translations: { fr: { title: 'Soins', description: '', steps: [] } } };
-    expect(aftercareText(t, 'fr')).toEqual({ title: 'Soins', description: '', steps: ['one'] });
+    expect(aftercareText(t, 'fr')).toEqual({ unchecked: false, title: 'Soins', description: '', steps: ['one'] });
     expect(aftercareText(t, 'de').title).toBe('Tattoo care');
     expect(aftercareText(t, 'en').steps).toEqual(['one']);
   });

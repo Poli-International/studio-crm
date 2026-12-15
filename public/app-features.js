@@ -1299,6 +1299,7 @@ const languageOptions = (chosen) => Object.entries(AFTERCARE_LANGUAGES).map(([co
 function aftercareTextFor(t, lang) {
     const tr = lang && lang !== "en" && t.translations && t.translations[lang];
     return {
+        unchecked: !!(tr && tr.unchecked && Array.isArray(tr.steps) && tr.steps.length),   // 1.0.75: a translation nobody has checked yet
         title: (tr && tr.title) || t.title,
         description: (tr && tr.description !== undefined ? tr.description : t.description) || "",
         steps: tr && Array.isArray(tr.steps) && tr.steps.length ? tr.steps : t.steps || []
@@ -1329,6 +1330,7 @@ async function aftercareSheetHtml(tplRaw, clientName, procedure, lang = uiLangua
         <p class="who">${clientName ? `${esc(L("For"))}: <strong>${esc(clientName)}</strong><br>` : ""}${procedure ? `${esc(L("Procedure"))}: ${esc(procedure)}<br>` : ""}${esc(L("Date"))}: ${esc(new Date().toLocaleDateString(lang))}</p>
         ${tpl.description ? `<p>${esc(tpl.description)}</p>` : ""}
         <ol>${(tpl.steps || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+        ${tpl.unchecked ? `<p><em>${esc(L("This translation has not been checked by a native speaker yet."))}</em></p>` : ""}
         <p class="foot">${esc(L("Redness, swelling or pain that gets worse, heat, pus or a fever: contact the studio, or a doctor straight away."))}${p.studioPhone ? ` ${esc(p.studioPhone)}` : ""}</p>
     </body></html>`;
 }
@@ -1439,6 +1441,8 @@ function fillAftercareEditor() {
     set("aftercare-edit-title", own.title || "", lang === "en" ? pdfLabel("Title") : t.title);
     set("aftercare-edit-description", own.description || "", lang === "en" ? pdfLabel("Short description") : t.description);
     set("aftercare-edit-steps", (own.steps || []).join("\n"), lang === "en" ? "" : (t.steps || []).join("\n"));
+    const row = document.getElementById("aftercare-edit-checked-row");
+    if (row) { row.style.display = lang === "en" ? "none" : ""; document.getElementById("aftercare-edit-checked").checked = !own.unchecked; }
 }
 window.fillAftercareEditor = fillAftercareEditor;
 async function aftercareRequest(method, url, body) {
@@ -1457,7 +1461,8 @@ async function saveAftercareSheet(event) {
     const lang = val("aftercare-edit-lang") || "en";
     if (lang === "en" && !val("aftercare-edit-title").trim()) { showStudioToast("Give the sheet a title"); return; }
     const done = await aftercareRequest("PATCH", "/api/aftercare/templates/" + encodeURIComponent(id),
-        { lang, title: val("aftercare-edit-title"), description: val("aftercare-edit-description"), steps: val("aftercare-edit-steps") });
+        { lang, title: val("aftercare-edit-title"), description: val("aftercare-edit-description"), steps: val("aftercare-edit-steps"),
+          checked: lang === "en" ? undefined : !!(document.getElementById("aftercare-edit-checked") || {}).checked });
     if (done) { showStudioToast("Aftercare sheet saved"); renderAftercareEditor(id); }
 }
 window.saveAftercareSheet = saveAftercareSheet;

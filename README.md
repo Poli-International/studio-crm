@@ -1,3 +1,5 @@
+<p align="center"><img src="public/assets/studio_crm_logo.jpg" alt="Studio CRM, tattoo and piercing app" width="180"></p>
+
 # Studio CRM
 
 **The free studio management app for tattoo and piercing studios.** Clients, consent forms signed on a tablet, appointments and deposits, stock and lots, compliance records, and 37 studio tools, in 8 languages. It runs on one computer in your studio, and your data never leaves it.

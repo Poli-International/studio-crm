@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "title": { "type": "string", "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "steps": { "type": "array", "items": { "type": "string", "maxLength": 1000 }, "maxItems": 60 }
+  },
+  "required": ["title", "description", "steps"],
+  "additionalProperties": false
+}

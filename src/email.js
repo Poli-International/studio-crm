@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
-import { aftercareText } from './aftercare-texts.js';
+import { aftercareText, UNCHECKED } from './aftercare-texts.js';
 
 export const KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize'];
 export const LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
@@ -323,7 +323,7 @@ export function messageFor({ kind, appointment: a, client: c }, ctx) {
     artist: a.staff_name || a.artist_name || '', service: (sheet && sheet.title) || a.service_type || a.service || '',
     days: String(ctx.days || 7), link: ctx.link || '',
     downsize: downsizeOf(a) ? new Date(downsizeOf(a)).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long' }) : '',
-    sheet: sheet ? [sheet.description, ...sheet.steps.map((x, i) => `${i + 1}. ${x}`)].filter(Boolean).join('\n') : '',
+    sheet: sheet ? [sheet.description, ...sheet.steps.map((x, i) => `${i + 1}. ${x}`), sheet.unchecked && `(${UNCHECKED[lang] || UNCHECKED.en})`].filter(Boolean).join('\n') : '',
   };
   v.with = v.artist ? fill(T.with, v) : '';
   const [subject, body] = T[kind];

@@ -435,6 +435,26 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.74
+
+**BYOK C part 1: Ask the records, and the month in plain words (audit 7.5 items 10 and 11). Approved by Patrick 2026-12-15.**
+- **Ask the records** (Dashboard, `#ai-ask-form`, `public/js/ai-ask.js`; `POST /api/ai/ask`, feature `ask`). The AI is sent
+  the question and today's date only, and answers with one of `QUESTIONS` (`src/ai-features.js`: lot, piercings_due,
+  appointments, lots_expiring, stock_low, compliance_due, enquiries_open, none) and its blanks; `cleanPick` keeps only
+  known questions and real dates. The browser then reads the answer from the CRM's own lists (`/api/stock/lots` and a
+  lot's recall, `/api/appointments`, `/api/compliance/due`, `/api/enquiries`, `lowStockRows()`), so each list keeps its
+  own access rule and the AI never sees a record. The screen shows what was understood above the rows; a client's name
+  opens their record.
+- **The month in plain words** (Month report, **In plain words**; `POST /api/ai/month`, feature `month`, Money): the
+  report of the month and of the month before, artists by first name, no client. `strayNumbers` refuses a text with a
+  number that is not in those figures (thousands separators of any language, Thai digits). A month with nothing
+  recorded is answered without calling the AI.
+- Live (2026-12-15): 20 questions in English, French and Thai, each mapped to the right question and blanks or refused,
+  20/20 on claude-haiku-5-5, gemini-3.8-flash and gpt-5.4-mini after two prompt hints ("missing" stock; "contrôle" is a
+  check-up); every month summary passed the number check.
+- Tests: `tests/ai-1074.test.js` (ports 3498, pretend provider 3499); click flow "Ask the records and In plain words"
+  (CLICK_PORT +26/+27); the AI flow's switch count is 9.
+
 ### 1.0.73
 
 **Two fixes from the first test with the real providers (Claude, Gemini, OpenAI; 2026-12-15). Approved by Patrick 2026-12-15.**

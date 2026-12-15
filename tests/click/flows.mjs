@@ -2872,7 +2872,7 @@ await flow('AI with your own key: the group in Settings; a key saved and never s
     await b.clickText('AI (your own key)', '#settings-list');
     await eventually(async () => b.evaluate(`document.getElementById('ai-provider').options.length === 9 && document.getElementById('ai-provider').value === 'anthropic'`), 'the provider list did not fill in');
     check(/cheapest Claude model/.test(await text('#ai-provider-note')), 'no note for Anthropic');
-    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 7 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
+    check(await b.evaluate(`document.querySelectorAll('#ai-features [data-ai-feature]').length === 9 && /never/i.test(document.getElementById('ai-features').innerText)`), 'no feature switches, or no word on what each sends');
     check(await b.evaluate(`document.getElementById('ai-base-box').style.display === 'none' && document.querySelectorAll('.ai-price-box')[0].style.display === 'none'`), 'Anthropic shows an address or prices to fill in');
     await b.type('#ai-key', KEY);
     await b.clickText('Try it', '#ai-settings-form');
@@ -3060,6 +3060,69 @@ await flow('Read with AI into a tool: an ink label photo fills the ink checker, 
     check(await inFrame('taxtracker', `d.querySelector('#expense-amount').value === '42.5' && d.querySelector('#expense-supplier').value === 'Click Supply' && d.querySelector('#expense-date').value === '2026-12-12' && d.querySelector('#expense-receipt-ref').value === 'R-9'`), 'the receipt is not in the expense form');
     check(await b.evaluate(`fetch('/api/app-data').then((r) => r.json()).then((a) => !Object.keys(a).some((k) => /^poli-tax-tracker/.test(k)))`), 'the reading saved an expense by itself');
     check(await b.evaluate(`fetch('/api/ai/usage').then((r) => r.json()).then((u) => u.calls[0].feature === 'receipt' && !!u.calls[0].accepted_by)`), 'the AI log does not show who used the receipt');
+  } finally { await fresh.stop(); fakeAi.close(); }
+});
+
+// 1.0.74: Ask the records on the Dashboard (the AI picks the question, the CRM's lists answer, a client opens), and
+// In plain words on the Month report (a made-up number is refused).
+await flow('Ask the records and In plain words: the question the CRM understood, the answer from the records, a client opened; a summary with a made-up number refused', async () => {
+  const base = Number(process.env.CLICK_PORT || 3412);
+  const http = (await import('node:http')).default;
+  let madeUp = false;
+  const fakeAi = http.createServer((req, res) => {
+    let raw = ''; req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      const user = JSON.parse(raw).messages[0].content;
+      let answer;
+      if (/^Today: /.test(user)) {
+        const today = user.slice(7, 17), d = (n) => { const x = new Date(today + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+        answer = /cake/.test(user) ? { question: 'none', lot: '', what: '', from: '', to: '', name: '', service: '' }
+          : { question: 'appointments', lot: '', what: '', from: d(-60), to: d(60), name: '', service: '' };
+      } else {
+        const facts = JSON.parse(user.slice(user.indexOf('{')));
+        answer = { text: madeUp ? 'Takings rose 987654%.' : `Takings were ${facts.this_month.takings}, with ${facts.this_month.appointments} appointments.` };
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 500, output_tokens: 60 } }));
+    });
+  });
+  await new Promise((r) => fakeAi.listen(base + 27, '127.0.0.1', r));
+  const fresh = await startFreshServer(base + 26);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`!!document.getElementById('ai-ask-form') && typeof askTheRecords === 'function'`), 'the page did not load');
+    check(!(await shown('ai-ask-form')), 'Ask the records shows while its switch is off');
+    await b.evaluate(`fetch('/api/ai/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base_url: 'http://127.0.0.1:${base + 27}', key: 'sk-ant-click-999', features: { ask: true, month: true } }) }).then(() => true)`);
+    await reloadPage();
+    await b.evaluate(`(navigateToDestination('dashboard'), true)`);
+    await eventually(async () => shown('ai-ask-form'), 'Ask the records did not show once switched on');
+    // a question the records cannot answer: said plainly, with examples
+    await b.evaluate(`(document.getElementById('ai-ask-q').value = 'Is there cake?', true)`);
+    await b.clickText('Ask', '#ai-ask-form');
+    await eventually(async () => /cannot answer/.test(await text('#ai-ask-answer')) && /Stock running low/.test(await text('#ai-ask-answer')), async () => 'no "cannot answer" with examples: ' + await text('#ai-ask-answer'));
+    // a question it can answer: what it understood first, then the rows from the appointments list
+    await b.evaluate(`(document.getElementById('ai-ask-q').value = 'Appointments around now', true)`);
+    await b.clickText('Ask', '#ai-ask-form');
+    await eventually(async () => /^Appointments from \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}/.test(await text('#ai-ask-answer')) && b.evaluate(`document.querySelectorAll('#ai-ask-rows tbody tr').length > 0`),
+      async () => 'the appointments did not show: ' + await text('#ai-ask-answer'));
+    const name = await b.evaluate(`document.querySelector('#ai-ask-rows .ai-ask-client').textContent`);
+    await b.evaluate(`(document.querySelector('#ai-ask-rows .ai-ask-client').click(), true)`);
+    await eventually(async () => shown('client-profile-modal-overlay'), 'a client in the answer did not open');
+    check((await text('#client-profile-name')) === name, `the wrong client opened (${name})`);
+    await b.evaluate(`(closeClientProfileModal ? closeClientProfileModal() : document.getElementById('client-profile-modal-overlay').style.display = 'none', true)`);
+    // the month in plain words, on Finance
+    await b.evaluate(`(navigateToDestination('finance'), true)`);
+    const month = await b.evaluate(`new Date().toLocaleDateString('sv').slice(0, 7)`);
+    await b.evaluate(`(document.getElementById('month-report-month').value = '${month}', true)`);
+    check(await shown('month-report-words-btn'), 'In plain words is not on the Month report');
+    await b.clickText('In plain words', '#month-report-card');
+    await eventually(async () => /^Takings were [\d.]+, with \d+ appointments\./.test(await text('#month-report-words')), async () => 'no summary: ' + await text('#month-report-words'));
+    madeUp = true;
+    await b.clickText('In plain words', '#month-report-card');
+    await eventually(async () => /not in the report/.test(await text('#month-report-words')), async () => 'a made-up number was shown: ' + await text('#month-report-words'));
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 

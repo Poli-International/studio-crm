@@ -118,7 +118,7 @@ export function nextSettings(old, b, dataDir) {
   const kind = PROVIDERS[n.provider].kind;
   if (kind === 'openai' && !n.base_url) return { error: 'Enter the address of the provider.' };
   if (n.base_url) { const e = addressError(n.base_url); if (e) return { error: e }; }
-  if (!n.model) return { error: 'Enter the name of the model.' };
+  // no model yet is fine: List the models needs the key saved first; the model is asked for when the AI is used
   return { settings: n };
 }
 
@@ -211,7 +211,8 @@ async function viaOpenAiStyle(s, key, { system, user, schema, maxTokens }) {
     model: s.model, max_tokens: maxTokens,
     messages: [{ role: 'system', content: system + '\n\nAnswer with JSON only, matching this JSON schema:\n' + JSON.stringify(schema) },
       { role: 'user', content: typeof user === 'string' ? user : partsOf(user).map((p) => (p.data == null ? { type: 'text', text: p.text }
-        : p.mime === 'application/pdf' ? { type: 'file', file: { filename: 'document.pdf', file_data: `data:${p.mime};base64,${p.data}` } }
+        // a PDF: OpenAI takes a file part; Gemini refuses it ("Invalid content part type: file") and takes the PDF as an image_url
+        : p.mime === 'application/pdf' && !(s.provider === 'gemini' || s.base_url.includes('generativelanguage.googleapis.com')) ? { type: 'file', file: { filename: 'document.pdf', file_data: `data:${p.mime};base64,${p.data}` } }
           : { type: 'image_url', image_url: { url: `data:${p.mime};base64,${p.data}` } })) }],
     response_format: { type: 'json_schema', json_schema: { name: 'answer', schema: sentSchema(schema), strict: true } },
   };
@@ -267,6 +268,7 @@ export function installAi(app, sqlite, deps) {
     const p = PROVIDERS[s.provider] || PROVIDERS.anthropic;
     const key = keyOf(s);
     if (!key && !p.keyless) throw new AiError('Enter the key from your AI provider in Settings, AI first.', 400);
+    if (!s.model) throw new AiError('Enter the name of the model.', 400);
     if (!(s.cap > 0)) throw new AiError('Set a monthly spending cap in Settings, AI first.', 400);
     const spent = monthCost();
     if (spent >= s.cap) throw new AiError(`This month's AI spending cap is reached (${spent.toFixed(2)} of ${s.cap.toFixed(2)} US dollars). Raise it in Settings, AI, or wait for next month.`, 409, 'capped');

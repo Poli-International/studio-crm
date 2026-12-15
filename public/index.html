@@ -222,6 +222,9 @@
               <div id="today-due" style="margin-top:8px;"></div>
             </div>
 
+            <!-- Ask the records (1.0.74, js/ai-ask.js): shown when the switch is on in Settings, AI -->
+            <form id="ai-ask-form" data-ai="ask" onsubmit="askTheRecords(event)" style="display:none;margin:1rem 0;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #334155);border-radius:12px;padding:1rem 1.2rem;"><label for="ai-ask-q" style="display:block;font-weight:800;margin-bottom:4px;">Ask the records</label><div style="display:flex;gap:8px;"><input id="ai-ask-q" maxlength="300" placeholder="Who had lot 2311-B?" style="flex:1;min-width:0;padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F1F5F9);"><button type="submit" id="ai-ask-btn" style="padding:8px 14px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;cursor:pointer;">Ask</button></div><div id="ai-ask-answer" role="status" style="margin:8px 0 0;"></div></form>
+
             <!-- To send today (1.0.59, js/client-messages.js): messages for clients without email, and emails that failed -->
             <div id="to-send-today" style="display:none;margin-top:1rem;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-gold, #FBBF24);border-radius:12px;padding:1rem 1.2rem;">
               <h3 style="margin:0 0 8px 0;font-size:1rem;font-weight:800;color:var(--ti-gold, #FBBF24);">To send today</h3>
@@ -987,9 +990,11 @@
                 <div><label for="month-report-month" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Month</label><input type="month" id="month-report-month" style="padding:7px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);"></div>
                 <button type="button" onclick="loadMonthReport()" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;">Show</button>
                 <button type="button" onclick="exportMonthReport('pdf')" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">PDF</button>
+                <button type="button" id="month-report-words-btn" data-ai="month" onclick="monthInWords()" style="display:none;padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">In plain words</button>
                 <button type="button" onclick="exportMonthReport('csv')" style="padding:0.45rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;background:var(--ti-panel2, #1E293B);color:var(--ti-text2, #D1D5DB);border:1px solid var(--ti-line2, #475569);">CSV</button>
               </div>
             </div>
+            <div id="month-report-words" role="status" style="display:none;margin-top:12px;padding:10px 12px;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #334155);border-radius:10px;"></div>
             <div id="month-report-body" style="margin-top:12px;"></div>
           </div>
             <!-- Booth rent and pay terms (1.0.68, js/rent.js) -->
@@ -5169,6 +5174,7 @@ docker compose up -d</pre>
 <script src="./js/ai-settings.js"></script>
     <script src="./js/ai-write.js"></script>
     <script src="./js/ai-read.js"></script>
+    <script src="./js/ai-ask.js"></script>
 <script src="./js/compliance-records.js"></script>
 <script src="./js/pricing-benchmark-bridge.js"></script>
 

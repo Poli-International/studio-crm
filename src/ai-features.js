@@ -48,7 +48,33 @@ export function matchItem(line, items) {
   return (code && items.find((i) => norm(i.sku) === code)) || (name && items.find((i) => norm(i.name) === name)) || null;
 }
 
-// deps: { ai (installAi's), sqlite, inventory (), appointments (), clients (), staff (), studio () -> { name, phone } }
+// 1.0.74, Ask the records: the AI only chooses which of these questions was asked and fills its blanks; the screen
+// gets the answer from the CRM's own lists, with the person's own access (js/ai-ask.js). The AI never sees a record.
+export const QUESTIONS = ['lot', 'piercings_due', 'appointments', 'lots_expiring', 'stock_low', 'compliance_due', 'enquiries_open', 'none'];
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
+export function cleanPick(p) {
+  const out = { question: QUESTIONS.includes(p.question) ? p.question : 'none', lot: String(p.lot || '').trim(), what: p.what || 'both',
+    from: isDay(p.from) ? p.from : '', to: isDay(p.to) ? p.to : '', name: String(p.name || '').trim(), service: String(p.service || '').trim() };
+  if (out.from && out.to && out.from > out.to) [out.from, out.to] = [out.to, out.from];
+  if (out.question === 'lot' && !out.lot) out.question = 'none';
+  return out;
+}
+
+// 1.0.74, The month in plain words: every number in the text must be one of the report's (Thai digits counted too).
+// ponytail: a number written in words ("twelve") is not checked, and a small made-up number can match a real one
+// (a count, the month); the check stops invented totals and percentages, the person reads the rest.
+const NUMBER = /\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,']\d+)*/g;
+export function strayNumbers(text, facts) {
+  const known = new Set((JSON.stringify(facts).match(/\d+(?:\.\d+)?/g) || []).map((n) => Number(n)));
+  const western = String(text).replace(/[๐-๙]/g, (d) => String(d.charCodeAt(0) - 0x0E50));
+  return (western.match(NUMBER) || []).filter((raw) => {
+    const s = raw.replace(/[ \u00a0\u202f']/g, '');
+    const ways = [s.replace(/,/g, ''), s.replace(/\./g, '').replace(',', '.'), s.replace(/[.,]/g, '')];
+    return !ways.some((w) => known.has(Number(w)) || known.has(Math.round(Number(w))));
+  });
+}
+
+// deps: { ai (installAi's), sqlite, inventory (), appointments (), clients (), staff (), studio () -> { name, phone }, monthReport (month), today () }
 export function installAiFeatures(app, deps) {
   const { ai } = deps;
   const off = (feature, res) => {
@@ -57,13 +83,14 @@ export function installAiFeatures(app, deps) {
       message: 'Switch on Write a message in Settings, AI first.', help: 'Switch on How do I...? in Settings, AI first.',
       invoice: 'Switch on Read an invoice in Settings, AI first.', certificate: 'Switch on Read a certificate in Settings, AI first.',
       autoclave: 'Switch on Read an autoclave printout in Settings, AI first.', inklabel: 'Switch on Read an ink label in Settings, AI first.',
-      receipt: 'Switch on Read a receipt in Settings, AI first.' }[feature] });
+      receipt: 'Switch on Read a receipt in Settings, AI first.', ask: 'Switch on Ask the records in Settings, AI first.',
+      month: 'Switch on The month in plain words in Settings, AI first.' }[feature] });
     return true;
   };
   const fail = (res, e) => res.status(e.status || 502).json({ error: e.message });
 
   // which features are on, for the screens (no settings, no key)
-  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS].map((k) => [k, ai.on(k)]))));
+  app.get('/api/ai/features', (req, res) => res.json(Object.fromEntries(['message', 'help', ...READ_KINDS, 'ask', 'month'].map((k) => [k, ai.on(k)]))));
 
   app.post('/api/ai/read', async (req, res) => {
     const b = req.body || {};
@@ -152,6 +179,44 @@ export function installAiFeatures(app, deps) {
       const r = await ai.ask('help', { ...ai.promptOf('help'), user, maxTokens: 2000 });
       const sec = sections.find((s) => s.n === r.data.section);
       res.json({ found: r.data.found && !!sec, answer: r.data.answer, section: sec ? sec.n : 0, title: sec ? sec.title : '', cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
+
+  app.post('/api/ai/ask', async (req, res) => {
+    if (off('ask', res)) return;
+    const q = String((req.body || {}).question || '').trim().slice(0, 300);
+    if (!q) return res.status(400).json({ error: 'Type your question first.' });
+    const today = deps.today ? deps.today() : new Date().toLocaleDateString('sv');
+    const weekday = new Date(today + 'T12:00:00Z').toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' });
+    try {
+      const r = await ai.ask('ask', { ...ai.promptOf('ask'), user: `Today: ${today} (${weekday})\nQuestion: ${q}`, maxTokens: 1500 });
+      res.json({ pick: cleanPick(r.data), today, cost: r.cost, log_id: r.log_id });
+    } catch (e) { fail(res, e); }
+  });
+
+  app.post('/api/ai/month', async (req, res) => {
+    if (off('month', res)) return;
+    const b = req.body || {};
+    const month = String(b.month || '');
+    const now = deps.monthReport(month);
+    if (now.error) return res.status(400).json({ error: now.error });
+    if (!now.appointments && !now.takings && !now.orders) return res.status(400).json({ error: 'Nothing is recorded for this month yet.' });
+    const [y, m] = month.split('-').map(Number);
+    const before = deps.monthReport(new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7));
+    // the team by first name only; no client in the report
+    const named = (r) => ({ ...r, artists: r.artists.map(({ staff_id, ...a }) => ({ ...a, artist: firstName(a.artist) })) });
+    const facts = { this_month: named(now), month_before: named(before) };
+    const lang = LANG_NAMES[b.lang] ? b.lang : 'en';
+    const studio = deps.studio();
+    try {
+      const r = await ai.ask('month', { ...ai.promptOf('month'), maxTokens: 2000,
+        user: [`Language: ${LANG_NAMES[lang]}`, studio.currency && `Money is in: ${studio.currency}`, '', JSON.stringify(facts, null, 1)].filter(Boolean).join('\n') });
+      const stray = strayNumbers(r.data.text, facts);
+      if (stray.length) {
+        console.log(`[ai] a month summary was blocked: numbers not in the report: ${stray.join(', ')}`);
+        return res.status(502).json({ error: 'The summary had a number that is not in the report. Press In plain words again.' });
+      }
+      res.json({ text: r.data.text, cost: r.cost, log_id: r.log_id });
     } catch (e) { fail(res, e); }
   });
 

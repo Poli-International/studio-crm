@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "question": { "type": "string", "enum": ["lot", "piercings_due", "appointments", "lots_expiring", "stock_low", "compliance_due", "enquiries_open", "none"] },
+    "lot": { "type": "string", "maxLength": 60 },
+    "what": { "type": "string", "enum": ["downsize", "checkup", "both", ""] },
+    "from": { "type": "string", "maxLength": 10 },
+    "to": { "type": "string", "maxLength": 10 },
+    "name": { "type": "string", "maxLength": 80 },
+    "service": { "type": "string", "maxLength": 80 }
+  },
+  "required": ["question", "lot", "what", "from", "to", "name", "service"],
+  "additionalProperties": false
+}

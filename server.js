@@ -94,7 +94,8 @@ const sales = installSales(app, sqlite, {
 // AI with the studio's own key (1.0.70): asleep until a key is saved; the key never reaches a browser
 const ai = installAi(app, sqlite, { dataDir: path.dirname(sqlite.name), today: () => studioDay() });
 installAiFeatures(app, { ai, sqlite, inventory: () => inventory, appointments: () => appointments, clients: () => clients, staff: () => staff,
-  studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '', currency: p.currency || '' }; } });
+  studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '', currency: p.currency || '' }; },
+  monthReport: (m) => monthReport(m, { appointments, financial, staff, purchaseOrders }), today: () => studioDay() });
 const rent = installRent(app, sqlite, {
   staff: () => staff, financial: () => financial, today: () => studioDay(), log: (e) => logActivity({ user: 'Admin Manager', ...e }),
   save: () => saveAll(), nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),

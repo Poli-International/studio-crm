@@ -216,6 +216,8 @@ export const ROUTE_RULES = [
     routes: ['/api/ai/settings', '/api/ai/test', '/api/ai/usage', '/api/ai/models'] },
   { area: 'AI drafts: a message for a client or an enquiry, and the person who used it', read: 'clients', write: 'clients', routes: ['/api/ai/draft', '/api/ai/accepted'] },
   { area: 'AI help: which AI features are on, and How do I...? from the user guide', read: 'any', write: 'any', routes: ['/api/ai/features', '/api/ai/help'] },
+  { area: 'AI, Ask the records: the AI only chooses the question; each answer comes from a list the person may already read', read: 'any', write: 'any', routes: ['/api/ai/ask'] },
+  { area: 'AI, the month in plain words: from the month report (Money)', read: 'finance', write: 'finance', routes: ['/api/ai/month'] },
   { area: 'AI reading a document: an invoice or an ink label (Stock), a receipt (Money), a certificate or an autoclave printout (Compliance)', read: 'admin',
     write: (req) => ({ invoice: 'stock', inklabel: 'stock', receipt: 'finance' }[((req || {}).body || {}).kind] || 'compliance'), routes: ['/api/ai/read'] },
   { area: 'Booth rent and pay terms: how each artist is paid, the rent due and paid, the statement', read: 'finance', write: 'finance',

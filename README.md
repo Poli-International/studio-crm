@@ -12,6 +12,8 @@ The Studio CRM page in your language: [Français](https://poliinternational.com/
 
 - **Free, with nothing to sign up for.** No account, no subscription, no limits on clients or staff.
 - **Your data stays in your studio.** Everything is in one file on your computer. Nothing is sent to Poli International or anyone else.
+  The optional AI is off until you switch it on with your own key; each switch says what it sends, and only to the
+  provider you chose (with a model on your own computer, nothing leaves it).
 - **Made for the front desk.** Staff use it from any browser in the studio: the desk PC, a laptop, a tablet on a stand.
 - **Updates in one click,** and your data is backed up first.
 

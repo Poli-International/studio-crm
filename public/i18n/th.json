@@ -3111,5 +3111,10 @@
  "Read a repair invoice": "อ่านใบแจ้งหนี้ค่าซ่อม",
  "What you type, and the names of the tool's settings and choices. Nothing from your records.": "สิ่งที่คุณพิมพ์ และชื่อการตั้งค่ากับตัวเลือกของเครื่องมือ ไม่มีข้อมูลจากระบบของคุณ",
  "Say what the job is first.": "บอกก่อนว่าเป็นงานอะไร",
- "This tool has no settings to fill.": "เครื่องมือนี้ไม่มีค่าที่ต้องกรอก"
+ "This tool has no settings to fill.": "เครื่องมือนี้ไม่มีค่าที่ต้องกรอก",
+ "Make a stencil": "ทำสเตนซิล",
+ "From a photo or a drawing, at its true print size. Save it to client and it appears here.": "จากรูปถ่ายหรือภาพวาด ในขนาดพิมพ์จริง บันทึกไว้กับลูกค้าแล้วจะแสดงที่นี่",
+ "Saved on the client record, in Work and photos.": "บันทึกในประวัติลูกค้าแล้ว ในแท็บผลงานและรูปภาพ",
+ "Stencil": "สเตนซิล",
+ "True size: print it {0} mm wide.": "ขนาดจริง: พิมพ์ให้กว้าง {0} มม."
 }

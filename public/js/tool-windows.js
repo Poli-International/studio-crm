@@ -237,14 +237,16 @@
         user: ($('topbar-user-name') || {}).textContent || '',
         studio: { currency: ((window.StudioSettings && window.StudioSettings.get().currency) || {}).code || '' },
         labels: { client: tr('Client:'), save: tr('Save to client'), team: tr('Fill from the team:'), choose: tr('Choose an artist'), saved: tr('Saved on the client record, in Notes.'),
-          empty: tr('Nothing to save yet: work out the result first.'), failed: tr('Could not save: the server did not answer') } }, window.location.origin);
+          empty: tr('Nothing to save yet: work out the result first.'), failed: tr('Could not save: the server did not answer'),
+          savedWork: tr('Saved on the client record, in Work and photos.'), stencil: tr('Stencil'),
+          stencilNote: tr('True size: print it {0} mm wide.') } }, window.location.origin);
     } catch (e) { /* the page is gone: nothing to tell */ }
   }
 
-  function open(t, clientId, clientName) {
+  function open(t, clientId, clientName, start) {
     build(t);
     var key = t[0], frame = $('poli-' + key + '-frame');
-    clientOf[key] = clientId ? { id: clientId, name: clientName || '' } : null;
+    clientOf[key] = clientId ? { id: clientId, name: clientName || '', start: start || '' } : null;
     $('poli-' + key + '-client').textContent = clientOf[key] ? tr('Client:') + ' ' + clientOf[key].name : '';
     if (!frame.getAttribute('src')) {
       var status = $('poli-' + key + '-status');
@@ -263,19 +265,20 @@
   }
 
   TOOLS.forEach(function (t) {
-    window['open' + t[1] + 'Modal'] = function (clientId, clientName) { open(t, clientId, clientName); };
+    window['open' + t[1] + 'Modal'] = function (clientId, clientName, start) { open(t, clientId, clientName, start); };
     window['close' + t[1] + 'Modal'] = function () { close(t[0]); };
   });
   // Tools screen and the client record find a tool by its folder
   window.studioTools = TOOLS.map(function (t) { return { key: t[0], folder: t[2], title: t[3], open: window['open' + t[1] + 'Modal'] }; });
 
   // the client record's "Tools for this client" list
-  window.openToolForActiveClient = function (select) {
+  // start: where the tool opens ('converter': the stencil tool's photo-to-stencil tab, from "Make a stencil")
+  window.openToolForActiveClient = function (select, start) {
     var folder = select.value, data = typeof currentActiveProfileClient !== 'undefined' ? currentActiveProfileClient : null;
     var c = data && (data.client || data);
     select.value = '';
     var tool = window.studioTools.find(function (t) { return t.folder === folder; });
-    if (tool && c) tool.open(c.id, c.name);
+    if (tool && c) tool.open(c.id, c.name, start);
   };
 
   function buildAll() { TOOLS.forEach(build); }

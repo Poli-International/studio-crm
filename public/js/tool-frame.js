@@ -26,6 +26,8 @@
 
 // "Save to client" (1.0.63): opened from a client's record, the tool shows who it is for and saves its result, as
 // text, in the client's Notes. The CRM window (js/tool-windows.js) sends the client and the words in its language.
+// The stencil tool (1.0.77): a converted stencil is saved as a picture in Work and photos, with its true print width;
+// with no stencil on screen it saves the calculator's result in Notes like the others.
 (function () {
   'use strict';
   if (window.self === window.top) return;
@@ -85,7 +87,42 @@
     bar.children[1].textContent = L.save || 'Save to client';
     bar.children[2].textContent = '';
     bar.style.display = 'flex';
+    if (folder === 'stencil-calculator' && msg.client.start === 'converter') openConverter();
   });
+  // the stencil tool's tabs: curvature, placement, converter, templates (the tool shows one at a time)
+  function openConverter() {
+    var tries = 0;
+    (function go() {
+      var tab = document.querySelectorAll('.no-scrollbar > button')[2];
+      if (!tab) { if (++tries < 40) setTimeout(go, 250); return; }
+      tab.click();
+    })();
+  }
+  // the converted stencil and the print width typed next to the paper choice; null when there is none on screen
+  function stencilShown() {
+    var c = document.querySelector('canvas');
+    if (!c || !c.width) return null;
+    var paper = [].find.call(document.querySelectorAll('select'), function (s) { return s.querySelector('option[value="letter"]'); });
+    var box = paper && paper.closest('.grid'), w = box && parseFloat((box.querySelector('input[type=number]') || {}).value);
+    return { canvas: c, widthMm: w > 0 ? Math.round(w) : 0, paper: paper ? paper.value : '' };
+  }
+  function saveStencil(L, say) {
+    var s = stencilShown();
+    if (!s) return false;
+    var h = s.widthMm ? Math.round(s.widthMm * s.canvas.height / s.canvas.width) : 0;
+    var body = {
+      title: (L.stencil || 'Stencil') + (s.widthMm ? ' ' + s.widthMm + ' x ' + h + ' mm' : ''),
+      category: 'Stencil Design',
+      image_url: s.canvas.toDataURL('image/png'),
+      notes: s.widthMm ? (L.stencilNote || 'True size: print it {0} mm wide.').replace('{0}', s.widthMm) + (s.paper ? ' (' + s.paper.toUpperCase() + ')' : '') : '',
+      artist: msg.user || undefined,
+    };
+    say.textContent = '...';
+    fetch('/api/clients/' + encodeURIComponent(msg.client.id) + '/tattoo-work', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { say.textContent = r.ok ? (L.savedWork || 'Saved') : (L.failed || 'Could not save'); },
+        function () { say.textContent = L.failed || 'Could not save'; });
+    return true;
+  }
   // Booth Rent vs Commission (1.0.68): the real terms of an artist from Finance, Booth rent and pay terms. Only
   // someone who may see money gets them (/api/rent answers Finance only); the tool's own figures stay otherwise.
   var teamDone = false;
@@ -119,7 +156,9 @@
     else set(commEl, Math.round((100 - t.commission_percent) * 100) / 100);   // the tool asks for the studio's share
   }
   function save() {
-    var L = msg.labels || {}, say = bar.children[2], text = resultText();
+    var L = msg.labels || {}, say = bar.children[2];
+    if (folder === 'stencil-calculator' && saveStencil(L, say)) return;
+    var text = resultText();
     if (!text) { say.textContent = L.empty || 'Nothing to save yet'; return; }
     fetch('/api/clients/' + encodeURIComponent(msg.client.id) + '/staff-notes', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ note: msg.tool + '\n\n' + text, category: msg.tool, author: msg.user || undefined }) })

@@ -3111,5 +3111,10 @@
  "Read a repair invoice": "Reparatiefactuur lezen",
  "What you type, and the names of the tool's settings and choices. Nothing from your records.": "Wat u typt, en de namen van de instellingen en keuzes van de tool. Niets uit uw gegevens.",
  "Say what the job is first.": "Zeg eerst om welk werk het gaat.",
- "This tool has no settings to fill.": "Deze tool heeft geen instellingen om in te vullen."
+ "This tool has no settings to fill.": "Deze tool heeft geen instellingen om in te vullen.",
+ "Make a stencil": "Sjabloon maken",
+ "From a photo or a drawing, at its true print size. Save it to client and it appears here.": "Van een foto of tekening, op ware afdrukgrootte. Sla het op bij de klant en het verschijnt hier.",
+ "Saved on the client record, in Work and photos.": "Opgeslagen in het klantdossier, bij Werk en foto's.",
+ "Stencil": "Sjabloon",
+ "True size: print it {0} mm wide.": "Ware grootte: druk het {0} mm breed af."
 }

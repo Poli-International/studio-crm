@@ -731,6 +731,10 @@ function switchClientProfileTab(tabName) {
     } else if (tabName === 'tattoo-work') {
         let workHtml = `
             <div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+                    <button type="button" id="tw-make-stencil-btn" onclick="openToolForActiveClient({ value: 'stencil-calculator' }, 'converter')" style="padding:0.5rem 1rem;background:var(--ti-teal-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.85rem;cursor:pointer;">Make a stencil</button>
+                    <span style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">From a photo or a drawing, at its true print size. Save it to client and it appears here.</span>
+                </div>
                 <div style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;">
                     <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;font-weight:700;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:6px;">
                         <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-image></use></svg> Upload Tattoo Session Work / Portfolio Photo

@@ -435,6 +435,25 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.77
+
+**Make a stencil: the stencil for a client, at its true print size, kept in Work and photos. Asked by Patrick
+2026-12-17 ("continue to Make Stencil", phase 2 of the website's true-size stencil work).**
+- **The Tattoo Stencil Calculator** (`public/tools/stencil-calculator/`) is the website's build of 2026-12-17
+  (site PR #850, source `Poli-International/stencil-calculator` branch `feat/true-size-print`): an Outline mode
+  that traces edges in the photo-to-stencil converter, working line thickness, a true-size PDF at a width in mm
+  (A4 or US Letter, tiled over several sheets, a 50 mm check ruler on each) and a print test ruler PDF. The copy
+  stays identical to the website's; everything the CRM adds is in `js/tool-frame.js`.
+- **Make a stencil** in the client's **Work and photos** (`public/app-features.js`, `#tw-make-stencil-btn`) opens
+  the stencil tool for the client on its converter (`openToolForActiveClient(select, start)`; `start` travels with
+  the client in the `crm-client` message, and `tool-frame.js` presses the tool's third tab). The tool is also in
+  **Tools for this client**.
+- **Save to client** in the stencil tool (`saveStencil` in `tool-frame.js`): a converted stencil on screen is sent
+  to `POST /api/clients/:id/tattoo-work` as a PNG, category `Stencil Design`, titled with its printed size
+  ("Stencil 120 x 80 mm") and the print width in the notes; it is stored as a file like every photo (1.0.47). With
+  no stencil on screen the calculator's result goes to Notes, as for the other tools. No server change.
+- 5 phrases in 7 languages; a guide paragraph in 8 languages; click flow "Make a stencil" (CLICK_PORT +34/+35).
+
 ### 1.0.76
 
 **AI in the tools: Read with AI into five more tools, and Say it in words in four (proposal of 2026-12-15, Groups A

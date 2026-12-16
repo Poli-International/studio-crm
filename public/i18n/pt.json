@@ -3111,5 +3111,10 @@
  "Read a repair invoice": "Ler uma fatura de reparação",
  "What you type, and the names of the tool's settings and choices. Nothing from your records.": "O que escreve, e os nomes das definições e opções da ferramenta. Nada dos seus registos.",
  "Say what the job is first.": "Diga primeiro qual é o trabalho.",
- "This tool has no settings to fill.": "Esta ferramenta não tem definições para preencher."
+ "This tool has no settings to fill.": "Esta ferramenta não tem definições para preencher.",
+ "Make a stencil": "Criar um decalque",
+ "From a photo or a drawing, at its true print size. Save it to client and it appears here.": "A partir de uma foto ou de um desenho, no tamanho real de impressão. Guarde-o no cliente e aparece aqui.",
+ "Saved on the client record, in Work and photos.": "Guardado na ficha do cliente, em Trabalhos e fotos.",
+ "Stencil": "Decalque",
+ "True size: print it {0} mm wide.": "Tamanho real: imprima-o com {0} mm de largura."
 }

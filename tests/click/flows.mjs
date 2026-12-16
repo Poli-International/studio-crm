@@ -2600,6 +2600,40 @@ await flow('Connected tools: every tool window opens; Aftercare from a client re
   } finally { await fresh.stop(); }
 });
 
+await flow('Make a stencil (1.0.77): from Work and photos the stencil tool opens on its converter; a converted picture saved to the client appears in Work and photos with its print size', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 34);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`Array.isArray(window.studioTools) && typeof openClientProfileModal === 'function' && document.readyState !== 'loading' && !!document.getElementById('poli-stencil-modal')`), 'the tool windows did not load');
+    const made = await b.evaluate(`fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Stencil Client', phone: '0800000002' }) }).then((r) => r.json())`);
+    await b.evaluate(`(openClientProfileModal(${made.id}), true)`);
+    await eventually(async () => b.evaluate(`/Stencil Client/.test(document.getElementById('client-profile-name').textContent)`), 'the client record did not open');
+    check(await b.evaluate(`[...document.getElementById('client-profile-tool').options].some((o) => o.value === 'stencil-calculator')`), 'the stencil tool is not in "Tools for this client"');
+    await b.evaluate(`(switchClientProfileTab('tattoo-work'), true)`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('tw-make-stencil-btn')`), 'Work and photos has no "Make a stencil"');
+    const t = await b.click(await b.evaluate(`window.__ct.key(document.getElementById('tw-make-stencil-btn'))`));
+    check(t && !t.covered, '"Make a stencil" ' + (t ? 'is covered by ' + t.covered : 'is not on the screen'));
+    check(/Stencil Client/.test(await text('#poli-stencil-client')), 'the stencil window does not name the client');
+    const inFrame = (js) => b.evaluate(`(() => { const d = document.getElementById('poli-stencil-frame').contentDocument; return d && d.readyState === 'complete' ? (${js}) : null; })()`);
+    // it opens on the converter: the photo box is there
+    await eventually(async () => inFrame(`!!d.querySelector('input[type=file]') && /Stencil Client/.test((d.getElementById('crm-client-bar') || {}).innerText || '')`), 'the stencil tool did not open on its converter with the client bar', 30);
+    // a drawing (a black square on white) chosen as a person would, then a print width of 120 mm
+    await inFrame(`(() => { const c = d.createElement('canvas'); c.width = 300; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 200); x.fillStyle = '#000'; x.fillRect(100, 50, 100, 100);
+      c.toBlob((blob) => { const dt = new DataTransfer(); dt.items.add(new File([blob], 'drawing.png', { type: 'image/png' })); const inp = d.querySelector('input[type=file]'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); }); return true; })()`);
+    await eventually(async () => inFrame(`(() => { const c = d.querySelector('canvas'); return !!c && c.width === 300; })()`), 'the drawing was not converted');
+    await inFrame(`(() => { const w = d.querySelector('input[type=number]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(w, '120'); w.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+    await inFrame(`(d.querySelector('#crm-client-bar button').click(), true)`);
+    await eventually(async () => /Work and photos/.test(await inFrame(`d.getElementById('crm-client-bar').innerText`) || ''), async () => 'Save to client did not answer: ' + await inFrame(`d.getElementById('crm-client-bar').innerText`));
+    const work = (await api('/api/clients/' + made.id + '/profile')).tattoo_work;
+    check(work.length === 1 && work[0].category === 'Stencil Design' && work[0].title === 'Stencil 120 x 80 mm' && /120 mm/.test(work[0].notes) && /^(data:image\/png;base64,|\/api\/photos\/[a-f0-9]{32}\.png$)/.test(work[0].image_url),
+      'the stencil in Work and photos is wrong: ' + JSON.stringify(work).slice(0, 300));
+    check(!((await api('/api/clients/' + made.id + '/staff-notes')).staff_notes || []).length, 'the stencil also went to Notes');
+    await b.evaluate(`closeStencilCalculatorModal()`);
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.64: the piercing on the visit and the client's Piercings tab; the calendar address; the data export; the month report;
 // the deposit link in Email and reminders.
 await flow('Visit records: a piercing recorded on the visit shows on the client; a calendar address works and is replaced; Export data; the month report and its PDF; the deposit link', async () => {

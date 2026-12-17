@@ -5096,7 +5096,7 @@ async function startQrCamera() {
     // a second press while the camera starts or runs does nothing: it failed, and every failure said
     // "allow camera access" (Patrick's phone test, 2026-12-17)
     if (qrState.starting || (qrRunning())) return;
-    qrState.scanner = qrState.scanner || new Html5Qrcode("qr-reader");
+    qrState.scanner = new Html5Qrcode("qr-reader");
     const box = document.getElementById('qr-scanner-box');
     if (box) box.style.display = 'block';
     qrState.starting = true;
@@ -5142,10 +5142,17 @@ async function chooseQrCamera(id) {
 window.chooseQrCamera = chooseQrCamera;
 
 async function stopQrCamera() {
-    if (qrRunning()) {
-        try { await qrState.scanner.stop(); } catch (e) {}
-    }
+    // the camera off for sure, and the scanner thrown away: Start Camera begins with a new one. On a phone the
+    // library's stop could stay half-done, and it then refused to start again (Patrick's phone test, 2026-12-17)
+    const s = qrState.scanner;
+    qrState.scanner = null;
     qrState.torch = false;
+    if (s && s.getState && s.getState() !== 1) {
+        try { await Promise.race([s.stop(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+    }
+    document.querySelectorAll('#qr-reader video').forEach((v) => { if (v.srcObject && v.srcObject.getTracks) v.srcObject.getTracks().forEach((t) => t.stop()); });
+    const el = document.getElementById('qr-reader');
+    if (el) el.innerHTML = '';
 }
 window.stopQrCamera = stopQrCamera;
 

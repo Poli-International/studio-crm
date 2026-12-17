@@ -1540,6 +1540,11 @@ await flow('Over https the scanner button starts the camera, and stops it again'
     await b.evaluate(`(startQrCamera(), startQrCamera(), 1)`);   // pressed twice quickly
     await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && v.videoWidth > 0; })()`), 'Start Camera after Stop did not bring the picture back');
   }
+  // as on Patrick's phone: the library's stop never finishes, then Start Camera
+  await b.evaluate(`(qrState.scanner.stop = () => new Promise(() => {}), stopQrCamera(), 1)`);
+  await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'a half-done stop left the picture');
+  await b.evaluate(`(startQrCamera(), 1)`);
+  await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && v.videoWidth > 0; })()`), 'Start Camera after a half-done stop did nothing');
   // as on Patrick's phone: the library's isScanning flag still false while the camera runs, then Start Camera
   await b.evaluate(`(qrState.scanner.isScanning = false, startQrCamera(), 1)`);
   await sleep(1000);

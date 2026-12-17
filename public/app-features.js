@@ -5106,7 +5106,9 @@ async function startQrCamera() {
         // thermal one) may give the wrong one (Patrick's phone test, 2026-12-17)
         const chosen = localStorage.getItem(QR_CAMERA_KEY);
         const which = chosen ? { deviceId: { exact: chosen } } : { facingMode: "environment" };
-        await qrState.scanner.start(which, { fps: 10, qrbox: 240,
+        // a wide reading area: a product barcode is long and flat, a QR code still fits; a 240 px square missed
+        // a bottle's barcode (Patrick's phone test). The library uses the phone's own barcode reader when it has one.
+        await qrState.scanner.start(which, { fps: 10, qrbox: (w, h) => ({ width: Math.max(50, Math.floor(w * 0.85)), height: Math.max(50, Math.floor(Math.min(h * 0.6, w * 0.85))) }),
             videoConstraints: { ...which, width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: "continuous" }] } }, onQrDecoded, () => {});
         showStudioToast("Camera on: point it at a code");
         fillQrCameraList();

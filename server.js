@@ -1473,11 +1473,11 @@ function clientConsentForms(clientId) {
 // signed on the tablet, because it counted the separate waivers only.
 app.get('/api/consent-forms', (req, res) => {
   let rows = [];
-  try { rows = sqlite.prepare("SELECT id, entity_id, content FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all(); } catch (e) {}
+  try { rows = sqlite.prepare("SELECT id, entity_id, content, uploaded_at FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all(); } catch (e) {}
   res.json(rows.map((row) => {
     let responses = {};
     try { responses = JSON.parse(row.content).responses || {}; } catch (e) {}
-    return { id: row.id, client_id: row.entity_id, signed: Object.values(responses).some((v) => typeof v === 'string' && v.startsWith('data:image')) };
+    return { id: row.id, client_id: row.entity_id, at: row.uploaded_at, signed: Object.values(responses).some((v) => typeof v === 'string' && v.startsWith('data:image')) };
   }));
 });
 

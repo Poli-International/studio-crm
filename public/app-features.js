@@ -3627,6 +3627,16 @@ async function renderClientsTable() {
     const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
     waivers.forEach((w) => { if (w.status !== "revoked") add(signedBy, Number(w.client_id), 1); });
     forms.forEach((f) => { if (f.signed) add(signedBy, Number(f.client_id), 1); });
+    // newest activity first (added, a form, a waiver, a payment): the list showed the oldest 100 of thousands,
+    // and the client just served could not be found without remembering the name (Patrick's tablet test, 2026-12-17)
+    const lastBy = new Map();
+    // SQLite's time has no zone and is UTC
+    const seen = (id, at) => { const v = String(at || ''); const t = Date.parse(/^\d{4}-\d\d-\d\d \d/.test(v) ? v.replace(' ', 'T') + 'Z' : v) || 0; if (t > (lastBy.get(Number(id)) || 0)) lastBy.set(Number(id), t); };
+    clients.forEach((c) => seen(c.id, c.created_at));
+    forms.forEach((f) => seen(f.client_id, f.at));
+    waivers.forEach((w) => seen(w.client_id, w.signed_at));
+    payments.forEach((p) => seen(p.client_id, p.transaction_date));
+    clients = clients.slice().sort((a, b) => (lastBy.get(Number(b.id)) || 0) - (lastBy.get(Number(a.id)) || 0));
     payments.forEach((p) => { if (p.status === "completed") add(spentBy, Number(p.client_id), signedPayment(p)); });
     clientTableRows = clients.map((c) => {
         const initials = String(c.name || "?").split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase();

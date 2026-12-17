@@ -24,7 +24,7 @@ const failures = [];
 const text = (sel) => b.evaluate(`(document.querySelector(${JSON.stringify(sel)}) || {}).innerText || ''`);
 const shown = (id) => b.evaluate(`getComputedStyle(document.getElementById(${JSON.stringify(id)})).display !== 'none'`);
 const api = (path) => b.evaluate(`fetch(${JSON.stringify(path)}).then(r => r.json())`);
-const rowButton = (rowSel, rowText, label) => b.evaluate(`(() => { const row = [...document.querySelectorAll(${JSON.stringify(rowSel)})].find(r => r.innerText.includes(${JSON.stringify(rowText)})); const el = row && [...row.querySelectorAll('button')].find(x => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`);
+const rowButton = (rowSel, rowText, label) => b.evaluate(`(() => { const rows = [...document.querySelectorAll(${JSON.stringify(rowSel)})]; const row = rows.find(r => r.innerText.split('\\n').some(l => l.trim() === ${JSON.stringify(rowText)})) || rows.find(r => r.innerText.includes(${JSON.stringify(rowText)})); const el = row && [...row.querySelectorAll('button')].find(x => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`);
 function check(ok, what) { if (!ok) throw new Error(what); }
 // for something the app shows a moment after the click: looks again for five seconds
 // 15 s: a fresh server and a reload on a slow Windows runner can take more than 5 (the check returns as soon as it holds);
@@ -630,7 +630,7 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   await press('.appointment-row', 'Mar 4, 2031', 'Completed');
   await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer to record the payment');
   check((await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '200.00', 'the payment is not filled in with the price');
-  check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === pick.id, 'the payment is not filled in with the client');
+  check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.77
   await b.clickText('Save payment', '#record-payment-modal-overlay');
   await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 200, 'the client\'s total spent did not go up');
   // the profile shows the deposit, the balance and the staff note of each appointment
@@ -1314,6 +1314,9 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   // Henry: the client list still said "0 signed" after a form was signed on the tablet
   await eventually(async () => (await b.evaluate(`[...document.querySelectorAll('.client-directory-row')].find(r => r.innerText.includes('Kiosk Flow'))?.innerText || ''`)).includes('1 Signed'),
     'the client list does not count the form signed on the tablet');
+  // the client just served is at the top of the client list (newest activity first), not after thousands
+  await b.evaluate(`(renderClientsTable(), 1)`);
+  await eventually(async () => (await b.evaluate(`(document.querySelector('#clients-table-tbody tr') || {}).innerText || ''`)).includes('Kiosk Flow'), 'the client just served is not first in the client list');
   await press('.client-directory-row', 'Kiosk Flow', 'View Profile');
   await b.clickText('Waivers', '#client-profile-modal-overlay');
   await b.clickText('View answers');

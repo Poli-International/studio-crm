@@ -1,6 +1,6 @@
 // The incident log (Compliance, 1.0.57): a needlestick, a client's reaction, a complaint, with what was done.
 // Entries are kept as written: the server has no way to change or remove one; a correction is a new entry.
-// Later information goes in dated follow-up notes under the entry (1.0.77).
+// Later information goes in dated follow-up notes under the entry (1.0.78).
 (function () {
   var KINDS = { needlestick: 'Needlestick or sharps injury', reaction: 'Client reaction (allergy, fainting)', complaint: 'Complaint', other: 'Other' };
   var list = [];

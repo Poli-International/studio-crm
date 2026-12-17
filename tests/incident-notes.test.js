@@ -6,7 +6,7 @@ import path from 'node:path';
 import { needOf } from '../src/access.js';
 import { pack } from '../src/compliance.js';
 
-// 1.0.77 (Patrick's phone test): later information goes in dated follow-up notes; the entry stays as written.
+// 1.0.78 (Patrick's phone test): later information goes in dated follow-up notes; the entry stays as written.
 const PORT = 3504;
 const base = `http://127.0.0.1:${PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

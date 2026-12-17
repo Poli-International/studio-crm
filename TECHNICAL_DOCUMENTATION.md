@@ -435,6 +435,28 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.78
+
+**From Patrick's real phone and tablet test (2026-12-17, through the Cloudflare tunnel, on 1.0.76): every failure
+he found is fixed here, plus the dashboard's singular counts.**
+- **Long lists on a phone**: the client list shows 100 rows at a time with **Show more clients**, the search covers
+  every client, totals are counted once (3,003 clients froze a phone for 90 s); `screen-actions.js` makes one pass
+  per changed box, not one per added row. The client list orders by newest activity (added, form signed, waiver,
+  payment), and its **Signed** count opens the client's signed forms.
+- **Phone layout**: side-by-side boxes stack, the user guide takes the screen's width, the shift roster swipes,
+  the client profile's tabs and quick-status buttons wrap instead of hiding past the right edge.
+- **Finance**: **Recent payments** lists the last 20; **Record Payment** takes a typed name (a client on file is
+  linked, another name is kept as a walk-in). **For your accountant** says when a month has no payments.
+- **Incident log**: dated follow-up notes under an entry (`POST /api/incidents/:id/notes`); the entry stays as
+  written. Notes go into the CSV/PDF export and the inspector pack; erasing a client removes their name from them.
+- **Camera scanner**: the picture box opens with the camera; a list of the device's cameras, remembered on the
+  device (a phone gave its FLIR thermal camera as "the back camera"); running judged by the library's own state;
+  Stop turns the camera off itself; closing the window releases the camera; a wide reading area for product
+  barcodes; dead decorations removed (signal bar, focus frame, laser, badges, grid button).
+- **Medical checklists**: Allergies and Medical Conditions start with a **None** box that stands alone (8 languages).
+- **Dashboard**: "1 appointment today", "1 payment", "1 consultation" in the singular (8 languages).
+- Guide: client list paging, Recent payments and typed names, incident follow-up notes (8 languages).
+
 ### 1.0.77
 
 **Make a stencil: the stencil for a client, at its true print size, kept in Work and photos. Asked by Patrick

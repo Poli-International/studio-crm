@@ -3817,8 +3817,9 @@ async function renderDashboardKpis() {
     const paidToday = today_.filter((p) => !isRefund(p));
     const apptsToday = list(appts).filter((a) => a.datetime && new Date(a.datetime).toLocaleDateString("en-CA") === today);
     set("kpi-revenue-value", money(today_.reduce((t, p) => t + signedPayment(p), 0)));   // refunds taken off
-    set("kpi-revenue-badge", paidToday.length + " payments");
-    set("kpi-revenue-sub", apptsToday.length + " appointments today");
+    const n = (k, one, many) => k + " " + (k === 1 ? one : many);   // "1 appointment", never "1 appointments" (1.0.78)
+    set("kpi-revenue-badge", n(paidToday.length, "payment", "payments"));
+    set("kpi-revenue-sub", n(apptsToday.length, "appointment today", "appointments today"));
 
     const st = list(stations);
     const busy = st.filter((s) => s.status === "in_use").length;
@@ -3831,7 +3832,7 @@ async function renderDashboardKpis() {
     const consults = upcoming.filter((a) => /consult/i.test(a.service_type || "")).length;
     set("kpi-clients-value", upcoming.length + " Scheduled");
     set("kpi-clients-badge", "Next 7 days");
-    set("kpi-clients-sub", consults + " consultations | " + list(clients).length + " clients on file");
+    set("kpi-clients-sub", n(consults, "consultation", "consultations") + " | " + n(list(clients).length, "client on file", "clients on file"));
 
     const low = list(inventory).filter(isLow);
     set("kpi-stock-value", low.length + " Low Stock");

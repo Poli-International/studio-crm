@@ -79,7 +79,7 @@
       section('Lots used on visits', names ? ['Date', 'Item', 'Lot number', 'Quantity', 'Client'] : ['Date', 'Item', 'Lot number', 'Quantity'],
         p.lotsUsed.map(function (u) { var r = [u.date, u.item, u.lot, u.qty]; if (names) r.push(u.client); return r; }));
       section('Incidents', ['When', 'Kind', 'Client', 'Staff', 'What happened', 'What was done', 'Follow-up'],
-        p.incidents.map(function (i) { return [i.when, tr(KINDS[i.kind] || i.kind), i.client === 'Client' ? tr('Client') : i.client, i.staff, i.what, i.done, [i.follow, i.notes].filter(Boolean).join(' | ')]; }));   // the follow-up notes (1.0.77) in the same column: a PDF page has no room for an eighth
+        p.incidents.map(function (i) { return [i.when, tr(KINDS[i.kind] || i.kind), i.client === 'Client' ? tr('Client') : i.client, i.staff, i.what, i.done, [i.follow, i.notes].filter(Boolean).join(' | ')]; }));   // the follow-up notes (1.0.78) in the same column: a PDF page has no room for an eighth
       doc.save('inspector-pack-' + from + '-to-' + to + '.pdf');
     });
   };

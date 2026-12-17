@@ -5040,7 +5040,7 @@ const sanitizationLogs = [];
 
 // The incident log (Compliance): a needlestick, a client's reaction, a complaint. Like a paper log, an entry is
 // never changed or removed: a correction is a new entry. Information that comes later (the client called back,
-// the wound healed) is a dated follow-up note added under it (1.0.77, Patrick's phone test): the entry itself stays
+// the wound healed) is a dated follow-up note added under it (1.0.78, Patrick's phone test): the entry itself stays
 // as written. Erasing a client takes their name out (erase route).
 const INCIDENT_KINDS = ['needlestick', 'reaction', 'complaint', 'other'];
 const incidents = [

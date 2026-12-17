@@ -630,7 +630,7 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   await press('.appointment-row', 'Mar 4, 2031', 'Completed');
   await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer to record the payment');
   check((await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '200.00', 'the payment is not filled in with the price');
-  check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.77
+  check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.78
   await b.clickText('Save payment', '#record-payment-modal-overlay');
   await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 200, 'the client\'s total spent did not go up');
   // the profile shows the deposit, the balance and the staff note of each appointment
@@ -735,6 +735,8 @@ await flow('Removing an appointment also updates the dashboard count', async () 
   const today = async () => parseInt(await text('#kpi-revenue-sub'), 10);
   await eventually(async () => (await today()) >= 1, 'the dashboard does not count the appointment booked for today');
   const before = await today();
+  const sub = await text('#kpi-revenue-sub');   // 1.0.78: "1 appointment today", never "1 appointments today"
+  check(before === 1 ? sub.trim() === '1 appointment today' : sub.includes('appointments today'), `the count reads "${sub}"`);
   await b.clickText('Calendar');
   await press('.appointment-row', 'Count Check', 'Remove');
   await b.clickText('Dashboard');

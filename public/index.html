@@ -654,12 +654,12 @@
                 <input type="text" id="rota-station" placeholder="Station (optional)" aria-label="Station" style="padding:8px 10px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.82rem;">
                 <button type="submit" id="rota-add-btn" style="padding:8px 14px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-plus></use></svg> Add shift</button>
               </form>
-              <table id="shift-roster-table" style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;">
+              <div style="overflow-x:auto;"><table id="shift-roster-table" style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;">
                 <thead>
                   <tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Staff</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Date</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Start</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">End</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Station</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;"></th></tr>
                 </thead>
                 <tbody id="shift-roster-tbody"></tbody>
-              </table>
+              </table></div>
             </div>
 
             <!-- Session Duration Analytics Breakdown Table -->

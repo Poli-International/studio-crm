@@ -71,7 +71,11 @@
   document.addEventListener('DOMContentLoaded', function () {
     fix(document);
     new MutationObserver(function (list) {
-      list.forEach(function (m) { m.addedNodes.forEach(function (x) { if (x.nodeType === 1) fix(x.parentElement || x); }); });
+      // once per box that changed, not once per added row: 3,003 client rows each re-scanned the whole list
+      // (18 million steps, 90 s on a phone; Patrick's phone test 2026-12-17)
+      var roots = new Set();
+      list.forEach(function (m) { m.addedNodes.forEach(function (x) { if (x.nodeType === 1) roots.add(x.parentElement || x); }); });
+      roots.forEach(function (r) { if (r.isConnected) fix(r); });
     }).observe(document.body, { childList: true, subtree: true });
   });
 })();

@@ -3605,17 +3605,22 @@ async function renderClientsTable() {
     }
     const money = studioMoney;
     const flagged = (v) => v && !/^(none|n\/a|no)$/i.test(String(v).trim());
-    tbody.innerHTML = clients.map((c) => {
+    // counted once for all clients, not once per client (thousands of clients x thousands of payments)
+    const signedBy = new Map(), spentBy = new Map();
+    const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+    waivers.forEach((w) => { if (w.status !== "revoked") add(signedBy, Number(w.client_id), 1); });
+    forms.forEach((f) => { if (f.signed) add(signedBy, Number(f.client_id), 1); });
+    payments.forEach((p) => { if (p.status === "completed") add(spentBy, Number(p.client_id), signedPayment(p)); });
+    clientTableRows = clients.map((c) => {
         const initials = String(c.name || "?").split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase();
         // signed waivers and consent forms signed on the tablet alike
-        const signed = waivers.filter((w) => w.client_id === c.id && w.status !== "revoked").length
-            + forms.filter((f) => Number(f.client_id) === Number(c.id) && f.signed).length;
-        const spent = payments.filter((p) => p.client_id === c.id && p.status === "completed").reduce((t, p) => t + signedPayment(p), 0);   // refunds taken off
+        const signed = signedBy.get(Number(c.id)) || 0;
+        const spent = spentBy.get(Number(c.id)) || 0;   // refunds taken off
         const health = [c.allergies, c.medical_history].filter(flagged).map(escapeHtml).join(", ");
         // nothing written down is not "none": it showed a green "None Recorded"
         const healthKnown = [c.allergies, c.medical_history].some((v) => v && String(v).trim());
         const minor = typeof c.age === "number" && c.age < 18;
-        return `<tr class="client-directory-row" style="border-bottom:1px solid var(--ti-panel2, #1F2937);">
+        const html = `<tr class="client-directory-row" style="border-bottom:1px solid var(--ti-panel2, #1F2937);">
           <td style="padding:10px;font-weight:700;color:#FFF;"><div style="display:flex;align-items:center;gap:8px;">
             <span style="width:30px;height:30px;border-radius:50%;background:var(--ti-blue, #3B82F6);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${escapeHtml(initials)}</span>
             <div><div>${escapeHtml(c.name || "")}</div>${c.is_vip ? '<span style="font-size:0.7rem;background:rgba(234,179,8,0.2);color:var(--ti-gold-ink, #FDE047);padding:1px 6px;border-radius:6px;font-weight:800;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-star></use></svg> VIP</span>' : ""}${minor ? `<span class="client-minor-tag" style="font-size:0.7rem;background:rgba(239,68,68,0.2);color:var(--ti-alert-ink, #FCA5A5);padding:1px 6px;border-radius:6px;font-weight:800;margin-left:4px;">${escapeHtml(pdfLabel("Under 18"))}</span>` : ""}</div></div></td>
@@ -3629,10 +3634,34 @@ async function renderClientsTable() {
               ? `<button onclick="restoreClientById(${Number(c.id)}, ${escapeHtml(JSON.stringify(String(c.name || "")))})" style="padding:4px 8px;background:var(--ti-purple, #8B5CF6);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;margin-left:4px;">${escapeHtml(pdfLabel("Restore"))}</button>`
               : `<button onclick="openFormBuilderModal(${Number(c.id)}, ${escapeHtml(JSON.stringify(String(c.name || "")))})" style="padding:4px 8px;background:var(--ti-purple, #8B5CF6);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;margin-left:4px;">Sign Waiver</button>`}
           </td></tr>`;
-    }).join("");
+        // what the search box looks in: the same words the row shows
+        const hay = [c.name, c.email, c.phone, c.allergies, c.medical_history, c.loyalty_tier, c.is_vip ? "VIP" : ""].join(" ").toLowerCase();
+        return { html, hay };
+    });
+    clientTableShown = CLIENT_PAGE;
     const q = document.getElementById("clients-main-search");
-    if (q && q.value) filterClientDirectoryList(q.value);
+    drawClientRows(q ? q.value : "");
 }
+// The list draws 100 clients at a time, with Show more: 3,003 rows at once froze a phone for 90 s (Patrick's phone
+// test, 2026-12-17). The search looks through every client, drawn or not.
+const CLIENT_PAGE = 100;
+let clientTableRows = null, clientTableShown = CLIENT_PAGE;
+function drawClientRows(query) {
+    const tbody = document.getElementById("clients-table-tbody");
+    if (!tbody || !clientTableRows) return;
+    const q = String(query || "").toLowerCase().trim();
+    const list = q ? clientTableRows.filter((r) => r.hay.includes(q)) : clientTableRows;
+    const more = list.length - clientTableShown;
+    tbody.innerHTML = list.slice(0, clientTableShown).map((r) => r.html).join("") + (more > 0
+        ? `<tr class="clients-more-row"><td colspan="6" style="padding:12px;text-align:center;"><button type="button" onclick="showMoreClients()" style="padding:8px 16px;background:var(--ti-panel2, #1F2937);color:#FFF;border:1px solid var(--ti-line2, #475569);border-radius:8px;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel("Show more clients"))} (${more})</button></td></tr>`
+        : "");
+}
+function showMoreClients() {
+    clientTableShown += CLIENT_PAGE;
+    const q = document.getElementById("clients-main-search");
+    drawClientRows(q ? q.value : "");
+}
+window.showMoreClients = showMoreClients;
 window.renderClientsTable = renderClientsTable;
 document.addEventListener("DOMContentLoaded", renderClientsTable);
 
@@ -5931,7 +5960,8 @@ window.filterActivityStream = filterActivityStream;
 
 function filterClientDirectoryList(query) {
     const q = (query || "").toLowerCase().trim();
-    const rows = document.querySelectorAll("#client-directory-modal-body > div > div, .client-directory-row");
+    if (clientTableRows) { clientTableShown = CLIENT_PAGE; drawClientRows(q); }
+    const rows = document.querySelectorAll("#client-directory-modal-body > div > div");
     rows.forEach(row => {
         const text = row.textContent.toLowerCase();
         if (!q || text.includes(q)) {

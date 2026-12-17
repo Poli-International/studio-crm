@@ -32,7 +32,7 @@ function toHtml(md) {
 }
 
 const CSS = `body{margin:0;padding:24px;background:#0F172A;color:#E2E8F0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto}h1{font-size:1.6rem;color:#F8FAFC}h2{font-size:1.15rem;color:#38BDF8;margin-top:1.8em}
+main{max-width:760px;margin:0 auto}@media (max-width:480px){body{padding:12px 10px}}h1{font-size:1.6rem;color:#F8FAFC}h2{font-size:1.15rem;color:#38BDF8;margin-top:1.8em}
 code{background:#1E293B;padding:1px 5px;border-radius:4px;font-size:0.9em}strong{color:#F8FAFC}li{margin:4px 0}a{color:#38BDF8}`;
 
 const sourceOf = (lang) => (lang === 'en' ? path.join(ROOT, 'docs', 'USER-GUIDE.md') : path.join(ROOT, 'docs', 'user-guide', `${lang}.md`));

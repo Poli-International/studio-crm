@@ -3116,5 +3116,6 @@
  "From a photo or a drawing, at its true print size. Save it to client and it appears here.": "จากรูปถ่ายหรือภาพวาด ในขนาดพิมพ์จริง บันทึกไว้กับลูกค้าแล้วจะแสดงที่นี่",
  "Saved on the client record, in Work and photos.": "บันทึกในประวัติลูกค้าแล้ว ในแท็บผลงานและรูปภาพ",
  "Stencil": "สเตนซิล",
- "True size: print it {0} mm wide.": "ขนาดจริง: พิมพ์ให้กว้าง {0} มม."
+ "True size: print it {0} mm wide.": "ขนาดจริง: พิมพ์ให้กว้าง {0} มม.",
+ "Show more clients": "แสดงลูกค้าเพิ่มเติม"
 }

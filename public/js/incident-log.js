@@ -59,13 +59,15 @@
       .then(function () { $('incident-form').style.display = 'none'; msg.textContent = ''; return load(); })
       .catch(function (err) { msg.textContent = tr(err.message); });
   };
+  // a note's message as a toast: #incident-msg sits in the new-entry form, hidden while the list shows
+  var say = function (m) { if (window.showStudioToast) window.showStudioToast(tr(m)); else $('incident-msg').textContent = tr(m); };
   window.addIncidentNote = function (e, id) {
     e.preventDefault();
     var text = e.target.note.value.trim();
-    if (!text) { $('incident-msg').textContent = tr('Write the note first'); return false; }   // an empty Add note said nothing (1.0.78)
+    if (!text) { say('Write the note first'); return false; }   // an empty Add note said nothing (1.0.78)
     fetch('/api/incidents/' + id + '/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Not saved'); }); })
-      .then(load).catch(function (err) { $('incident-msg').textContent = tr(err.message); });
+      .then(load).catch(function (err) { say(err.message); });
     return false;
   };
   var HEAD = ['Date and time', 'Kind', 'Client', 'Staff member', 'What happened', 'What was done', 'Follow-up', 'Follow-up notes'];

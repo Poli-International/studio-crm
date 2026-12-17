@@ -1283,7 +1283,22 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   await f.type('#tablet-kiosk-modal [name="email"]', 'kiosk.flow@example.com');
   await f.type('#tablet-kiosk-modal [name="dob"]', '');
   await f.evaluate(`(() => { const d = document.querySelector('#tablet-kiosk-modal [name="dob"]'); d.value = '1990-05-04'; d.dispatchEvent(new Event('input', { bubbles: true })); d.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  for (let i = 0; i < 5; i++) await f.clickText('Next Step', '#tablet-kiosk-modal');
+  let noneChecked = false;
+  for (let i = 0; i < 5; i++) {
+    if (await f.evaluate(`!!document.querySelector('#tablet-kiosk-modal input[name="allergies[]"]')`)) {
+      // Patrick's tablet test: a client with no allergy ticks None, alone; another box clears it, and None clears the others
+      const boxes = (sel) => f.evaluate(`[...document.querySelectorAll('#tablet-kiosk-modal input[name="allergies[]"]')].filter((x) => x.checked).map((x) => x.dataset.none ? 'None' : x.value).join('|')`);
+      await f.evaluate(`(document.querySelector('#tablet-kiosk-modal input[name="allergies[]"][data-none]').click(), 1)`);
+      check(await boxes() === 'None', 'None did not clear the other allergies: ' + await boxes());
+      await f.evaluate(`(document.querySelectorAll('#tablet-kiosk-modal input[name="allergies[]"]')[1].click(), 1)`);
+      check(!(await boxes()).includes('None') && (await boxes()).length > 0, 'another allergy did not clear None: ' + await boxes());
+      await f.evaluate(`(document.querySelector('#tablet-kiosk-modal input[name="allergies[]"][data-none]').click(), 1)`);
+      check(await boxes() === 'None', 'None again did not stand alone: ' + await boxes());
+      noneChecked = true;
+    }
+    await f.clickText('Next Step', '#tablet-kiosk-modal');
+  }
+  check(noneChecked, 'the allergies page was not met on the way');
   await f.scribble('#tablet-kiosk-modal canvas.signature-pad-canvas');
   check(await f.evaluate('!window.ActiveFormPreview.signatureManagers.client_sig.isEmpty()'), 'the kiosk signature box does not take a signature');
   await f.clickText('Complete', '#tablet-kiosk-modal');

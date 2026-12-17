@@ -1196,6 +1196,7 @@
       "allergies": {
         "label": "Allergies (check all that apply)",
         "options": [
+          "None",
           "Latex",
           "Adhesives",
           "Metals (nickel, etc.)",
@@ -1208,6 +1209,7 @@
       "conditions": {
         "label": "Medical Conditions",
         "options": [
+          "None",
           "Diabetes",
           "Hemophilia / Bleeding disorder",
           "Heart condition",
@@ -2699,6 +2701,7 @@
       "allergies": {
         "label": "Allergies (cochez toutes les options applicables)",
         "options": [
+          "Aucune",
           "Latex",
           "Adhésifs / Pansements",
           "Métaux (nickel, etc.)",
@@ -2711,6 +2714,7 @@
       "conditions": {
         "label": "Affections médicales & Antécédents",
         "options": [
+          "Aucune",
           "Diabète",
           "Hémophilie / Troubles de la coagulation",
           "Troubles cardiaques / Maladies cardiovasculaires",
@@ -4202,6 +4206,7 @@
       "allergies": {
         "label": "Allergie (seleziona tutte le voci applicabili)",
         "options": [
+          "Nessuna",
           "Lattice",
           "Adesivi / Cerotti",
           "Metalli (nichel, ecc.)",
@@ -4214,6 +4219,7 @@
       "conditions": {
         "label": "Condizioni mediche e patologie",
         "options": [
+          "Nessuna",
           "Diabete",
           "Emofilia / Disturbi della coagulazione",
           "Patologie cardiache",
@@ -5705,6 +5711,7 @@
       "allergies": {
         "label": "Allergien (alle zutreffenden ankreuzen)",
         "options": [
+          "Keine",
           "Latex",
           "Klebstoffe / Pflaster",
           "Metalle (Nickel usw.)",
@@ -5717,6 +5724,7 @@
       "conditions": {
         "label": "Medizinische Vorerkrankungen",
         "options": [
+          "Keine",
           "Diabetes",
           "Hämophilie / Blutgerinnungsstörung",
           "Herzerkrankung",
@@ -7208,6 +7216,7 @@
       "allergies": {
         "label": "Alergias (marca todas las que correspondan)",
         "options": [
+          "Ninguna",
           "Látex",
           "Adhesivos / Esparadrapo",
           "Metales (níquel, etc.)",
@@ -7220,6 +7229,7 @@
       "conditions": {
         "label": "Afecciones médicas y antecedentes",
         "options": [
+          "Ninguna",
           "Diabetes",
           "Hemofilia / Trastorno de coagulación",
           "Enfermedad cardíaca",
@@ -8711,6 +8721,7 @@
       "allergies": {
         "label": "Allergieën (vink alles aan wat van toepassing is)",
         "options": [
+          "Geen",
           "Latex",
           "Kleefstoffen / Pleisters",
           "Metalen (nikkel, enz.)",
@@ -8723,6 +8734,7 @@
       "conditions": {
         "label": "Medische aandoeningen",
         "options": [
+          "Geen",
           "Diabetes",
           "Hemofilie / Bloedingsstoornis",
           "Hartaandoening",
@@ -10214,6 +10226,7 @@
       "allergies": {
         "label": "Alergias (marque todas as aplicáveis)",
         "options": [
+          "Nenhuma",
           "Látex",
           "Adesivos / Curativos",
           "Metais (níquel, etc.)",
@@ -10226,6 +10239,7 @@
       "conditions": {
         "label": "Condições médicas e histórico de saúde",
         "options": [
+          "Nenhuma",
           "Diabetes",
           "Hemofilia / Distúrbios de coagulação",
           "Doença cardíaca",
@@ -11717,6 +11731,7 @@
       "allergies": {
         "label": "ประวัติการแพ้ (เลือกทั้งหมดที่ตรงกับท่าน)",
         "options": [
+          "ไม่มี",
           "ยางลาเท็กซ์",
           "กาวหรือวัสดุติดแผล",
           "โลหะ (นิกเกิล ฯลฯ)",
@@ -11729,6 +11744,7 @@
       "conditions": {
         "label": "โรคประจำตัวและภาวะสุขภาพ",
         "options": [
+          "ไม่มี",
           "โรคเบาหวาน",
           "โรคฮีโมฟีเลีย / โรคเลือดออก ณ์หยุดยาก",
           "โรคหัวใจ",

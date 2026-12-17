@@ -9,6 +9,7 @@ const medicalQuestions = {
         type: 'checkbox_group',
         label: 'Allergies (check all that apply)',
         options: [
+            'None',
             'Latex',
             'Adhesives',
             'Metals (nickel, etc.)',
@@ -18,6 +19,7 @@ const medicalQuestions = {
             'Other (please specify)'
         ],
         other_field: true,
+        none_option: true,   // the first option, None, clears the others (Patrick's tablet test, 2026-12-17)
         critical: true
     },
     conditions: {
@@ -25,6 +27,7 @@ const medicalQuestions = {
         type: 'checkbox_group',
         label: 'Medical Conditions',
         options: [
+            'None',
             'Diabetes',
             'Hemophilia / Bleeding disorder',
             'Heart condition',
@@ -37,6 +40,7 @@ const medicalQuestions = {
             'Other (please specify)'
         ],
         other_field: true,
+        none_option: true,   // the first option, None, clears the others (Patrick's tablet test, 2026-12-17)
         critical: true
     },
     medications: {

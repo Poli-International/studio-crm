@@ -3127,5 +3127,6 @@
  "Add note": "Notiz hinzufügen",
  "Follow-up notes": "Folgenotizen",
  "Write the note first": "Schreiben Sie zuerst die Notiz",
- "This entry is not in the log": "Dieser Eintrag ist nicht im Protokoll"
+ "This entry is not in the log": "Dieser Eintrag ist nicht im Protokoll",
+ "The camera did not start. Close the window and try again.": "Die Kamera ist nicht gestartet. Schließen Sie das Fenster und versuchen Sie es erneut."
 }

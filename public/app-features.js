@@ -2238,6 +2238,8 @@ function forceHideModal(id) {
     if (el) {
         el.style.display = 'none';
         el.setAttribute('aria-hidden', 'true');
+        // a window closed with the camera scanner in it turns the camera off (it stayed on: Patrick's phone test)
+        if (el.querySelector('#qr-reader') && typeof window.stopQrCamera === 'function') window.stopQrCamera();
     }
     return el;
 }
@@ -3006,22 +3008,19 @@ function togglePortalSidebar() {
 }
 window.togglePortalSidebar = togglePortalSidebar;
 
-function toggleQrCameraGrid() {
-    const grid = document.getElementById('qr-camera-grid-overlay');
-    if (grid) grid.style.display = grid.style.display === 'none' ? 'block' : 'none';
-}
-window.toggleQrCameraGrid = toggleQrCameraGrid;
 
 
 // The button starts the camera, and stops it when it is already on. (It used to look at
 // the frame overlay, which is visible from the start, so the first click did nothing.)
 function toggleQrScanner() {
-    const overlay = document.getElementById('qr-scanner-overlay');
     const scanning = typeof qrState !== 'undefined' && qrState.scanner && qrState.scanner.isScanning;
+    // the box the picture is drawn in opens and closes with the camera: the camera ran inside a hidden box
+    // (Patrick's phone test, 2026-12-17)
+    const box = document.getElementById('qr-scanner-box');
     if (scanning) {
         if (typeof window.stopQrCamera === 'function') window.stopQrCamera();
     } else {
-        if (overlay) overlay.style.display = 'flex';
+        if (box) box.style.display = 'block';
         if (typeof window.startQrCamera === 'function') window.startQrCamera();
     }
 }
@@ -5090,14 +5089,23 @@ const QR_HISTORY_KEY = "studio_qr_scans";
 
 async function startQrCamera() {
     if (!window.Html5Qrcode) { showStudioToast("The scanner library did not load"); return; }
-    if (qrState.scanner && qrState.scanner.isScanning) return;
+    // a second press while the camera starts or runs does nothing: it failed, and every failure said
+    // "allow camera access" (Patrick's phone test, 2026-12-17)
+    if (qrState.starting || (qrState.scanner && qrState.scanner.isScanning)) return;
     qrState.scanner = qrState.scanner || new Html5Qrcode("qr-reader");
+    const box = document.getElementById('qr-scanner-box');
+    if (box) box.style.display = 'block';
+    qrState.starting = true;
     try {
-        await qrState.scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, onQrDecoded, () => {});
+        // an HD picture with continuous focus: the default was small and blurry on a phone
+        await qrState.scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240,
+            videoConstraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: "continuous" }] } }, onQrDecoded, () => {});
         showStudioToast("Camera on: point it at a code");
     } catch (e) {
-        showStudioToast(window.isSecureContext ? "Camera not available: allow camera access in the browser" : "The camera only works over https: open the https address shown in the window that started the CRM");
-    }
+        const blocked = /NotAllowed|Permission/i.test(String(e && (e.name || e.message) || e));
+        showStudioToast(!window.isSecureContext ? "The camera only works over https: open the https address shown in the window that started the CRM"
+            : blocked ? "Camera not available: allow camera access in the browser" : "The camera did not start. Close the window and try again.");
+    } finally { qrState.starting = false; }
 }
 window.startQrCamera = startQrCamera;
 
@@ -5106,6 +5114,8 @@ async function stopQrCamera() {
         try { await qrState.scanner.stop(); } catch (e) {}
     }
     qrState.torch = false;
+    const box = document.getElementById('qr-scanner-box');
+    if (box) box.style.display = 'none';
 }
 window.stopQrCamera = stopQrCamera;
 

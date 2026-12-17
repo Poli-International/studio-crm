@@ -1521,9 +1521,19 @@ await flow('Over https the scanner button starts the camera, and stops it again'
   check(await b.evaluate('isSecureContext && !!navigator.mediaDevices'), 'the https address does not give the page a camera');
   await b.clickText('Log Activity');
   await b.clickText('Open Camera Scanner');
-  await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && !v.paused && v.videoWidth > 0; })()`), 'the camera picture did not start');
+  await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && !v.paused && v.videoWidth > 0 && v.getBoundingClientRect().height > 50; })()`), 'the camera picture did not start, or cannot be seen');
   await b.clickText('Open Camera Scanner');
   await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'the second click did not stop the camera');
+  // closing the window turns the camera off too (it stayed on; Patrick's phone test, 2026-12-17)
+  await b.clickText('Open Camera Scanner');
+  await eventually(async () => b.evaluate(`!!document.querySelector('#qr-reader video')`), 'the camera did not start again');
+  // Start Camera while it runs changes nothing and says nothing wrong
+  await b.evaluate(`(window.__toasts = [], window.__t = window.showStudioToast, window.showStudioToast = (m) => window.__toasts.push(m), startQrCamera())`);
+  await sleep(800);
+  check(await b.evaluate(`window.__toasts.length === 0 && !!document.querySelector('#qr-reader video')`), 'Start Camera on a running camera showed a message or stopped it');
+  await b.evaluate(`(window.showStudioToast = window.__t, 1)`);
+  await b.evaluate(`closeQuickLogModal()`);
+  await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'closing the window left the camera on');
 });
 
 await flow('Back up now writes a real copy of the studio database', async () => {

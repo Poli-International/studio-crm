@@ -324,8 +324,6 @@ window.toggleLiveStreamUpdates = toggleLiveStreamUpdates;
 function filterPortalHistoryList(query) {}
 window.filterPortalHistoryList = filterPortalHistoryList;
 
-function initQrFocusResize() {}
-window.initQrFocusResize = initQrFocusResize;
 
 function openSessionDurationReportModal() {
     forceShowModal("session-duration-report-modal-overlay");

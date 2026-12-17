@@ -2101,67 +2101,10 @@ docker compose up -d</pre>
                 <div id="qr-scanner-box" style="display:none;margin-top:0.85rem;padding-top:0.85rem;border-top:1px dashed var(--ti-line, #374151);">
                     <!-- CAMERA VIEW CONTAINER -->
                     <div style="position:relative;background:#000;border-radius:8px;overflow:hidden;border:2px solid var(--ti-blue, #3B82F6);min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-                        <!-- REAL-TIME CAMERA SIGNAL STRENGTH & FRAME QUALITY METER BAR -->
-                        <div id="qr-signal-quality-bar" style="position:absolute;top:8px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);padding:4px 10px;border-radius:20px;border:1px solid rgba(59,130,246,0.35);font-size:0.7rem;z-index:30;box-shadow:0 4px 12px rgba(0,0,0,0.5);">
-                            <div style="display:flex;align-items:center;gap:6px;">
-                                <span id="qr-signal-live-dot" style="width:8px;height:8px;border-radius:50%;background:var(--ti-muted, #9CA3AF);box-shadow:0 0 6px var(--ti-muted, #9CA3AF);display:inline-block;transition:all 0.3s;"></span>
-                                <span style="font-weight:700;color:var(--ti-text, #F3F4F6);letter-spacing:0.5px;" id="qr-signal-status-label">SIGNAL: STANDBY</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <span style="color:var(--ti-muted, #9CA3AF);">Frame Quality: <strong id="qr-frame-quality-val" style="color:var(--ti-muted, #9CA3AF);font-weight:700;">Standby</strong></span>
-                                <div style="display:flex;align-items:flex-end;gap:2px;height:12px;" title="Real-time Camera Feed Signal Strength">
-                                    <div id="sig-bar-1" style="width:3px;height:4px;background:var(--ti-line2, #4B5563);border-radius:1px;transition:all 0.2s;"></div>
-                                    <div id="sig-bar-2" style="width:3px;height:6px;background:var(--ti-line2, #4B5563);border-radius:1px;transition:all 0.2s;"></div>
-                                    <div id="sig-bar-3" style="width:3px;height:9px;background:var(--ti-line2, #4B5563);border-radius:1px;transition:all 0.2s;"></div>
-                                    <div id="sig-bar-4" style="width:3px;height:12px;background:var(--ti-line2, #4B5563);border-radius:1px;transition:all 0.2s;"></div>
-                                </div>
-                            </div>
-                        </div>
-
                         <div id="qr-reader" style="width:100%;max-width:380px;"></div>
-                        
-                        <div id="qr-scanner-overlay" style="position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.2);">
-                            <div id="qr-focus-frame" style="position:relative;width:170px;height:170px;border:2px dashed var(--ti-blue-ink, #60A5FA);border-radius:12px;box-shadow:0 0 0 4000px rgba(0,0,0,0.45);pointer-events:auto;transition:border-color 0.2s;">
-                                <!-- ANIMATED LASER SCAN BEAM -->
-                                <div id="qr-laser-beam" style="display:none;position:absolute;left:4px;right:4px;height:2px;background:linear-gradient(90deg, transparent, var(--ti-blue, #3B82F6), var(--ti-green, #10B981), var(--ti-blue, #3B82F6), transparent);box-shadow:0 0 8px var(--ti-green, #10B981), 0 0 15px var(--ti-blue, #3B82F6);z-index:15;animation:qrLaserScan 1.8s ease-in-out infinite alternate;pointer-events:none;"></div>
-
-                                <!-- 3x3 CAMERA ALIGNMENT GRID OVERLAY -->
-                                <div id="qr-camera-grid" style="display:none;position:absolute;inset:0;pointer-events:none;z-index:12;border-radius:10px;overflow:hidden;">
-                                    <div style="position:absolute;top:33.33%;left:0;right:0;height:1px;background:rgba(255,255,255,0.25);border-top:1px dashed rgba(96,165,250,0.7);"></div>
-                                    <div style="position:absolute;top:66.66%;left:0;right:0;height:1px;background:rgba(255,255,255,0.25);border-top:1px dashed rgba(96,165,250,0.7);"></div>
-                                    <div style="position:absolute;left:33.33%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.25);border-left:1px dashed rgba(96,165,250,0.7);"></div>
-                                    <div style="position:absolute;left:66.66%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.25);border-left:1px dashed rgba(96,165,250,0.7);"></div>
-                                </div>
-
-                                <div id="qr-focus-size-tag" style="position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--ti-panel2, #1F2937);color:var(--ti-blue-ink, #60A5FA);border:1px solid var(--ti-line, #374151);border-radius:4px;padding:1px 6px;font-size:0.68rem;font-weight:700;white-space:nowrap;pointer-events:none;z-index:20;">170 × 170px</div>
-                                <div id="qr-focus-resize-handle" onmousedown="initQrFocusResize(event)" ontouchstart="initQrFocusResize(event)" style="position:absolute;bottom:-8px;right:-8px;width:22px;height:22px;background:var(--ti-blue, #3B82F6);border:2px solid #ffffff;border-radius:50%;cursor:se-resize;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.5);z-index:25;" title="Drag handle to resize focus window">
-                                    <span style="font-size:10px;color:#fff;pointer-events:none;line-height:1;">↘</span>
-                                </div>
-                            </div>
-
-                            <!-- DYNAMIC ORIENTATION & ALIGNMENT DIRECTIONAL ARROW OVERLAY BADGE -->
-                            <div id="qr-orientation-guide-badge" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);background:rgba(15,23,42,0.95);border:2px solid var(--ti-gold, #F59E0B);padding:8px 16px;border-radius:14px;box-shadow:0 0 25px rgba(245,158,11,0.7);z-index:35;text-align:center;pointer-events:none;backdrop-filter:blur(6px);">
-                                <div id="qr-orientation-arrow" style="font-size:1.8rem;line-height:1;animation:bounceArrow 0.8s infinite alternate;color:var(--ti-gold, #FBBF24);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-upload></use></svg></div>
-                                <div id="qr-orientation-text" style="font-size:0.75rem;font-weight:800;color:var(--ti-gold, #FBBF24);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px;">
-                                    Rotate 180° (Upside Down)
-                                </div>
-                                <div id="qr-orientation-subtext" style="font-size:0.65rem;color:var(--ti-text2, #D1D5DB);margin-top:1px;">
-                                    Adjust code or camera orientation to decode
-                                </div>
-                            </div>
-
-                            <div id="qr-lock-status-badge" style="margin-top:10px;font-size:0.75rem;color:var(--ti-text, #E5E7EB);background:rgba(17,24,39,0.9);padding:3px 12px;border-radius:20px;font-weight:600;border:1px solid var(--ti-line, #374151);display:flex;align-items:center;gap:6px;">
-                                <span id="qr-lock-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-target></use></svg></span> <span id="qr-lock-text">Point camera at Client or Inventory QR code</span>
-                            </div>
-                        </div>
-
-                        <!-- DYNAMIC VISUAL PROGRESS LOCK INDICATOR -->
-                        <div id="qr-lock-progress-container" style="display:none;position:absolute;bottom:0;left:0;right:0;height:6px;background:rgba(0,0,0,0.6);z-index:10;overflow:hidden;">
-                            <div id="qr-lock-progress-bar" style="width:0%;height:100%;background:linear-gradient(90deg, var(--ti-blue, #3B82F6), var(--ti-green, #10B981));transition:width 0.12s ease-out;box-shadow:0 0 10px var(--ti-green, #10B981);"></div>
-                        </div>
                     </div>
 
-                    <!-- CAMERA CONTROLS & STATUS & ZOOM & FLASHLIGHT & GRID -->
+                    <!-- CAMERA CONTROLS -->
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;flex-wrap:wrap;gap:0.5rem;">
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
                             <button type="button" id="btn-start-camera" onclick="startQrCamera()" data-i18n="scanner.start_camera" style="padding:0.35rem 0.75rem;background:var(--ti-green, #10B981);color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">
@@ -2169,9 +2112,6 @@ docker compose up -d</pre>
                             </button>
                             <button type="button" id="btn-stop-camera" onclick="stopQrCamera()" data-i18n="scanner.stop_camera" style="padding:0.35rem 0.75rem;background:var(--ti-alert, #EF4444);color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">
                                 <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-stop></use></svg> Stop Camera
-                            </button>
-                            <button type="button" id="btn-toggle-grid" onclick="toggleQrCameraGrid()" data-i18n="scanner.grid_toggle" style="padding:0.35rem 0.65rem;background:var(--ti-line, #374151);color:var(--ti-blue-ink, #60A5FA);border:1px solid var(--ti-line2, #4B5563);border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Toggle 3x3 alignment grid overlay for centering QR codes">
-                                <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-ruler></use></svg> Grid: Off
                             </button>
                             <button type="button" id="btn-toggle-flashlight" onclick="toggleQrFlashlight()" data-i18n="scanner.flashlight_toggle" style="padding:0.35rem 0.65rem;background:var(--ti-line, #374151);color:var(--ti-gold, #FBBF24);border:1px solid var(--ti-line2, #4B5563);border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Toggle camera torch/flashlight for low light scanning">
                                 <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Flashlight: Off

@@ -3122,5 +3122,10 @@
  "Walk-in": "ลูกค้าวอล์กอิน",
  "No payments yet.": "ยังไม่มีการชำระเงิน",
  "Type a name, or leave empty for a walk-in": "พิมพ์ชื่อ หรือเว้นว่างไว้สำหรับลูกค้าวอล์กอิน",
- "No payments in this month. Choose another month.": "ไม่มีการชำระเงินในเดือนนี้ เลือกเดือนอื่น"
+ "No payments in this month. Choose another month.": "ไม่มีการชำระเงินในเดือนนี้ เลือกเดือนอื่น",
+ "Add a follow-up note": "เพิ่มบันทึกติดตามผล",
+ "Add note": "เพิ่มบันทึก",
+ "Follow-up notes": "บันทึกติดตามผล",
+ "Write the note first": "เขียนบันทึกก่อน",
+ "This entry is not in the log": "ไม่มีรายการนี้ในบันทึก"
 }

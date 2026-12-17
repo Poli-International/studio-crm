@@ -94,7 +94,8 @@ export function pack(r, { from, to, names = false, incidents = [], lots = [], it
       .sort((a, b) => a.date.localeCompare(b.date)),
     incidents: incidents.filter((i) => inRange(day(i.occurred_at), from, to)).map((i) => ({
       when: String(i.occurred_at || '').replace('T', ' '), kind: i.kind, client: names ? i.client_name || '' : (i.client_name ? 'Client' : ''), staff: i.staff_name || '',
-      what: nameless(i.what_happened, i.client_name), done: nameless(i.action_taken, i.client_name), follow: nameless(i.follow_up, i.client_name) })),
+      what: nameless(i.what_happened, i.client_name), done: nameless(i.action_taken, i.client_name), follow: nameless(i.follow_up, i.client_name),
+      notes: (i.notes || []).map((n) => String(n.at).slice(0, 10) + ': ' + nameless(n.text, i.client_name)).join(' | ') })),
   };
 }
 

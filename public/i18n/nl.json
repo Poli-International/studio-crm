@@ -3122,5 +3122,10 @@
  "Walk-in": "Inloopklant",
  "No payments yet.": "Nog geen betalingen.",
  "Type a name, or leave empty for a walk-in": "Typ een naam, of laat leeg voor een inloopklant",
- "No payments in this month. Choose another month.": "Geen betalingen in deze maand. Kies een andere maand."
+ "No payments in this month. Choose another month.": "Geen betalingen in deze maand. Kies een andere maand.",
+ "Add a follow-up note": "Vervolgnotitie toevoegen",
+ "Add note": "Notitie toevoegen",
+ "Follow-up notes": "Vervolgnotities",
+ "Write the note first": "Schrijf eerst de notitie",
+ "This entry is not in the log": "Deze regel staat niet in het logboek"
 }

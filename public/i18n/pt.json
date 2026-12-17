@@ -3122,5 +3122,10 @@
  "Walk-in": "Cliente de passagem",
  "No payments yet.": "Ainda sem pagamentos.",
  "Type a name, or leave empty for a walk-in": "Escreva um nome, ou deixe vazio para um cliente de passagem",
- "No payments in this month. Choose another month.": "Sem pagamentos neste mês. Escolha outro mês."
+ "No payments in this month. Choose another month.": "Sem pagamentos neste mês. Escolha outro mês.",
+ "Add a follow-up note": "Adicionar uma nota de acompanhamento",
+ "Add note": "Adicionar nota",
+ "Follow-up notes": "Notas de acompanhamento",
+ "Write the note first": "Escreva primeiro a nota",
+ "This entry is not in the log": "Esta entrada não está no registo"
 }

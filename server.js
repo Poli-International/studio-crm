@@ -1362,7 +1362,10 @@ app.post('/api/clients/:id/erase', (req, res) => {
   enquiries.eraseClient(id);
   sales.eraseClient(id);
   incidents.filter(theirs).forEach(scrubRecord);   // the entry stays (the log is kept), the client's name goes
-  for (const i of incidents) for (const k of ['what_happened', 'action_taken', 'follow_up']) if (named.has(i[k])) i[k] = named.swap(i[k]);
+  for (const i of incidents) {
+    for (const k of ['what_happened', 'action_taken', 'follow_up']) if (named.has(i[k])) i[k] = named.swap(i[k]);
+    for (const n of i.notes || []) if (named.has(n.text)) n.text = named.swap(n.text);
+  }
   for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
   photosIn(eraseFromToolData(appData, named)).forEach((n) => photos.add(n));   // healing logs, caliper readings, stretching plans...
 
@@ -5036,7 +5039,9 @@ app.post('/api/compliance/autoclave-logs', (req, res) => {
 const sanitizationLogs = [];
 
 // The incident log (Compliance): a needlestick, a client's reaction, a complaint. Like a paper log, an entry is
-// never changed or removed: a correction is a new entry. Erasing a client takes their name out (erase route).
+// never changed or removed: a correction is a new entry. Information that comes later (the client called back,
+// the wound healed) is a dated follow-up note added under it (1.0.77, Patrick's phone test): the entry itself stays
+// as written. Erasing a client takes their name out (erase route).
 const INCIDENT_KINDS = ['needlestick', 'reaction', 'complaint', 'other'];
 const incidents = [
   { id: 1, occurred_at: studioDay(new Date(Date.now() - 9 * 864e5)) + 'T15:20', kind: 'reaction', client_id: 2, client_name: 'Samantha Chen', staff_name: 'Maya Lin',
@@ -5059,6 +5064,16 @@ app.post('/api/incidents', (req, res) => {
     what_happened: what, action_taken: done, follow_up: txt(b.follow_up, 4000), recorded_at: new Date().toISOString() };
   incidents.push(entry);
   logActivity({ category: 'compliance', action: 'INCIDENT_RECORDED', title: 'Incident recorded', details: `${entry.kind}, ${at.replace('T', ' ')}`, user: entry.staff_name || 'Studio', badgeColor: 'red' });
+  res.status(201).json(entry);
+});
+app.post('/api/incidents/:id/notes', (req, res) => {
+  const entry = incidents.find((i) => i.id === Number(req.params.id));
+  if (!entry) return res.status(404).json({ error: 'This entry is not in the log' });
+  const text = String((req.body || {}).text ?? '').trim().slice(0, 4000);
+  if (!text) return res.status(400).json({ error: 'Write the note first' });
+  const note = { at: new Date().toISOString(), by: String((req.body || {}).by ?? '').trim().slice(0, 120), text };
+  (entry.notes = entry.notes || []).push(note);
+  logActivity({ category: 'compliance', action: 'INCIDENT_NOTE_ADDED', title: 'Follow-up note added to an incident', details: `${entry.kind}, ${String(entry.occurred_at).replace('T', ' ')}`, user: note.by || 'Studio', badgeColor: 'gray' });
   res.status(201).json(entry);
 });
 app.get('/api/compliance/sanitization-logs', (req, res) => res.json(sanitizationLogs));

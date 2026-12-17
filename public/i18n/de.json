@@ -3122,5 +3122,10 @@
  "Walk-in": "Laufkunde",
  "No payments yet.": "Noch keine Zahlungen.",
  "Type a name, or leave empty for a walk-in": "Namen eingeben, oder leer lassen für Laufkunden",
- "No payments in this month. Choose another month.": "Keine Zahlungen in diesem Monat. Wählen Sie einen anderen Monat."
+ "No payments in this month. Choose another month.": "Keine Zahlungen in diesem Monat. Wählen Sie einen anderen Monat.",
+ "Add a follow-up note": "Folgenotiz hinzufügen",
+ "Add note": "Notiz hinzufügen",
+ "Follow-up notes": "Folgenotizen",
+ "Write the note first": "Schreiben Sie zuerst die Notiz",
+ "This entry is not in the log": "Dieser Eintrag ist nicht im Protokoll"
 }

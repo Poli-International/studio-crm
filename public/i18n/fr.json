@@ -3121,5 +3121,6 @@
  "Recent payments": "Paiements récents",
  "Walk-in": "Client de passage",
  "No payments yet.": "Aucun paiement pour l'instant.",
- "Type a name, or leave empty for a walk-in": "Tapez un nom, ou laissez vide pour un client de passage"
+ "Type a name, or leave empty for a walk-in": "Tapez un nom, ou laissez vide pour un client de passage",
+ "No payments in this month. Choose another month.": "Aucun paiement ce mois-ci. Choisissez un autre mois."
 }

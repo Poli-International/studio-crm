@@ -3121,5 +3121,6 @@
  "Recent payments": "Recente betalingen",
  "Walk-in": "Inloopklant",
  "No payments yet.": "Nog geen betalingen.",
- "Type a name, or leave empty for a walk-in": "Typ een naam, of laat leeg voor een inloopklant"
+ "Type a name, or leave empty for a walk-in": "Typ een naam, of laat leeg voor een inloopklant",
+ "No payments in this month. Choose another month.": "Geen betalingen in deze maand. Kies een andere maand."
 }

@@ -3121,5 +3121,6 @@
  "Recent payments": "Letzte Zahlungen",
  "Walk-in": "Laufkunde",
  "No payments yet.": "Noch keine Zahlungen.",
- "Type a name, or leave empty for a walk-in": "Namen eingeben, oder leer lassen für Laufkunden"
+ "Type a name, or leave empty for a walk-in": "Namen eingeben, oder leer lassen für Laufkunden",
+ "No payments in this month. Choose another month.": "Keine Zahlungen in diesem Monat. Wählen Sie einen anderen Monat."
 }

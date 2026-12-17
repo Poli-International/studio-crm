@@ -2835,6 +2835,12 @@ async function downloadAccountantExport(e) {
     const msg = document.getElementById('accountant-export-msg');
     const [y, m] = month.split('-').map(Number);
     const last = new Date(Date.UTC(y, m, 0)).getUTCDate();   // day 0 of the next month: the last day of this one
+    // an empty month says so, instead of a sheet with no rows (Patrick's phone test, 2026-12-17)
+    const payments = await fetch('/api/financial').then((r) => (r.ok ? r.json() : null), () => null);
+    if (Array.isArray(payments) && !payments.some((p) => String(p.transaction_date || '').slice(0, 7) === month)) {
+        msg.textContent = pdfLabel('No payments in this month. Choose another month.');
+        return;
+    }
     try {
         const r = await fetch(`/api/accounting/export/${kind}?from=${month}-01&to=${month}-${String(last).padStart(2, '0')}`);
         if (!r.ok) throw new Error(r.status === 403 ? 'Administrators only' : 'The file could not be made');

@@ -3121,5 +3121,6 @@
  "Recent payments": "การชำระเงินล่าสุด",
  "Walk-in": "ลูกค้าวอล์กอิน",
  "No payments yet.": "ยังไม่มีการชำระเงิน",
- "Type a name, or leave empty for a walk-in": "พิมพ์ชื่อ หรือเว้นว่างไว้สำหรับลูกค้าวอล์กอิน"
+ "Type a name, or leave empty for a walk-in": "พิมพ์ชื่อ หรือเว้นว่างไว้สำหรับลูกค้าวอล์กอิน",
+ "No payments in this month. Choose another month.": "ไม่มีการชำระเงินในเดือนนี้ เลือกเดือนอื่น"
 }

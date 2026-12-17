@@ -69,6 +69,42 @@ Al primo avvio il CRM vi chiede di creare la **password dello studio**. Ogni com
 
 Reception e personale non vedono Finanza e Impostazioni. Se qualcuno prova un'azione che il suo livello non consente, il CRM lo dice e non cambia nulla. Per rimuovere un accesso, impostate il livello su **Nessun accesso**.
 
+## Usare il CRM fuori dallo studio
+
+Studio CRM è in esecuzione sul computer del vostro studio e i record dei vostri clienti restano lì. Sulla rete dello studio, telefoni e tablet lo aprono con la password dello studio. Se lo volete anche sul vostro telefono **fuori dallo studio**, il modo sicuro e gratuito è un **Cloudflare Tunnel con Cloudflare Access**. Abbiamo testato questa configurazione da fuori dallo studio: senza l'e-mail e la password giuste, non è stato possibile leggere nulla.
+
+**Prima di iniziare:**
+
+- Studio CRM **1.0.51 o più recente** (**Impostazioni**, **Aggiornamenti**).
+- Una **password dello studio** e un **accesso per ogni persona** con il livello giusto (**Impostazioni**, **Personale**). Non aprite mai il CRM a Internet senza di essi.
+- L'opzione **Bloccare un dispositivo inutilizzato** attiva (**Impostazioni**: da 5 a 30 minuti), così un telefono perso o lasciato aperto si disconnette da solo.
+- Un nome di dominio (ad esempio `yourstudio.com`) gestito da **Cloudflare**. L'account Cloudflare e le parti usate qui sono gratuiti (Access è gratuito fino a 50 persone).
+
+**1. Installate il tunnel sul computer del CRM:** nella dashboard di Cloudflare, **Zero Trust**, **Networks**, **Tunnels**, **Create a tunnel** (tipo Cloudflared). Dategli un nome, scegliete il sistema del vostro computer ed eseguite il comando mostrato sul computer del CRM. Installa `cloudflared` come servizio, così il tunnel si avvia con il computer.
+
+**2. Date un indirizzo al CRM:** nello stesso tunnel, **Public hostname**: un sottoindirizzo come `crm.yourstudio.com`, servizio **HTTP**, URL `localhost:3000`. Lasciate le altre impostazioni così come sono.
+
+**3. Mettete Cloudflare Access davanti (non saltate questo passaggio):** **Zero Trust**, **Access**, **Applications**, **Add an application**, **Self-hosted**. Indirizzo: quello del passaggio 2. Regola: **Allow**, **Emails**: l'e-mail di ogni persona che può aprire il CRM dall'esterno. Chiunque altro viene fermato da Cloudflare prima di raggiungere il vostro computer; le persone nell'elenco ricevono un codice via e-mail, poi vedono l'accesso proprio del CRM.
+
+**Quanto spesso viene chiesto il codice via e-mail: decidete voi.** Nella stessa applicazione, **Session duration** indica per quanto tempo un telefono resta ammesso dopo il codice (da 15 minuti a 1 mese). Sceglietela per il vostro studio:
+
+- **Solo voi, sul vostro telefono:** 1 settimana o 1 mese va bene.
+- **Più persone, o un telefono condiviso o che potrebbe essere perso:** tenete **24 ore** (il valore predefinito).
+
+L'accesso proprio del CRM e il suo blocco per inattività restano attivi, qualunque sia la vostra scelta.
+
+**4. Provatelo:** sul vostro telefono, **con i dati mobili** (non sul Wi-Fi dello studio), aprite `https://crm.yourstudio.com`: prima il codice via e-mail, poi l'accesso al CRM con il vostro accesso personale.
+
+**Buono a sapersi:**
+
+- **Il chiosco del tablet:** tenetelo sull'indirizzo di rete proprio dello studio (Impostazioni lo mostra): nessun codice via e-mail, solo la password del chiosco. Tramite Cloudflare chiederebbe anche il codice via e-mail, a ogni fine sessione.
+- **Solo Cloudflare:** il CRM conosce il tunnel di Cloudflare. Altri modi per aprirlo a Internet (port forwarding sul router, un altro proxy) non sono supportati: non usateli.
+- **Nessun "quick tunnel"** (`trycloudflare.com`) per l'uso quotidiano: il suo indirizzo cambia e non c'è Access davanti.
+- **Nessuna regola di cache** sull'indirizzo del CRM in Cloudflare. Il CRM dice già a Cloudflare di non conservare i suoi dati.
+- **Per fermare tutto:** eliminate il tunnel in Cloudflare, oppure fermate il servizio `cloudflared` sul computer. Il CRM torna così solo sulla rete dello studio.
+
+**I dati dei vostri clienti e Cloudflare:** attraverso un tunnel, le pagine viaggiano crittografate verso Cloudflare, vengono decifrate lì e viaggiano di nuovo crittografate verso il vostro telefono. Cloudflare non le conserva, ma le tratta. Se il vostro studio si trova nell'Unione europea (GDPR) o in un altro luogo con norme simili, Cloudflare diventa un **responsabile del trattamento** dei dati dei vostri clienti: il Data Processing Addendum (DPA) di Cloudflare fa parte dei suoi termini e la vostra informativa sulla privacy dovrebbe nominare Cloudflare. Se non lo volete, usate il CRM solo sulla rete dello studio.
+
 ## Appuntamenti e pianificazione
 
 **Nuovo appuntamento** prenota una singola sessione con artista, postazione, prezzo e acconto. Per lavori su più sessioni, il **Pianificatore automatico** cerca gli slot liberi dell'artista in un giorno scelto e prenota fino a sei sessioni a un numero fisso di settimane di distanza. La Dashboard mostra i dati di oggi, le prenotazioni in arrivo, lo stato delle postazioni e le scorte basse. Il Calendario elenca tutti gli appuntamenti prenotati, i prossimi per primi. **Completato** segna una sessione come svolta, così viene contata in **Durate delle sessioni**, e **Rimuovi** la elimina. **Modifica** su un appuntamento cambia ora, artista, postazione, prezzo, acconto o note. Quando prenoti, digita il nome del cliente e sceglilo dall'elenco, così l'appuntamento compare nella sua scheda. Due tocchi rapidi su un pulsante di salvataggio salvano una sola volta. L'elenco mostra anche l'acconto di ogni appuntamento e quanto resta da pagare (prezzo meno acconto). Se l'artista o la postazione ha già un appuntamento a quell'ora, il CRM chiede prima di prenotare.

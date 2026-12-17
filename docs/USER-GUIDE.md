@@ -69,6 +69,42 @@ The first time the CRM starts, it asks you to create the **studio password**. Ev
 
 Front desk and Staff do not see Finance and Settings. When someone tries something their level does not allow, the CRM says so and changes nothing. To remove a login, set the level to **No login**.
 
+## Use the CRM outside the studio
+
+Studio CRM runs on your studio's computer, and your client records stay there. On the studio's network, phones and tablets open it with the studio password. If you also want it on your phone **outside the studio**, the safe free way is a **Cloudflare Tunnel with Cloudflare Access**. We tested this set-up from outside the studio: without the right email and password, nothing could be read.
+
+**Before you start:**
+
+- Studio CRM **1.0.51 or newer** (**Settings**, **Updates**).
+- A **studio password**, and a **login for each person** with the right level (**Settings**, **Staff**). Never open the CRM to the internet without them.
+- The **idle lock** on (**Settings**: 5 to 30 minutes), so a phone that is lost or left open signs out by itself.
+- A domain name (for example `yourstudio.com`) managed by **Cloudflare**. The Cloudflare account and the parts used here are free (Access is free for up to 50 people).
+
+**1. Install the tunnel on the CRM computer:** in the Cloudflare dashboard, **Zero Trust**, **Networks**, **Tunnels**, **Create a tunnel** (type Cloudflared). Give it a name, choose your computer's system, and run the command it shows on the CRM computer. It installs `cloudflared` as a service, so the tunnel starts with the computer.
+
+**2. Give the CRM an address:** in the same tunnel, **Public hostname**: a sub-address such as `crm.yourstudio.com`, service **HTTP**, URL `localhost:3000`. Leave the other settings as they are.
+
+**3. Put Cloudflare Access in front (do not skip this):** **Zero Trust**, **Access**, **Applications**, **Add an application**, **Self-hosted**. Address: the one from step 2. Rule: **Allow**, **Emails**: the email of each person who may open the CRM from outside. Anyone else is stopped by Cloudflare before they reach your computer; the people on the list receive a code by email, then see the CRM's own sign-in.
+
+**How often the email code is asked: your choice.** In the same application, **Session duration** says how long a phone stays let in after its code (from 15 minutes to 1 month). Choose it for your studio:
+
+- **Only you, on your own phone:** 1 week or 1 month is fine.
+- **Several people, or a phone that is shared or could be lost:** keep **24 hours** (the default).
+
+The CRM's own sign-in and its idle lock stay on, whatever you choose.
+
+**4. Try it:** on your phone, **on mobile data** (not the studio Wi-Fi), open `https://crm.yourstudio.com`: the email code first, then the CRM sign-in with your own login.
+
+**Good to know:**
+
+- **The tablet kiosk:** keep it on the studio's own network address (Settings shows it): no email code at all, only the kiosk password. Through Cloudflare it would ask for the email code too, at every session end.
+- **Only Cloudflare:** the CRM knows Cloudflare's tunnel. Other ways to open it to the internet (port forwarding on the router, another proxy) are not supported: do not use them.
+- **No "quick tunnel"** (`trycloudflare.com`) for everyday use: its address changes and there is no Access in front.
+- **No cache rules** on the CRM's address in Cloudflare. The CRM already tells Cloudflare not to keep its data.
+- **To stop:** delete the tunnel in Cloudflare, or stop the `cloudflared` service on the computer. The CRM is then back on the studio network only.
+
+**Your clients' data and Cloudflare:** through a tunnel, the pages travel encrypted to Cloudflare, are decrypted there, and travel encrypted again to your phone. Cloudflare does not keep them, but it handles them. If your studio is in the European Union (GDPR) or another place with similar rules, Cloudflare becomes a **processor** of your clients' data: their Data Processing Addendum (DPA) is part of their terms, and your privacy notice should name them. If you do not want that, use the CRM on the studio network only.
+
 ## Appointments and scheduling
 
 **New Appointment** books a single session with artist, station, price and deposit. For multi-session work, the **Auto Scheduler** looks up the artist's free slots on a chosen day and books up to six sessions a set number of weeks apart. The Dashboard shows today's figures, upcoming bookings, station status and low stock. The Calendar lists every booked appointment, the coming ones first. **Completed** marks a session as done, so it counts in **Session lengths**, and **Remove** deletes it. **Edit** on an appointment changes its time, artist, station, price, deposit or notes. When booking, type the client's name and pick them from the list, so the appointment appears in their profile. Tapping a save button twice quickly saves once. The list also shows each appointment's deposit and the amount still to pay (price minus deposit). If the artist or the station already has an appointment at that time, the CRM asks before it books.

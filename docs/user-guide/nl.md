@@ -69,6 +69,42 @@ De eerste keer dat het CRM start, vraagt het u het **studiowachtwoord** aan te m
 
 Receptie en personeel zien Financiën en Instellingen niet. Probeert iemand iets wat het niveau niet toestaat, dan meldt het CRM dat en verandert er niets. Een login verwijderen: zet het niveau op **Geen login**.
 
+## Het CRM buiten de studio gebruiken
+
+Studio CRM draait op de computer van uw studio, en uw klantgegevens blijven daar. Op het studionetwerk openen telefoons en tablets het met het studiowachtwoord. Als u het ook op uw telefoon wilt **buiten de studio**, is de veilige, gratis manier een **Cloudflare Tunnel met Cloudflare Access**. We hebben deze opstelling van buiten de studio getest: zonder het juiste e-mailadres en wachtwoord kon er niets worden gelezen.
+
+**Voordat u begint:**
+
+- Studio CRM **1.0.51 of nieuwer** (**Instellingen**, **Updates**).
+- Een **studiowachtwoord**, en een **login voor elke persoon** met het juiste niveau (**Instellingen**, **Personeel**). Open het CRM nooit voor het internet zonder deze.
+- **Een ongebruikt apparaat vergrendelen** ingeschakeld (**Instellingen**: 5 tot 30 minuten), zodat een telefoon die kwijt is of open blijft liggen zichzelf afmeldt.
+- Een domeinnaam (bijvoorbeeld `yourstudio.com`) die wordt beheerd door **Cloudflare**. Het Cloudflare-account en de onderdelen die hier worden gebruikt zijn gratis (Access is gratis voor maximaal 50 personen).
+
+**1. Installeer de tunnel op de CRM-computer:** in het Cloudflare-dashboard, **Zero Trust**, **Networks**, **Tunnels**, **Create a tunnel** (type Cloudflared). Geef het een naam, kies het systeem van uw computer en voer de opdracht uit die wordt getoond op de CRM-computer. Dit installeert `cloudflared` als een service, zodat de tunnel samen met de computer opstart.
+
+**2. Geef het CRM een adres:** in dezelfde tunnel, **Public hostname**: een subadres zoals `crm.yourstudio.com`, service **HTTP**, URL `localhost:3000`. Laat de overige instellingen zoals ze zijn.
+
+**3. Zet Cloudflare Access ervoor (sla dit niet over):** **Zero Trust**, **Access**, **Applications**, **Add an application**, **Self-hosted**. Adres: het adres uit stap 2. Regel: **Allow**, **Emails**: het e-mailadres van elke persoon die het CRM van buitenaf mag openen. Iedereen anders wordt door Cloudflare tegengehouden voordat ze uw computer bereiken; de personen op de lijst ontvangen een code per e-mail en zien daarna de eigen aanmeldpagina van het CRM.
+
+**Hoe vaak de e-mailcode wordt gevraagd: uw keuze.** In dezelfde applicatie bepaalt **Session duration** hoe lang een telefoon toegelaten blijft na zijn code (van 15 minuten tot 1 maand). Kies deze voor uw studio:
+
+- **Alleen u, op uw eigen telefoon:** 1 week of 1 maand is prima.
+- **Meerdere mensen, of een telefoon die gedeeld wordt of kwijt kan raken:** houd **24 uur** aan (de standaard).
+
+De eigen aanmelding van het CRM en de vergrendeling bij inactiviteit blijven aan, wat u ook kiest.
+
+**4. Probeer het:** open op uw telefoon, **op mobiele data** (niet op de wifi van de studio), `https://crm.yourstudio.com`: eerst de e-mailcode, daarna de aanmeldpagina van het CRM met uw eigen login.
+
+**Goed om te weten:**
+
+- **De tabletkiosk:** houd deze op het eigen netwerkadres van de studio (Instellingen toont dit): geen e-mailcode, alleen het kioskwachtwoord. Via Cloudflare zou hij ook om de e-mailcode vragen, aan het einde van elke sessie.
+- **Alleen Cloudflare:** het CRM kent de tunnel van Cloudflare. Andere manieren om het voor het internet te openen (port forwarding op de router, een andere proxy) worden niet ondersteund: gebruik ze niet.
+- **Geen "quick tunnel"** (`trycloudflare.com`) voor dagelijks gebruik: het adres ervan verandert en er staat geen Access voor.
+- **Geen cacheregels** op het adres van het CRM in Cloudflare. Het CRM geeft Cloudflare al aan om zijn gegevens niet te bewaren.
+- **Om te stoppen:** verwijder de tunnel in Cloudflare, of stop de `cloudflared`-service op de computer. Het CRM is dan alleen weer op het studionetwerk beschikbaar.
+
+**De gegevens van uw klanten en Cloudflare:** via een tunnel reizen de pagina's versleuteld naar Cloudflare, worden daar ontsleuteld en reizen opnieuw versleuteld naar uw telefoon. Cloudflare bewaart ze niet, maar verwerkt ze wel. Als uw studio zich in de Europese Unie (GDPR) bevindt of op een andere plek met vergelijkbare regels, wordt Cloudflare een **verwerker** van de gegevens van uw klanten: hun Data Processing Addendum (DPA) maakt deel uit van hun voorwaarden, en uw privacyverklaring moet hen noemen. Als u dat niet wilt, gebruik het CRM dan alleen op het studionetwerk.
+
 ## Afspraken en planning
 
 **Nieuwe afspraak** boekt één sessie met artiest, station, prijs en aanbetaling. Voor werk met meerdere sessies zoekt de **Automatische planner** de vrije tijdslots van de artiest op een gekozen dag en boekt tot zes sessies met een vast aantal weken ertussen. Het dashboard toont de cijfers van vandaag, aankomende boekingen, stationsstatus en lage voorraad. De Agenda toont alle geboekte afspraken, de eerstvolgende bovenaan. **Afgerond** markeert een sessie als gedaan, zodat ze meetelt in **Sessieduren**, en **Verwijderen** wist ze. **Bewerken** bij een afspraak wijzigt tijd, artiest, werkplek, prijs, aanbetaling of notities. Typ bij het boeken de naam van de klant en kies die uit de lijst, zodat de afspraak in het klantprofiel verschijnt. Twee keer snel op een opslagknop tikken slaat één keer op. De lijst toont bij elke afspraak ook de aanbetaling en wat nog te betalen is (prijs min aanbetaling). Als de artiest of het station op dat tijdstip al een afspraak heeft, vraagt het CRM voordat het boekt.

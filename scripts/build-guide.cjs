@@ -15,19 +15,20 @@ const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\
 
 function toHtml(md) {
   const out = [];
-  let list = false;
+  let list = '';   // 'ol' (1. 2. 3.), 'ul' (- ) or none
   let title = '';
   for (const line of md.replace(/\r\n/g, '\n').split('\n')) {
     const t = line.trim();
-    const li = t.match(/^\d+\.\s+(.*)$/);
-    if (!li && list) { out.push('</ol>'); list = false; }
+    const li = t.match(/^\d+\.\s+(.*)$/) || t.match(/^-\s+(.*)$/);
+    const kind = li ? (t.startsWith('-') ? 'ul' : 'ol') : '';
+    if (list && list !== kind) { out.push(`</${list}>`); list = ''; }
     if (!t) continue;
     if (t.startsWith('## ')) out.push(`<h2>${inline(t.slice(3))}</h2>`);
     else if (t.startsWith('# ')) { title = t.slice(2); out.push(`<h1>${inline(title)}</h1>`); }
-    else if (li) { if (!list) { out.push('<ol>'); list = true; } out.push(`<li>${inline(li[1])}</li>`); }
+    else if (li) { if (!list) { out.push(`<${kind}>`); list = kind; } out.push(`<li>${inline(li[1])}</li>`); }
     else out.push(`<p>${inline(t)}</p>`);
   }
-  if (list) out.push('</ol>');
+  if (list) out.push(`</${list}>`);
   return { title, body: out.join('\n') };
 }
 

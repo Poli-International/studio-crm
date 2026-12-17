@@ -1317,8 +1317,8 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   // the client just served is at the top of the client list (newest activity first), not after thousands
   await b.evaluate(`(renderClientsTable(), 1)`);
   await eventually(async () => (await b.evaluate(`(document.querySelector('#clients-table-tbody tr') || {}).innerText || ''`)).includes('Kiosk Flow'), 'the client just served is not first in the client list');
-  await press('.client-directory-row', 'Kiosk Flow', 'View Profile');
-  await b.clickText('Waivers', '#client-profile-modal-overlay');
+  // Patrick: the Signed count in the list opens the client's signed forms in one tap
+  await press('.client-directory-row', 'Kiosk Flow', '1 Signed');
   await b.clickText('View answers');
   await eventually(async () => (await text('#client-profile-modal-body')).includes('kiosk.flow@example.com'), 'the saved answers cannot be read back');
 });

@@ -334,6 +334,7 @@ function switchClientProfileTab(tabName) {
     currentProfileActiveTab = tabName;
     const navBtns = document.querySelectorAll('.cp-nav-btn');
     navBtns.forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.cptab === tabName ? 'true' : 'false');   // which tab is open, for screen readers (1.0.78)
         if (btn.dataset.cptab === tabName) {
             btn.style.color = '#FFF';
             btn.style.borderBottom = '3px solid #6366F1';
@@ -5107,6 +5108,8 @@ async function startQrCamera() {
     // a second press while the camera starts or runs does nothing: it failed, and every failure said
     // "allow camera access" (Patrick's phone test, 2026-12-17)
     if (qrState.starting || (qrRunning())) return;
+    const startBtn = document.getElementById('btn-start-camera');
+    if (startBtn) startBtn.setAttribute('aria-pressed', 'true');   // shown as on from the press: the picture can take a moment (1.0.78)
     qrState.scanner = new Html5Qrcode("qr-reader");
     const box = document.getElementById('qr-scanner-box');
     if (box) box.style.display = 'block';
@@ -5124,6 +5127,7 @@ async function startQrCamera() {
         showStudioToast("Camera on: point it at a code");
         fillQrCameraList();
     } catch (e) {
+        if (startBtn) startBtn.setAttribute('aria-pressed', 'false');
         if (localStorage.getItem(QR_CAMERA_KEY) && /NotFound|Overconstrained|not.*found/i.test(String(e && (e.name || e.message) || e))) {
             localStorage.removeItem(QR_CAMERA_KEY); qrState.starting = false; return startQrCamera();   // the saved camera is gone
         }
@@ -5166,6 +5170,8 @@ async function stopQrCamera() {
     document.querySelectorAll('#qr-reader video').forEach((v) => { if (v.srcObject && v.srcObject.getTracks) v.srcObject.getTracks().forEach((t) => t.stop()); });
     const el = document.getElementById('qr-reader');
     if (el) el.innerHTML = '';
+    const startBtn = document.getElementById('btn-start-camera');
+    if (startBtn) startBtn.setAttribute('aria-pressed', 'false');
 }
 window.stopQrCamera = stopQrCamera;
 
@@ -5257,7 +5263,7 @@ function clearActiveQrTabHistory() {
     renderQrHistory();
 }
 window.clearActiveQrTabHistory = clearActiveQrTabHistory;
-function clearSessionScanHistory() { clearActiveQrTabHistory(); }
+function clearSessionScanHistory() { clearActiveQrTabHistory(); showStudioToast("Scan list cleared"); }
 window.clearSessionScanHistory = clearSessionScanHistory;
 
 // Scan beep: the Settings theme picks the pitch; "silent" mutes it.

@@ -1088,6 +1088,8 @@
  "{0} Tattoo Sessions | ${1} Deposits": "สัก {0} ครั้ง | มัดจำ ${1}",
  "{0} Tattoos": "งานสัก {0} ชิ้น",
  "{0} Upcoming Sessions": "นัดที่จะถึง {0} ครั้ง",
+ "Camera off": "ปิดกล้องแล้ว",
+ "Scan list cleared": "ล้างรายการสแกนแล้ว",
  "{0} appointment today": "นัดหมายวันนี้ {0} รายการ",
  "{0} payment": "ชำระเงิน {0} รายการ",
  "{0} consultation | {1} clients on file": "ปรึกษา {0} ครั้ง | ลูกค้าในระบบ {1} ราย",

@@ -62,7 +62,7 @@
   window.addIncidentNote = function (e, id) {
     e.preventDefault();
     var text = e.target.note.value.trim();
-    if (!text) return false;
+    if (!text) { $('incident-msg').textContent = tr('Write the note first'); return false; }   // an empty Add note said nothing (1.0.78)
     fetch('/api/incidents/' + id + '/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Not saved'); }); })
       .then(load).catch(function (err) { $('incident-msg').textContent = tr(err.message); });

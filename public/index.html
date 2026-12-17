@@ -984,6 +984,11 @@
               </div>
             </div>
           </div>
+          <!-- The last payments recorded (1.0.77): Finance showed totals only, so a payment could not be seen or checked -->
+          <div id="recent-payments-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
+            <h3 style="margin:0 0 10px;font-size:1rem;">Recent payments</h3>
+            <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;text-align:left;"><tbody id="recent-payments-rows"></tbody></table></div>
+          </div>
           <!-- The owner's month report (1.0.64, js/month-report.js, src/month-report.js) -->
           <div id="month-report-card" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;">
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;">
@@ -4975,7 +4980,7 @@ docker compose up -d</pre>
             <button onclick="closeTeamMessengerModal()" style="background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.5rem;cursor:pointer;">&times;</button>
         </div>
 
-        <div style="padding:10px 16px;background:rgba(30,41,59,0.5);border-bottom:1px solid var(--ti-line, #334155);display:flex;gap:6px;overflow-x:auto;">
+        <div style="padding:10px 16px;background:rgba(30,41,59,0.5);border-bottom:1px solid var(--ti-line, #334155);display:flex;gap:6px;flex-wrap:wrap;">
             <button onclick="insertMessengerMacro('Station 2 Sterilized & Ready')" style="padding:4px 10px;background:rgba(16,185,129,0.15);color:var(--ti-green, #34D399);border:1px solid rgba(16,185,129,0.3);border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class=ti-dot-green></i> Station Sterilized</button>
             <button onclick="insertMessengerMacro('Client Arrived at Reception')" style="padding:4px 10px;background:rgba(59,130,246,0.15);color:var(--ti-blue-ink, #60A5FA);border:1px solid rgba(59,130,246,0.3);border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-user></use></svg> Client Arrived</button>
             <button onclick="insertMessengerMacro('Need Needle Restock (3RL / 7M1)')" style="padding:4px 10px;background:rgba(245,158,11,0.15);color:var(--ti-gold, #FBBF24);border:1px solid rgba(245,158,11,0.3);border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-box></use></svg> Need Restock</button>
@@ -5396,7 +5401,7 @@ docker compose up -d</pre>
                 <button type="button" onclick="closeClientProfileModal()" aria-label="Close" style="background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.5rem;cursor:pointer;">&times;</button>
             </div>
         </div>
-        <div style="display:flex;gap:2px;padding:0 12px;background:var(--ti-panel, #111827);border-bottom:1px solid var(--ti-line, #334155);overflow-x:auto;">
+        <div style="display:flex;gap:2px;padding:0 12px;background:var(--ti-panel, #111827);border-bottom:1px solid var(--ti-line, #334155);flex-wrap:wrap;">
             <button type="button" class="cp-nav-btn" data-cptab="overview" onclick="switchClientProfileTab('overview')" style="padding:10px 14px;background:transparent;color:var(--ti-muted, #9CA3AF);border:none;border-bottom:3px solid transparent;font-weight:700;font-size:0.82rem;cursor:pointer;white-space:nowrap;">Overview</button>
             <button type="button" class="cp-nav-btn" data-cptab="notes" onclick="switchClientProfileTab('notes')" style="padding:10px 14px;background:transparent;color:var(--ti-muted, #9CA3AF);border:none;border-bottom:3px solid transparent;font-weight:700;font-size:0.82rem;cursor:pointer;white-space:nowrap;">Staff notes (<span id="cp-count-notes">0</span>)</button>
             <button type="button" class="cp-nav-btn" data-cptab="appointments" onclick="switchClientProfileTab('appointments')" style="padding:10px 14px;background:transparent;color:var(--ti-muted, #9CA3AF);border:none;border-bottom:3px solid transparent;font-weight:700;font-size:0.82rem;cursor:pointer;white-space:nowrap;">Appointments (<span id="cp-count-appointments">0</span>)</button>

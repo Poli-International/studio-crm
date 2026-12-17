@@ -3117,5 +3117,9 @@
  "Saved on the client record, in Work and photos.": "Opgeslagen in het klantdossier, bij Werk en foto's.",
  "Stencil": "Sjabloon",
  "True size: print it {0} mm wide.": "Ware grootte: druk het {0} mm breed af.",
- "Show more clients": "Meer klanten tonen"
+ "Show more clients": "Meer klanten tonen",
+ "Recent payments": "Recente betalingen",
+ "Walk-in": "Inloopklant",
+ "No payments yet.": "Nog geen betalingen.",
+ "Type a name, or leave empty for a walk-in": "Typ een naam, of laat leeg voor een inloopklant"
 }

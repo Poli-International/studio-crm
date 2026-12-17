@@ -2679,6 +2679,7 @@ window.openQuickNewAppointmentModal = openQuickNewAppointmentModal;
 
 // Record Payment used to open the deposit ledger and say "Payment Recording Terminal ready":
 // nothing could be recorded. A real form now, saved as a transaction (/api/financial).
+let paymentClients = [];
 async function openQuickRecordPaymentModal(prefill) {
     let overlay = document.getElementById('record-payment-modal-overlay');
     if (!overlay) {
@@ -2693,7 +2694,8 @@ async function openQuickRecordPaymentModal(prefill) {
             <form id="record-payment-form" style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #334155);border-radius:14px;padding:22px;width:min(92vw,420px);display:flex;flex-direction:column;gap:12px;color:var(--ti-text, #F8FAFC);">
                 <h3 id="record-payment-title" style="margin:0;font-size:1.1rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Record a payment</h3>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Client
-                    <select id="record-payment-client" style="${field}"><option value="">Walk-in / not on file</option></select></label>
+                    <input id="record-payment-client" list="record-payment-clients" autocomplete="off" placeholder="Type a name, or leave empty for a walk-in" style="${field}" /></label>
+                <datalist id="record-payment-clients"></datalist>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Amount
                     <input id="record-payment-amount" type="number" min="0.01" step="0.01" required style="${field}" /></label>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Paid by
@@ -2710,12 +2712,13 @@ async function openQuickRecordPaymentModal(prefill) {
     forceShowModal('record-payment-modal-overlay');
     try {
         const clients = await (await fetch('/api/clients')).json();
-        const sel = document.getElementById('record-payment-client');
-        sel.innerHTML = '<option value="">Walk-in / not on file</option>' + (Array.isArray(clients) ? clients : [])
-            .map((c) => `<option value="${Number(c.id)}">${escapeHtml(c.name || '')}</option>`).join('');
+        // typing a name suggests the clients on file (a list of 3,003 names could not be used on a phone;
+        // Patrick's phone test, 2026-12-17)
+        paymentClients = Array.isArray(clients) ? clients : [];
+        document.getElementById('record-payment-clients').innerHTML = paymentClients.map((c) => `<option value="${escapeHtml(c.name || '')}"></option>`).join('');
     } catch (e) { /* the form still records a walk-in payment */ }
     if (prefill && typeof prefill === 'object') {
-        if (prefill.clientId) document.getElementById('record-payment-client').value = String(prefill.clientId);
+        if (prefill.clientId) { const c = paymentClients.find((x) => Number(x.id) === Number(prefill.clientId)); if (c) document.getElementById('record-payment-client').value = c.name || ''; }
         if (prefill.amount > 0) document.getElementById('record-payment-amount').value = Number(prefill.amount).toFixed(2);
     }
     document.getElementById('record-payment-amount').focus();
@@ -2725,10 +2728,12 @@ async function saveQuickPayment(event) {
     event.preventDefault();
     const amount = parseFloat(document.getElementById('record-payment-amount').value);
     if (!(amount > 0)) { showStudioToast('Enter the amount paid'); return; }
-    const clientId = document.getElementById('record-payment-client').value;
+    // a name that is a client on file links the payment to them; any other name is a walk-in with that name
+    const typed = document.getElementById('record-payment-client').value.trim();
+    const found = paymentClients.find((c) => String(c.name || '').trim().toLowerCase() === typed.toLowerCase());
     try {
         const res = await fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ client_id: clientId || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+            body: JSON.stringify({ client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
     } catch (e) { showStudioToast('Could not save the payment: the server did not answer'); return; }
     forceHideModal('record-payment-modal-overlay');
@@ -3566,6 +3571,12 @@ async function renderFinanceSummary() {
         const inMonth = payments.filter((p) => p.status === 'completed' && String(p.transaction_date || '').slice(0, 7) === month);
         const paid = inMonth.filter((p) => !isRefund(p));   // counted as payments; a refund is taken off the sum
         set('paid', money(inMonth.reduce((t, p) => t + signedPayment(p), 0)), paid.length + ' ' + pdfLabel(paid.length === 1 ? 'payment' : 'payments'));
+        const rows = el('recent-payments-rows');
+        if (rows) {
+            const last = payments.slice().sort((x, y) => String(y.transaction_date || '').localeCompare(String(x.transaction_date || '')) || y.id - x.id).slice(0, 20);
+            rows.innerHTML = last.length ? last.map((p) => `<tr style="border-bottom:1px solid var(--ti-panel2, #1F2937);"><td style="padding:6px 8px;white-space:nowrap;">${escapeHtml(String(p.transaction_date || '').slice(0, 10))}</td><td style="padding:6px 8px;">${escapeHtml(p.client_name || pdfLabel('Walk-in'))}</td><td style="padding:6px 8px;">${escapeHtml(pdfLabel(p.method || ''))}</td><td style="padding:6px 8px;text-align:right;font-weight:800;white-space:nowrap;">${money(signedPayment(p))}</td></tr>`).join('')
+                : `<tr><td style="padding:8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('No payments yet.'))}</td></tr>`;
+        }
     } else set('paid', '—', pdfLabel('Administrators only'));
     const list = Array.isArray(appts) ? appts : [];
     const open = list.filter((a) => a.status !== 'completed' && a.status !== 'cancelled');

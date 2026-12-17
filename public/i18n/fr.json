@@ -3117,5 +3117,9 @@
  "Saved on the client record, in Work and photos.": "Enregistré dans la fiche du client, sous Travaux et photos.",
  "Stencil": "Pochoir",
  "True size: print it {0} mm wide.": "Taille réelle : imprimez-le sur {0} mm de large.",
- "Show more clients": "Afficher plus de clients"
+ "Show more clients": "Afficher plus de clients",
+ "Recent payments": "Paiements récents",
+ "Walk-in": "Client de passage",
+ "No payments yet.": "Aucun paiement pour l'instant.",
+ "Type a name, or leave empty for a walk-in": "Tapez un nom, ou laissez vide pour un client de passage"
 }

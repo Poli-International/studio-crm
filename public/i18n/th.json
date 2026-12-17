@@ -3117,5 +3117,9 @@
  "Saved on the client record, in Work and photos.": "บันทึกในประวัติลูกค้าแล้ว ในแท็บผลงานและรูปภาพ",
  "Stencil": "สเตนซิล",
  "True size: print it {0} mm wide.": "ขนาดจริง: พิมพ์ให้กว้าง {0} มม.",
- "Show more clients": "แสดงลูกค้าเพิ่มเติม"
+ "Show more clients": "แสดงลูกค้าเพิ่มเติม",
+ "Recent payments": "การชำระเงินล่าสุด",
+ "Walk-in": "ลูกค้าวอล์กอิน",
+ "No payments yet.": "ยังไม่มีการชำระเงิน",
+ "Type a name, or leave empty for a walk-in": "พิมพ์ชื่อ หรือเว้นว่างไว้สำหรับลูกค้าวอล์กอิน"
 }

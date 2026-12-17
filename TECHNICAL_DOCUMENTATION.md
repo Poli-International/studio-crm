@@ -455,7 +455,7 @@ he found is fixed here, plus the dashboard's singular counts.**
   barcodes; dead decorations removed (signal bar, focus frame, laser, badges, grid button).
 - **Medical checklists**: Allergies and Medical Conditions start with a **None** box that stands alone (8 languages).
 - **Dashboard**: "1 appointment today", "1 payment", "1 consultation" in the singular (8 languages).
-- Guide: client list paging, Recent payments and typed names, incident follow-up notes (8 languages).
+- Guide: client list paging, Recent payments and typed names, incident follow-up notes; the new section **Use the CRM outside the studio** (Cloudflare Tunnel + Access, the session length as the admin's choice, the kiosk on the studio network) (8 languages).
 
 ### 1.0.77
 

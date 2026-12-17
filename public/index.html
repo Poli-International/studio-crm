@@ -2107,6 +2107,7 @@ docker compose up -d</pre>
                     <!-- CAMERA CONTROLS -->
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;flex-wrap:wrap;gap:0.5rem;">
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+                            <select id="qr-camera-select" onchange="chooseQrCamera(this.value)" aria-label="Camera" style="display:none;max-width:200px;padding:0.35rem 0.5rem;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.8rem;"></select>
                             <button type="button" id="btn-start-camera" onclick="startQrCamera()" data-i18n="scanner.start_camera" style="padding:0.35rem 0.75rem;background:var(--ti-green, #10B981);color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">
                                 ▶️ Start Camera
                             </button>

@@ -3013,7 +3013,7 @@ window.togglePortalSidebar = togglePortalSidebar;
 // The button starts the camera, and stops it when it is already on. (It used to look at
 // the frame overlay, which is visible from the start, so the first click did nothing.)
 function toggleQrScanner() {
-    const scanning = typeof qrState !== 'undefined' && qrState.scanner && qrState.scanner.isScanning;
+    const scanning = typeof qrState !== 'undefined' && qrRunning();
     // the box the picture is drawn in opens and closes with the camera: the camera ran inside a hidden box
     // (Patrick's phone test, 2026-12-17)
     const box = document.getElementById('qr-scanner-box');
@@ -5086,31 +5086,62 @@ window.executeAutoSchedulerBooking = oneAtATime(executeAutoSchedulerBooking);
 // --- QR / barcode scanner: real camera (html5-qrcode, js/vendor), real lookups ---
 const qrState = { scanner: null, torch: false, lastCode: "", lastAt: 0, tab: "scans" };
 const QR_HISTORY_KEY = "studio_qr_scans";
+// running, or starting, by the library's own state (1 = not started): its isScanning flag is set only once the
+// picture is drawn, so a second Start reached a running camera and failed (Patrick's phone test, 2026-12-17)
+const qrRunning = () => !!(qrState.scanner && qrState.scanner.getState && qrState.scanner.getState() !== 1);
 
 async function startQrCamera() {
     if (!window.Html5Qrcode) { showStudioToast("The scanner library did not load"); return; }
     // a second press while the camera starts or runs does nothing: it failed, and every failure said
     // "allow camera access" (Patrick's phone test, 2026-12-17)
-    if (qrState.starting || (qrState.scanner && qrState.scanner.isScanning)) return;
+    if (qrState.starting || (qrRunning())) return;
     qrState.scanner = qrState.scanner || new Html5Qrcode("qr-reader");
     const box = document.getElementById('qr-scanner-box');
     if (box) box.style.display = 'block';
     qrState.starting = true;
     try {
         // an HD picture with continuous focus: the default was small and blurry on a phone
-        await qrState.scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240,
-            videoConstraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: "continuous" }] } }, onQrDecoded, () => {});
+        // the camera chosen on this device, else any back camera: a phone with several (wide, macro, a FLIR
+        // thermal one) may give the wrong one (Patrick's phone test, 2026-12-17)
+        const chosen = localStorage.getItem(QR_CAMERA_KEY);
+        const which = chosen ? { deviceId: { exact: chosen } } : { facingMode: "environment" };
+        await qrState.scanner.start(which, { fps: 10, qrbox: 240,
+            videoConstraints: { ...which, width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: "continuous" }] } }, onQrDecoded, () => {});
         showStudioToast("Camera on: point it at a code");
+        fillQrCameraList();
     } catch (e) {
+        if (localStorage.getItem(QR_CAMERA_KEY) && /NotFound|Overconstrained|not.*found/i.test(String(e && (e.name || e.message) || e))) {
+            localStorage.removeItem(QR_CAMERA_KEY); qrState.starting = false; return startQrCamera();   // the saved camera is gone
+        }
         const blocked = /NotAllowed|Permission/i.test(String(e && (e.name || e.message) || e));
         showStudioToast(!window.isSecureContext ? "The camera only works over https: open the https address shown in the window that started the CRM"
-            : blocked ? "Camera not available: allow camera access in the browser" : "The camera did not start. Close the window and try again.");
+            : blocked ? "Camera not available: allow camera access in the browser" : pdfLabel("The camera did not start. Close the window and try again.") + " (" + String(e && (e.name || e.message) || e).slice(0, 80) + ")");   // the device's reason, for support
     } finally { qrState.starting = false; }
 }
 window.startQrCamera = startQrCamera;
 
+// The camera list: the device's own names, shown while the camera is on (names are given once the camera is allowed)
+const QR_CAMERA_KEY = "studio_qr_camera";
+async function fillQrCameraList() {
+    const sel = document.getElementById('qr-camera-select');
+    if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    // the device's own list, read while the camera runs: the library's getCameras opened the camera a second time,
+    // which a phone refuses while it is in use, and the list stayed empty
+    const cams = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((d) => d.kind === 'videoinput').map((d) => ({ id: d.deviceId, label: d.label }));
+    sel.style.display = cams.length ? '' : 'none';
+    const track = qrState.scanner && qrState.scanner.getRunningTrackSettings ? (() => { try { return qrState.scanner.getRunningTrackSettings(); } catch (e) { return {}; } })() : {};
+    sel.innerHTML = cams.map((c, i) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label || pdfLabel('Camera') + ' ' + (i + 1))}</option>`).join('');
+    sel.value = track.deviceId || localStorage.getItem(QR_CAMERA_KEY) || '';
+}
+async function chooseQrCamera(id) {
+    if (id) localStorage.setItem(QR_CAMERA_KEY, id); else localStorage.removeItem(QR_CAMERA_KEY);
+    await stopQrCamera();
+    await startQrCamera();
+}
+window.chooseQrCamera = chooseQrCamera;
+
 async function stopQrCamera() {
-    if (qrState.scanner && qrState.scanner.isScanning) {
+    if (qrRunning()) {
         try { await qrState.scanner.stop(); } catch (e) {}
     }
     qrState.torch = false;
@@ -5120,7 +5151,7 @@ async function stopQrCamera() {
 window.stopQrCamera = stopQrCamera;
 
 async function toggleQrFlashlight() {
-    if (!qrState.scanner || !qrState.scanner.isScanning) { showStudioToast("Turn the camera on first"); return; }
+    if (!qrRunning()) { showStudioToast("Turn the camera on first"); return; }
     try {
         await qrState.scanner.applyVideoConstraints({ advanced: [{ torch: !qrState.torch }] });
         qrState.torch = !qrState.torch;
@@ -5482,7 +5513,7 @@ async function handleQrFileScan(event) {
 }
 window.handleQrFileScan = handleQrFileScan;
 async function handleQrZoomChange(value) {
-    if (!qrState.scanner || !qrState.scanner.isScanning) return;
+    if (!qrRunning()) return;
     try { await qrState.scanner.applyVideoConstraints({ advanced: [{ zoom: Number(value) }] }); } catch (e) {}
 }
 window.handleQrZoomChange = handleQrZoomChange;

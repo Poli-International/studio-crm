@@ -1522,6 +1522,7 @@ await flow('Over https the scanner button starts the camera, and stops it again'
   await b.clickText('Log Activity');
   await b.clickText('Open Camera Scanner');
   await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && !v.paused && v.videoWidth > 0 && v.getBoundingClientRect().height > 50; })()`), 'the camera picture did not start, or cannot be seen');
+  await eventually(async () => b.evaluate(`(() => { const s = document.getElementById('qr-camera-select'); return !!s && s.style.display !== 'none' && s.options.length > 0 && !!s.value; })()`), 'the camera list is not shown with the camera in use');
   await b.clickText('Open Camera Scanner');
   await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'the second click did not stop the camera');
   // closing the window turns the camera off too (it stayed on; Patrick's phone test, 2026-12-17)
@@ -1531,6 +1532,17 @@ await flow('Over https the scanner button starts the camera, and stops it again'
   await b.evaluate(`(window.__toasts = [], window.__t = window.showStudioToast, window.showStudioToast = (m) => window.__toasts.push(m), startQrCamera())`);
   await sleep(800);
   check(await b.evaluate(`window.__toasts.length === 0 && !!document.querySelector('#qr-reader video')`), 'Start Camera on a running camera showed a message or stopped it');
+  // Stop Camera then Start Camera, the buttons under the picture, twice: no error, the picture back each time
+  for (let i = 0; i < 2; i++) {
+    await b.evaluate(`stopQrCamera()`);
+    await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'Stop Camera did not stop it');
+    await b.evaluate(`(startQrCamera(), startQrCamera(), 1)`);   // pressed twice quickly
+    await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && v.videoWidth > 0; })()`), 'Start Camera after Stop did not bring the picture back');
+  }
+  // as on Patrick's phone: the library's isScanning flag still false while the camera runs, then Start Camera
+  await b.evaluate(`(qrState.scanner.isScanning = false, startQrCamera(), 1)`);
+  await sleep(1000);
+  check(await b.evaluate(`window.__toasts.filter((m) => !/^Camera on/.test(m)).length === 0`), 'a camera message other than Camera on: ' + await b.evaluate('JSON.stringify(window.__toasts)'));
   await b.evaluate(`(window.showStudioToast = window.__t, 1)`);
   await b.evaluate(`closeQuickLogModal()`);
   await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'closing the window left the camera on');

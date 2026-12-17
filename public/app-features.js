@@ -3019,6 +3019,7 @@ function toggleQrScanner() {
     const box = document.getElementById('qr-scanner-box');
     if (scanning) {
         if (typeof window.stopQrCamera === 'function') window.stopQrCamera();
+        if (box) box.style.display = 'none';   // closing the scanner hides its box; Stop Camera alone keeps it, with Start Camera
     } else {
         if (box) box.style.display = 'block';
         if (typeof window.startQrCamera === 'function') window.startQrCamera();
@@ -5145,8 +5146,6 @@ async function stopQrCamera() {
         try { await qrState.scanner.stop(); } catch (e) {}
     }
     qrState.torch = false;
-    const box = document.getElementById('qr-scanner-box');
-    if (box) box.style.display = 'none';
 }
 window.stopQrCamera = stopQrCamera;
 

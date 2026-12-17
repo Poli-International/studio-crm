@@ -1536,6 +1536,7 @@ await flow('Over https the scanner button starts the camera, and stops it again'
   for (let i = 0; i < 2; i++) {
     await b.evaluate(`stopQrCamera()`);
     await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'Stop Camera did not stop it');
+    check(await b.evaluate(`document.getElementById('btn-start-camera').getBoundingClientRect().height > 0`), 'after Stop Camera, Start Camera cannot be seen');
     await b.evaluate(`(startQrCamera(), startQrCamera(), 1)`);   // pressed twice quickly
     await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && v.videoWidth > 0; })()`), 'Start Camera after Stop did not bring the picture back');
   }

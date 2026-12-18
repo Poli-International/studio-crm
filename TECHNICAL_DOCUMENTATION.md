@@ -435,6 +435,17 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.81
+
+**From Henry's emails of 2026-12-18.**
+- **Payments carry their artist**: Record Payment has an **Artist** field (sent as `staff_id`), filled in with the
+  appointment's artist when the payment comes from Today's "Paid" step or from Completed. Every payment had no
+  `staff_id`, so the owner's month report put all takings under "No artist". (`src/today.js` now returns `staff_id`.)
+- **Inspector pack, aftercare**: a tick box **Aftercare sheets given** adds the sheets given in the dates (date, sheet,
+  procedure, given by; the client only with **Client names in the incidents, lots and aftercare**).
+  `pack(..., { aftercare, clients })` in `src/compliance.js`, `?aftercare=1`. Test: `tests/pack-aftercare.test.js`.
+- 3 phrases in 7 languages; a guide sentence in 8 languages; click flow "Book an appointment..." checks the artist.
+
 ### 1.0.80
 
 **From Henry's test (2026-12-17), the rest of it.**

@@ -49,9 +49,9 @@
   // ---- The inspector pack -------------------------------------------------------------------------
   window.downloadInspectorPack = function (e) {
     e.preventDefault();
-    var from = $('pack-from').value, to = $('pack-to').value, names = $('pack-names').checked;
+    var from = $('pack-from').value, to = $('pack-to').value, names = $('pack-names').checked, aftercare = $('pack-aftercare') && $('pack-aftercare').checked;
     if (!(window.jspdf && window.jspdf.jsPDF)) { if (window.showStudioToast) window.showStudioToast(tr('The PDF library did not load')); return; }
-    getJSON('/api/compliance/pack?from=' + from + '&to=' + to + (names ? '&names=1' : '')).then(function (p) {
+    getJSON('/api/compliance/pack?from=' + from + '&to=' + to + (names ? '&names=1' : '') + (aftercare ? '&aftercare=1' : '')).then(function (p) {
       if (!p || !p.cycles) { if (window.showStudioToast) window.showStudioToast(tr('Choose the first and the last day')); return; }
       var doc = new window.jspdf.jsPDF();
       var id = window.studioIdentity ? window.studioIdentity() : {};
@@ -80,6 +80,8 @@
         p.lotsUsed.map(function (u) { var r = [u.date, u.item, u.lot, u.qty]; if (names) r.push(u.client); return r; }));
       section('Incidents', ['When', 'Kind', 'Client', 'Staff', 'What happened', 'What was done', 'Follow-up'],
         p.incidents.map(function (i) { return [i.when, tr(KINDS[i.kind] || i.kind), i.client === 'Client' ? tr('Client') : i.client, i.staff, i.what, i.done, [i.follow, i.notes].filter(Boolean).join(' | ')]; }));   // the follow-up notes (1.0.78) in the same column: a PDF page has no room for an eighth
+      if (aftercare) section('Aftercare sheets given', names ? ['Date', 'Sheet', 'Procedure', 'Given by', 'Client'] : ['Date', 'Sheet', 'Procedure', 'Given by'],
+        p.aftercare.map(function (a) { var r = [a.date, a.sheet, a.procedure, a.by]; if (names) r.push(a.client); return r; }));
       doc.save('inspector-pack-' + from + '-to-' + to + '.pdf');
     });
   };

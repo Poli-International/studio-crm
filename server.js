@@ -5339,7 +5339,7 @@ app.get('/api/reports/month', (req, res) => {
 // Compliance records, what falls due, the inspector pack (1.0.62)
 installCompliance(app, {
   appData: () => appData, autoclaveLogs: () => autoclaveLogs, incidents: () => incidents, lots: () => stockLots, items: () => inventory,
-  appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, save: () => scheduleStateSave(),
+  appointments: () => appointments, clients: () => clients, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, save: () => scheduleStateSave(),
 });
 
 // consent forms saved on a client, and whether each one carries a signature

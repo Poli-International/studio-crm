@@ -76,7 +76,7 @@ export function dueList(r, today = studioDay()) {
 
 // The inspector pack's content for a date range. Client names only when asked: the incident part says "Client" and
 // takes the name out of its text; the lot part leaves the client out.
-export function pack(r, { from, to, names = false, incidents = [], lots = [], items = [], appointments = [], clientOf = () => null }) {
+export function pack(r, { from, to, names = false, aftercare = false, incidents = [], lots = [], items = [], appointments = [], clients = [], clientOf = () => null }) {
   const nameless = (text, name) => (!name || names ? text : String(text || '').split(name).join('Client'));
   const itemName = (id) => (items.find((i) => Number(i.id) === Number(id)) || {}).name || '';
   return {
@@ -96,6 +96,11 @@ export function pack(r, { from, to, names = false, incidents = [], lots = [], it
       when: String(i.occurred_at || '').replace('T', ' '), kind: i.kind, client: names ? i.client_name || '' : (i.client_name ? 'Client' : ''), staff: i.staff_name || '',
       what: nameless(i.what_happened, i.client_name), done: nameless(i.action_taken, i.client_name), follow: nameless(i.follow_up, i.client_name),
       notes: (i.notes || []).map((n) => String(n.at).slice(0, 10) + ': ' + nameless(n.text, i.client_name)).join(' | ') })),
+    // the aftercare sheets given (1.0.81, Henry): only when ticked; a client's name only with names
+    // ponytail: the day of given_at is its UTC day, as the other ISO dates here
+    aftercare: !aftercare ? [] : clients.flatMap((c) => (c.aftercare_given || []).filter((e) => inRange(day(e.given_at), from, to)).map((e) => ({
+      date: day(e.given_at), sheet: e.title || '', procedure: e.procedure || '', by: e.given_by || '', client: names ? c.name || '' : '' })))
+      .sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
 
@@ -113,7 +118,7 @@ export function trainingRecord(b, now = Date.now()) {
     renewalMonths: (y2 - y1) * 12 + (m2 - m1), expiry: r.expiry, filingRef: t(b.reference, 80), notes: t(b.title, 160) } };
 }
 
-export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clientOf, save = () => {} }) {
+export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clients = () => [], clientOf, save = () => {} }) {
   const all = () => records(appData(), { autoclaveLogs: autoclaveLogs() });
   app.get('/api/compliance/due', (req, res) => res.json(dueList(all())));
   app.get('/api/compliance/records', (req, res) => {
@@ -132,6 +137,6 @@ export function installCompliance(app, { appData, autoclaveLogs, incidents, lots
     const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
     const { from, to } = req.query;
     if (!ok(from) || !ok(to) || from > to) return res.status(400).json({ error: 'Choose the first and the last day' });
-    res.json(pack(all(), { from, to, names: req.query.names === '1', incidents: incidents(), lots: lots(), items: items(), appointments: appointments(), clientOf }));
+    res.json(pack(all(), { from, to, names: req.query.names === '1', aftercare: req.query.aftercare === '1', incidents: incidents(), lots: lots(), items: items(), appointments: appointments(), clients: clients(), clientOf }));
   });
 }

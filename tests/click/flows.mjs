@@ -631,7 +631,12 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer to record the payment');
   check((await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '200.00', 'the payment is not filled in with the price');
   check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.78
+  // 1.0.81 (Henry): the payment carries the appointment's artist, so the month report is not "No artist"
+  const artistId = Number((await api('/api/appointments')).find((a) => a.id === appt.id).staff_id) || null;
+  check(artistId, 'the appointment has no artist to carry');
+  await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-artist').value`)) === String(artistId), 'the payment is not filled in with the artist');
   await b.clickText('Save payment', '#record-payment-modal-overlay');
+  await eventually(async () => (await api('/api/financial')).some((f) => Number(f.staff_id) === artistId && Number(f.amount) === 200), 'the payment was saved without its artist');
   await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 200, 'the client\'s total spent did not go up');
   // the profile shows the deposit, the balance and the staff note of each appointment
   await b.evaluate(`openClientProfileModal(${pick.id})`);

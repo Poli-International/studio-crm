@@ -187,7 +187,7 @@
     else if (t.next === 'aftercare') window.openClientProfileModal(t.client_id);
     else if (t.next === 'lots') window.openVisit(t.id);
     else if (t.next === 'done') window.setAppointmentStatus(t.id, 'completed');
-    else if (t.next === 'paid') window.openQuickRecordPaymentModal({ clientId: t.client_id, amount: Math.max(0, t.price - t.deposit_paid) });
+    else if (t.next === 'paid') window.openQuickRecordPaymentModal({ clientId: t.client_id, staffId: t.staff_id, amount: Math.max(0, t.price - t.deposit_paid) });
     else if (t.next === 'followup') {
       window.openNewAppointmentModal();
       var c = $('new-appt-client'), id = $('new-appt-client-id');

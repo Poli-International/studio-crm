@@ -247,3 +247,12 @@ details.more-menu > .more-list > button:hover, details.more-menu > .more-list > 
 .rent-field { display: block; box-sizing: border-box; padding: 7px 9px; background: var(--ti-panel2, #1E293B); border: 1px solid var(--ti-line2, #475569); border-radius: 6px; color: inherit; font: inherit; min-width: 120px; }
 .rent-hint { flex-basis: 100%; margin: 0; font-size: 0.75rem; color: var(--ti-muted, #9CA3AF); }
 .rent-late { color: var(--ti-gold, #FBBF24); font-weight: 700; }
+
+/* Phones: the side-by-side boxes written as inline two- or three-column grids stack into one column
+   (the user guide showed in a 112 px column; Patrick's phone test 2026-12-17). */
+@media (max-width: 640px) {
+  [style*="grid-template-columns:1fr 1fr"], [style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  /* the user guide: no box inside the card, and a thinner card, so the text gets the screen's width */
+  #tab-docs { padding: 0 !important; border: 0 !important; }
+  #dest-settings > div:has(#tab-docs) { padding-left: 6px !important; padding-right: 6px !important; }
+}

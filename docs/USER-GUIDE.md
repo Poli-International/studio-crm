@@ -33,7 +33,7 @@ Open **Settings** to enter your prices, deposit rule, tax (VAT) rate, touch-up p
 
 ## Clients
 
-**Clients** lists everyone with their contact details, allergies and medical notes, signed waivers and total spent. Use **New Client** to add one. Search filters the list as you type. **View Profile** opens the full record. In the profile, **Edit client** changes the details. **Archive** hides the client from the list and keeps their appointments, payments and signed forms. **Archived clients** shows the hidden clients, each with **Restore**. An administrator can open an archived client's profile and use **Erase data** to remove the person's data for good: the window lists what is removed, what is kept without the name, and until when signed forms are kept. The profile also lists appointments, staff notes, signed waivers, saved consent forms and photos of the work. To add many clients at once, open **Settings**, **Import Data** and paste a list whose first line is `name,email,phone,allergies,notes`. The **Signed** count includes consent forms signed on the tablet. In **Work and photos**, **Take or choose a photo** adds a picture from the device, or from its camera on a phone or tablet. **Healing follow-ups** lists the clients whose session was marked Completed in the last 90 days, grouped by days since the session, with **View Profile** and **Download PDF**.
+**Clients** lists everyone with their contact details, allergies and medical notes, signed waivers and total spent. Use **New Client** to add one. Search filters the list as you type. **View Profile** opens the full record. In the profile, **Edit client** changes the details. **Archive** hides the client from the list and keeps their appointments, payments and signed forms. **Archived clients** shows the hidden clients, each with **Restore**. An administrator can open an archived client's profile and use **Erase data** to remove the person's data for good: the window lists what is removed, what is kept without the name, and until when signed forms are kept. The profile also lists appointments, staff notes, signed waivers, saved consent forms and photos of the work. To add many clients at once, open **Settings**, **Import Data** and paste a list whose first line is `name,email,phone,allergies,notes`. The **Signed** count includes consent forms signed on the tablet. In **Work and photos**, **Take or choose a photo** adds a picture from the device, or from its camera on a phone or tablet. **Healing follow-ups** lists the clients whose session was marked Completed in the last 90 days, grouped by days since the session, with **View Profile** and **Download PDF**. The list shows the clients with the newest activity first, 100 at a time: **Show more clients** adds the next ones, and the search looks through every client.
 
 **Aftercare:** in a client's profile, under **Aftercare**, choose the sheet (tattoo, piercing, fine line, PMU) and the appointment, then **Print and record aftercare**: the sheet prints with your studio's details and the client's name, and the CRM records which sheet was given, for which appointment, by whom and when. Each appointment shows whether aftercare was given. **Aftercare sheet** in Clients prints a sheet with no client name, and records nothing. Each sheet prints in the language chosen next to it. In **Settings**, **Aftercare sheets**, change any sheet's title, description and steps in each language, or add your own sheets; a language left empty prints the English.
 
@@ -68,6 +68,42 @@ The first time the CRM starts, it asks you to create the **studio password**. Ev
 - **Administrator**: everything, including deleting records, the money reports, Settings, the team, logins, backups and imports.
 
 Front desk and Staff do not see Finance and Settings. When someone tries something their level does not allow, the CRM says so and changes nothing. To remove a login, set the level to **No login**.
+
+## Use the CRM outside the studio
+
+Studio CRM runs on your studio's computer, and your client records stay there. On the studio's network, phones and tablets open it with the studio password. If you also want it on your phone **outside the studio**, the safe free way is a **Cloudflare Tunnel with Cloudflare Access**. We tested this set-up from outside the studio: without the right email and password, nothing could be read.
+
+**Before you start:**
+
+- Studio CRM **1.0.51 or newer** (**Settings**, **Updates**).
+- A **studio password**, and a **login for each person** with the right level (**Settings**, **Staff**). Never open the CRM to the internet without them.
+- The **idle lock** on (**Settings**: 5 to 30 minutes), so a phone that is lost or left open signs out by itself.
+- A domain name (for example `yourstudio.com`) managed by **Cloudflare**. The Cloudflare account and the parts used here are free (Access is free for up to 50 people).
+
+**1. Install the tunnel on the CRM computer:** in the Cloudflare dashboard, **Zero Trust**, **Networks**, **Tunnels**, **Create a tunnel** (type Cloudflared). Give it a name, choose your computer's system, and run the command it shows on the CRM computer. It installs `cloudflared` as a service, so the tunnel starts with the computer.
+
+**2. Give the CRM an address:** in the same tunnel, **Public hostname**: a sub-address such as `crm.yourstudio.com`, service **HTTP**, URL `localhost:3000`. Leave the other settings as they are.
+
+**3. Put Cloudflare Access in front (do not skip this):** **Zero Trust**, **Access**, **Applications**, **Add an application**, **Self-hosted**. Address: the one from step 2. Rule: **Allow**, **Emails**: the email of each person who may open the CRM from outside. Anyone else is stopped by Cloudflare before they reach your computer; the people on the list receive a code by email, then see the CRM's own sign-in.
+
+**How often the email code is asked: your choice.** In the same application, **Session duration** says how long a phone stays let in after its code (from 15 minutes to 1 month). Choose it for your studio:
+
+- **Only you, on your own phone:** 1 week or 1 month is fine.
+- **Several people, or a phone that is shared or could be lost:** keep **24 hours** (the default).
+
+The CRM's own sign-in and its idle lock stay on, whatever you choose.
+
+**4. Try it:** on your phone, **on mobile data** (not the studio Wi-Fi), open `https://crm.yourstudio.com`: the email code first, then the CRM sign-in with your own login.
+
+**Good to know:**
+
+- **The tablet kiosk:** keep it on the studio's own network address (Settings shows it): no email code at all, only the kiosk password. Through Cloudflare it would ask for the email code too, at every session end.
+- **Only Cloudflare:** the CRM knows Cloudflare's tunnel. Other ways to open it to the internet (port forwarding on the router, another proxy) are not supported: do not use them.
+- **No "quick tunnel"** (`trycloudflare.com`) for everyday use: its address changes and there is no Access in front.
+- **No cache rules** on the CRM's address in Cloudflare. The CRM already tells Cloudflare not to keep its data.
+- **To stop:** delete the tunnel in Cloudflare, or stop the `cloudflared` service on the computer. The CRM is then back on the studio network only.
+
+**Your clients' data and Cloudflare:** through a tunnel, the pages travel encrypted to Cloudflare, are decrypted there, and travel encrypted again to your phone. Cloudflare does not keep them, but it handles them. If your studio is in the European Union (GDPR) or another place with similar rules, Cloudflare becomes a **processor** of your clients' data: their Data Processing Addendum (DPA) is part of their terms, and your privacy notice should name them. If you do not want that, use the CRM on the studio network only.
 
 ## Appointments and scheduling
 
@@ -115,7 +151,7 @@ The scanner in **Log Activity** uses the device camera. Scan an item code or lot
 
 ## Money and staff
 
-The **Tip Calculator** splits a tip 80% artist, 15% apprentice, 5% desk and records it. Staff clock in and out with the shift button. Exports give you the activity log, low stock, shifts and session durations as CSV or PDF. On the Calendar, **Staff Shifts & Rota** shows whether a person is on shift, and the **Shift Rota** lists planned shifts: choose a person, a date and the hours, then **Add shift**. **Export Shift Roster** and, in Inventory, **Export Manifest** save a CSV or PDF file in your Downloads folder. In **Finance**, **Record Payment** records a payment: the client, the amount and how they paid. **Deposit Ledger** lists the deposits taken when appointments were booked.
+The **Tip Calculator** splits a tip 80% artist, 15% apprentice, 5% desk and records it. Staff clock in and out with the shift button. Exports give you the activity log, low stock, shifts and session durations as CSV or PDF. On the Calendar, **Staff Shifts & Rota** shows whether a person is on shift, and the **Shift Rota** lists planned shifts: choose a person, a date and the hours, then **Add shift**. **Export Shift Roster** and, in Inventory, **Export Manifest** save a CSV or PDF file in your Downloads folder. In **Finance**, **Record Payment** records a payment: the client, the amount and how they paid. **Deposit Ledger** lists the deposits taken when appointments were booked. Type the client's name: a client on file is suggested, and any other name is kept as a walk-in. **Recent payments** lists the last 20 payments.
 
 On the **Finance** screen, **For your accountant** downloads one month of completed payments and refunds, with refunds as negative amounts: a spreadsheet (CSV) that opens in Excel or Google Sheets, or a file for QuickBooks or Sage. Last month is chosen for you.
 
@@ -129,7 +165,7 @@ On the **Finance** screen, **For your accountant** downloads one month of comple
 
 The **closing checklist** records which items were done, the supervisor, the autoclave cycle number and your notes. The **Autoclave records** list sterilisation cycle records, and the Dashboard warns about stock past its expiry date. These are your own records: check your local health authority's rules for what you must keep.
 
-The **Incident log** (on the Compliance screen) records a needlestick or sharps injury, a client reaction such as an allergy or fainting, or a complaint: the date and time, the client and staff member, what happened, what was done and any follow-up. Entries are kept as written, like a paper log: to correct one, record a new entry. Export the log as CSV or PDF for an inspector or your insurance.
+The **Incident log** (on the Compliance screen) records a needlestick or sharps injury, a client reaction such as an allergy or fainting, or a complaint: the date and time, the client and staff member, what happened, what was done and any follow-up. Entries are kept as written, like a paper log. Information that comes later goes under the entry with **Add a follow-up note**, dated; the notes are in the exports too. Export the log as CSV or PDF for an inspector or your insurance.
 
 **Compliance records** (Compliance screen) gathers what the Autoclave, Sharps Disposal, BBP Training and Machine Maintenance tools record: sterilisation cycles and spore tests (with the CRM's own autoclave records, in one list), sharps containers, staff training and machine services. They are saved on the CRM computer and in its backups. What falls due shows there and under **Today** on the Dashboard: a spore test a week after the last one, a training certificate in the 30 days before it expires, a machine service in the 14 days before it is due. **Inspector pack** makes one PDF for the dates you choose: cycles, spore tests, sharps, training, machine services, lots and incidents. Clients' names are left out unless you tick the box. The Autoclave tool no longer fills an empty log with sample records, and the samples it made before are removed.
 

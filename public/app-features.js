@@ -334,6 +334,7 @@ function switchClientProfileTab(tabName) {
     currentProfileActiveTab = tabName;
     const navBtns = document.querySelectorAll('.cp-nav-btn');
     navBtns.forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.cptab === tabName ? 'true' : 'false');   // which tab is open, for screen readers (1.0.78)
         if (btn.dataset.cptab === tabName) {
             btn.style.color = '#FFF';
             btn.style.borderBottom = '3px solid #6366F1';
@@ -2238,6 +2239,8 @@ function forceHideModal(id) {
     if (el) {
         el.style.display = 'none';
         el.setAttribute('aria-hidden', 'true');
+        // a window closed with the camera scanner in it turns the camera off (it stayed on: Patrick's phone test)
+        if (el.querySelector('#qr-reader') && typeof window.stopQrCamera === 'function') window.stopQrCamera();
     }
     return el;
 }
@@ -2679,6 +2682,7 @@ window.openQuickNewAppointmentModal = openQuickNewAppointmentModal;
 
 // Record Payment used to open the deposit ledger and say "Payment Recording Terminal ready":
 // nothing could be recorded. A real form now, saved as a transaction (/api/financial).
+let paymentClients = [];
 async function openQuickRecordPaymentModal(prefill) {
     let overlay = document.getElementById('record-payment-modal-overlay');
     if (!overlay) {
@@ -2693,7 +2697,8 @@ async function openQuickRecordPaymentModal(prefill) {
             <form id="record-payment-form" style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #334155);border-radius:14px;padding:22px;width:min(92vw,420px);display:flex;flex-direction:column;gap:12px;color:var(--ti-text, #F8FAFC);">
                 <h3 id="record-payment-title" style="margin:0;font-size:1.1rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Record a payment</h3>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Client
-                    <select id="record-payment-client" style="${field}"><option value="">Walk-in / not on file</option></select></label>
+                    <input id="record-payment-client" list="record-payment-clients" autocomplete="off" placeholder="Type a name, or leave empty for a walk-in" style="${field}" /></label>
+                <datalist id="record-payment-clients"></datalist>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Amount
                     <input id="record-payment-amount" type="number" min="0.01" step="0.01" required style="${field}" /></label>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Paid by
@@ -2710,12 +2715,13 @@ async function openQuickRecordPaymentModal(prefill) {
     forceShowModal('record-payment-modal-overlay');
     try {
         const clients = await (await fetch('/api/clients')).json();
-        const sel = document.getElementById('record-payment-client');
-        sel.innerHTML = '<option value="">Walk-in / not on file</option>' + (Array.isArray(clients) ? clients : [])
-            .map((c) => `<option value="${Number(c.id)}">${escapeHtml(c.name || '')}</option>`).join('');
+        // typing a name suggests the clients on file (a list of 3,003 names could not be used on a phone;
+        // Patrick's phone test, 2026-12-17)
+        paymentClients = Array.isArray(clients) ? clients : [];
+        document.getElementById('record-payment-clients').innerHTML = paymentClients.map((c) => `<option value="${escapeHtml(c.name || '')}"></option>`).join('');
     } catch (e) { /* the form still records a walk-in payment */ }
     if (prefill && typeof prefill === 'object') {
-        if (prefill.clientId) document.getElementById('record-payment-client').value = String(prefill.clientId);
+        if (prefill.clientId) { const c = paymentClients.find((x) => Number(x.id) === Number(prefill.clientId)); if (c) document.getElementById('record-payment-client').value = c.name || ''; }
         if (prefill.amount > 0) document.getElementById('record-payment-amount').value = Number(prefill.amount).toFixed(2);
     }
     document.getElementById('record-payment-amount').focus();
@@ -2725,10 +2731,12 @@ async function saveQuickPayment(event) {
     event.preventDefault();
     const amount = parseFloat(document.getElementById('record-payment-amount').value);
     if (!(amount > 0)) { showStudioToast('Enter the amount paid'); return; }
-    const clientId = document.getElementById('record-payment-client').value;
+    // a name that is a client on file links the payment to them; any other name is a walk-in with that name
+    const typed = document.getElementById('record-payment-client').value.trim();
+    const found = paymentClients.find((c) => String(c.name || '').trim().toLowerCase() === typed.toLowerCase());
     try {
         const res = await fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ client_id: clientId || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+            body: JSON.stringify({ client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
     } catch (e) { showStudioToast('Could not save the payment: the server did not answer'); return; }
     forceHideModal('record-payment-modal-overlay');
@@ -2830,6 +2838,12 @@ async function downloadAccountantExport(e) {
     const msg = document.getElementById('accountant-export-msg');
     const [y, m] = month.split('-').map(Number);
     const last = new Date(Date.UTC(y, m, 0)).getUTCDate();   // day 0 of the next month: the last day of this one
+    // an empty month says so, instead of a sheet with no rows (Patrick's phone test, 2026-12-17)
+    const payments = await fetch('/api/financial').then((r) => (r.ok ? r.json() : null), () => null);
+    if (Array.isArray(payments) && !payments.some((p) => String(p.transaction_date || '').slice(0, 7) === month)) {
+        msg.textContent = pdfLabel('No payments in this month. Choose another month.');
+        return;
+    }
     try {
         const r = await fetch(`/api/accounting/export/${kind}?from=${month}-01&to=${month}-${String(last).padStart(2, '0')}`);
         if (!r.ok) throw new Error(r.status === 403 ? 'Administrators only' : 'The file could not be made');
@@ -2995,22 +3009,20 @@ function togglePortalSidebar() {
 }
 window.togglePortalSidebar = togglePortalSidebar;
 
-function toggleQrCameraGrid() {
-    const grid = document.getElementById('qr-camera-grid-overlay');
-    if (grid) grid.style.display = grid.style.display === 'none' ? 'block' : 'none';
-}
-window.toggleQrCameraGrid = toggleQrCameraGrid;
 
 
 // The button starts the camera, and stops it when it is already on. (It used to look at
 // the frame overlay, which is visible from the start, so the first click did nothing.)
 function toggleQrScanner() {
-    const overlay = document.getElementById('qr-scanner-overlay');
-    const scanning = typeof qrState !== 'undefined' && qrState.scanner && qrState.scanner.isScanning;
+    const scanning = typeof qrState !== 'undefined' && qrRunning();
+    // the box the picture is drawn in opens and closes with the camera: the camera ran inside a hidden box
+    // (Patrick's phone test, 2026-12-17)
+    const box = document.getElementById('qr-scanner-box');
     if (scanning) {
         if (typeof window.stopQrCamera === 'function') window.stopQrCamera();
+        if (box) box.style.display = 'none';   // closing the scanner hides its box; Stop Camera alone keeps it, with Start Camera
     } else {
-        if (overlay) overlay.style.display = 'flex';
+        if (box) box.style.display = 'block';
         if (typeof window.startQrCamera === 'function') window.startQrCamera();
     }
 }
@@ -3566,6 +3578,12 @@ async function renderFinanceSummary() {
         const inMonth = payments.filter((p) => p.status === 'completed' && String(p.transaction_date || '').slice(0, 7) === month);
         const paid = inMonth.filter((p) => !isRefund(p));   // counted as payments; a refund is taken off the sum
         set('paid', money(inMonth.reduce((t, p) => t + signedPayment(p), 0)), paid.length + ' ' + pdfLabel(paid.length === 1 ? 'payment' : 'payments'));
+        const rows = el('recent-payments-rows');
+        if (rows) {
+            const last = payments.slice().sort((x, y) => String(y.transaction_date || '').localeCompare(String(x.transaction_date || '')) || y.id - x.id).slice(0, 20);
+            rows.innerHTML = last.length ? last.map((p) => `<tr style="border-bottom:1px solid var(--ti-panel2, #1F2937);"><td style="padding:6px 8px;white-space:nowrap;">${escapeHtml(String(p.transaction_date || '').slice(0, 10))}</td><td style="padding:6px 8px;">${escapeHtml(p.client_name || pdfLabel('Walk-in'))}</td><td style="padding:6px 8px;">${escapeHtml(pdfLabel(p.method || ''))}</td><td style="padding:6px 8px;text-align:right;font-weight:800;white-space:nowrap;">${money(signedPayment(p))}</td></tr>`).join('')
+                : `<tr><td style="padding:8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('No payments yet.'))}</td></tr>`;
+        }
     } else set('paid', '—', pdfLabel('Administrators only'));
     const list = Array.isArray(appts) ? appts : [];
     const open = list.filter((a) => a.status !== 'completed' && a.status !== 'cancelled');
@@ -3605,23 +3623,38 @@ async function renderClientsTable() {
     }
     const money = studioMoney;
     const flagged = (v) => v && !/^(none|n\/a|no)$/i.test(String(v).trim());
-    tbody.innerHTML = clients.map((c) => {
+    // counted once for all clients, not once per client (thousands of clients x thousands of payments)
+    const signedBy = new Map(), spentBy = new Map();
+    const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+    waivers.forEach((w) => { if (w.status !== "revoked") add(signedBy, Number(w.client_id), 1); });
+    forms.forEach((f) => { if (f.signed) add(signedBy, Number(f.client_id), 1); });
+    // newest activity first (added, a form, a waiver, a payment): the list showed the oldest 100 of thousands,
+    // and the client just served could not be found without remembering the name (Patrick's tablet test, 2026-12-17)
+    const lastBy = new Map();
+    // SQLite's time has no zone and is UTC
+    const seen = (id, at) => { const v = String(at || ''); const t = Date.parse(/^\d{4}-\d\d-\d\d \d/.test(v) ? v.replace(' ', 'T') + 'Z' : v) || 0; if (t > (lastBy.get(Number(id)) || 0)) lastBy.set(Number(id), t); };
+    clients.forEach((c) => seen(c.id, c.created_at));
+    forms.forEach((f) => seen(f.client_id, f.at));
+    waivers.forEach((w) => seen(w.client_id, w.signed_at));
+    payments.forEach((p) => seen(p.client_id, p.transaction_date));
+    clients = clients.slice().sort((a, b) => (lastBy.get(Number(b.id)) || 0) - (lastBy.get(Number(a.id)) || 0));
+    payments.forEach((p) => { if (p.status === "completed") add(spentBy, Number(p.client_id), signedPayment(p)); });
+    clientTableRows = clients.map((c) => {
         const initials = String(c.name || "?").split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase();
         // signed waivers and consent forms signed on the tablet alike
-        const signed = waivers.filter((w) => w.client_id === c.id && w.status !== "revoked").length
-            + forms.filter((f) => Number(f.client_id) === Number(c.id) && f.signed).length;
-        const spent = payments.filter((p) => p.client_id === c.id && p.status === "completed").reduce((t, p) => t + signedPayment(p), 0);   // refunds taken off
+        const signed = signedBy.get(Number(c.id)) || 0;
+        const spent = spentBy.get(Number(c.id)) || 0;   // refunds taken off
         const health = [c.allergies, c.medical_history].filter(flagged).map(escapeHtml).join(", ");
         // nothing written down is not "none": it showed a green "None Recorded"
         const healthKnown = [c.allergies, c.medical_history].some((v) => v && String(v).trim());
         const minor = typeof c.age === "number" && c.age < 18;
-        return `<tr class="client-directory-row" style="border-bottom:1px solid var(--ti-panel2, #1F2937);">
+        const html = `<tr class="client-directory-row" style="border-bottom:1px solid var(--ti-panel2, #1F2937);">
           <td style="padding:10px;font-weight:700;color:#FFF;"><div style="display:flex;align-items:center;gap:8px;">
             <span style="width:30px;height:30px;border-radius:50%;background:var(--ti-blue, #3B82F6);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${escapeHtml(initials)}</span>
             <div><div>${escapeHtml(c.name || "")}</div>${c.is_vip ? '<span style="font-size:0.7rem;background:rgba(234,179,8,0.2);color:var(--ti-gold-ink, #FDE047);padding:1px 6px;border-radius:6px;font-weight:800;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-star></use></svg> VIP</span>' : ""}${minor ? `<span class="client-minor-tag" style="font-size:0.7rem;background:rgba(239,68,68,0.2);color:var(--ti-alert-ink, #FCA5A5);padding:1px 6px;border-radius:6px;font-weight:800;margin-left:4px;">${escapeHtml(pdfLabel("Under 18"))}</span>` : ""}</div></div></td>
           <td style="padding:10px;color:var(--ti-muted, #9CA3AF);">${escapeHtml(c.email || "")}<br><span style="font-size:0.75rem;">${escapeHtml(c.phone || "")}</span></td>
           <td style="padding:10px;">${health ? `<span style="color:var(--ti-alert-ink, #FCA5A5);font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> ${health}</span>` : healthKnown ? '<span style="color:var(--ti-green, #34D399);font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-check></use></svg> None</span>' : `<span style="color:var(--ti-gold-ink, #FDE047);font-weight:700;">${escapeHtml(pdfLabel("Not recorded: ask the client"))}</span>`}</td>
-          <td style="padding:10px;"><span style="background:rgba(16,185,129,0.15);color:var(--ti-green, #34D399);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> ${signed} Signed</span></td>
+          <td style="padding:10px;"><button type="button" title="Open the signed forms" onclick="openClientProfileModal(${Number(c.id)}).then(() => switchClientProfileTab('waivers'))" style="border:0;cursor:pointer;background:rgba(16,185,129,0.15);color:var(--ti-green, #34D399);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> ${signed} Signed</button></td>
           <td style="padding:10px;font-weight:800;color:var(--ti-green, #34D399);">${money(spent)}</td>
           <td style="padding:10px;text-align:right;">
             <button onclick="openClientProfileModal(${Number(c.id)})" style="padding:4px 8px;background:var(--ti-blue, #3B82F6);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View Profile</button>
@@ -3629,10 +3662,34 @@ async function renderClientsTable() {
               ? `<button onclick="restoreClientById(${Number(c.id)}, ${escapeHtml(JSON.stringify(String(c.name || "")))})" style="padding:4px 8px;background:var(--ti-purple, #8B5CF6);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;margin-left:4px;">${escapeHtml(pdfLabel("Restore"))}</button>`
               : `<button onclick="openFormBuilderModal(${Number(c.id)}, ${escapeHtml(JSON.stringify(String(c.name || "")))})" style="padding:4px 8px;background:var(--ti-purple, #8B5CF6);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;margin-left:4px;">Sign Waiver</button>`}
           </td></tr>`;
-    }).join("");
+        // what the search box looks in: the same words the row shows
+        const hay = [c.name, c.email, c.phone, c.allergies, c.medical_history, c.loyalty_tier, c.is_vip ? "VIP" : ""].join(" ").toLowerCase();
+        return { html, hay };
+    });
+    clientTableShown = CLIENT_PAGE;
     const q = document.getElementById("clients-main-search");
-    if (q && q.value) filterClientDirectoryList(q.value);
+    drawClientRows(q ? q.value : "");
 }
+// The list draws 100 clients at a time, with Show more: 3,003 rows at once froze a phone for 90 s (Patrick's phone
+// test, 2026-12-17). The search looks through every client, drawn or not.
+const CLIENT_PAGE = 100;
+let clientTableRows = null, clientTableShown = CLIENT_PAGE;
+function drawClientRows(query) {
+    const tbody = document.getElementById("clients-table-tbody");
+    if (!tbody || !clientTableRows) return;
+    const q = String(query || "").toLowerCase().trim();
+    const list = q ? clientTableRows.filter((r) => r.hay.includes(q)) : clientTableRows;
+    const more = list.length - clientTableShown;
+    tbody.innerHTML = list.slice(0, clientTableShown).map((r) => r.html).join("") + (more > 0
+        ? `<tr class="clients-more-row"><td colspan="6" style="padding:12px;text-align:center;"><button type="button" onclick="showMoreClients()" style="padding:8px 16px;background:var(--ti-panel2, #1F2937);color:#FFF;border:1px solid var(--ti-line2, #475569);border-radius:8px;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel("Show more clients"))} (${more})</button></td></tr>`
+        : "");
+}
+function showMoreClients() {
+    clientTableShown += CLIENT_PAGE;
+    const q = document.getElementById("clients-main-search");
+    drawClientRows(q ? q.value : "");
+}
+window.showMoreClients = showMoreClients;
 window.renderClientsTable = renderClientsTable;
 document.addEventListener("DOMContentLoaded", renderClientsTable);
 
@@ -3761,8 +3818,9 @@ async function renderDashboardKpis() {
     const paidToday = today_.filter((p) => !isRefund(p));
     const apptsToday = list(appts).filter((a) => a.datetime && new Date(a.datetime).toLocaleDateString("en-CA") === today);
     set("kpi-revenue-value", money(today_.reduce((t, p) => t + signedPayment(p), 0)));   // refunds taken off
-    set("kpi-revenue-badge", paidToday.length + " payments");
-    set("kpi-revenue-sub", apptsToday.length + " appointments today");
+    const n = (k, one, many) => k + " " + (k === 1 ? one : many);   // "1 appointment", never "1 appointments" (1.0.78)
+    set("kpi-revenue-badge", n(paidToday.length, "payment", "payments"));
+    set("kpi-revenue-sub", n(apptsToday.length, "appointment today", "appointments today"));
 
     const st = list(stations);
     const busy = st.filter((s) => s.status === "in_use").length;
@@ -3775,7 +3833,7 @@ async function renderDashboardKpis() {
     const consults = upcoming.filter((a) => /consult/i.test(a.service_type || "")).length;
     set("kpi-clients-value", upcoming.length + " Scheduled");
     set("kpi-clients-badge", "Next 7 days");
-    set("kpi-clients-sub", consults + " consultations | " + list(clients).length + " clients on file");
+    set("kpi-clients-sub", n(consults, "consultation", "consultations") + " | " + n(list(clients).length, "client on file", "clients on file"));
 
     const low = list(inventory).filter(isLow);
     set("kpi-stock-value", low.length + " Low Stock");
@@ -5041,30 +5099,84 @@ window.executeAutoSchedulerBooking = oneAtATime(executeAutoSchedulerBooking);
 // --- QR / barcode scanner: real camera (html5-qrcode, js/vendor), real lookups ---
 const qrState = { scanner: null, torch: false, lastCode: "", lastAt: 0, tab: "scans" };
 const QR_HISTORY_KEY = "studio_qr_scans";
+// running, or starting, by the library's own state (1 = not started): its isScanning flag is set only once the
+// picture is drawn, so a second Start reached a running camera and failed (Patrick's phone test, 2026-12-17)
+const qrRunning = () => !!(qrState.scanner && qrState.scanner.getState && qrState.scanner.getState() !== 1);
 
 async function startQrCamera() {
     if (!window.Html5Qrcode) { showStudioToast("The scanner library did not load"); return; }
-    if (qrState.scanner && qrState.scanner.isScanning) return;
-    qrState.scanner = qrState.scanner || new Html5Qrcode("qr-reader");
+    // a second press while the camera starts or runs does nothing: it failed, and every failure said
+    // "allow camera access" (Patrick's phone test, 2026-12-17)
+    if (qrState.starting || (qrRunning())) return;
+    const startBtn = document.getElementById('btn-start-camera');
+    if (startBtn) startBtn.setAttribute('aria-pressed', 'true');   // shown as on from the press: the picture can take a moment (1.0.78)
+    qrState.scanner = new Html5Qrcode("qr-reader");
+    const box = document.getElementById('qr-scanner-box');
+    if (box) box.style.display = 'block';
+    qrState.starting = true;
     try {
-        await qrState.scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, onQrDecoded, () => {});
+        // an HD picture with continuous focus: the default was small and blurry on a phone
+        // the camera chosen on this device, else any back camera: a phone with several (wide, macro, a FLIR
+        // thermal one) may give the wrong one (Patrick's phone test, 2026-12-17)
+        const chosen = localStorage.getItem(QR_CAMERA_KEY);
+        const which = chosen ? { deviceId: { exact: chosen } } : { facingMode: "environment" };
+        // a wide reading area: a product barcode is long and flat, a QR code still fits; a 240 px square missed
+        // a bottle's barcode (Patrick's phone test). The library uses the phone's own barcode reader when it has one.
+        await qrState.scanner.start(which, { fps: 10, qrbox: (w, h) => ({ width: Math.max(50, Math.floor(w * 0.85)), height: Math.max(50, Math.floor(Math.min(h * 0.6, w * 0.85))) }),
+            videoConstraints: { ...which, width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: "continuous" }] } }, onQrDecoded, () => {});
         showStudioToast("Camera on: point it at a code");
+        fillQrCameraList();
     } catch (e) {
-        showStudioToast(window.isSecureContext ? "Camera not available: allow camera access in the browser" : "The camera only works over https: open the https address shown in the window that started the CRM");
-    }
+        if (startBtn) startBtn.setAttribute('aria-pressed', 'false');
+        if (localStorage.getItem(QR_CAMERA_KEY) && /NotFound|Overconstrained|not.*found/i.test(String(e && (e.name || e.message) || e))) {
+            localStorage.removeItem(QR_CAMERA_KEY); qrState.starting = false; return startQrCamera();   // the saved camera is gone
+        }
+        const blocked = /NotAllowed|Permission/i.test(String(e && (e.name || e.message) || e));
+        showStudioToast(!window.isSecureContext ? "The camera only works over https: open the https address shown in the window that started the CRM"
+            : blocked ? "Camera not available: allow camera access in the browser" : pdfLabel("The camera did not start. Close the window and try again.") + " (" + String(e && (e.name || e.message) || e).slice(0, 80) + ")");   // the device's reason, for support
+    } finally { qrState.starting = false; }
 }
 window.startQrCamera = startQrCamera;
 
+// The camera list: the device's own names, shown while the camera is on (names are given once the camera is allowed)
+const QR_CAMERA_KEY = "studio_qr_camera";
+async function fillQrCameraList() {
+    const sel = document.getElementById('qr-camera-select');
+    if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    // the device's own list, read while the camera runs: the library's getCameras opened the camera a second time,
+    // which a phone refuses while it is in use, and the list stayed empty
+    const cams = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((d) => d.kind === 'videoinput').map((d) => ({ id: d.deviceId, label: d.label }));
+    sel.style.display = cams.length ? '' : 'none';
+    const track = qrState.scanner && qrState.scanner.getRunningTrackSettings ? (() => { try { return qrState.scanner.getRunningTrackSettings(); } catch (e) { return {}; } })() : {};
+    sel.innerHTML = cams.map((c, i) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label || pdfLabel('Camera') + ' ' + (i + 1))}</option>`).join('');
+    sel.value = track.deviceId || localStorage.getItem(QR_CAMERA_KEY) || '';
+}
+async function chooseQrCamera(id) {
+    if (id) localStorage.setItem(QR_CAMERA_KEY, id); else localStorage.removeItem(QR_CAMERA_KEY);
+    await stopQrCamera();
+    await startQrCamera();
+}
+window.chooseQrCamera = chooseQrCamera;
+
 async function stopQrCamera() {
-    if (qrState.scanner && qrState.scanner.isScanning) {
-        try { await qrState.scanner.stop(); } catch (e) {}
-    }
+    // the camera off for sure, and the scanner thrown away: Start Camera begins with a new one. On a phone the
+    // library's stop could stay half-done, and it then refused to start again (Patrick's phone test, 2026-12-17)
+    const s = qrState.scanner;
+    qrState.scanner = null;
     qrState.torch = false;
+    if (s && s.getState && s.getState() !== 1) {
+        try { await Promise.race([s.stop(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+    }
+    document.querySelectorAll('#qr-reader video').forEach((v) => { if (v.srcObject && v.srcObject.getTracks) v.srcObject.getTracks().forEach((t) => t.stop()); });
+    const el = document.getElementById('qr-reader');
+    if (el) el.innerHTML = '';
+    const startBtn = document.getElementById('btn-start-camera');
+    if (startBtn) startBtn.setAttribute('aria-pressed', 'false');
 }
 window.stopQrCamera = stopQrCamera;
 
 async function toggleQrFlashlight() {
-    if (!qrState.scanner || !qrState.scanner.isScanning) { showStudioToast("Turn the camera on first"); return; }
+    if (!qrRunning()) { showStudioToast("Turn the camera on first"); return; }
     try {
         await qrState.scanner.applyVideoConstraints({ advanced: [{ torch: !qrState.torch }] });
         qrState.torch = !qrState.torch;
@@ -5151,7 +5263,7 @@ function clearActiveQrTabHistory() {
     renderQrHistory();
 }
 window.clearActiveQrTabHistory = clearActiveQrTabHistory;
-function clearSessionScanHistory() { clearActiveQrTabHistory(); }
+function clearSessionScanHistory() { clearActiveQrTabHistory(); showStudioToast("Scan list cleared"); }
 window.clearSessionScanHistory = clearSessionScanHistory;
 
 // Scan beep: the Settings theme picks the pitch; "silent" mutes it.
@@ -5426,7 +5538,7 @@ async function handleQrFileScan(event) {
 }
 window.handleQrFileScan = handleQrFileScan;
 async function handleQrZoomChange(value) {
-    if (!qrState.scanner || !qrState.scanner.isScanning) return;
+    if (!qrRunning()) return;
     try { await qrState.scanner.applyVideoConstraints({ advanced: [{ zoom: Number(value) }] }); } catch (e) {}
 }
 window.handleQrZoomChange = handleQrZoomChange;
@@ -5931,7 +6043,8 @@ window.filterActivityStream = filterActivityStream;
 
 function filterClientDirectoryList(query) {
     const q = (query || "").toLowerCase().trim();
-    const rows = document.querySelectorAll("#client-directory-modal-body > div > div, .client-directory-row");
+    if (clientTableRows) { clientTableShown = CLIENT_PAGE; drawClientRows(q); }
+    const rows = document.querySelectorAll("#client-directory-modal-body > div > div");
     rows.forEach(row => {
         const text = row.textContent.toLowerCase();
         if (!q || text.includes(q)) {

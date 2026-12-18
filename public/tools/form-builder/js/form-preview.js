@@ -453,7 +453,7 @@ class FormPreview {
                         const optId = `${field.id}_${oIdx}`;
                         html += `
                             <label class="preview-choice-item" for="${optId}">
-                                <input type="checkbox" id="${optId}" name="${field.id}[]" value="${this.escapeHtml(opt)}" class="form-preview-interactive">
+                                <input type="checkbox" id="${optId}" name="${field.id}[]" value="${this.escapeHtml(opt)}"${field.none_option && oIdx === 0 ? ' data-none="1"' : ''} class="form-preview-interactive">
                                 <span>${this.escapeHtml(opt)}</span>
                             </label>
                         `;
@@ -3028,3 +3028,12 @@ window.openTabletKioskMode = function() {
     const currentData = (window.FormBuilderApp && window.FormBuilderApp.currentForm) ? window.FormBuilderApp.currentForm : null;
     previewer.enterKioskMode(currentData);
 };
+
+// "None" in a medical checklist stands alone: a client with nothing to declare ticks one box, and ticking
+// anything else clears it (Patrick's tablet test, 2026-12-17: "Other" plus a written "none" was the only way)
+document.addEventListener('change', (e) => {
+    const c = e.target;
+    const grid = c && c.type === 'checkbox' && c.checked && c.closest && c.closest('.preview-checkbox-grid');
+    if (!grid || !grid.querySelector('input[data-none]')) return;
+    grid.querySelectorAll('input[type=checkbox]').forEach((o) => { if (o !== c && (c.dataset.none || o.dataset.none)) o.checked = false; });
+});

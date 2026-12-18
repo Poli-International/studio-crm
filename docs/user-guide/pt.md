@@ -33,7 +33,7 @@ Abra **Definições** para introduzir os seus preços, a regra de depósito, a t
 
 ## Clientes
 
-**Clientes** lista todos com os seus dados de contacto, alergias e notas médicas, consentimentos assinados e total gasto. Use **Novo cliente** para adicionar um. A pesquisa filtra a lista à medida que escreve. **Ver perfil** abre o registo completo. No perfil, **Editar cliente** altera os dados. **Arquivar** oculta o cliente da lista e mantém as suas marcações, pagamentos e formulários assinados. **Clientes arquivados** mostra os clientes ocultos, cada um com **Restaurar**. Um administrador pode abrir o perfil de um cliente arquivado e usar **Apagar dados** para remover os dados da pessoa definitivamente: a janela lista o que é removido, o que é mantido sem o nome e até quando os formulários assinados são mantidos. O perfil mostra também as marcações, as notas da equipa, os termos assinados, os formulários de consentimento guardados e as fotos dos trabalhos. Para adicionar muitos clientes de uma vez, abra **Definições**, **Importar Dados** e cole uma lista cuja primeira linha seja `name,email,phone,allergies,notes`. A contagem **Assinado** inclui os formulários de consentimento assinados no tablet. Em **Trabalhos e fotos**, **Tirar ou escolher uma foto** adiciona uma imagem do dispositivo, ou da câmara num telemóvel ou tablet. **Acompanhamentos de cicatrização** lista os clientes cuja sessão foi marcada como concluída nos últimos 90 dias, agrupados por dias desde a sessão, com **Ver Perfil** e **Transferir PDF**.
+**Clientes** lista todos com os seus dados de contacto, alergias e notas médicas, consentimentos assinados e total gasto. Use **Novo cliente** para adicionar um. A pesquisa filtra a lista à medida que escreve. **Ver perfil** abre o registo completo. No perfil, **Editar cliente** altera os dados. **Arquivar** oculta o cliente da lista e mantém as suas marcações, pagamentos e formulários assinados. **Clientes arquivados** mostra os clientes ocultos, cada um com **Restaurar**. Um administrador pode abrir o perfil de um cliente arquivado e usar **Apagar dados** para remover os dados da pessoa definitivamente: a janela lista o que é removido, o que é mantido sem o nome e até quando os formulários assinados são mantidos. O perfil mostra também as marcações, as notas da equipa, os termos assinados, os formulários de consentimento guardados e as fotos dos trabalhos. Para adicionar muitos clientes de uma vez, abra **Definições**, **Importar Dados** e cole uma lista cuja primeira linha seja `name,email,phone,allergies,notes`. A contagem **Assinado** inclui os formulários de consentimento assinados no tablet. Em **Trabalhos e fotos**, **Tirar ou escolher uma foto** adiciona uma imagem do dispositivo, ou da câmara num telemóvel ou tablet. **Acompanhamentos de cicatrização** lista os clientes cuja sessão foi marcada como concluída nos últimos 90 dias, agrupados por dias desde a sessão, com **Ver Perfil** e **Transferir PDF**. A lista mostra primeiro os clientes com a atividade mais recente, 100 de cada vez: **Mostrar mais clientes** junta os seguintes, e a pesquisa abrange todos os clientes.
 
 **Cuidados posteriores:** na ficha de um cliente, em **Cuidados posteriores**, escolha a folha (tatuagem, piercing, traço fino, maquilhagem permanente) e a marcação, depois **Imprimir e registar os cuidados**: a folha é impressa com os dados do estúdio e o nome do cliente, e o CRM regista que folha foi entregue, para que marcação, por quem e quando. Cada marcação mostra se os cuidados foram entregues. **Folha de cuidados** em Clientes imprime uma folha sem nome de cliente e não regista nada. Cada folha é impressa na língua escolhida ao lado. Em **Definições**, **Folhas de cuidados**, altere o título, a descrição e os passos de cada folha em cada língua, ou adicione as suas próprias folhas; uma língua deixada vazia imprime o inglês.
 
@@ -68,6 +68,42 @@ Na primeira vez que arranca, o CRM pede-lhe que crie a **palavra-passe do estúd
 - **Administrador**: tudo, incluindo apagar registos, os relatórios financeiros, as Definições, a equipa, os acessos, as cópias de segurança e as importações.
 
 A recepção e a equipa não veem Finanças nem Definições. Se alguém tentar algo que o seu nível não permite, o CRM avisa e não altera nada. Para remover um acesso, defina o nível como **Sem acesso**.
+
+## Usar o CRM fora do estúdio
+
+O Studio CRM funciona no computador do seu estúdio, e os registos dos seus clientes ficam lá. Na rede do estúdio, os telemóveis e tablets abrem-no com a palavra-passe do estúdio. Se também o quiser no seu telemóvel **fora do estúdio**, a forma segura e gratuita é um **Cloudflare Tunnel com Cloudflare Access**. Testámos esta configuração a partir de fora do estúdio: sem o e-mail e a palavra-passe certos, nada pôde ser lido.
+
+**Antes de começar:**
+
+- Studio CRM **1.0.51 ou mais recente** (**Definições**, **Atualizações**).
+- Uma **palavra-passe do estúdio**, e um **acesso para cada pessoa** com o nível certo (**Definições**, **Equipa**). Nunca abra o CRM para a internet sem eles.
+- A opção **Bloquear um dispositivo sem uso** ativada (**Definições**: 5 a 30 minutos), para que um telemóvel perdido ou deixado aberto termine a sessão sozinho.
+- Um nome de domínio (por exemplo `yourstudio.com`) gerido pela **Cloudflare**. A conta Cloudflare e as partes usadas aqui são gratuitas (o Access é gratuito para até 50 pessoas).
+
+**1. Instale o túnel no computador do CRM:** no painel da Cloudflare, **Zero Trust**, **Networks**, **Tunnels**, **Create a tunnel** (tipo Cloudflared). Dê-lhe um nome, escolha o sistema do seu computador e execute o comando que mostra no computador do CRM. Isto instala o `cloudflared` como um serviço, para que o túnel arranque com o computador.
+
+**2. Dê um endereço ao CRM:** no mesmo túnel, **Public hostname**: um subendereço como `crm.yourstudio.com`, serviço **HTTP**, URL `localhost:3000`. Deixe as outras definições como estão.
+
+**3. Coloque o Cloudflare Access à frente (não salte este passo):** **Zero Trust**, **Access**, **Applications**, **Add an application**, **Self-hosted**. Endereço: o do passo 2. Regra: **Allow**, **Emails**: o e-mail de cada pessoa que pode abrir o CRM a partir de fora. Qualquer outra pessoa é travada pela Cloudflare antes de chegar ao seu computador; as pessoas na lista recebem um código por e-mail e depois veem o próprio início de sessão do CRM.
+
+**Com que frequência o código por e-mail é pedido: a escolha é sua.** Na mesma aplicação, **Session duration** indica quanto tempo um telemóvel fica admitido depois do código (de 15 minutos a 1 mês). Escolha-a para o seu estúdio:
+
+- **Só você, no seu próprio telemóvel:** 1 semana ou 1 mês está bem.
+- **Várias pessoas, ou um telemóvel partilhado ou que se pode perder:** mantenha **24 horas** (o valor predefinido).
+
+O início de sessão próprio do CRM e o seu bloqueio por inatividade continuam ativos, seja qual for a sua escolha.
+
+**4. Experimente:** no seu telemóvel, **com dados móveis** (não com o Wi-Fi do estúdio), abra `https://crm.yourstudio.com`: primeiro o código por e-mail, depois o início de sessão do CRM com o seu próprio acesso.
+
+**Convém saber:**
+
+- **O quiosque do tablet:** mantenha-o no endereço de rede próprio do estúdio (Definições mostra-o): sem código por e-mail, apenas a palavra-passe do quiosque. Através da Cloudflare pediria também o código por e-mail, no fim de cada sessão.
+- **Apenas Cloudflare:** o CRM conhece o túnel da Cloudflare. Outras formas de o abrir para a internet (encaminhamento de portas no router, outro proxy) não são suportadas: não as use.
+- **Sem "quick tunnel"** (`trycloudflare.com`) para uso diário: o seu endereço muda e não há Access à frente.
+- **Sem regras de cache** no endereço do CRM na Cloudflare. O CRM já diz à Cloudflare para não guardar os seus dados.
+- **Para parar:** elimine o túnel na Cloudflare, ou pare o serviço `cloudflared` no computador. O CRM fica então de volta apenas na rede do estúdio.
+
+**Os dados dos seus clientes e a Cloudflare:** através de um túnel, as páginas viajam encriptadas até à Cloudflare, são desencriptadas lá e viajam novamente encriptadas até ao seu telemóvel. A Cloudflare não as guarda, mas trata-as. Se o seu estúdio estiver na União Europeia (GDPR) ou noutro local com regras semelhantes, a Cloudflare torna-se um **subcontratante** dos dados dos seus clientes: o Data Processing Addendum (DPA) da Cloudflare faz parte dos termos da Cloudflare, e o seu aviso de privacidade deve indicar a Cloudflare. Se não quiser isso, use o CRM apenas na rede do estúdio.
 
 ## Marcações e agendamento
 
@@ -115,7 +151,7 @@ O scanner em **Registo de atividade** usa a câmara do dispositivo. Digitalize u
 
 ## Dinheiro e equipa
 
-A **Calculadora de gorjetas** divide uma gorjeta em 80% artista, 15% aprendiz, 5% receção e regista-a. A equipa regista a entrada e a saída com o botão de turno. As exportações fornecem-lhe o registo de atividade, o stock baixo, os turnos e as durações das sessões em CSV ou PDF. No Calendário, a janela dos turnos mostra se uma pessoa está de turno, e a **Escala de turnos** lista os turnos previstos: escolha uma pessoa, uma data e o horário, e clique em **Adicionar turno**. A exportação da escala e, no Inventário, a exportação do stock guardam um ficheiro CSV ou PDF na sua pasta de Transferências. Em **Finanças**, **Registar Pagamento** regista um pagamento: o cliente, o valor e a forma de pagamento. **Registo de Sinais** lista os sinais recebidos nas marcações.
+A **Calculadora de gorjetas** divide uma gorjeta em 80% artista, 15% aprendiz, 5% receção e regista-a. A equipa regista a entrada e a saída com o botão de turno. As exportações fornecem-lhe o registo de atividade, o stock baixo, os turnos e as durações das sessões em CSV ou PDF. No Calendário, a janela dos turnos mostra se uma pessoa está de turno, e a **Escala de turnos** lista os turnos previstos: escolha uma pessoa, uma data e o horário, e clique em **Adicionar turno**. A exportação da escala e, no Inventário, a exportação do stock guardam um ficheiro CSV ou PDF na sua pasta de Transferências. Em **Finanças**, **Registar Pagamento** regista um pagamento: o cliente, o valor e a forma de pagamento. **Registo de Sinais** lista os sinais recebidos nas marcações. Escreva o nome do cliente: é sugerido um cliente registado, e qualquer outro nome fica como cliente sem marcação. **Pagamentos recentes** lista os últimos 20 pagamentos.
 
 No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamentos concluídos e reembolsos, com os reembolsos como montantes negativos: uma folha de cálculo (CSV) que abre no Excel ou no Google Sheets, ou um ficheiro para QuickBooks ou Sage. O mês passado é selecionado para si.
 
@@ -129,7 +165,7 @@ No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamen
 
 A **checklist de fecho** regista quais os itens realizados, o supervisor, o número do ciclo do autoclave e as suas notas. Os **Registos de autoclave** listam os ciclos de esterilização, e o Dashboard avisa sobre stock com a validade expirada. Estes são os seus próprios registos: consulte as regras da sua autoridade de saúde local sobre o que deve conservar.
 
-O **Registo de incidentes** (no ecrã Conformidade) regista uma picada de agulha ou lesão por objeto cortante, uma reação do cliente como uma alergia ou um desmaio, ou uma reclamação: a data e a hora, o cliente e o membro da equipa, o que aconteceu, o que foi feito e qualquer acompanhamento. As entradas são mantidas tal como foram escritas, como num registo em papel: para corrigir uma, registe uma nova entrada. Exporte o registo como CSV ou PDF para um inspetor ou para o seu seguro.
+O **Registo de incidentes** (no ecrã Conformidade) regista uma picada de agulha ou lesão por objeto cortante, uma reação do cliente como uma alergia ou um desmaio, ou uma reclamação: a data e a hora, o cliente e o membro da equipa, o que aconteceu, o que foi feito e qualquer acompanhamento. As entradas são mantidas tal como foram escritas, como num registo em papel. A informação que chega depois junta-se sob a entrada com **Adicionar uma nota de acompanhamento**, datada; as notas também constam das exportações. Exporte o registo como CSV ou PDF para um inspetor ou para o seu seguro.
 
 **Registos de conformidade** (ecrã Conformidade) reúne o que as ferramentas Autoclave, Eliminação de cortantes, Formação BBP e Manutenção de máquinas registam: ciclos de esterilização e testes de esporos (com os registos de autoclave do CRM, numa só lista), contentores de cortantes, formação da equipa e manutenções. Ficam guardados no computador do CRM e nas suas cópias de segurança. O que está a vencer aparece aí e em **Hoje** no painel: um teste de esporos uma semana depois do último, um certificado de formação nos 30 dias antes de expirar, uma manutenção nos 14 dias antes da data. **Dossier para o inspetor** cria um PDF para as datas escolhidas: ciclos, testes de esporos, cortantes, formação, manutenções, lotes e incidentes. Os nomes dos clientes não aparecem, a não ser que marque a caixa. A ferramenta Autoclave já não enche um registo vazio com exemplos, e os que criou antes são retirados.
 

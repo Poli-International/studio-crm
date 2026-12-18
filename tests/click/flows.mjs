@@ -24,7 +24,7 @@ const failures = [];
 const text = (sel) => b.evaluate(`(document.querySelector(${JSON.stringify(sel)}) || {}).innerText || ''`);
 const shown = (id) => b.evaluate(`getComputedStyle(document.getElementById(${JSON.stringify(id)})).display !== 'none'`);
 const api = (path) => b.evaluate(`fetch(${JSON.stringify(path)}).then(r => r.json())`);
-const rowButton = (rowSel, rowText, label) => b.evaluate(`(() => { const row = [...document.querySelectorAll(${JSON.stringify(rowSel)})].find(r => r.innerText.includes(${JSON.stringify(rowText)})); const el = row && [...row.querySelectorAll('button')].find(x => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`);
+const rowButton = (rowSel, rowText, label) => b.evaluate(`(() => { const rows = [...document.querySelectorAll(${JSON.stringify(rowSel)})]; const row = rows.find(r => r.innerText.split('\\n').some(l => l.trim() === ${JSON.stringify(rowText)})) || rows.find(r => r.innerText.includes(${JSON.stringify(rowText)})); const el = row && [...row.querySelectorAll('button')].find(x => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`);
 function check(ok, what) { if (!ok) throw new Error(what); }
 // for something the app shows a moment after the click: looks again for five seconds
 // 15 s: a fresh server and a reload on a slow Windows runner can take more than 5 (the check returns as soon as it holds);
@@ -630,7 +630,7 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   await press('.appointment-row', 'Mar 4, 2031', 'Completed');
   await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer to record the payment');
   check((await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '200.00', 'the payment is not filled in with the price');
-  check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === pick.id, 'the payment is not filled in with the client');
+  check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.78
   await b.clickText('Save payment', '#record-payment-modal-overlay');
   await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 200, 'the client\'s total spent did not go up');
   // the profile shows the deposit, the balance and the staff note of each appointment
@@ -735,6 +735,8 @@ await flow('Removing an appointment also updates the dashboard count', async () 
   const today = async () => parseInt(await text('#kpi-revenue-sub'), 10);
   await eventually(async () => (await today()) >= 1, 'the dashboard does not count the appointment booked for today');
   const before = await today();
+  const sub = await text('#kpi-revenue-sub');   // 1.0.78: "1 appointment today", never "1 appointments today"
+  check(before === 1 ? sub.trim() === '1 appointment today' : sub.includes('appointments today'), `the count reads "${sub}"`);
   await b.clickText('Calendar');
   await press('.appointment-row', 'Count Check', 'Remove');
   await b.clickText('Dashboard');
@@ -1283,7 +1285,22 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   await f.type('#tablet-kiosk-modal [name="email"]', 'kiosk.flow@example.com');
   await f.type('#tablet-kiosk-modal [name="dob"]', '');
   await f.evaluate(`(() => { const d = document.querySelector('#tablet-kiosk-modal [name="dob"]'); d.value = '1990-05-04'; d.dispatchEvent(new Event('input', { bubbles: true })); d.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  for (let i = 0; i < 5; i++) await f.clickText('Next Step', '#tablet-kiosk-modal');
+  let noneChecked = false;
+  for (let i = 0; i < 5; i++) {
+    if (await f.evaluate(`!!document.querySelector('#tablet-kiosk-modal input[name="allergies[]"]')`)) {
+      // Patrick's tablet test: a client with no allergy ticks None, alone; another box clears it, and None clears the others
+      const boxes = (sel) => f.evaluate(`[...document.querySelectorAll('#tablet-kiosk-modal input[name="allergies[]"]')].filter((x) => x.checked).map((x) => x.dataset.none ? 'None' : x.value).join('|')`);
+      await f.evaluate(`(document.querySelector('#tablet-kiosk-modal input[name="allergies[]"][data-none]').click(), 1)`);
+      check(await boxes() === 'None', 'None did not clear the other allergies: ' + await boxes());
+      await f.evaluate(`(document.querySelectorAll('#tablet-kiosk-modal input[name="allergies[]"]')[1].click(), 1)`);
+      check(!(await boxes()).includes('None') && (await boxes()).length > 0, 'another allergy did not clear None: ' + await boxes());
+      await f.evaluate(`(document.querySelector('#tablet-kiosk-modal input[name="allergies[]"][data-none]').click(), 1)`);
+      check(await boxes() === 'None', 'None again did not stand alone: ' + await boxes());
+      noneChecked = true;
+    }
+    await f.clickText('Next Step', '#tablet-kiosk-modal');
+  }
+  check(noneChecked, 'the allergies page was not met on the way');
   await f.scribble('#tablet-kiosk-modal canvas.signature-pad-canvas');
   check(await f.evaluate('!window.ActiveFormPreview.signatureManagers.client_sig.isEmpty()'), 'the kiosk signature box does not take a signature');
   await f.clickText('Complete', '#tablet-kiosk-modal');
@@ -1299,8 +1316,11 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   // Henry: the client list still said "0 signed" after a form was signed on the tablet
   await eventually(async () => (await b.evaluate(`[...document.querySelectorAll('.client-directory-row')].find(r => r.innerText.includes('Kiosk Flow'))?.innerText || ''`)).includes('1 Signed'),
     'the client list does not count the form signed on the tablet');
-  await press('.client-directory-row', 'Kiosk Flow', 'View Profile');
-  await b.clickText('Waivers', '#client-profile-modal-overlay');
+  // the client just served is at the top of the client list (newest activity first), not after thousands
+  await b.evaluate(`(renderClientsTable(), 1)`);
+  await eventually(async () => (await b.evaluate(`(document.querySelector('#clients-table-tbody tr') || {}).innerText || ''`)).includes('Kiosk Flow'), 'the client just served is not first in the client list');
+  // Patrick: the Signed count in the list opens the client's signed forms in one tap
+  await press('.client-directory-row', 'Kiosk Flow', '1 Signed');
   await b.clickText('View answers');
   await eventually(async () => (await text('#client-profile-modal-body')).includes('kiosk.flow@example.com'), 'the saved answers cannot be read back');
 });
@@ -1521,9 +1541,37 @@ await flow('Over https the scanner button starts the camera, and stops it again'
   check(await b.evaluate('isSecureContext && !!navigator.mediaDevices'), 'the https address does not give the page a camera');
   await b.clickText('Log Activity');
   await b.clickText('Open Camera Scanner');
-  await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && !v.paused && v.videoWidth > 0; })()`), 'the camera picture did not start');
+  await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && !v.paused && v.videoWidth > 0 && v.getBoundingClientRect().height > 50; })()`), 'the camera picture did not start, or cannot be seen');
+  await eventually(async () => b.evaluate(`(() => { const s = document.getElementById('qr-camera-select'); return !!s && s.style.display !== 'none' && s.options.length > 0 && !!s.value; })()`), 'the camera list is not shown with the camera in use');
   await b.clickText('Open Camera Scanner');
   await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'the second click did not stop the camera');
+  // closing the window turns the camera off too (it stayed on; Patrick's phone test, 2026-12-17)
+  await b.clickText('Open Camera Scanner');
+  await eventually(async () => b.evaluate(`!!document.querySelector('#qr-reader video')`), 'the camera did not start again');
+  // Start Camera while it runs changes nothing and says nothing wrong
+  await b.evaluate(`(window.__toasts = [], window.__t = window.showStudioToast, window.showStudioToast = (m) => window.__toasts.push(m), startQrCamera())`);
+  await sleep(800);
+  check(await b.evaluate(`window.__toasts.length === 0 && !!document.querySelector('#qr-reader video')`), 'Start Camera on a running camera showed a message or stopped it');
+  // Stop Camera then Start Camera, the buttons under the picture, twice: no error, the picture back each time
+  for (let i = 0; i < 2; i++) {
+    await b.evaluate(`stopQrCamera()`);
+    await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'Stop Camera did not stop it');
+    check(await b.evaluate(`document.getElementById('btn-start-camera').getBoundingClientRect().height > 0`), 'after Stop Camera, Start Camera cannot be seen');
+    await b.evaluate(`(startQrCamera(), startQrCamera(), 1)`);   // pressed twice quickly
+    await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && v.videoWidth > 0; })()`), 'Start Camera after Stop did not bring the picture back');
+  }
+  // as on Patrick's phone: the library's stop never finishes, then Start Camera
+  await b.evaluate(`(qrState.scanner.stop = () => new Promise(() => {}), stopQrCamera(), 1)`);
+  await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'a half-done stop left the picture');
+  await b.evaluate(`(startQrCamera(), 1)`);
+  await eventually(async () => b.evaluate(`(() => { const v = document.querySelector('#qr-reader video'); return !!v && v.videoWidth > 0; })()`), 'Start Camera after a half-done stop did nothing');
+  // as on Patrick's phone: the library's isScanning flag still false while the camera runs, then Start Camera
+  await b.evaluate(`(qrState.scanner.isScanning = false, startQrCamera(), 1)`);
+  await sleep(1000);
+  check(await b.evaluate(`window.__toasts.filter((m) => !/^Camera on/.test(m)).length === 0`), 'a camera message other than Camera on: ' + await b.evaluate('JSON.stringify(window.__toasts)'));
+  await b.evaluate(`(window.showStudioToast = window.__t, 1)`);
+  await b.evaluate(`closeQuickLogModal()`);
+  await eventually(async () => b.evaluate(`!document.querySelector('#qr-reader video')`), 'closing the window left the camera on');
 });
 
 await flow('Back up now writes a real copy of the studio database', async () => {

@@ -33,7 +33,7 @@ Open **Instellingen** om uw prijzen, aanbetalingsregel, belastingtarief (btw), r
 
 ## Klanten
 
-**Klanten** toont iedereen met contactgegevens, allergieën en medische notities, ondertekende toestemmingsformulieren en totaal besteed. Gebruik **Nieuwe klant** om er een toe te voegen. Zoeken filtert de lijst terwijl u typt. **Profiel bekijken** opent het volledige dossier. In het profiel wijzigt **Klant bewerken** de gegevens. **Archiveren** verbergt de klant uit de lijst en bewaart diens afspraken, betalingen en ondertekende formulieren. **Gearchiveerde klanten** toont de verborgen klanten, elk met **Herstellen**. Een beheerder kan het profiel van een gearchiveerde klant openen en **Gegevens wissen** gebruiken om de gegevens van de persoon definitief te verwijderen: het venster vermeldt wat er wordt verwijderd, wat er zonder de naam wordt bewaard en tot wanneer ondertekende formulieren worden bewaard. Het profiel toont ook afspraken, teamnotities, ondertekende verklaringen, opgeslagen toestemmingsformulieren en foto's van het werk. Om veel klanten tegelijk toe te voegen, opent u **Instellingen**, **Data importeren** en plakt u een lijst waarvan de eerste regel `name,email,phone,allergies,notes` is. De teller **Ondertekend** telt ook toestemmingsformulieren die op de tablet zijn ondertekend. Onder **Werk en foto's** voegt **Foto maken of kiezen** een afbeelding van het apparaat toe, of van de camera op een telefoon of tablet. **Genezingsopvolging** toont de klanten van wie de sessie de afgelopen 90 dagen als voltooid is gemarkeerd, gegroepeerd per dagen sinds de sessie, met **Profiel bekijken** en **PDF downloaden**.
+**Klanten** toont iedereen met contactgegevens, allergieën en medische notities, ondertekende toestemmingsformulieren en totaal besteed. Gebruik **Nieuwe klant** om er een toe te voegen. Zoeken filtert de lijst terwijl u typt. **Profiel bekijken** opent het volledige dossier. In het profiel wijzigt **Klant bewerken** de gegevens. **Archiveren** verbergt de klant uit de lijst en bewaart diens afspraken, betalingen en ondertekende formulieren. **Gearchiveerde klanten** toont de verborgen klanten, elk met **Herstellen**. Een beheerder kan het profiel van een gearchiveerde klant openen en **Gegevens wissen** gebruiken om de gegevens van de persoon definitief te verwijderen: het venster vermeldt wat er wordt verwijderd, wat er zonder de naam wordt bewaard en tot wanneer ondertekende formulieren worden bewaard. Het profiel toont ook afspraken, teamnotities, ondertekende verklaringen, opgeslagen toestemmingsformulieren en foto's van het werk. Om veel klanten tegelijk toe te voegen, opent u **Instellingen**, **Data importeren** en plakt u een lijst waarvan de eerste regel `name,email,phone,allergies,notes` is. De teller **Ondertekend** telt ook toestemmingsformulieren die op de tablet zijn ondertekend. Onder **Werk en foto's** voegt **Foto maken of kiezen** een afbeelding van het apparaat toe, of van de camera op een telefoon of tablet. **Genezingsopvolging** toont de klanten van wie de sessie de afgelopen 90 dagen als voltooid is gemarkeerd, gegroepeerd per dagen sinds de sessie, met **Profiel bekijken** en **PDF downloaden**. De lijst toont eerst de klanten met de nieuwste activiteit, 100 tegelijk: **Meer klanten tonen** voegt de volgende toe, en de zoekfunctie doorzoekt alle klanten.
 
 **Nazorg:** kies in het profiel van een klant onder **Nazorg** het blad (tattoo, piercing, fine line, permanente make-up) en de afspraak, dan **Afdrukken en nazorg vastleggen**: het blad wordt afgedrukt met de studiogegevens en de naam van de klant, en het CRM legt vast welk blad voor welke afspraak door wie en wanneer is gegeven. Elke afspraak toont of er nazorg is gegeven. **Nazorgblad** bij Klanten drukt een blad af zonder klantnaam en legt niets vast. Elk blad wordt afgedrukt in de taal die ernaast is gekozen. In **Instellingen**, **Nazorgbladen** wijzigt u titel, beschrijving en stappen van elk blad in elke taal, of voegt u eigen bladen toe; een lege taal drukt het Engels af.
 
@@ -68,6 +68,42 @@ De eerste keer dat het CRM start, vraagt het u het **studiowachtwoord** aan te m
 - **Beheerder**: alles, ook verwijderen, de financiële overzichten, Instellingen, het team, logins, back-ups en imports.
 
 Receptie en personeel zien Financiën en Instellingen niet. Probeert iemand iets wat het niveau niet toestaat, dan meldt het CRM dat en verandert er niets. Een login verwijderen: zet het niveau op **Geen login**.
+
+## Het CRM buiten de studio gebruiken
+
+Studio CRM draait op de computer van uw studio, en uw klantgegevens blijven daar. Op het studionetwerk openen telefoons en tablets het met het studiowachtwoord. Als u het ook op uw telefoon wilt **buiten de studio**, is de veilige, gratis manier een **Cloudflare Tunnel met Cloudflare Access**. We hebben deze opstelling van buiten de studio getest: zonder het juiste e-mailadres en wachtwoord kon er niets worden gelezen.
+
+**Voordat u begint:**
+
+- Studio CRM **1.0.51 of nieuwer** (**Instellingen**, **Updates**).
+- Een **studiowachtwoord**, en een **login voor elke persoon** met het juiste niveau (**Instellingen**, **Personeel**). Open het CRM nooit voor het internet zonder deze.
+- **Een ongebruikt apparaat vergrendelen** ingeschakeld (**Instellingen**: 5 tot 30 minuten), zodat een telefoon die kwijt is of open blijft liggen zichzelf afmeldt.
+- Een domeinnaam (bijvoorbeeld `yourstudio.com`) die wordt beheerd door **Cloudflare**. Het Cloudflare-account en de onderdelen die hier worden gebruikt zijn gratis (Access is gratis voor maximaal 50 personen).
+
+**1. Installeer de tunnel op de CRM-computer:** in het Cloudflare-dashboard, **Zero Trust**, **Networks**, **Tunnels**, **Create a tunnel** (type Cloudflared). Geef het een naam, kies het systeem van uw computer en voer de opdracht uit die wordt getoond op de CRM-computer. Dit installeert `cloudflared` als een service, zodat de tunnel samen met de computer opstart.
+
+**2. Geef het CRM een adres:** in dezelfde tunnel, **Public hostname**: een subadres zoals `crm.yourstudio.com`, service **HTTP**, URL `localhost:3000`. Laat de overige instellingen zoals ze zijn.
+
+**3. Zet Cloudflare Access ervoor (sla dit niet over):** **Zero Trust**, **Access**, **Applications**, **Add an application**, **Self-hosted**. Adres: het adres uit stap 2. Regel: **Allow**, **Emails**: het e-mailadres van elke persoon die het CRM van buitenaf mag openen. Iedereen anders wordt door Cloudflare tegengehouden voordat ze uw computer bereiken; de personen op de lijst ontvangen een code per e-mail en zien daarna de eigen aanmeldpagina van het CRM.
+
+**Hoe vaak de e-mailcode wordt gevraagd: uw keuze.** In dezelfde applicatie bepaalt **Session duration** hoe lang een telefoon toegelaten blijft na zijn code (van 15 minuten tot 1 maand). Kies deze voor uw studio:
+
+- **Alleen u, op uw eigen telefoon:** 1 week of 1 maand is prima.
+- **Meerdere mensen, of een telefoon die gedeeld wordt of kwijt kan raken:** houd **24 uur** aan (de standaard).
+
+De eigen aanmelding van het CRM en de vergrendeling bij inactiviteit blijven aan, wat u ook kiest.
+
+**4. Probeer het:** open op uw telefoon, **op mobiele data** (niet op de wifi van de studio), `https://crm.yourstudio.com`: eerst de e-mailcode, daarna de aanmeldpagina van het CRM met uw eigen login.
+
+**Goed om te weten:**
+
+- **De tabletkiosk:** houd deze op het eigen netwerkadres van de studio (Instellingen toont dit): geen e-mailcode, alleen het kioskwachtwoord. Via Cloudflare zou hij ook om de e-mailcode vragen, aan het einde van elke sessie.
+- **Alleen Cloudflare:** het CRM kent de tunnel van Cloudflare. Andere manieren om het voor het internet te openen (port forwarding op de router, een andere proxy) worden niet ondersteund: gebruik ze niet.
+- **Geen "quick tunnel"** (`trycloudflare.com`) voor dagelijks gebruik: het adres ervan verandert en er staat geen Access voor.
+- **Geen cacheregels** op het adres van het CRM in Cloudflare. Het CRM geeft Cloudflare al aan om zijn gegevens niet te bewaren.
+- **Om te stoppen:** verwijder de tunnel in Cloudflare, of stop de `cloudflared`-service op de computer. Het CRM is dan alleen weer op het studionetwerk beschikbaar.
+
+**De gegevens van uw klanten en Cloudflare:** via een tunnel reizen de pagina's versleuteld naar Cloudflare, worden daar ontsleuteld en reizen opnieuw versleuteld naar uw telefoon. Cloudflare bewaart ze niet, maar verwerkt ze wel. Als uw studio zich in de Europese Unie (GDPR) bevindt of op een andere plek met vergelijkbare regels, wordt Cloudflare een **verwerker** van de gegevens van uw klanten: hun Data Processing Addendum (DPA) maakt deel uit van hun voorwaarden, en uw privacyverklaring moet hen noemen. Als u dat niet wilt, gebruik het CRM dan alleen op het studionetwerk.
 
 ## Afspraken en planning
 
@@ -115,7 +151,7 @@ De scanner in **Activiteitenlogboek** gebruikt de camera van het apparaat. Scan 
 
 ## Geld en personeel
 
-De **Fooicalculator** verdeelt een fooi 80% artiest, 15% leerling, 5% balie en registreert dit. Personeel klokt in en uit met de diensttoets. Exports geven u het activiteitenlogboek, lage voorraad, diensten en sessieduur als CSV of PDF. In de Agenda toont het dienstenvenster of iemand in dienst is, en het **Dienstrooster** toont de geplande diensten: kies een persoon, een datum en de tijden, en klik op **Dienst toevoegen**. De export van het rooster en, in Voorraad, de export van de voorraad slaan een CSV- of PDF-bestand op in uw map Downloads. Onder **Financiën** legt **Betaling registreren** een betaling vast: de klant, het bedrag en de betaalwijze. **Aanbetalingsregister** toont de aanbetalingen die bij het boeken zijn ontvangen.
+De **Fooicalculator** verdeelt een fooi 80% artiest, 15% leerling, 5% balie en registreert dit. Personeel klokt in en uit met de diensttoets. Exports geven u het activiteitenlogboek, lage voorraad, diensten en sessieduur als CSV of PDF. In de Agenda toont het dienstenvenster of iemand in dienst is, en het **Dienstrooster** toont de geplande diensten: kies een persoon, een datum en de tijden, en klik op **Dienst toevoegen**. De export van het rooster en, in Voorraad, de export van de voorraad slaan een CSV- of PDF-bestand op in uw map Downloads. Onder **Financiën** legt **Betaling registreren** een betaling vast: de klant, het bedrag en de betaalwijze. **Aanbetalingsregister** toont de aanbetalingen die bij het boeken zijn ontvangen. Typ de naam van de klant: een bekende klant wordt voorgesteld, en elke andere naam wordt bewaard als inloopklant. **Recente betalingen** toont de laatste 20 betalingen.
 
 Op het scherm **Financiën** downloadt **Voor uw boekhouder** één maand aan voltooide betalingen en terugbetalingen, met terugbetalingen als negatieve bedragen: een spreadsheet (CSV) die in Excel of Google Sheets opent, of een bestand voor QuickBooks of Sage. De vorige maand is voor u gekozen.
 
@@ -129,7 +165,7 @@ Op het scherm **Financiën** downloadt **Voor uw boekhouder** één maand aan vo
 
 De **afsluitchecklist** registreert welke taken zijn uitgevoerd, de leidinggevende, het autoclaafcyclusnummer en uw notities. De **Autoclaafregistraties** tonen sterilisatiecycli, en het dashboard waarschuwt voor voorraad die de vervaldatum heeft overschreden. Dit zijn uw eigen dossiers: controleer de regels van uw lokale gezondheidsautoriteit over wat u moet bewaren.
 
-Het **Incidentenlogboek** (op het scherm Naleving) legt een prikaccident of letsel door scherpe voorwerpen, een reactie van een klant zoals een allergie of flauwvallen, of een klacht vast: de datum en tijd, de klant en het personeelslid, wat er is gebeurd, wat er is gedaan en eventuele opvolging. Vermeldingen worden bewaard zoals ze zijn geschreven, zoals in een papieren logboek: om er een te corrigeren, legt u een nieuwe vermelding vast. Exporteer het logboek als CSV of PDF voor een inspecteur of uw verzekering.
+Het **Incidentenlogboek** (op het scherm Naleving) legt een prikaccident of letsel door scherpe voorwerpen, een reactie van een klant zoals een allergie of flauwvallen, of een klacht vast: de datum en tijd, de klant en het personeelslid, wat er is gebeurd, wat er is gedaan en eventuele opvolging. Vermeldingen worden bewaard zoals ze zijn geschreven, zoals in een papieren logboek. Informatie die later komt, voegt u met **Vervolgnotitie toevoegen** gedateerd onder de vermelding toe; de notities staan ook in de exports. Exporteer het logboek als CSV of PDF voor een inspecteur of uw verzekering.
 
 **Nalevingsregisters** (scherm Naleving) brengt samen wat de tools Autoclaaf, Naaldcontainers, BBP-training en Machineonderhoud vastleggen: sterilisatiecycli en sporentests (met de autoclaafregistraties van de CRM, in één lijst), naaldcontainers, training van het team en machineonderhoud. Ze worden opgeslagen op de CRM-computer en in de back-ups. Wat binnenkort moet, staat daar en onder **Vandaag** op het dashboard: een sporentest een week na de vorige, een trainingscertificaat in de 30 dagen voor het verloopt, machineonderhoud in de 14 dagen voor de datum. **Dossier voor de inspecteur** maakt één pdf voor de gekozen data: cycli, sporentests, naaldcontainers, training, onderhoud, partijen en incidenten. Klantnamen staan er niet in, tenzij u het vakje aanvinkt. De Autoclaaf-tool vult een leeg logboek niet meer met voorbeelden, en de voorbeelden van eerder worden verwijderd.
 

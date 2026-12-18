@@ -671,7 +671,9 @@ function switchClientProfileTab(tabName) {
 
     } else if (tabName === 'waivers') {
         const forms = data.consent_forms || [];
-        const formsHtml = forms.length ? `
+        // the consent forms from the profile too, as Clients, Sign Waiver opens them (Henry, 2026-12-17: no way in from here)
+        const signBar = `<div style="display:flex;justify-content:flex-end;margin-bottom:1rem;"><button type="button" class="cp-sign-consent" onclick="openFormBuilderModal(${Number(client.id)}, ${escapeHtml(JSON.stringify(String(client.name || '')))})" style="padding:0.5rem 1rem;background:var(--ti-purple, #8B5CF6);color:#FFF;border:none;border-radius:6px;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel('Sign a consent form'))}</button></div>`;
+        const formsHtml = signBar + (forms.length ? `
             <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.25rem;">
                 <div style="font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Consent forms saved from the form builder:</div>
                 ${forms.map(f => `
@@ -684,7 +686,7 @@ function switchClientProfileTab(tabName) {
                     <span style="display:flex;gap:8px;"><button type="button" onclick="viewClientConsentForm(${Number(f.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View answers</button>
                     <button type="button" onclick="downloadConsentFormPDF(${Number(f.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #1E40AF);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> PDF</button></span>
                 </div>`).join('')}
-            </div>` : '';
+            </div>` : '');
         if (!waivers || waivers.length === 0) {
             bodyEl.innerHTML = formsHtml + `
                 <div style="text-align:center;padding:3rem;background:var(--ti-panel2, #1F2937);border:1px dashed var(--ti-line, #374151);border-radius:12px;color:var(--ti-muted, #9CA3AF);">
@@ -5057,13 +5059,16 @@ async function findSchedulerSlots() {
         const r = await fetch("/api/appointments/propose-slots", { method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ staff_id: v("sched-artist"), date: v("sched-date"), duration_minutes: v("sched-duration"), service_type: v("sched-service") }) });
         data = await r.json();
-    } catch (e) { box.textContent = "Could not load clients: the server did not answer"; return; }
-    schedState.slots = ((data.artists || [])[0] || {}).available_slots || [];
+    } catch (e) { box.textContent = pdfLabel("Could not find free slots: the server did not answer"); return; }
+    const who = (data.artists || [])[0] || {};
+    schedState.slots = who.available_slots || [];
     schedState.picked = null;
     box.innerHTML = schedState.slots.length ? schedState.slots.map((s, i) =>
         `<label style="display:flex;gap:8px;align-items:center;background:var(--ti-panel2, #1E293B);padding:6px 10px;border-radius:6px;border:1px solid var(--ti-line, #334155);margin-bottom:6px;cursor:pointer;color:var(--ti-text, #E2E8F0);">
            <input type="radio" name="sched-slot" value="${i}" /> ${escapeHtml(s.displayTime || s.time)} · ${escapeHtml(s.station || "")}</label>`).join("")
         : "No free slot that day.";
+    // the shift the slots come from, so a day off or the standard hours are not a surprise (Henry, 2026-12-17)
+    if (who.shift_details) box.insertAdjacentHTML("afterbegin", `<div style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);margin-bottom:6px;">${escapeHtml(pdfLabel("Shift:"))} ${escapeHtml(pdfLabel(who.shift_details))}</div>`);
     box.querySelectorAll('input[name="sched-slot"]').forEach((r) => r.addEventListener("change", () => { schedState.picked = schedState.slots[Number(r.value)]; }));
 }
 

@@ -1,4 +1,9 @@
 {
+ "Sign a consent form": "Eine Einverständniserklärung unterschreiben",
+ "Could not find free slots: the server did not answer": "Keine freien Termine gefunden: der Server hat nicht geantwortet",
+ "Shift:": "Schicht:",
+ "Not on shift that day (Shift Rota)": "An diesem Tag keine Schicht (Dienstplan)",
+ "Standard Studio Schedule (10:00 - 19:00)": "Standard-Öffnungszeiten des Studios (10:00 - 19:00)",
  "${0} · ${1} deposit": "${0} · Anzahlung ${1}",
  "${0}/hr": "${0}/Std.",
  "+ Tattoo Note": "+ Tattoo-Notiz",

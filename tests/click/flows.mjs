@@ -2633,6 +2633,35 @@ await flow('Fire safety log: record a detector check, a problem needs a note, th
   } finally { await fresh.stop(); }
 });
 
+// 1.0.83: Licences and documents: a policy is added, it falls due on Today 30 days before it expires, a staff vaccination needs its status.
+await flow('Licences and documents: an insurance policy is saved and falls due on Today; a Hepatitis B line needs its status', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 36);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('btn-documents').offsetParent; })()`), 'the Licences and documents card is not on Compliance');
+    await b.evaluate(`(document.getElementById('btn-documents').click(), true)`);
+    await eventually(async () => (await text('#documents-list')).includes('No licences or documents'), 'the documents window did not open empty');
+    const soon = await b.evaluate(`(() => { const d = new Date(); d.setDate(d.getDate() + 10); return d.toLocaleDateString('sv'); })()`);
+    await b.evaluate(`(showDocumentForm(), true)`);
+    await b.evaluate(`(() => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+      set('doc-kind', 'insurance'); set('doc-title', 'Studio Shield'); set('doc-number', 'POL-77'); set('doc-expiry', '${soon}'); return true; })()`);
+    await b.clickText('Save the document', '#document-form');
+    await eventually(async () => (await text('#documents-list')).includes('Studio Shield'), 'the policy is not in the list');
+    check((await text('#documents-list')).includes('Valid until ' + soon), 'the policy does not show its expiry: ' + await text('#documents-list'));
+    // a vaccination line without its status is refused
+    await b.evaluate(`(showDocumentForm(), true)`);
+    await b.evaluate(`(() => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+      set('doc-kind', 'hepb'); set('doc-holder', 'Maya Lin'); document.getElementById('doc-status').value = ''; return true; })()`);
+    await b.clickText('Save the document', '#document-form');
+    await sleep(800);
+    check((await api('/api/compliance/documents')).length === 1, 'a vaccination without its status was saved');
+    await reloadPage();
+    await eventually(async () => (await text('#today-due')).includes('Insurance policy: Studio Shield'), 'the policy is not due on Today');
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.63: one code path opens every tool; a client tool opened from the client's record saves its result there.
 await flow('Connected tools: every tool window opens; Aftercare from a client record names the client and Save to client adds a note', async () => {
   const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 14);

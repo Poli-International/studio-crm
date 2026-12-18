@@ -435,6 +435,21 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.84
+
+**Your own checks, and Inspection day (Patrick 2026-12-19: "implement all" before Product Hunt).**
+- **Your own checks** (in the fire safety log): a name and how often (week, month, 3 or 6 months, year), app data key
+  `studio-check-types`, `GET/POST /api/compliance/check-types`, `POST /api/compliance/check-types/:id/stop`. Entries go
+  in the fire log as kind `custom:<id>`; `checkKinds` merges them with the three fire checks. Due from the day added
+  (kind `check` in `dueList`), until stopped; a stopped check keeps its history and takes no new entry. In the fire
+  safety pack once recorded.
+- **Inspection day** (button next to the inspector pack): `GET /api/compliance/readiness` (`readiness()` in
+  `src/compliance.js`, counting only, no AI): red for a missing studio licence or health permit and for anything
+  overdue; amber for no insurance, a staff member without a Hepatitis B record, and what falls due soon. Ready = no red.
+  Downloads the inspector pack and the fire safety pack (`downloadFirePackFor`) for the inspector pack's dates.
+- 26 phrases in 7 languages; a guide paragraph in 8 languages; `tests/own-checks.test.js`; click flow "Own checks and
+  Inspection day" (CLICK_PORT +37).
+
 ### 1.0.83
 
 **Licences and documents, and staff Hepatitis B vaccinations (Patrick 2026-12-19, after Henry's fire log).**

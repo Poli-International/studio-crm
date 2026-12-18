@@ -4,6 +4,10 @@
 // The fire safety pack is its own PDF, apart from the health inspector pack.
 (function () {
   var KINDS = { detectors: 'Smoke and CO detectors: monthly check', extinguisher: 'Fire extinguisher: monthly check', inspection: 'Fire extinguisher: yearly inspection' };
+  // the studio's own checks (1.0.84): 'custom:<id>', named by the studio (never translated), from the server
+  var kinds = {};   // kind -> { label, custom, stopped }
+  var EVERY = { week: 'Every week', month: 'Every month', quarter: 'Every 3 months', half: 'Every 6 months', year: 'Every year' };
+  var nameOf = function (k) { var x = kinds[k]; return x ? (x.custom ? x.label : tr(x.label)) : tr(KINDS[k] || k); };
   var $ = function (id) { return document.getElementById(id); };
   var tr = function (s) { return (window.pdfLabel ? window.pdfLabel(s) : s); };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
@@ -29,7 +33,7 @@
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" id="fire-new" onclick="showFireForm()" style="' + btn('var(--ti-alert, #DC2626)', '#FFF') + '">+ ' + esc(tr('Record a check')) + '</button></div>'
       + '<form id="fire-form" onsubmit="return saveFireCheck(event)" style="display:none;flex-direction:column;gap:0.7rem;border:1px solid var(--ti-alert, #DC2626);border-radius:12px;padding:1rem;">'
       + '<div><label for="fire-kind" style="' + label + '">' + esc(tr('What was checked')) + '</label><select id="fire-kind" onchange="fireKindChanged()" style="' + field + '">'
-      + Object.keys(KINDS).map(function (k) { return '<option value="' + k + '">' + esc(tr(KINDS[k])) + '</option>'; }).join('') + '</select></div>'
+      + '</select></div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:0.7rem;">'
       + '<div><label for="fire-date" style="' + label + '">' + esc(tr('Date')) + '</label><input type="date" id="fire-date" required style="' + field + '"></div>'
       + '<div><label for="fire-time" style="' + label + '">' + esc(tr('Time')) + '</label><input type="time" id="fire-time" style="' + field + '"></div>'
@@ -42,6 +46,14 @@
       + '<div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" onclick="hideFireForm()" style="' + btn('transparent', 'var(--ti-muted, #9CA3AF)') + 'border:1px solid var(--ti-line2, #475569);">' + esc(tr('Cancel')) + '</button>'
       + '<button type="submit" style="' + btn('var(--ti-alert, #DC2626)', '#FFF') + '">' + esc(tr('Save the check')) + '</button></div></form>'
       + '<div id="fire-list" style="display:flex;flex-direction:column;gap:0.5rem;"></div>'
+      + '<details id="own-checks" style="border-top:1px solid var(--ti-line, #374151);padding-top:10px;"><summary style="cursor:pointer;font-weight:800;font-size:0.95rem;">' + esc(tr('Your own checks')) + '</summary>'
+      + '<p style="margin:6px 0;font-size:0.82rem;color:var(--ti-muted, #9CA3AF);">' + esc(tr('Add any check your rules ask for, such as the first-aid kit or the eyewash station: it is due from today, then as often as you choose.')) + '</p>'
+      + '<form onsubmit="return addOwnCheck(event)" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;">'
+      + '<div style="flex:1;min-width:180px;"><label for="own-name" style="' + label + '">' + esc(tr('Name of the check')) + '</label><input id="own-name" required style="' + field + '"></div>'
+      + '<div><label for="own-every" style="' + label + '">' + esc(tr('How often')) + '</label><select id="own-every" style="' + field + '">'
+      + Object.keys(EVERY).map(function (k) { return '<option value="' + k + '"' + (k === 'month' ? ' selected' : '') + '>' + esc(tr(EVERY[k])) + '</option>'; }).join('') + '</select></div>'
+      + '<button type="submit" style="' + btn('var(--ti-blue, #2563EB)', '#FFF') + '">' + esc(tr('Add the check')) + '</button></form>'
+      + '<div id="own-list" style="display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:0.85rem;"></div></details>'
       + '<form onsubmit="return downloadFirePack(event)" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;border-top:1px solid var(--ti-line, #374151);padding-top:12px;">'
       + '<strong style="width:100%;font-size:0.95rem;">' + esc(tr('Fire safety pack')) + '</strong>'
       + '<div><label for="fire-from" style="' + label + '">' + esc(tr('From')) + '</label><input type="date" id="fire-from" required style="' + field + '"></div>'
@@ -54,12 +66,12 @@
   function render(list, next) {
     $('fire-next').innerHTML = next.map(function (n) {
       var late = n.due <= localDay();
-      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0;"><span>' + esc(tr(KINDS[n.kind])) + '</span><strong style="color:'
+      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0;"><span>' + esc(nameOf(n.kind)) + '</span><strong style="color:'
         + (late ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)') + ';">' + esc(tr(late ? 'Due' : 'Next')) + ' ' + esc(n.due) + '</strong></div>';
     }).join('');
     $('fire-list').innerHTML = list.length ? list.map(function (e) {
       return '<div data-fire="' + esc(e.id) + '" style="border:1px solid var(--ti-line, #374151);border-radius:10px;padding:0.6rem 0.9rem;background:var(--ti-bg2, #0F172A);font-size:0.85rem;">'
-        + '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;"><strong>' + esc(tr(KINDS[e.kind])) + '</strong><span>' + esc(e.date + (e.time ? ' ' + e.time : '')) + '</span><span>' + esc(e.by) + '</span>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;"><strong>' + esc(nameOf(e.kind)) + '</strong><span>' + esc(e.date + (e.time ? ' ' + e.time : '')) + '</span><span>' + esc(e.by) + '</span>'
         + '<span style="font-weight:800;color:' + (e.result === 'fault' ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-green, #34D399)') + ';">' + esc(tr(e.result === 'fault' ? 'A problem was found' : 'All working')) + '</span></div>'
         + (e.inspector ? '<div style="color:var(--ti-muted, #9CA3AF);">' + esc(e.inspector) + '</div>' : '')
         + (e.notes ? '<div style="margin-top:2px;">' + esc(e.notes) + '</div>' : '') + '</div>';
@@ -69,7 +81,15 @@
     var t = localDay();
     return Promise.all([fetch('/api/compliance/fire').then(function (r) { return r.ok ? r.json() : []; }),
       fetch('/api/compliance/fire-pack?from=' + t + '&to=' + t).then(function (r) { return r.ok ? r.json() : { next: [] }; })])
-      .then(function (r) { render(Array.isArray(r[0]) ? r[0] : [], r[1].next || []); }, function () { say('Could not load the fire safety log: the server did not answer'); });
+      .then(function (r) {
+        kinds = r[1].kinds || {};
+        var sel = $('fire-kind'), was = sel.value;
+        sel.innerHTML = Object.keys(kinds).filter(function (k) { return !kinds[k].stopped; }).map(function (k) { return '<option value="' + esc(k) + '">' + esc(nameOf(k)) + '</option>'; }).join('');
+        if (was && kinds[was] && !kinds[was].stopped) sel.value = was;
+        var own = Object.keys(kinds).filter(function (k) { return kinds[k].custom && !kinds[k].stopped; });
+        $('own-list').innerHTML = own.map(function (k) { return '<div style="display:flex;justify-content:space-between;gap:8px;"><span>' + esc(kinds[k].label) + '</span><button type="button" onclick="stopOwnCheck(' + esc(JSON.stringify(k.slice(7))) + ')" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);text-decoration:underline;cursor:pointer;">' + esc(tr('Stop this check')) + '</button></div>'; }).join('');
+        render(Array.isArray(r[0]) ? r[0] : [], r[1].next || []);
+      }, function () { say('Could not load the fire safety log: the server did not answer'); });
   }
 
   window.openFireLogModal = function () {
@@ -80,6 +100,19 @@
     return load();
   };
   window.closeFireLogModal = function () { forceHideModal('fire-log-modal-overlay'); };
+  window.addOwnCheck = function (e) {
+    e.preventDefault();
+    fetch('/api/compliance/check-types', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: $('own-name').value, every: $('own-every').value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Not saved'); }); })
+      .then(function () { $('own-name').value = ''; say('Check added'); return load(); })
+      .catch(function (err) { say(err.message); });
+    return false;
+  };
+  window.stopOwnCheck = function (id) {
+    if (!window.confirm(tr('Stop this check? No more reminders; what was recorded stays in the log.'))) return;
+    fetch('/api/compliance/check-types/' + encodeURIComponent(id) + '/stop', { method: 'POST' })
+      .then(function (r) { if (!r.ok) throw new Error('Not saved'); return load(); }).catch(function (err) { say(err.message); });
+  };
   window.fireKindChanged = function () { $('fire-inspector-row').style.display = $('fire-kind').value === 'inspection' ? '' : 'none'; };
   window.showFireForm = function () {
     var f = $('fire-form'); f.reset();
@@ -104,17 +137,23 @@
   };
   window.downloadFirePack = function (e) {
     e.preventDefault();
+    window.downloadFirePackFor($('fire-from').value, $('fire-to').value);
+    return false;
+  };
+  // also from Inspection day (1.0.84), with its dates
+  window.downloadFirePackFor = function (from, to) {
     if (!(window.jspdf && window.jspdf.jsPDF)) { say('The PDF library did not load'); return false; }
-    var from = $('fire-from').value, to = $('fire-to').value;
     fetch('/api/compliance/fire-pack?from=' + from + '&to=' + to).then(function (r) { return r.json(); }).then(function (p) {
       if (!p || !p.checks) { say('Choose the first and the last day'); return; }
       var doc = new window.jspdf.jsPDF(), id = window.studioIdentity ? window.studioIdentity() : {}, y = 18;
       doc.setFontSize(15); doc.text(tr('Fire safety pack'), 14, y); doc.setFontSize(9); y += 7;
       [id.name, id.address, tr('From') + ' ' + from + ' ' + tr('To') + ' ' + to, tr('Printed') + ' ' + new Date().toLocaleString()].filter(Boolean).forEach(function (l) { doc.text(String(l), 14, y); y += 5; });
-      Object.keys(KINDS).forEach(function (k) {
+      kinds = p.kinds || kinds;
+      Object.keys(kinds).forEach(function (k) {
         var rows = p.checks.filter(function (c) { return c.kind === k; });
+        if (kinds[k].custom && !rows.length) return;   // an own check appears once it has been recorded
         if (y > 250) { doc.addPage(); y = 18; }
-        doc.setFontSize(12); doc.text(tr(KINDS[k]), 14, y + 6); doc.setFontSize(9);
+        doc.setFontSize(12); doc.text(nameOf(k), 14, y + 6); doc.setFontSize(9);
         if (!rows.length) { doc.text(tr('Nothing recorded in these dates.'), 14, y + 12); y += 18; return; }
         doc.autoTable({ head: [(k === 'inspection' ? ['Date', 'Time', 'Checked by', 'Inspector or company', 'Result', 'Notes'] : ['Date', 'Time', 'Checked by', 'Result', 'Notes']).map(tr)],
           body: rows.map(function (c) { var r = [c.date, c.time, c.by]; if (k === 'inspection') r.push(c.inspector); return r.concat([tr(c.result === 'fault' ? 'A problem was found' : 'All working'), c.notes]); }),
@@ -123,7 +162,7 @@
       });
       if (y > 250) { doc.addPage(); y = 18; }
       doc.setFontSize(12); doc.text(tr('Next checks'), 14, y + 6);
-      doc.autoTable({ head: [[tr('Check'), tr('Next')]], body: (p.next || []).map(function (n) { return [tr(KINDS[n.kind]), n.due]; }), startY: y + 9, styles: { fontSize: 8 }, margin: { left: 14, right: 14 } });
+      doc.autoTable({ head: [[tr('Check'), tr('Next')]], body: (p.next || []).map(function (n) { return [nameOf(n.kind), n.due]; }), startY: y + 9, styles: { fontSize: 8 }, margin: { left: 14, right: 14 } });
       doc.save('fire-safety-pack-' + from + '-to-' + to + '.pdf');
     }, function () { say('Could not make the PDF: the server did not answer'); });
     return false;

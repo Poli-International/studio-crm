@@ -7,12 +7,12 @@
   var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); };
   var today = function () { return new Date().toLocaleDateString('sv'); };
   var KINDS = { needlestick: 'Needlestick or sharps injury', reaction: 'Client reaction (allergy, fainting)', complaint: 'Complaint', other: 'Other' };
-  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal', fire: 'openFireLogModal', document: 'openDocumentsModal' };
+  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal', fire: 'openFireLogModal', document: 'openDocumentsModal', check: 'openFireLogModal' };
 
   function dueHtml(list) {
     if (!list || !list.length) return '';
     return list.map(function (d) {
-      var what = d.kind === 'fire' ? tr(d.title) : d.kind === 'document' ? d.title.replace(/^[^:]+/, function (m) { return tr(m); }) : d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
+      var what = d.kind === 'check' ? d.title : d.kind === 'fire' ? tr(d.title) : d.kind === 'document' ? d.title.replace(/^[^:]+/, function (m) { return tr(m); }) : d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
       return '<div data-due="' + esc(d.kind) + '" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:0.85rem;padding:4px 0;">'
         + '<strong style="color:' + (d.overdue ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-gold, #FBBF24)') + ';">' + esc(tr(d.overdue ? 'Overdue' : 'Due soon')) + '</strong>'
         + '<span>' + esc(what) + '</span><span style="color:var(--ti-muted, #94A3B8);">' + esc(d.due) + '</span>'
@@ -47,6 +47,47 @@
       }).join('');
     });
   }
+
+  // ---- Inspection day (1.0.84): ready or not, what to fix, and both packs in one place ---------------------------
+  var dueText = function (t) {   // the server's sentence, in the CRM's language
+    var m = t.match(/^(Overdue|Due soon): (.*) \((\d{4}-\d{2}-\d{2})\)$/);
+    if (m) { var what = m[2].replace(/^(Training certificate|Machine service|Spore test|Smoke and CO detectors: monthly check|Fire extinguisher: monthly check|Fire extinguisher: yearly inspection)/, function (x) { return tr(x); })
+      .replace(/^(Studio licence or health permit|Artist licence|Business licence|Insurance policy|Clinical waste contract|Booth renter agreement|Hepatitis B vaccination|Other document)/, function (x) { return tr(x); });
+      return tr(m[1]) + ': ' + what + ' (' + m[3] + ')'; }
+    var h = t.match(/^No Hepatitis B record for (.*)$/);
+    return h ? tr('No Hepatitis B record for') + ' ' + h[1] : tr(t);
+  };
+  window.openInspectionDay = function () {
+    var o = $('inspection-day-overlay');
+    if (!o) {
+      o = document.createElement('div');
+      o.id = 'inspection-day-overlay';
+      o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'inspection-day-title');
+      o.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:2000008;align-items:center;justify-content:center;padding:1rem;';
+      o.innerHTML = '<div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:640px;max-height:92vh;overflow-y:auto;color:var(--ti-text, #F9FAFB);padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:0.8rem;">'
+        + '<div style="display:flex;justify-content:space-between;gap:1rem;"><h3 id="inspection-day-title" style="margin:0;font-size:1.2rem;font-weight:800;">' + esc(tr('Inspection day')) + '</h3>'
+        + '<button type="button" onclick="forceHideModal(\'inspection-day-overlay\')" aria-label="' + esc(tr('Close')) + '" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.5rem;cursor:pointer;">&times;</button></div>'
+        + '<div id="inspection-day-verdict" style="padding:0.8rem 1rem;border-radius:10px;font-weight:800;"></div>'
+        + '<div id="inspection-day-list" style="display:flex;flex-direction:column;gap:6px;font-size:0.88rem;"></div>'
+        + '<p style="margin:0;font-size:0.82rem;color:var(--ti-muted, #9CA3AF);">' + esc(tr('The packs cover the dates chosen for the inspector pack on the Compliance screen.')) + '</p>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" onclick="inspectionDayPack()" style="padding:0.5rem 1rem;border-radius:8px;border:none;font-weight:800;cursor:pointer;background:var(--ti-blue-deep, #0D9488);color:#FFF;">' + esc(tr('Download the inspector pack')) + '</button>'
+        + '<button type="button" onclick="inspectionDayFire()" style="padding:0.5rem 1rem;border-radius:8px;border:none;font-weight:800;cursor:pointer;background:var(--ti-alert, #DC2626);color:#FFF;">' + esc(tr('Download the fire safety PDF')) + '</button></div></div>';
+      document.body.appendChild(o);
+    }
+    forceShowModal('inspection-day-overlay');
+    getJSON('/api/compliance/readiness').then(function (r) {
+      if (!r || !r.items) return;
+      var v = $('inspection-day-verdict');
+      v.textContent = tr(r.ready ? (r.items.length ? 'Ready, with a few things worth doing' : 'Ready: nothing missing, nothing overdue') : 'Not ready yet: fix the red lines first');
+      v.style.background = r.ready ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+      v.style.color = r.ready ? 'var(--ti-green, #34D399)' : 'var(--ti-alert-ink, #F87171)';
+      $('inspection-day-list').innerHTML = r.items.map(function (i) {
+        return '<div data-ready="' + i.level + '" style="display:flex;gap:8px;align-items:baseline;"><span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + (i.level === 'red' ? 'var(--ti-alert, #EF4444)' : 'var(--ti-gold, #F59E0B)') + ';"></span><span>' + esc(dueText(i.text)) + '</span></div>';
+      }).join('');
+    });
+  };
+  window.inspectionDayPack = function () { var f = $('inspector-pack-form'); if (f) f.requestSubmit(); };
+  window.inspectionDayFire = function () { if (window.downloadFirePackFor) window.downloadFirePackFor($('pack-from').value, $('pack-to').value); };
 
   // ---- The inspector pack -------------------------------------------------------------------------
   window.downloadInspectorPack = function (e) {

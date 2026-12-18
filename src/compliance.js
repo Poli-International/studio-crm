@@ -10,6 +10,16 @@ const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.get
 export const SPORE_EVERY_DAYS = 7;   // a biological indicator once a week, the usual rule; the tool's own alert says the same
 export const CYCLES = 'autoclave_sterilization_cycle_logs';
 export const SPORES = 'autoclave_spore_history_records';
+// The fire safety log (1.0.82, Henry: Canada's rules for personal service settings, January 2026): the monthly checks of
+// the smoke and CO detectors and of the extinguishers, and the yearly inspection by a qualified inspector.
+export const FIRE = 'studio-fire-log';
+export const FIRE_KINDS = {
+  detectors: { label: 'Smoke and CO detectors: monthly check', months: 1, soon: 5 },
+  extinguisher: { label: 'Fire extinguisher: monthly check', months: 1, soon: 5 },
+  inspection: { label: 'Fire extinguisher: yearly inspection', months: 12, soon: 30 },
+};
+const addMonths = (d, n) => { const x = new Date(d + 'T12:00:00'); const dd = x.getDate(); x.setDate(1); x.setMonth(x.getMonth() + n);
+  x.setDate(Math.min(dd, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return studioDay(x); };
 
 // The Autoclave tool filled an empty log with invented cycles and spore tests (sample operators, serial numbers that
 // are nobody's). Since 1.0.58 these reach the CRM computer: they are taken out, once, and never shown.
@@ -46,7 +56,33 @@ export function records(appData, { autoclaveLogs = [] } = {}) {
     training: training.map((r) => ({ name: r.name || '', role: r.role || '', completed: day(r.completed || r.trainingDate), provider: r.provider || r.cert || '', expiry: day(r.expiry) })),
     machines: list(appData, 'poli-maint-machines').filter((m) => m.status !== 'retired'),
     services: list(appData, 'poli-maint-log').map((e) => ({ date: day(e.date), machineId: e.machineId, machine: e.machineName || e.machine || '', type: e.type || '', notes: e.notes || '', technician: e.technician || '' })),
+    fire: list(appData, FIRE).filter((e) => FIRE_KINDS[e.kind]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
   };
+}
+
+// A fire check's next date: the last one of its kind plus a month (the yearly inspection: a year); none yet: today
+export function nextFire(kind, fire, today = studioDay()) {
+  const last = (fire || []).filter((e) => e.kind === kind).map((e) => e.date).sort().at(-1);
+  return last ? addMonths(last, FIRE_KINDS[kind].months) : today;
+}
+
+// One fire check as typed: kept as written, like the incident log
+export function fireEntry(b, now = Date.now()) {
+  const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const e = { kind: t(b.kind, 20), date: t(b.date, 10), time: t(b.time, 5), by: t(b.by, 120), result: b.result === 'fault' ? 'fault' : 'ok',
+    notes: t(b.notes, 1000), inspector: t(b.inspector, 160) };
+  if (!FIRE_KINDS[e.kind]) return { error: 'Choose what was checked' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return { error: 'Enter the date of the check' };
+  if (e.time && !/^\d{2}:\d{2}$/.test(e.time)) e.time = '';
+  if (!e.by) return { error: 'Enter who did the check' };
+  if (e.result === 'fault' && !e.notes) return { error: 'Write what was wrong and what was done' };
+  return { entry: { id: `fire_${now}`, ...e, recorded_at: new Date(now).toISOString() } };
+}
+
+// The fire safety pack: the checks in the dates, and when each check is next due
+export function firePack(r, { from, to }, today = studioDay()) {
+  return { from, to, checks: r.fire.filter((e) => inRange(e.date, from, to)),
+    next: Object.keys(FIRE_KINDS).map((kind) => ({ kind, due: nextFire(kind, r.fire, today) })) };
 }
 
 // A machine's next service: the last one (or the purchase) plus its interval in days, as the logbook counts it
@@ -71,6 +107,8 @@ export function dueList(r, today = studioDay()) {
   }
   for (const t of r.training) push('training', `Training certificate: ${t.name}${t.provider ? ` (${t.provider})` : ''}`, t.expiry, 30);
   for (const m of r.machines) push('service', `Machine service: ${m.name || m.serialNumber || ''}`, nextService(m, r.services), 14);
+  // once a studio has started its fire log, each of its three checks falls due
+  if ((r.fire || []).length) for (const [kind, k] of Object.entries(FIRE_KINDS)) push('fire', k.label, nextFire(kind, r.fire, today), k.soon);
   return out.sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
 }
 
@@ -138,5 +176,20 @@ export function installCompliance(app, { appData, autoclaveLogs, incidents, lots
     const { from, to } = req.query;
     if (!ok(from) || !ok(to) || from > to) return res.status(400).json({ error: 'Choose the first and the last day' });
     res.json(pack(all(), { from, to, names: req.query.names === '1', aftercare: req.query.aftercare === '1', incidents: incidents(), lots: lots(), items: items(), appointments: appointments(), clients: clients(), clientOf }));
+  });
+  app.get('/api/compliance/fire', (req, res) => res.json(all().fire.slice().reverse()));
+  app.post('/api/compliance/fire', (req, res) => {
+    const { entry, error } = fireEntry(req.body || {});
+    if (error) return res.status(400).json({ error });
+    const data = appData();
+    data[FIRE] = JSON.stringify(list(data, FIRE).concat(entry));
+    save();
+    res.status(201).json(entry);
+  });
+  app.get('/api/compliance/fire-pack', (req, res) => {
+    const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+    const { from, to } = req.query;
+    if (!ok(from) || !ok(to) || from > to) return res.status(400).json({ error: 'Choose the first and the last day' });
+    res.json(firePack(all(), { from, to }));
   });
 }

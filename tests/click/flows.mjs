@@ -2597,6 +2597,42 @@ await flow('Compliance records: an old spore test is overdue on Today and Compli
   } finally { await fresh.stop(); }
 });
 
+// 1.0.82 (Henry): the fire safety log: a check is recorded (a problem needs a note), the next checks fall due on Today, the fire pack downloads.
+await flow('Fire safety log: record a detector check, a problem needs a note, the next checks show on Today, the fire safety pack downloads', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 35);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('btn-fire-log').offsetParent; })()`), 'the Fire safety log card is not on Compliance');
+    await b.evaluate(`(document.getElementById('btn-fire-log').click(), true)`);
+    await eventually(async () => (await text('#fire-list')).includes('No fire safety checks'), 'the fire safety log did not open empty');
+    await b.evaluate(`(showFireForm(), true)`);
+    await b.evaluate(`(() => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+      set('fire-kind', 'extinguisher'); set('fire-by', 'Henry'); document.querySelector('input[name="fire-result"][value="fault"]').checked = true; return true; })()`);
+    await b.clickText('Save the check', '#fire-form');
+    await sleep(800);
+    check((await api('/api/compliance/fire')).length === 0, 'a problem without a note was saved');
+    await b.evaluate(`(() => { document.getElementById('fire-notes').value = 'Pin missing, replaced'; return true; })()`);
+    await b.clickText('Save the check', '#fire-form');
+    await eventually(async () => (await text('#fire-list')).includes('Pin missing, replaced'), 'the check is not in the log');
+    const saved = (await api('/api/compliance/fire'))[0];
+    check(saved && saved.kind === 'extinguisher' && saved.by === 'Henry' && saved.result === 'fault', 'the check was not saved as typed: ' + JSON.stringify(saved));
+    // the log is in use: the two checks never done fall due today, on Today and Compliance
+    await reloadPage();
+    await eventually(async () => (await text('#today-due')).includes('Smoke and CO detectors: monthly check'), 'the detector check is not due on Today');
+    check((await text('#today-due')).includes('Fire extinguisher: yearly inspection'), 'the yearly inspection is not due on Today');
+    await b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return true; })()`);
+    await b.evaluate(`(openFireLogModal(), true)`);
+    await eventually(async () => (await text('#fire-next')).includes('Fire extinguisher: monthly check'), 'the next checks are not shown');
+    await b.evaluate(`(() => { window.__fireSaved = ''; window.jspdf.jsPDF.API.save = function (name) { window.__fireSaved = name; return this; }; return true; })()`);
+    await b.evaluate(`(document.querySelector('#fire-log-modal-overlay form:last-of-type button[type=submit]').scrollIntoView({ block: 'center' }), true)`);
+    await b.clickText('Download the fire safety PDF', '#fire-log-modal-overlay');
+    await eventually(async () => b.evaluate(`window.__fireSaved`), 'no fire safety PDF was made');
+    check(/^fire-safety-pack-\d{4}-\d{2}-\d{2}-to-\d{4}-\d{2}-\d{2}\.pdf$/.test(await b.evaluate(`window.__fireSaved`)), 'the PDF name is wrong: ' + await b.evaluate(`window.__fireSaved`));
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.63: one code path opens every tool; a client tool opened from the client's record saves its result there.
 await flow('Connected tools: every tool window opens; Aftercare from a client record names the client and Save to client adds a note', async () => {
   const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 14);

@@ -448,6 +448,9 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
   to the log. A studio that never uses the log gets no fire reminders.
 - **Fire safety pack**: its own PDF, apart from the health inspector pack (`GET /api/compliance/fire-pack`): the
   checks of the dates by kind, and the next date of each.
+- **Client profile**: the previous client is forgotten while the next one loads, and a tab pressed meanwhile stays
+  open (it showed the previous client's data, then jumped back to Overview). Click helper `clickText` waits up to 8 s
+  (slow Windows runners missed "Team" and "Health Alerts" after 2 s).
 - 29 phrases in 7 languages; a guide paragraph in 8 languages; `tests/fire-log.test.js`; click flow "Fire safety log"
   (CLICK_PORT +35).
 

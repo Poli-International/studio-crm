@@ -2703,6 +2703,8 @@ async function openQuickRecordPaymentModal(prefill) {
                 <datalist id="record-payment-clients"></datalist>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Amount
                     <input id="record-payment-amount" type="number" min="0.01" step="0.01" required style="${field}" /></label>
+                <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Artist
+                    <select id="record-payment-artist" style="${field}"><option value="">No artist</option></select></label>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Paid by
                     <select id="record-payment-method" style="${field}"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Other</option></select></label>
                 <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
@@ -2722,7 +2724,14 @@ async function openQuickRecordPaymentModal(prefill) {
         paymentClients = Array.isArray(clients) ? clients : [];
         document.getElementById('record-payment-clients').innerHTML = paymentClients.map((c) => `<option value="${escapeHtml(c.name || '')}"></option>`).join('');
     } catch (e) { /* the form still records a walk-in payment */ }
+    // the artist, so the month report puts the takings under them: every payment was "No artist" (Henry, 2026-12-18)
+    try {
+        const team = await (await fetch('/api/staff')).json();
+        document.getElementById('record-payment-artist').innerHTML = `<option value="">${escapeHtml(pdfLabel('No artist'))}</option>`
+            + (Array.isArray(team) ? team : []).map((p) => `<option value="${Number(p.id)}">${escapeHtml(p.name || '')}</option>`).join('');
+    } catch (e) { /* no artist list: the payment is saved without one */ }
     if (prefill && typeof prefill === 'object') {
+        if (prefill.staffId) document.getElementById('record-payment-artist').value = String(Number(prefill.staffId));
         if (prefill.clientId) { const c = paymentClients.find((x) => Number(x.id) === Number(prefill.clientId)); if (c) document.getElementById('record-payment-client').value = c.name || ''; }
         if (prefill.amount > 0) document.getElementById('record-payment-amount').value = Number(prefill.amount).toFixed(2);
     }
@@ -2738,7 +2747,7 @@ async function saveQuickPayment(event) {
     const found = paymentClients.find((c) => String(c.name || '').trim().toLowerCase() === typed.toLowerCase());
     try {
         const res = await fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+            body: JSON.stringify({ client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
     } catch (e) { showStudioToast('Could not save the payment: the server did not answer'); return; }
     forceHideModal('record-payment-modal-overlay');
@@ -5820,7 +5829,7 @@ async function setAppointmentStatus(id, status) {
     // Henry, 2026-10-17: "Total spent" did not move when a session was completed. Spent is what was paid, so the
     // payment is recorded here, filled in with the client and the price; close the window if it was paid already.
     const price = appt ? Number(appt.estimated_price || appt.price || 0) : 0;
-    if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, amount: price });
+    if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, amount: price });
 }
 window.setAppointmentStatus = setAppointmentStatus;
 

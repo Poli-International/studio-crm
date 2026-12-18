@@ -32,7 +32,7 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
       const off = OFF.includes(a.status);
       return {
         id: a.id, datetime: a.datetime, duration_minutes: a.duration_minutes || 60, status: a.status || 'scheduled',
-        client_id: a.client_id, client_name: client.name || a.client_name || '', staff_name: a.staff_name || '', station: a.station || '',
+        client_id: a.client_id, client_name: client.name || a.client_name || '', staff_id: a.staff_id || null, staff_name: a.staff_name || '', station: a.station || '',
         service_type: a.service_type || '', price, deposit_paid: Number(a.deposit_paid || 0),
         steps, next: off ? null : (STEPS.find((s) => !steps[s]) || null),
       };

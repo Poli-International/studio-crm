@@ -2510,6 +2510,11 @@ await flow('Calendar grid and Today: a booking shows in its artist column; a fre
     await b.evaluate(`(document.querySelector('${row} [data-today]').click(), true)`);
     await eventually(async () => (await text(row)).includes('Sign the form'), 'after Arrived the next step is not the form: ' + await text(row));
     check((await api('/api/appointments')).find((a) => a.id === booked.id).arrived_at, 'the arrival was not saved');
+    // 1.0.79 (Henry): Sign the form opens the form for this client, not the profile; a signed waiver moves Today on
+    await b.evaluate(`(document.querySelector('${row} [data-today]').click(), true)`);
+    await eventually(async () => b.evaluate(`document.getElementById('form-builder-modal').style.display === 'block' && document.getElementById('form-builder-client').textContent.includes('Grid Person')`), async () => 'Sign the form did not open the consent form for the client: ' + await text('#form-builder-client'));
+    await b.evaluate(`fetch('/api/waivers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: ${c.id}, client_name: 'Grid Person', signature: 'data:image/png;base64,iVBORw0KGgo=', age_verified: true }) }).then(() => window.closeFormBuilderModal())`);
+    await eventually(async () => !(await text(row)).includes('Sign the form'), 'after a signed waiver Today still asks for the form: ' + await text(row));
     // the Calendar, day view, a column per artist
     await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-calendar').click(); document.querySelector('[data-cal-view=day]').click(); return !!document.querySelector('#cal-grid [data-appt="${booked.id}"]'); })()`), 'the booking is not on the grid');
     const col = await b.evaluate(`document.querySelector('#cal-grid [data-appt="${booked.id}"]').parentElement.dataset.calCol`);

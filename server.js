@@ -5336,15 +5336,21 @@ installCompliance(app, {
   appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, save: () => scheduleStateSave(),
 });
 
+// consent forms saved on a client, and whether each one carries a signature
+function consentFormsSigned() {
+  try { return sqlite.prepare("SELECT entity_id, content, uploaded_at FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all().map((r) => {
+    let responses = {}; try { responses = JSON.parse(r.content).responses || {}; } catch (e) { /* unreadable: not signed */ }
+    return { client_id: r.entity_id, at: String(r.uploaded_at || '').replace(' ', 'T') + (/Z$|[+-]\d\d:?\d\d$/.test(r.uploaded_at || '') ? '' : 'Z'),
+      signed: Object.values(responses).some((v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('/api/photos/'))) };
+  }); } catch (e) { return []; }
+}
+
 // Today (1.0.60): the day's appointments with their next step, on the Dashboard
 installToday(app, {
   lotsKept: () => stockLots.length > 0,
   appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, financial: () => financial,
-  forms: () => { try { return sqlite.prepare("SELECT entity_id, content, uploaded_at FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all().map((r) => {
-    let responses = {}; try { responses = JSON.parse(r.content).responses || {}; } catch (e) { /* unreadable: not signed */ }
-    return { client_id: r.entity_id, at: String(r.uploaded_at || '').replace(' ', 'T') + (/Z$|[+-]\d\d:?\d\d$/.test(r.uploaded_at || '') ? '' : 'Z'),
-      signed: Object.values(responses).some((v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('/api/photos/'))) };
-  }); } catch (e) { return []; } },
+  // a signed waiver counts as the visit's form too: it stayed on "Sign the form" after one (Henry, 2026-12-17)
+  forms: () => waivers.filter((w) => w.client_id && w.signature).map((w) => ({ client_id: w.client_id, at: w.signed_at, signed: true })).concat(consentFormsSigned()),
   log: logActivity, save: () => scheduleStateSave(),
 });
 

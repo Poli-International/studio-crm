@@ -435,6 +435,16 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.79
+
+**Today's "Sign the form", from Henry's test (2026-12-17).**
+- **Sign the form** in Today opens the consent form for that client (`openFormBuilderModal`, as Clients, Sign
+  Waiver does); it opened the client's profile, which left the desk guessing which form.
+- A **signed waiver** (`POST /api/waivers` with a client and a signature) now counts as the visit's form, like a
+  signed consent form (`consentFormsSigned()` in `server.js`); Today stayed on "Sign the form" after one.
+- Closing the consent form builder refreshes Today at once (it waited up to a minute for the signed form).
+- Click flow "Calendar grid and Today" covers the button and the waiver.
+
 ### 1.0.78
 
 **From Patrick's real phone and tablet test (2026-12-17, through the Cloudflare tunnel, on 1.0.76): every failure

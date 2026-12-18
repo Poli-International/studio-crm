@@ -182,7 +182,9 @@
     var t = today[i];
     if (!t) return;
     if (t.next === 'arrived') fetch('/api/appointments/' + t.id + '/arrived', { method: 'POST' }).then(renderToday);
-    else if (t.next === 'form' || t.next === 'aftercare') window.openClientProfileModal(t.client_id);
+    // the form itself, as Clients, Sign Waiver opens it: the profile left the desk guessing which form (Henry, 2026-12-17)
+    else if (t.next === 'form') window.openFormBuilderModal(t.client_id, t.client_name);
+    else if (t.next === 'aftercare') window.openClientProfileModal(t.client_id);
     else if (t.next === 'lots') window.openVisit(t.id);
     else if (t.next === 'done') window.setAppointmentStatus(t.id, 'completed');
     else if (t.next === 'paid') window.openQuickRecordPaymentModal({ clientId: t.client_id, amount: Math.max(0, t.price - t.deposit_paid) });
@@ -204,6 +206,9 @@
     // a payment, an aftercare sheet or a signed form changes a step without touching the appointment: when its window closes
     var hide = window.forceHideModal;
     if (typeof hide === 'function') window.forceHideModal = function () { var r = hide.apply(this, arguments); renderToday(); return r; };
+    // the consent form builder closes itself without forceHideModal: Today waited a minute for the signed form (1.0.79)
+    var closeFb = window.closeFormBuilderModal;
+    if (typeof closeFb === 'function') window.closeFormBuilderModal = function () { var r = closeFb.apply(this, arguments); renderToday(); return r; };
   }
 
   document.addEventListener('DOMContentLoaded', function () {

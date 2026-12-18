@@ -435,6 +435,17 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.80
+
+**From Henry's test (2026-12-17), the rest of it.**
+- **Auto Scheduler** (`POST /api/appointments/propose-slots`): times in minutes; a shift that ends at 00:00 (or before
+  it starts) ends at midnight (16:00-00:00 stopped at 19:00, "00" read as no end); an artist who has shifts on the
+  Shift Rota but none that day gets no slots and "Not on shift that day", instead of the standard 10:00-19:00
+  (kept for studios without a rota). The window shows the shift the slots come from. Test: `tests/shift-slots.test.js`.
+- **Client profile, Waivers tab**: a **Sign a consent form** button opens the consent form builder for the client,
+  as Clients, Sign Waiver does.
+- 5 phrases in 7 languages; a guide sentence in 8 languages.
+
 ### 1.0.79
 
 **Today's "Sign the form", from Henry's test (2026-12-17).**

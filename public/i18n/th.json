@@ -1,4 +1,9 @@
 {
+ "Sign a consent form": "เซ็นแบบฟอร์มยินยอม",
+ "Could not find free slots: the server did not answer": "หาช่วงเวลาว่างไม่ได้: เซิร์ฟเวอร์ไม่ตอบ",
+ "Shift:": "กะ:",
+ "Not on shift that day (Shift Rota)": "ไม่มีกะในวันนั้น (ตารางกะ)",
+ "Standard Studio Schedule (10:00 - 19:00)": "เวลาทำการปกติของสตูดิโอ (10:00 - 19:00)",
  "${0} · ${1} deposit": "${0} · มัดจำ ${1}",
  "${0}/hr": "${0}/ชม.",
  "+ Tattoo Note": "+ บันทึกรอยสัก",

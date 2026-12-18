@@ -1,4 +1,9 @@
 {
+ "Sign a consent form": "Een toestemmingsformulier ondertekenen",
+ "Could not find free slots: the server did not answer": "Geen vrije tijden gevonden: de server antwoordde niet",
+ "Shift:": "Dienst:",
+ "Not on shift that day (Shift Rota)": "Geen dienst die dag (rooster)",
+ "Standard Studio Schedule (10:00 - 19:00)": "Standaard studio-uren (10:00 - 19:00)",
  "${0} · ${1} deposit": "${0} · aanbetaling ${1}",
  "${0}/hr": "${0}/u",
  "+ Tattoo Note": "+ Tatoeagenotitie",

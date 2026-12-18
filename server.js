@@ -1668,8 +1668,14 @@ app.post('/api/appointments/propose-slots', (req, res) => {
     const shiftEnd = artistShift ? artistShift.end_time || '19:00' : '19:00';
     const station = artistShift ? artistShift.station || 'Station #1' : 'Station #1';
 
-    const startHour = parseInt(shiftStart.split(':')[0]) || 10;
-    const endHour = parseInt(shiftEnd.split(':')[0]) || 19;
+    // in minutes; a shift ending at 00:00 (or before it starts) ends at midnight: "00" read as no end, so 16:00-00:00
+    // stopped at 19:00 (Henry, 2026-12-17). Slots stay on the chosen day.
+    const toMin = (t, dflt) => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : dflt; };
+    const startMin = toMin(shiftStart, 600);
+    let endMin = toMin(shiftEnd, 1140);
+    if (endMin <= startMin) endMin = 24 * 60;
+    // an artist on the rota with no shift that day is not offered the standard hours (Henry, 2026-12-17)
+    const offDay = !artistShift && monthlySchedules.some((s) => s.staff_id === artist.id);
 
     const existingApps = appointments.filter(a => {
       if (Number(a.staff_id) !== Number(artist.id)) return false;
@@ -1680,10 +1686,9 @@ app.post('/api/appointments/propose-slots', (req, res) => {
     const proposedSlots = [];
     const durMins = parseInt(duration_minutes) || 60;
 
-    for (let h = startHour; h <= endHour - (durMins / 60); h += 1.5) {
-      const hourInt = Math.floor(h);
-      const minInt = (h % 1 === 0) ? '00' : '30';
-      const timeStr = `${hourInt < 10 ? '0' + hourInt : hourInt}:${minInt}`;
+    for (let t = startMin; !offDay && t + durMins <= endMin; t += 90) {
+      const hourInt = Math.floor(t / 60);
+      const timeStr = `${String(hourInt).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
       const slotStartIso = `${targetDate}T${timeStr}:00`;
       const slotStartMs = new Date(slotStartIso).getTime();
       const slotEndMs = slotStartMs + (durMins * 60000);
@@ -1715,7 +1720,8 @@ app.post('/api/appointments/propose-slots', (req, res) => {
       specialty: artist.specialty || artist.title || 'Artist',
       avatar: artist.avatar || '🎨',
       shift_assigned: Boolean(artistShift),
-      shift_details: artistShift ? `${artistShift.start_time} - ${artistShift.end_time} (${artistShift.station})` : 'Standard Studio Schedule (10:00 - 19:00)',
+      shift_details: artistShift ? `${artistShift.start_time} - ${artistShift.end_time}${artistShift.station ? ' (' + artistShift.station + ')' : ''}`
+        : offDay ? 'Not on shift that day (Shift Rota)' : 'Standard Studio Schedule (10:00 - 19:00)',
       available_slots: proposedSlots
     });
   });

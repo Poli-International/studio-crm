@@ -18,6 +18,22 @@ export const FIRE_KINDS = {
   extinguisher: { label: 'Fire extinguisher: monthly check', months: 1, soon: 5 },
   inspection: { label: 'Fire extinguisher: yearly inspection', months: 12, soon: 30 },
 };
+// The studio's own recurring checks (1.0.84): first-aid kit, eyewash station, emergency lighting, whatever its rules
+// ask for. They live in the fire log beside the three fire checks, kind 'custom:<id>'. A stopped check keeps its history.
+export const CHECK_TYPES = 'studio-check-types';
+export const EVERY = { week: { days: 7, soon: 2 }, month: { months: 1, soon: 5 }, quarter: { months: 3, soon: 10 }, half: { months: 6, soon: 14 }, year: { months: 12, soon: 30 } };
+export function checkKinds(types = [], { active = false } = {}) {
+  const out = { ...FIRE_KINDS };
+  for (const t of types) if (EVERY[t.every] && !(active && t.stopped)) out['custom:' + t.id] = { label: t.name, ...EVERY[t.every], custom: true, stopped: !!t.stopped };
+  return out;
+}
+export function checkType(b, now = Date.now()) {
+  const name = String((b && b.name) || '').trim().slice(0, 120);
+  if (!name) return { error: 'Enter the name of the check' };
+  if (!EVERY[b.every]) return { error: 'Choose how often' };
+  return { type: { id: 'chk_' + now, name, every: b.every, created_at: new Date(now).toISOString() } };
+}
+
 // Licences and documents (1.0.83): what a studio must hold and keep valid, each with its expiry, number and a copy.
 // The Hepatitis B line is a staff member's vaccination, or their signed refusal (bloodborne pathogen rules).
 export const DOCS = 'studio-documents';
@@ -65,7 +81,8 @@ export function records(appData, { autoclaveLogs = [] } = {}) {
     training: training.map((r) => ({ name: r.name || '', role: r.role || '', completed: day(r.completed || r.trainingDate), provider: r.provider || r.cert || '', expiry: day(r.expiry) })),
     machines: list(appData, 'poli-maint-machines').filter((m) => m.status !== 'retired'),
     services: list(appData, 'poli-maint-log').map((e) => ({ date: day(e.date), machineId: e.machineId, machine: e.machineName || e.machine || '', type: e.type || '', notes: e.notes || '', technician: e.technician || '' })),
-    fire: list(appData, FIRE).filter((e) => FIRE_KINDS[e.kind]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
+    checkTypes: list(appData, CHECK_TYPES),
+    fire: list(appData, FIRE).filter((e) => checkKinds(list(appData, CHECK_TYPES))[e.kind]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
     documents: list(appData, DOCS).filter((d) => DOC_KINDS[d.kind]),
   };
 }
@@ -98,17 +115,18 @@ export function currentDocuments(docs) {
 }
 
 // A fire check's next date: the last one of its kind plus a month (the yearly inspection: a year); none yet: today
-export function nextFire(kind, fire, today = studioDay()) {
+export function nextFire(kind, fire, today = studioDay(), kinds = FIRE_KINDS) {
+  const k = kinds[kind];
   const last = (fire || []).filter((e) => e.kind === kind).map((e) => e.date).sort().at(-1);
-  return last ? addMonths(last, FIRE_KINDS[kind].months) : today;
+  return !last ? today : k.days ? addDays(last, k.days) : addMonths(last, k.months);
 }
 
 // One fire check as typed: kept as written, like the incident log
-export function fireEntry(b, now = Date.now()) {
+export function fireEntry(b, now = Date.now(), kinds = FIRE_KINDS) {
   const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-  const e = { kind: t(b.kind, 20), date: t(b.date, 10), time: t(b.time, 5), by: t(b.by, 120), result: b.result === 'fault' ? 'fault' : 'ok',
+  const e = { kind: t(b.kind, 40), date: t(b.date, 10), time: t(b.time, 5), by: t(b.by, 120), result: b.result === 'fault' ? 'fault' : 'ok',
     notes: t(b.notes, 1000), inspector: t(b.inspector, 160) };
-  if (!FIRE_KINDS[e.kind]) return { error: 'Choose what was checked' };
+  if (!kinds[e.kind] || kinds[e.kind].stopped) return { error: 'Choose what was checked' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return { error: 'Enter the date of the check' };
   if (e.time && !/^\d{2}:\d{2}$/.test(e.time)) e.time = '';
   if (!e.by) return { error: 'Enter who did the check' };
@@ -118,8 +136,10 @@ export function fireEntry(b, now = Date.now()) {
 
 // The fire safety pack: the checks in the dates, and when each check is next due
 export function firePack(r, { from, to }, today = studioDay()) {
+  const all = checkKinds(r.checkTypes), active = checkKinds(r.checkTypes, { active: true });
   return { from, to, checks: r.fire.filter((e) => inRange(e.date, from, to)),
-    next: Object.keys(FIRE_KINDS).map((kind) => ({ kind, due: nextFire(kind, r.fire, today) })) };
+    kinds: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, { label: v.label, custom: !!v.custom, stopped: !!v.stopped }])),
+    next: Object.keys(active).map((kind) => ({ kind, due: nextFire(kind, r.fire, today, active) })) };
 }
 
 // A machine's next service: the last one (or the purchase) plus its interval in days, as the logbook counts it
@@ -148,7 +168,38 @@ export function dueList(r, today = studioDay()) {
   for (const d of currentDocuments(r.documents || [])) push('document', `${DOC_KINDS[d.kind]}: ${d.title || d.holder || ''}`.replace(/: $/, ''), d.expiry, 30);
   // once a studio has started its fire log, each of its three checks falls due
   if ((r.fire || []).length) for (const [kind, k] of Object.entries(FIRE_KINDS)) push('fire', k.label, nextFire(kind, r.fire, today), k.soon);
+  // the studio's own checks: from the day they are added (never done = due today), until stopped
+  for (const [kind, k] of Object.entries(checkKinds(r.checkTypes || [], { active: true }))) if (k.custom) push('check', k.label, nextFire(kind, r.fire, today, { [kind]: k }), k.soon);
   return out.sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
+}
+
+// Record keeping (1.0.85): privacy rules (GDPR and others) ask that a client's records are not kept for ever. The
+// studio chooses how many years after the last visit; the clients past it are listed for review (archive, then Erase).
+export const RETENTION = 'studio-retention';
+export const RETENTION_YEARS = [2, 3, 5, 6, 7, 10];
+export function retentionYears(appData) { try { const y = Number(JSON.parse(appData[RETENTION] || '{}').years); return RETENTION_YEARS.includes(y) ? y : 0; } catch (e) { return 0; } }
+export function pastRetention(clients, appointments, years, today = studioDay()) {
+  if (!years) return [];
+  const limit = addMonths(today, -12 * years);
+  const last = new Map();
+  for (const a of appointments) { const d = day(a.datetime || a.date); const k = Number(a.client_id); if (d && (!last.has(k) || d > last.get(k))) last.set(k, d); }
+  return clients.filter((c) => !c.erased).map((c) => ({ id: c.id, name: c.name || '', archived: !!c.archived, last: last.get(Number(c.id)) || day(c.created_at) }))
+    .filter((c) => c.last && c.last < limit).sort((a, b) => a.last.localeCompare(b.last));
+}
+
+// Inspection day (1.0.84): what an inspector would find, before they come. Red: missing or overdue. Amber: worth doing.
+// Counting only, no AI: it must be right every time.
+export function readiness(r, { staff = [] } = {}, today = studioDay()) {
+  const items = [];
+  const add = (level, text) => items.push({ level, text });
+  const cur = currentDocuments(r.documents || []);
+  const has = (kind) => cur.filter((d) => d.kind === kind);
+  if (!has('studio_licence').length) add('red', 'No studio licence or health permit in Licences and documents');
+  if (!has('insurance').length) add('amber', 'No insurance policy in Licences and documents');
+  for (const d of dueList(r, today)) add(d.overdue ? 'red' : 'amber', (d.overdue ? 'Overdue: ' : 'Due soon: ') + d.title + ' (' + d.due + ')');
+  const vaccinated = new Set(has('hepb').map((d) => d.holder.toLowerCase()));
+  for (const p of staff.filter((p) => p.active !== false && p.name)) if (!vaccinated.has(p.name.toLowerCase())) add('amber', 'No Hepatitis B record for ' + p.name);
+  return { ready: !items.some((i) => i.level === 'red'), items: items.sort((a, b) => (a.level === 'red' ? 0 : 1) - (b.level === 'red' ? 0 : 1)) };
 }
 
 // The inspector pack's content for a date range. Client names only when asked: the incident part says "Client" and
@@ -195,9 +246,23 @@ export function trainingRecord(b, now = Date.now()) {
     renewalMonths: (y2 - y1) * 12 + (m2 - m1), expiry: r.expiry, filingRef: t(b.reference, 80), notes: t(b.title, 160) } };
 }
 
-export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clients = () => [], clientOf, storeFiles = () => {}, save = () => {} }) {
+export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clients = () => [], staff = () => [], clientOf, storeFiles = () => {}, save = () => {} }) {
   const all = () => records(appData(), { autoclaveLogs: autoclaveLogs() });
-  app.get('/api/compliance/due', (req, res) => res.json(dueList(all())));
+  app.get('/api/compliance/due', (req, res) => {
+    const years = retentionYears(appData()), past = pastRetention(clients(), appointments(), years);
+    res.json(dueList(all()).concat(past.length ? [{ kind: 'retention', title: `Records to review: ${past.length} client(s) not seen for over ${years} years`, due: studioDay(), overdue: false }] : []));
+  });
+  app.get('/api/compliance/retention', (req, res) => {
+    const years = retentionYears(appData());
+    res.json({ years, choices: RETENTION_YEARS, clients: pastRetention(clients(), appointments(), years) });
+  });
+  app.post('/api/compliance/retention', (req, res) => {
+    const y = Number((req.body || {}).years);
+    if (y && !RETENTION_YEARS.includes(y)) return res.status(400).json({ error: 'Choose how many years' });
+    appData()[RETENTION] = JSON.stringify({ years: y || 0 });
+    save();
+    res.json({ years: y || 0 });
+  });
   app.get('/api/compliance/records', (req, res) => {
     const r = all();
     res.json({ ...r, machines: r.machines.map((m) => ({ ...m, next: nextService(m, r.services) })) });
@@ -235,8 +300,27 @@ export function installCompliance(app, { appData, autoclaveLogs, incidents, lots
     res.json({ ok: true });
   });
   app.get('/api/compliance/fire', (req, res) => res.json(all().fire.slice().reverse()));
+  app.get('/api/compliance/readiness', (req, res) => res.json(readiness(all(), { staff: staff() })));
+  app.get('/api/compliance/check-types', (req, res) => res.json(all().checkTypes));
+  app.post('/api/compliance/check-types', (req, res) => {
+    const { type, error } = checkType(req.body || {});
+    if (error) return res.status(400).json({ error });
+    const data = appData();
+    data[CHECK_TYPES] = JSON.stringify(list(data, CHECK_TYPES).concat(type));
+    save();
+    res.status(201).json(type);
+  });
+  // stopping a check: no more reminders; what was recorded stays in the log and the pack
+  app.post('/api/compliance/check-types/:id/stop', (req, res) => {
+    const data = appData(), types = list(data, CHECK_TYPES), t = types.find((x) => x.id === req.params.id);
+    if (!t) return res.status(404).json({ error: 'This check is not in the list' });
+    t.stopped = true;
+    data[CHECK_TYPES] = JSON.stringify(types);
+    save();
+    res.json(t);
+  });
   app.post('/api/compliance/fire', (req, res) => {
-    const { entry, error } = fireEntry(req.body || {});
+    const { entry, error } = fireEntry(req.body || {}, Date.now(), checkKinds(all().checkTypes));
     if (error) return res.status(400).json({ error });
     const data = appData();
     data[FIRE] = JSON.stringify(list(data, FIRE).concat(entry));

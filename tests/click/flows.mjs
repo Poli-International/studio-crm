@@ -2662,6 +2662,55 @@ await flow('Licences and documents: an insurance policy is saved and falls due o
   } finally { await fresh.stop(); }
 });
 
+// 1.0.84: the studio's own checks (due from today, then recorded like a fire check) and Inspection day (red without a licence).
+await flow('Own checks and Inspection day: a first-aid kit check is added, falls due on Today and is recorded; Inspection day says not ready without a licence', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 37);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('btn-fire-log').offsetParent; })()`), 'the Fire safety log card is not on Compliance');
+    await b.evaluate(`(openFireLogModal(), document.getElementById('own-checks').open = true, true)`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('own-name') && !!document.getElementById('own-name').offsetParent`), 'Your own checks did not open');
+    await b.evaluate(`(() => { document.getElementById('own-name').value = 'First-aid kit'; document.getElementById('own-every').value = 'month'; return true; })()`);
+    await b.clickText('Add the check', '#own-checks');
+    await eventually(async () => (await text('#own-list')).includes('First-aid kit'), 'the own check is not listed');
+    check((await b.evaluate(`[...document.getElementById('fire-kind').options].map(o => o.text).join('|')`)).includes('First-aid kit'), 'the own check cannot be chosen when recording');
+    await reloadPage();
+    await eventually(async () => (await text('#today-due')).includes('First-aid kit'), 'the own check is not due on Today');
+    // recorded like a fire check: no longer due
+    const kind = (await api('/api/compliance/check-types'))[0].id;
+    await b.evaluate(`fetch('/api/compliance/fire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'custom:${kind}', date: new Date().toLocaleDateString('sv'), by: 'Henry' }) }).then((r) => r.status)`);
+    await reloadPage();
+    await eventually(async () => !(await text('#today-due')).includes('First-aid kit'), 'the own check is still due after it was done');
+    // Inspection day
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('btn-inspection-day').offsetParent; })()`), 'no Inspection day button');
+    await b.clickText('Inspection day: am I ready?');
+    await eventually(async () => (await text('#inspection-day-verdict')).includes('Not ready yet'), 'Inspection day does not say not ready');
+    check((await text('#inspection-day-list')).includes('No studio licence or health permit'), 'the missing licence is not listed: ' + await text('#inspection-day-list'));
+  } finally { await fresh.stop(); }
+});
+
+// 1.0.85: record keeping (the time is saved, the review list opens) and Say it on a fire check (the AI row shows only when the AI is on).
+await flow('Record keeping and Say it: the records time is saved and the review list opens; the Say it row stays hidden while the AI is off', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 38);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-compliance').click(); return !!document.getElementById('retention-years').offsetParent; })()`), 'the record keeping row is not on Compliance');
+    await b.evaluate(`(() => { const s = document.getElementById('retention-years'); s.value = '5'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await eventually(async () => (await api('/api/compliance/retention')).years === 5, 'the records time was not saved');
+    await b.clickText('Clients to review');
+    await eventually(async () => (await text('#retention-list')).includes('No client is past that time'), 'the review list did not open: ' + await text('#retention-list'));
+    await b.evaluate(`(forceHideModal('retention-overlay'), openFireLogModal(), true)`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('fire-new')`), 'the fire log did not open');
+    await b.evaluate(`(showFireForm(), true)`);
+    await sleep(800);
+    check(await b.evaluate(`document.querySelector('#fire-form [data-ai="words"]').style.display === 'none'`), 'the Say it row shows while the AI is off');
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.63: one code path opens every tool; a client tool opened from the client's record saves its result there.
 await flow('Connected tools: every tool window opens; Aftercare from a client record names the client and Save to client adds a note', async () => {
   const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 14);

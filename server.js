@@ -5341,6 +5341,7 @@ installCompliance(app, {
   appData: () => appData, autoclaveLogs: () => autoclaveLogs, incidents: () => incidents, lots: () => stockLots, items: () => inventory,
   appointments: () => appointments, clients: () => clients, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null, save: () => scheduleStateSave(),
   storeFiles: (node) => photosToFiles(PHOTO_DIR, node, { flush: !TRIAL }),   // a document's copy, as a file (1.0.83)
+  staff: () => staff,
 });
 
 // consent forms saved on a client, and whether each one carries a signature

@@ -14,7 +14,7 @@
 
   // Tidy with AI: the client's staff note, a work's session notes, a piercing's notes, an appointment's notes.
   // The button is added under the box the first time it is used (the staff note box is drawn later, by the profile).
-  var NOTES = ['sn-note-text', 'work-notes-input', 'piercing-notes', 'new-appt-notes'];
+  var NOTES = ['sn-note-text', 'work-notes-input', 'piercing-notes', 'new-appt-notes', 'fire-notes', 'doc-notes'];   // the fire and document notes too (1.0.85)
   document.addEventListener('focusin', function (e) {
     var box = e.target;
     if (!box || NOTES.indexOf(box.id) < 0 || $(box.id + '-tidy')) return;

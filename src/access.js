@@ -242,7 +242,7 @@ export const ROUTE_RULES = [
       '/api/inventory/send-po-email', '/api/inventory/sterile-audit', '/api/inventory/suppliers', '/api/inventory/suppliers/:id', '/api/inventory/suppliers/:id/purchase-orders',
       '/api/inventory/suppliers/:id/timeline', '/api/inventory/suppliers/:id/timeline/:logId', '/api/inventory/sync-status', '/api/inventory/usage-heatmap'] },
   { area: 'Sterilization and compliance', read: 'any', write: 'compliance',
-    routes: ['/api/compliance', '/api/compliance/autoclave-logs', '/api/compliance/sanitization-logs', '/api/compliance/due', '/api/compliance/records', '/api/compliance/pack', '/api/compliance/fire', '/api/compliance/fire-pack', '/api/compliance/documents', '/api/compliance/documents/:id', '/api/team/training'] },
+    routes: ['/api/compliance', '/api/compliance/autoclave-logs', '/api/compliance/sanitization-logs', '/api/compliance/due', '/api/compliance/records', '/api/compliance/pack', '/api/compliance/fire', '/api/compliance/fire-pack', '/api/compliance/documents', '/api/compliance/documents/:id', '/api/compliance/check-types', '/api/compliance/check-types/:id/stop', '/api/compliance/readiness', '/api/compliance/retention', '/api/team/training'] },
   { area: 'The shift rota', read: 'any', write: 'rota', routes: ['/api/staff/assign-shift', '/api/staff/monthly-schedule', '/api/staff/monthly-schedule/:id', '/api/staff/shifts'] },
   { area: 'Consent form designs and aftercare sheets', read: 'any', write: 'forms', routes: ['/api/aftercare/templates', '/api/aftercare/templates/:id'] },
   { area: 'The shared data of the screens (studio settings in it: administrators; form designs: Forms)', read: 'any', write: appDataNeed, routes: ['/api/app-data', '/api/app-data/:key'] },

@@ -270,9 +270,10 @@ export async function launchBrowser() {
       },
       // clicks the first visible button whose label contains the text
       async clickText(text, within = '') {
-        // up to 2 s for it to appear, as a person would wait: the menu shows its screens once the role is known
+        // up to 8 s for it to appear, as a person would wait: the menu shows its screens once the role is known, and on
+        // a slow Windows runner that took over 2 s (5 sign-in flows failed in a chain, master after 1.0.79 and PR #97)
         let key = null;
-        for (let i = 0; i < 20 && !key; i++) {
+        for (let i = 0; i < 80 && !key; i++) {
           if (i) await sleep(100);
           key = await run(`const s = ${js(within)}; const el = window.__ct.all().find(e => (!s || e.closest(s)) && (e.innerText || e.value || '').includes(${js(text)})); return el ? window.__ct.key(el) : null;`);
           // in a closed More menu (1.0.65): open it, as a person would

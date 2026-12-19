@@ -52,6 +52,10 @@ async function openClientProfileModal(clientId) {
     if (!clientId) return;
     const overlay = forceShowModal('client-profile-modal-overlay');
     if (!overlay) return;
+    // the client before is forgotten while this one loads: a tab pressed meanwhile showed the previous client's data,
+    // and the load then jumped back to Overview (click test, 1.0.82)
+    currentActiveProfileClient = null;
+    currentProfileActiveTab = 'overview';
 
     const bodyEl = document.getElementById('client-profile-modal-body');
     if (bodyEl) {
@@ -70,7 +74,7 @@ async function openClientProfileModal(clientId) {
         
         currentActiveProfileClient = data;
         renderClientProfileHeader(data);
-        switchClientProfileTab('overview');
+        switchClientProfileTab(currentProfileActiveTab || 'overview');   // the tab pressed while it loaded
     } catch (err) {
         console.error('Error loading client profile:', err);
         try {
@@ -84,7 +88,7 @@ async function openClientProfileModal(clientId) {
                 staff_notes: clientObj.staff_notes || []
             };
             renderClientProfileHeader(currentActiveProfileClient);
-            switchClientProfileTab('overview');
+            switchClientProfileTab(currentProfileActiveTab || 'overview');
         } catch (e2) {
             if (bodyEl) {
                 bodyEl.innerHTML = `<div style="text-align:center;padding:3rem;color:var(--ti-alert, #EF4444);">Failed to load client profile details.</div>`;

@@ -435,6 +435,25 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.82
+
+**The fire safety log (Henry, 2026-12-18: Canada's fire rules for personal service settings, January 2026).**
+- **Compliance, Fire safety log** (`public/js/fire-log.js`, `src/compliance.js`): the monthly check of the smoke and
+  CO detectors, the monthly check of the fire extinguishers and the yearly extinguisher inspection by a qualified
+  inspector. Each check: what, date and time, who, result (all working / a problem, which needs a note), and for the
+  inspection the inspector or company and certificate. Kept as written, in the app data key `studio-fire-log`
+  (so in the backups), `POST /api/compliance/fire` (permission `compliance`), `GET /api/compliance/fire`.
+- **Reminders**: once the log has a check, `dueList` adds each of the three, a month after the last (end of month
+  kept), the inspection a year after; never done = due today. They show under Today and on Compliance, with a button
+  to the log. A studio that never uses the log gets no fire reminders.
+- **Fire safety pack**: its own PDF, apart from the health inspector pack (`GET /api/compliance/fire-pack`): the
+  checks of the dates by kind, and the next date of each.
+- **Client profile**: the previous client is forgotten while the next one loads, and a tab pressed meanwhile stays
+  open (it showed the previous client's data, then jumped back to Overview). Click helper `clickText` waits up to 8 s
+  (slow Windows runners missed "Team" and "Health Alerts" after 2 s).
+- 29 phrases in 7 languages; a guide paragraph in 8 languages; `tests/fire-log.test.js`; click flow "Fire safety log"
+  (CLICK_PORT +35).
+
 ### 1.0.81
 
 **From Henry's emails of 2026-12-18.**

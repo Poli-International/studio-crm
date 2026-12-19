@@ -905,6 +905,17 @@
                   Open incident log
                 </button>
               </div>
+              <!-- Module 6: Fire safety log (1.0.82, js/fire-log.js) -->
+              <div style="background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div style="font-size:1.5rem;margin-bottom:8px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flame></use></svg></div>
+                  <h3 style="margin:0 0 6px 0;font-size:1.1rem;font-weight:800;color:var(--ti-alert-ink, #F87171);">Fire safety log</h3>
+                  <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Monthly checks of the smoke and CO detectors and the extinguishers, and the yearly extinguisher inspection, with reminders and a fire safety pack.</p>
+                </div>
+                <button id="btn-fire-log" onclick="openFireLogModal()" style="width:100%;padding:0.5rem;background:var(--ti-alert, #DC2626);color:#FFF;border:none;border-radius:6px;font-weight:800;font-size:0.82rem;cursor:pointer;">
+                  Open fire safety log
+                </button>
+              </div>
             </div>
             <!-- Compliance records and the inspector pack (1.0.62, js/compliance-records.js, src/compliance.js) -->
             <div id="compliance-records-card" style="margin-top:1rem;background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
@@ -5114,6 +5125,7 @@ docker compose up -d</pre>
 <script src="./js/studio-settings.js"></script>
 <script src="./js/first-setup.js"></script>
 <script src="./js/incident-log.js"></script>
+<script src="./js/fire-log.js"></script>
 <script src="./js/client-messages.js"></script>
 <script src="./js/day-views.js"></script>
 <script src="./js/lots.js"></script>

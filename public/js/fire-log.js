@@ -32,6 +32,11 @@
       + '<div id="fire-next" style="font-size:0.85rem;"></div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" id="fire-new" onclick="showFireForm()" style="' + btn('var(--ti-alert, #DC2626)', '#FFF') + '">+ ' + esc(tr('Record a check')) + '</button></div>'
       + '<form id="fire-form" onsubmit="return saveFireCheck(event)" style="display:none;flex-direction:column;gap:0.7rem;border:1px solid var(--ti-alert, #DC2626);border-radius:12px;padding:1rem;">'
+      // Say it (1.0.85, optional AI, the 'words' feature of 1.0.76): one sentence, typed or dictated with the phone's microphone, fills
+      // what was checked and the result, for the person to check before saving
+      + '<div data-ai="words" style="display:none;"><label for="fire-words" style="' + label + '">' + esc(tr('Say it in words (or use the microphone of your keyboard)')) + '</label>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;"><input id="fire-words" placeholder="' + esc(tr('Extinguisher checked, pin missing, replaced it')) + '" style="' + field + 'flex:1;min-width:200px;">'
+      + '<button type="button" id="fire-words-btn" onclick="fireFromWords()" style="' + btn('var(--ti-panel2, #1E293B)', 'var(--ti-text2, #D1D5DB)') + 'border:1px solid var(--ti-line2, #475569);">' + esc(tr('Fill in with AI')) + '</button></div></div>'
       + '<div><label for="fire-kind" style="' + label + '">' + esc(tr('What was checked')) + '</label><select id="fire-kind" onchange="fireKindChanged()" style="' + field + '">'
       + '</select></div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:0.7rem;">'
@@ -121,9 +126,30 @@
     fetch('/api/access').then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (a) { if (a.me && !$('fire-by').value) $('fire-by').value = a.me; });
     window.fireKindChanged();
     f.style.display = 'flex';
+    if (window.refreshAiButtons) window.refreshAiButtons();   // the Say it row, when the AI is switched on
     $('fire-kind').focus();
   };
   window.hideFireForm = function () { $('fire-form').style.display = 'none'; };
+  window.fireFromWords = function () {
+    var text = $('fire-words').value.trim();
+    if (!text) { say('Say what was checked first'); return; }
+    var sel = $('fire-kind');
+    var fields = [{ label: 'What was checked', options: [].map.call(sel.options, function (o) { return { v: o.value, t: o.text }; }) },
+      { label: 'Result', options: [{ v: 'ok', t: 'All working' }, { v: 'fault', t: 'A problem was found' }] }];
+    $('fire-words-btn').disabled = true;
+    say('Asking the AI...');
+    fetch('/api/ai/words', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'Fire and safety checks', text: text, fields: fields }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'The AI did not answer'); return j; }); })
+      .then(function (j) {
+        var set = j.set || {};
+        if (set.f0) { sel.value = set.f0; window.fireKindChanged(); }
+        if (set.f1) { var radio = document.querySelector('input[name="fire-result"][value="' + set.f1 + '"]'); if (radio) radio.checked = true; }
+        if (!$('fire-notes').value.trim()) $('fire-notes').value = text;
+        say('Check what the AI filled in, then save.');
+      })
+      .catch(function (err) { say(err.message); })
+      .then(function () { $('fire-words-btn').disabled = false; });
+  };
   window.saveFireCheck = function (e) {
     e.preventDefault();
     var body = { kind: $('fire-kind').value, date: $('fire-date').value, time: $('fire-time').value, by: $('fire-by').value,

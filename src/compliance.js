@@ -173,6 +173,20 @@ export function dueList(r, today = studioDay()) {
   return out.sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
 }
 
+// Record keeping (1.0.85): privacy rules (GDPR and others) ask that a client's records are not kept for ever. The
+// studio chooses how many years after the last visit; the clients past it are listed for review (archive, then Erase).
+export const RETENTION = 'studio-retention';
+export const RETENTION_YEARS = [2, 3, 5, 6, 7, 10];
+export function retentionYears(appData) { try { const y = Number(JSON.parse(appData[RETENTION] || '{}').years); return RETENTION_YEARS.includes(y) ? y : 0; } catch (e) { return 0; } }
+export function pastRetention(clients, appointments, years, today = studioDay()) {
+  if (!years) return [];
+  const limit = addMonths(today, -12 * years);
+  const last = new Map();
+  for (const a of appointments) { const d = day(a.datetime || a.date); const k = Number(a.client_id); if (d && (!last.has(k) || d > last.get(k))) last.set(k, d); }
+  return clients.filter((c) => !c.erased).map((c) => ({ id: c.id, name: c.name || '', archived: !!c.archived, last: last.get(Number(c.id)) || day(c.created_at) }))
+    .filter((c) => c.last && c.last < limit).sort((a, b) => a.last.localeCompare(b.last));
+}
+
 // Inspection day (1.0.84): what an inspector would find, before they come. Red: missing or overdue. Amber: worth doing.
 // Counting only, no AI: it must be right every time.
 export function readiness(r, { staff = [] } = {}, today = studioDay()) {
@@ -234,7 +248,21 @@ export function trainingRecord(b, now = Date.now()) {
 
 export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clients = () => [], staff = () => [], clientOf, storeFiles = () => {}, save = () => {} }) {
   const all = () => records(appData(), { autoclaveLogs: autoclaveLogs() });
-  app.get('/api/compliance/due', (req, res) => res.json(dueList(all())));
+  app.get('/api/compliance/due', (req, res) => {
+    const years = retentionYears(appData()), past = pastRetention(clients(), appointments(), years);
+    res.json(dueList(all()).concat(past.length ? [{ kind: 'retention', title: `Records to review: ${past.length} client(s) not seen for over ${years} years`, due: studioDay(), overdue: false }] : []));
+  });
+  app.get('/api/compliance/retention', (req, res) => {
+    const years = retentionYears(appData());
+    res.json({ years, choices: RETENTION_YEARS, clients: pastRetention(clients(), appointments(), years) });
+  });
+  app.post('/api/compliance/retention', (req, res) => {
+    const y = Number((req.body || {}).years);
+    if (y && !RETENTION_YEARS.includes(y)) return res.status(400).json({ error: 'Choose how many years' });
+    appData()[RETENTION] = JSON.stringify({ years: y || 0 });
+    save();
+    res.json({ years: y || 0 });
+  });
   app.get('/api/compliance/records', (req, res) => {
     const r = all();
     res.json({ ...r, machines: r.machines.map((m) => ({ ...m, next: nextService(m, r.services) })) });

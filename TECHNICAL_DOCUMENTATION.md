@@ -435,6 +435,20 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.85
+
+**Record keeping, and Say it on a check (Patrick 2026-12-19: "implement all").**
+- **Record keeping** (Compliance records): the time a client's records are kept after the last visit (2, 3, 5, 6, 7,
+  10 years or not set), app data key `studio-retention`, `GET/POST /api/compliance/retention`. `pastRetention()`: the
+  last visit, else the day added; erased clients left out. `/api/compliance/due` adds one `retention` line when any
+  client is past it; **Clients to review** lists them with their last visit and opens each (archive, then Erase data).
+- **Say it** in the fire safety log form (optional AI, the `words` feature of 1.0.76, `/api/ai/words`): a sentence,
+  typed or dictated with the keyboard's microphone, picks what was checked (the form's own choices) and the result; the
+  sentence becomes the note. The person checks, then saves. Hidden while the AI is off. **Tidy with AI** also under the
+  fire and document notes.
+- 16 phrases in 7 languages; a guide paragraph in 8 languages; `tests/retention.test.js`; click flow "Record keeping
+  and Say it" (CLICK_PORT +38).
+
 ### 1.0.84
 
 **Your own checks, and Inspection day (Patrick 2026-12-19: "implement all" before Product Hunt).**

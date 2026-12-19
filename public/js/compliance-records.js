@@ -7,12 +7,13 @@
   var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); };
   var today = function () { return new Date().toLocaleDateString('sv'); };
   var KINDS = { needlestick: 'Needlestick or sharps injury', reaction: 'Client reaction (allergy, fainting)', complaint: 'Complaint', other: 'Other' };
-  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal', fire: 'openFireLogModal', document: 'openDocumentsModal', check: 'openFireLogModal' };
+  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal', fire: 'openFireLogModal', document: 'openDocumentsModal', check: 'openFireLogModal', retention: 'openRetentionList' };
 
   function dueHtml(list) {
     if (!list || !list.length) return '';
     return list.map(function (d) {
-      var what = d.kind === 'check' ? d.title : d.kind === 'fire' ? tr(d.title) : d.kind === 'document' ? d.title.replace(/^[^:]+/, function (m) { return tr(m); }) : d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
+      var rt = d.kind === 'retention' && d.title.match(/^Records to review: (\d+) client\(s\) not seen for over (\d+) years$/);
+      var what = rt ? tr('Records to review') + ': ' + rt[1] + ' · ' + tr('not seen for over {0} years').replace('{0}', rt[2]) : d.kind === 'check' ? d.title : d.kind === 'fire' ? tr(d.title) : d.kind === 'document' ? d.title.replace(/^[^:]+/, function (m) { return tr(m); }) : d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
       return '<div data-due="' + esc(d.kind) + '" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:0.85rem;padding:4px 0;">'
         + '<strong style="color:' + (d.overdue ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-gold, #FBBF24)') + ';">' + esc(tr(d.overdue ? 'Overdue' : 'Due soon')) + '</strong>'
         + '<span>' + esc(what) + '</span><span style="color:var(--ti-muted, #94A3B8);">' + esc(d.due) + '</span>'
@@ -22,6 +23,7 @@
   }
 
   function load() {
+    loadRetention();
     getJSON('/api/compliance/due').then(function (due) {
       if ($('compliance-due')) $('compliance-due').innerHTML = dueHtml(due);
       if ($('today-due')) $('today-due').innerHTML = dueHtml(due);
@@ -47,6 +49,41 @@
       }).join('');
     });
   }
+
+  // ---- Record keeping (1.0.85): the setting and the clients past it --------------------------------------------
+  function loadRetention() {
+    getJSON('/api/compliance/retention').then(function (r) { if (r && $('retention-years')) $('retention-years').value = String(r.years || 0); });
+  }
+  window.saveRetention = function (years) {
+    fetch('/api/compliance/retention', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ years: Number(years) }) })
+      .then(function (r) { if (!r.ok) throw new Error(); if (window.showStudioToast) window.showStudioToast(tr('Saved')); load(); })
+      .catch(function () { if (window.showStudioToast) window.showStudioToast(tr('Not saved')); });
+  };
+  window.openRetentionList = function () {
+    var o = $('retention-overlay');
+    if (!o) {
+      o = document.createElement('div');
+      o.id = 'retention-overlay';
+      o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'retention-title');
+      o.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:2000008;align-items:center;justify-content:center;padding:1rem;';
+      o.innerHTML = '<div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:560px;max-height:90vh;overflow-y:auto;color:var(--ti-text, #F9FAFB);padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:0.7rem;">'
+        + '<div style="display:flex;justify-content:space-between;gap:1rem;"><h3 id="retention-title" style="margin:0;font-size:1.15rem;font-weight:800;">' + esc(tr('Clients to review')) + '</h3>'
+        + '<button type="button" onclick="forceHideModal(\'retention-overlay\')" aria-label="' + esc(tr('Close')) + '" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.5rem;cursor:pointer;">&times;</button></div>'
+        + '<p style="margin:0;font-size:0.82rem;color:var(--ti-muted, #9CA3AF);">' + esc(tr('Not seen for longer than the time you chose. Open each one: archive the client, then use Erase data. Signed forms are kept for the time you choose there.')) + '</p>'
+        + '<div id="retention-list" style="display:flex;flex-direction:column;gap:6px;font-size:0.88rem;"></div></div>';
+      document.body.appendChild(o);
+    }
+    forceShowModal('retention-overlay');
+    getJSON('/api/compliance/retention').then(function (r) {
+      var box = $('retention-list');
+      if (!r || !r.years) { box.innerHTML = '<p style="margin:0;">' + esc(tr('Choose first how long records are kept.')) + '</p>'; return; }
+      box.innerHTML = !r.clients.length ? '<p style="margin:0;">' + esc(tr('No client is past that time.')) + '</p>' : r.clients.map(function (c) {
+        return '<div data-retention="' + c.id + '" style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--ti-line, #374151);border-radius:8px;padding:6px 10px;">'
+          + '<span><strong>' + esc(c.name) + '</strong> · ' + esc(tr('Last visit')) + ' ' + esc(c.last) + (c.archived ? ' · ' + esc(tr('Archived')) : '') + '</span>'
+          + '<button type="button" onclick="forceHideModal(\'retention-overlay\');openClientProfileModal(' + Number(c.id) + ')" style="padding:3px 10px;background:transparent;color:inherit;border:1px solid var(--ti-line2, #475569);border-radius:6px;font-weight:700;cursor:pointer;">' + esc(tr('Open')) + '</button></div>';
+      }).join('');
+    });
+  };
 
   // ---- Inspection day (1.0.84): ready or not, what to fix, and both packs in one place ---------------------------
   var dueText = function (t) {   // the server's sentence, in the CRM's language

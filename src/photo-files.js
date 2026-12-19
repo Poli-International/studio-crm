@@ -10,10 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const PHOTO = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
-const EXT = { jpeg: 'jpg', png: 'png', webp: 'webp' };
-export const PHOTO_NAME = /^[a-f0-9]{32}\.(jpg|png|webp)$/;
-export const isPhotoData = (v) => typeof v === 'string' && PHOTO.test(v);
+// a PDF too (1.0.83): a licence or certificate copy in Licences and documents is often a PDF; it is stored and backed up
+// the same way. isPhotoData stays pictures only (a client's photo).
+const PHOTO = /^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/]+={0,2})$/;
+const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+export const PHOTO_NAME = /^[a-f0-9]{32}\.(jpg|png|webp|pdf)$/;
+export const isPhotoData = (v) => typeof v === 'string' && v.startsWith('data:image/') && PHOTO.test(v);
 
 // every photo still written inside node (a list or a record, at any depth): fn answers its new value, or nothing
 function eachPhoto(node, fn) {
@@ -21,7 +23,7 @@ function eachPhoto(node, fn) {
   for (const k of Object.keys(node)) {
     const v = node[k];
     if (typeof v !== 'string') { eachPhoto(v, fn); continue; }
-    if (v.length < 64 || !v.startsWith('data:image/')) continue;
+    if (v.length < 64 || !(v.startsWith('data:image/') || v.startsWith('data:application/pdf'))) continue;
     const m = PHOTO.exec(v);
     if (!m) continue;
     const to = fn(m[1], m[2]);

@@ -7,12 +7,12 @@
   var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); };
   var today = function () { return new Date().toLocaleDateString('sv'); };
   var KINDS = { needlestick: 'Needlestick or sharps injury', reaction: 'Client reaction (allergy, fainting)', complaint: 'Complaint', other: 'Other' };
-  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal', fire: 'openFireLogModal' };
+  var OPEN = { spore: 'openAutoclaveCalculatorModal', training: 'openBbpTrainingTrackerModal', service: 'openMachineMaintenanceLogbookModal', fire: 'openFireLogModal', document: 'openDocumentsModal' };
 
   function dueHtml(list) {
     if (!list || !list.length) return '';
     return list.map(function (d) {
-      var what = d.kind === 'fire' ? tr(d.title) : d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
+      var what = d.kind === 'fire' ? tr(d.title) : d.kind === 'document' ? d.title.replace(/^[^:]+/, function (m) { return tr(m); }) : d.title.replace(/^(Training certificate|Machine service|Spore test)/, function (m) { return tr(m); });
       return '<div data-due="' + esc(d.kind) + '" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:0.85rem;padding:4px 0;">'
         + '<strong style="color:' + (d.overdue ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-gold, #FBBF24)') + ';">' + esc(tr(d.overdue ? 'Overdue' : 'Due soon')) + '</strong>'
         + '<span>' + esc(what) + '</span><span style="color:var(--ti-muted, #94A3B8);">' + esc(d.due) + '</span>'
@@ -39,6 +39,7 @@
         ['Training records', r.training.length, 'openBbpTrainingTrackerModal'],
         ['Machines', r.machines.length, 'openMachineMaintenanceLogbookModal'],
         ['Fire safety checks', (r.fire || []).length, 'openFireLogModal'],
+        ['Licences and documents', (r.documents || []).length, 'openDocumentsModal'],
       ];
       box.innerHTML = tiles.map(function (t) {
         return '<button type="button" onclick="' + t[2] + '()" style="text-align:left;padding:10px 12px;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;color:var(--ti-text, #F8FAFC);cursor:pointer;">'

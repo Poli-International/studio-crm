@@ -18,6 +18,15 @@ export const FIRE_KINDS = {
   extinguisher: { label: 'Fire extinguisher: monthly check', months: 1, soon: 5 },
   inspection: { label: 'Fire extinguisher: yearly inspection', months: 12, soon: 30 },
 };
+// Licences and documents (1.0.83): what a studio must hold and keep valid, each with its expiry, number and a copy.
+// The Hepatitis B line is a staff member's vaccination, or their signed refusal (bloodborne pathogen rules).
+export const DOCS = 'studio-documents';
+export const DOC_KINDS = {
+  studio_licence: 'Studio licence or health permit', artist_licence: 'Artist licence', business_licence: 'Business licence',
+  insurance: 'Insurance policy', waste: 'Clinical waste contract', renter: 'Booth renter agreement',
+  hepb: 'Hepatitis B vaccination', other: 'Other document',
+};
+export const HEPB = { vaccinated: 'Vaccinated', in_progress: 'Vaccination in progress', declined: 'Declined (signed refusal)' };
 const addMonths = (d, n) => { const x = new Date(d + 'T12:00:00'); const dd = x.getDate(); x.setDate(1); x.setMonth(x.getMonth() + n);
   x.setDate(Math.min(dd, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return studioDay(x); };
 
@@ -57,7 +66,35 @@ export function records(appData, { autoclaveLogs = [] } = {}) {
     machines: list(appData, 'poli-maint-machines').filter((m) => m.status !== 'retired'),
     services: list(appData, 'poli-maint-log').map((e) => ({ date: day(e.date), machineId: e.machineId, machine: e.machineName || e.machine || '', type: e.type || '', notes: e.notes || '', technician: e.technician || '' })),
     fire: list(appData, FIRE).filter((e) => FIRE_KINDS[e.kind]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
+    documents: list(appData, DOCS).filter((d) => DOC_KINDS[d.kind]),
   };
+}
+
+// One document as typed. The copy (a photo or a PDF) is stored as a file by the route, like a photo.
+export function documentEntry(b, now = Date.now()) {
+  const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const d = { kind: t(b.kind, 20), title: t(b.title, 160), holder: t(b.holder, 120), number: t(b.number, 80),
+    issued: t(b.issued, 10), expiry: t(b.expiry, 10), status: t(b.status, 20), notes: t(b.notes, 1000) };
+  if (!DOC_KINDS[d.kind]) return { error: 'Choose the kind of document' };
+  if (d.kind === 'hepb') {
+    if (!d.holder) return { error: 'Enter the staff member' };
+    if (!HEPB[d.status]) return { error: 'Choose the vaccination status' };
+  } else d.status = '';
+  if (d.kind === 'other' && !d.title) return { error: 'Enter what the document is' };
+  if (d.issued && !isDay(d.issued)) d.issued = '';
+  if (d.expiry && !isDay(d.expiry)) return { error: 'Enter the expiry date as a date' };
+  if (d.issued && d.expiry && d.expiry < d.issued) return { error: 'The expiry date is before the date issued' };
+  const file = typeof b.file === 'string' && /^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(b.file) ? b.file : '';
+  return { entry: { id: `doc_${now}`, ...d, file, recorded_at: new Date(now).toISOString() } };
+}
+
+// The documents still in force: for each kind and holder, the latest; the older ones are its history
+export function currentDocuments(docs) {
+  const latest = new Map();
+  for (const d of docs) { const k = d.kind + '|' + d.holder.toLowerCase() + '|' + (d.kind === 'other' ? d.title.toLowerCase() : '');
+    const was = latest.get(k); if (!was || (d.issued || d.recorded_at) >= (was.issued || was.recorded_at)) latest.set(k, d); }
+  return [...latest.values()];
 }
 
 // A fire check's next date: the last one of its kind plus a month (the yearly inspection: a year); none yet: today
@@ -107,6 +144,8 @@ export function dueList(r, today = studioDay()) {
   }
   for (const t of r.training) push('training', `Training certificate: ${t.name}${t.provider ? ` (${t.provider})` : ''}`, t.expiry, 30);
   for (const m of r.machines) push('service', `Machine service: ${m.name || m.serialNumber || ''}`, nextService(m, r.services), 14);
+  // a licence, a policy or a contract: in the 30 days before it expires (a refusal or a vaccination without a booster date: never)
+  for (const d of currentDocuments(r.documents || [])) push('document', `${DOC_KINDS[d.kind]}: ${d.title || d.holder || ''}`.replace(/: $/, ''), d.expiry, 30);
   // once a studio has started its fire log, each of its three checks falls due
   if ((r.fire || []).length) for (const [kind, k] of Object.entries(FIRE_KINDS)) push('fire', k.label, nextFire(kind, r.fire, today), k.soon);
   return out.sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
@@ -156,7 +195,7 @@ export function trainingRecord(b, now = Date.now()) {
     renewalMonths: (y2 - y1) * 12 + (m2 - m1), expiry: r.expiry, filingRef: t(b.reference, 80), notes: t(b.title, 160) } };
 }
 
-export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clients = () => [], clientOf, save = () => {} }) {
+export function installCompliance(app, { appData, autoclaveLogs, incidents, lots, items, appointments, clients = () => [], clientOf, storeFiles = () => {}, save = () => {} }) {
   const all = () => records(appData(), { autoclaveLogs: autoclaveLogs() });
   app.get('/api/compliance/due', (req, res) => res.json(dueList(all())));
   app.get('/api/compliance/records', (req, res) => {
@@ -176,6 +215,24 @@ export function installCompliance(app, { appData, autoclaveLogs, incidents, lots
     const { from, to } = req.query;
     if (!ok(from) || !ok(to) || from > to) return res.status(400).json({ error: 'Choose the first and the last day' });
     res.json(pack(all(), { from, to, names: req.query.names === '1', aftercare: req.query.aftercare === '1', incidents: incidents(), lots: lots(), items: items(), appointments: appointments(), clients: clients(), clientOf }));
+  });
+  app.get('/api/compliance/documents', (req, res) => res.json(all().documents.slice().reverse()));
+  app.post('/api/compliance/documents', (req, res) => {
+    const { entry, error } = documentEntry(req.body || {});
+    if (error) return res.status(400).json({ error });
+    if (entry.file) { const box = { file: entry.file }; storeFiles(box); entry.file = box.file.startsWith('/api/photos/') ? box.file : ''; }
+    const data = appData();
+    data[DOCS] = JSON.stringify(list(data, DOCS).concat(entry));
+    save();
+    res.status(201).json(entry);
+  });
+  // a document entered by mistake; its renewals are new entries, the old ones stay as history
+  app.delete('/api/compliance/documents/:id', (req, res) => {
+    const data = appData(), docs = list(data, DOCS);
+    if (!docs.some((d) => d.id === req.params.id)) return res.status(404).json({ error: 'This document is not in the list' });
+    data[DOCS] = JSON.stringify(docs.filter((d) => d.id !== req.params.id));
+    save();
+    res.json({ ok: true });
   });
   app.get('/api/compliance/fire', (req, res) => res.json(all().fire.slice().reverse()));
   app.post('/api/compliance/fire', (req, res) => {

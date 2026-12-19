@@ -435,6 +435,21 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.83
+
+**Licences and documents, and staff Hepatitis B vaccinations (Patrick 2026-12-19, after Henry's fire log).**
+- **Compliance, Licences and documents** (`public/js/documents.js`, `src/compliance.js`): studio licence or health
+  permit, artist licences, business licence, insurance, clinical waste contract, booth renter agreements, Hepatitis B
+  vaccination per staff member (vaccinated / in progress / declined with signed refusal), other. Number, issued,
+  expiry, notes and a copy. App data key `studio-documents`; `GET/POST /api/compliance/documents`,
+  `DELETE /api/compliance/documents/:id` (compliance + delete; for an entry made by mistake).
+- A renewal is a new entry: `currentDocuments` keeps the latest of each kind and holder, the older ones are history.
+  `dueList` reminds 30 days before the current one expires (kind `document`, under Today and on Compliance).
+- **PDF copies**: `src/photo-files.js` also takes `application/pdf` data URLs, stored in `storage/photos` like the
+  pictures (so in the backups), served by `/api/photos/<hash>.pdf`. `isPhotoData` stays pictures only. 10 MB at most.
+- 39 phrases in 7 languages; a guide paragraph in 8 languages; `tests/documents.test.js`; click flow
+  "Licences and documents" (CLICK_PORT +36).
+
 ### 1.0.82
 
 **The fire safety log (Henry, 2026-12-18: Canada's fire rules for personal service settings, January 2026).**

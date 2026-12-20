@@ -3255,5 +3255,16 @@
  "This entry is not in the log": "Dieser Eintrag ist nicht im Protokoll",
  "The camera did not start. Close the window and try again.": "Die Kamera ist nicht gestartet. Schließen Sie das Fenster und versuchen Sie es erneut.",
  "Camera": "Kamera",
- "Open the signed forms": "Die unterschriebenen Formulare öffnen"
+ "Open the signed forms": "Die unterschriebenen Formulare öffnen",
+ "Rest due on": "Rest fällig am",
+ "Still owed after this payment:": "Nach dieser Zahlung noch offen:",
+ "Still owes": "Schuldet noch",
+ "due": "fällig",
+ "Cancel this debt? The client will no longer be shown as owing it.": "Diese Schuld streichen? Der Kunde wird nicht mehr als Schuldner angezeigt.",
+ "Only someone with Money access can cancel a debt": "Nur wer Zugriff auf Geld hat, kann eine Schuld streichen",
+ "Cancel the debt": "Schuld streichen",
+ "Nobody owes anything.": "Niemand schuldet etwas.",
+ "Still owed": "Noch offen",
+ "Balance due": "Restbetrag fällig",
+ "The signature is not a picture": "Die Unterschrift ist kein Bild"
 }

@@ -2582,7 +2582,7 @@
  "Sign the form": "เซ็นแบบฟอร์ม",
  "Session done": "ทำเสร็จแล้ว",
  "Paid": "ชำระแล้ว",
- "Take payment": "รับชำระเงิน",
+ "Take payment": "รับชำระ",
  "Aftercare given": "ให้เอกสารการดูแลแล้ว",
  "Give aftercare": "ให้เอกสารการดูแล",
  "Follow-up booked": "นัดติดตามแล้ว",
@@ -3255,5 +3255,16 @@
  "This entry is not in the log": "ไม่มีรายการนี้ในบันทึก",
  "The camera did not start. Close the window and try again.": "กล้องไม่เริ่มทำงาน ปิดหน้าต่างแล้วลองอีกครั้ง",
  "Camera": "กล้อง",
- "Open the signed forms": "เปิดแบบฟอร์มที่ลงนามแล้ว"
+ "Open the signed forms": "เปิดแบบฟอร์มที่ลงนามแล้ว",
+ "Rest due on": "ยอดคงเหลือครบกำหนดวันที่",
+ "Still owed after this payment:": "ยอดค้างหลังการชำระนี้:",
+ "Still owes": "ยังค้างชำระ",
+ "due": "ครบกำหนด",
+ "Cancel this debt? The client will no longer be shown as owing it.": "ยกเลิกหนี้นี้หรือไม่? ลูกค้าจะไม่แสดงว่าค้างชำระอีก",
+ "Only someone with Money access can cancel a debt": "เฉพาะผู้มีสิทธิ์เรื่องเงินเท่านั้นที่ยกเลิกหนี้ได้",
+ "Cancel the debt": "ยกเลิกหนี้",
+ "Nobody owes anything.": "ไม่มีใครค้างชำระ",
+ "Still owed": "ยอดค้างชำระ",
+ "Balance due": "ยอดที่ต้องชำระ",
+ "The signature is not a picture": "ลายเซ็นไม่ใช่รูปภาพ"
 }

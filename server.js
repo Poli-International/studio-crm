@@ -2101,11 +2101,16 @@ app.post('/api/financial', (req, res) => {
   }
 
   let staffId = req.body.staff_id ? parseInt(req.body.staff_id) : null;
+  // the visit it pays for, and the day the rest is promised when it is not all paid (Henry, 2026-12-20)
+  const appt = req.body.appointment_id ? appointments.find((a) => a.id === Number(req.body.appointment_id)) : null;
+  if (appt) appt.balance_tracked = true;   // judged from now on, even if this payment is deleted later
+  if (appt && /^\d{4}-\d\d-\d\d$/.test(String(req.body.balance_due || ''))) appt.balance_due = String(req.body.balance_due);
 
   const newTransaction = {
     id: financial.length ? Math.max(...financial.map(f => f.id)) + 1 : 1,
     client_id: clientId,
     staff_id: staffId,
+    appointment_id: appt ? appt.id : null,
     amount: paymentAmount(req.body.amount),
     method: req.body.method.trim(),
     type: req.body.type || 'payment',
@@ -2126,6 +2131,32 @@ app.post('/api/financial', (req, res) => {
   });
 
   res.status(201).json(newTransaction);
+});
+
+// What is still owed after a visit (Henry, 2026-12-20: a $50 tattoo, $20 paid, $30 by Friday). For each visit a
+// payment was linked to: the price, less the deposit, less what was paid for it. A visit with no linked payment
+// (older ones) is not judged. The amount only: the payments themselves stay behind Money.
+function balancesOwed() {
+  const paid = new Map();
+  for (const f of financial) if (f.appointment_id) paid.set(f.appointment_id, (paid.get(f.appointment_id) || 0) + (f.type === 'refund' ? -1 : 1) * Number(f.amount || 0));
+  return appointments.filter((a) => (paid.has(a.id) || a.balance_tracked) && !a.balance_cleared && a.status !== 'cancelled').map((a) => ({
+    appointment_id: a.id, client_id: a.client_id, client_name: a.client_name || (clients.find((c) => c.id === a.client_id) || {}).name || '',
+    date: a.datetime || a.date || '', service: a.service_type || '', due: a.balance_due || null,
+    owed: Math.round((Number(a.estimated_price || a.price || 0) - Number(a.deposit_paid || 0) - (paid.get(a.id) || 0)) * 100) / 100,
+  })).filter((b) => b.owed > 0);
+}
+app.get('/api/balances', (req, res) => {
+  const id = Number(req.query.client_id);
+  res.json(balancesOwed().filter((b) => !id || Number(b.client_id) === id));
+});
+// a debt the studio lets go: the visit is no longer counted as owing
+app.post('/api/balances/:appointmentId/clear', (req, res) => {
+  const a = appointments.find((x) => x.id === Number(req.params.appointmentId));
+  if (!a) return res.status(404).json({ error: 'Appointment not found' });
+  a.balance_cleared = true;
+  logActivity({ category: 'financial', action: 'BALANCE_CLEARED', title: `Balance cancelled: ${a.client_name || 'client ' + a.client_id}`, details: `Appointment #${a.id}`, badgeColor: 'amber' });
+  saveAll();
+  res.json({ ok: true });
 });
 
 app.delete('/api/financial/:id', (req, res) => {

@@ -3255,5 +3255,16 @@
  "This entry is not in the log": "Deze regel staat niet in het logboek",
  "The camera did not start. Close the window and try again.": "De camera is niet gestart. Sluit het venster en probeer het opnieuw.",
  "Camera": "Camera",
- "Open the signed forms": "De ondertekende formulieren openen"
+ "Open the signed forms": "De ondertekende formulieren openen",
+ "Rest due on": "Rest te betalen op",
+ "Still owed after this payment:": "Nog verschuldigd na deze betaling:",
+ "Still owes": "Moet nog betalen",
+ "due": "vervalt",
+ "Cancel this debt? The client will no longer be shown as owing it.": "Deze schuld kwijtschelden? De klant wordt niet meer als schuldenaar getoond.",
+ "Only someone with Money access can cancel a debt": "Alleen iemand met toegang tot Geld kan een schuld kwijtschelden",
+ "Cancel the debt": "Schuld kwijtschelden",
+ "Nobody owes anything.": "Niemand is iets verschuldigd.",
+ "Still owed": "Nog verschuldigd",
+ "Balance due": "Saldo te betalen",
+ "The signature is not a picture": "De handtekening is geen afbeelding"
 }

@@ -278,6 +278,7 @@ window.saveClientIdCheck = saveClientIdCheck;
 
 function renderClientProfileHeader(data) {
     const client = data.client || data;
+    showClientBalance(client.id);
     const nameEl = document.getElementById('client-profile-name');
     const tagsEl = document.getElementById('client-profile-tags');
     const avatarEl = document.getElementById('client-profile-avatar');
@@ -2713,6 +2714,9 @@ async function openQuickRecordPaymentModal(prefill) {
                 <datalist id="record-payment-clients"></datalist>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Amount
                     <input id="record-payment-amount" type="number" min="0.01" step="0.01" required style="${field}" /></label>
+                <div id="record-payment-owed" style="display:none;font-size:0.85rem;font-weight:700;color:var(--ti-alert-ink, #FCA5A5);"></div>
+                <label id="record-payment-due-wrap" style="display:none;font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Rest due on
+                    <input id="record-payment-due" type="date" style="${field}" /></label>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Artist
                     <select id="record-payment-artist" style="${field}"><option value="">No artist</option></select></label>
                 <label style="font-size:0.8rem;color:var(--ti-muted, #94A3B8);">Paid by
@@ -2724,6 +2728,7 @@ async function openQuickRecordPaymentModal(prefill) {
             </form>`;
         document.body.appendChild(overlay);
         overlay.querySelector('form').addEventListener('submit', saveQuickPayment);
+        overlay.querySelector('#record-payment-amount').addEventListener('input', showPaymentRest);
     }
     overlay.querySelector('form').reset();
     forceShowModal('record-payment-modal-overlay');
@@ -2745,9 +2750,61 @@ async function openQuickRecordPaymentModal(prefill) {
         if (prefill.clientId) { const c = paymentClients.find((x) => Number(x.id) === Number(prefill.clientId)); if (c) document.getElementById('record-payment-client').value = c.name || ''; }
         if (prefill.amount > 0) document.getElementById('record-payment-amount').value = Number(prefill.amount).toFixed(2);
     }
+    paymentFor = prefill && prefill.appointmentId ? { appointmentId: prefill.appointmentId, owed: Number(prefill.amount) || 0 } : null;
+    showPaymentRest();
     document.getElementById('record-payment-amount').focus();
 }
 
+// What a client still owes, in red at the top of their profile: seen when they rebook (Henry, 2026-12-20)
+async function showClientBalance(clientId) {
+    const tags = document.getElementById('client-profile-tags');
+    if (!tags) return;
+    let box = document.getElementById('client-profile-balance');
+    if (!box) { box = document.createElement('div'); box.id = 'client-profile-balance'; box.style.cssText = 'margin-top:6px;font-weight:800;color:var(--ti-alert, #EF4444);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'; tags.after(box); }
+    box.innerHTML = '';
+    const owed = await fetch('/api/balances?client_id=' + Number(clientId)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    box.innerHTML = (Array.isArray(owed) ? owed : []).map(balanceLine).join('');
+}
+function balanceLine(b) {
+    return `<span>${escapeHtml(pdfLabel('Still owes'))} ${escapeHtml(studioMoney(b.owed))}${b.due ? ' · ' + escapeHtml(pdfLabel('due')) + ' ' + escapeHtml(b.due) : ''}</span>`
+        + `<button type="button" data-balance="${Number(b.appointment_id)}" onclick="payBalance(this.dataset.balance)" style="padding:3px 10px;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel('Take payment'))}</button>`;
+}
+let balancesCache = [];
+async function payBalance(appointmentId) {
+    const b = balancesCache.find((x) => Number(x.appointment_id) === Number(appointmentId))
+        || (await fetch('/api/balances').then((r) => r.json()).catch(() => [])).find((x) => Number(x.appointment_id) === Number(appointmentId));
+    if (b) openQuickRecordPaymentModal({ clientId: b.client_id, appointmentId: b.appointment_id, amount: b.owed });
+}
+window.payBalance = payBalance;
+async function clearBalance(appointmentId) {
+    if (!confirm(pdfLabel('Cancel this debt? The client will no longer be shown as owing it.'))) return;
+    const r = await fetch('/api/balances/' + Number(appointmentId) + '/clear', { method: 'POST' }).catch(() => null);
+    if (!r || !r.ok) { showStudioToast(r && r.status === 403 ? 'Only someone with Money access can cancel a debt' : 'Could not save: the server did not answer'); return; }
+    refreshBalances();
+}
+window.clearBalance = clearBalance;
+// the Still owed list in Finance, and the profile line if a profile is open
+async function refreshBalances() {
+    balancesCache = await fetch('/api/balances').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const rows = document.getElementById('still-owed-rows');
+    if (rows) rows.innerHTML = balancesCache.length ? balancesCache.map((b) => `<tr style="border-top:1px solid var(--ti-line, #374151);"><td style="padding:6px 8px;font-weight:700;">${escapeHtml(b.client_name)}</td><td style="padding:6px 8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(String(b.date).slice(0, 10))} ${escapeHtml(b.service)}</td><td style="padding:6px 8px;">${escapeHtml(b.due ? pdfLabel('due') + ' ' + b.due : '')}</td><td style="padding:6px 8px;text-align:right;font-weight:800;color:var(--ti-alert, #EF4444);">${escapeHtml(studioMoney(b.owed))}</td><td style="padding:6px 8px;text-align:right;white-space:nowrap;"><button type="button" data-balance="${Number(b.appointment_id)}" onclick="payBalance(this.dataset.balance)" style="padding:3px 10px;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel('Take payment'))}</button> <button type="button" data-balance="${Number(b.appointment_id)}" onclick="clearBalance(this.dataset.balance)" style="padding:3px 10px;background:transparent;color:var(--ti-muted, #94A3B8);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;cursor:pointer;">${escapeHtml(pdfLabel('Cancel the debt'))}</button></td></tr>`).join('')
+        : `<tr><td style="padding:6px 8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('Nobody owes anything.'))}</td></tr>`;
+    const open = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
+    if (open && open.id && document.getElementById('client-profile-balance')) showClientBalance(open.id);
+    if (typeof window.renderToday === 'function') window.renderToday();
+}
+window.refreshBalances = refreshBalances;
+document.addEventListener('DOMContentLoaded', refreshBalances);
+
+// Paying less than what the visit costs: what will still be owed, and the day it is promised (Henry, 2026-12-20)
+let paymentFor = null;
+function paymentRest() { return paymentFor ? Math.round((paymentFor.owed - (parseFloat(document.getElementById('record-payment-amount').value) || 0)) * 100) / 100 : 0; }
+function showPaymentRest() {
+    const rest = paymentRest(), owedEl = document.getElementById('record-payment-owed'), wrap = document.getElementById('record-payment-due-wrap');
+    if (!owedEl || !wrap) return;
+    owedEl.style.display = wrap.style.display = rest > 0 ? '' : 'none';
+    owedEl.textContent = rest > 0 ? pdfLabel('Still owed after this payment:') + ' ' + studioMoney(rest) : '';
+}
 async function saveQuickPayment(event) {
     event.preventDefault();
     const amount = parseFloat(document.getElementById('record-payment-amount').value);
@@ -2757,7 +2814,7 @@ async function saveQuickPayment(event) {
     const found = paymentClients.find((c) => String(c.name || '').trim().toLowerCase() === typed.toLowerCase());
     try {
         const res = await fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+            body: JSON.stringify({ appointment_id: paymentFor ? paymentFor.appointmentId : null, balance_due: paymentRest() > 0 ? document.getElementById('record-payment-due').value || null : null, client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
     } catch (e) { showStudioToast('Could not save the payment: the server did not answer'); return; }
     forceHideModal('record-payment-modal-overlay');
@@ -2765,6 +2822,7 @@ async function saveQuickPayment(event) {
     if (typeof renderDashboardKpis === 'function') renderDashboardKpis();
     renderClientsTable();   // Total spent
     renderFinanceSummary();
+    refreshBalances();
 }
 window.openQuickRecordPaymentModal = openQuickRecordPaymentModal;
 
@@ -3588,6 +3646,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // --- Finance summary: these four figures used to be typed into the page ($24,850, "42 completed
 // appointments"...) and showed in every studio, even an empty one. Now worked out from the studio's records. ---
 async function renderFinanceSummary() {
+    refreshBalances();
     const el = (id) => document.getElementById(id);
     if (!el('fin-paid')) return;
     const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null), () => null);
@@ -5843,7 +5902,7 @@ async function setAppointmentStatus(id, status) {
     // Henry, 2026-10-17: "Total spent" did not move when a session was completed. Spent is what was paid, so the
     // payment is recorded here, filled in with the client and the price; close the window if it was paid already.
     const price = appt ? Number(appt.estimated_price || appt.price || 0) : 0;
-    if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, amount: price });
+    if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: Math.max(0, price - Number(appt.deposit_paid || 0)) });
 }
 window.setAppointmentStatus = setAppointmentStatus;
 

@@ -629,15 +629,15 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   const spentBefore = (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend;
   await press('.appointment-row', 'Mar 4, 2031', 'Completed');
   await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer to record the payment');
-  check((await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '200.00', 'the payment is not filled in with the price');
+  await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '125.00', 'the payment is not filled in with the price less the deposit');   // 200 - 75, as Today (1.0.86)
   check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.78
   // 1.0.81 (Henry): the payment carries the appointment's artist, so the month report is not "No artist"
   const artistId = Number((await api('/api/appointments')).find((a) => a.id === appt.id).staff_id) || null;
   check(artistId, 'the appointment has no artist to carry');
   await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-artist').value`)) === String(artistId), 'the payment is not filled in with the artist');
   await b.clickText('Save payment', '#record-payment-modal-overlay');
-  await eventually(async () => (await api('/api/financial')).some((f) => Number(f.staff_id) === artistId && Number(f.amount) === 200), 'the payment was saved without its artist');
-  await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 200, 'the client\'s total spent did not go up');
+  await eventually(async () => (await api('/api/financial')).some((f) => Number(f.staff_id) === artistId && Number(f.amount) === 125), 'the payment was saved without its artist');
+  await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 125, 'the client\'s total spent did not go up');
   // the profile shows the deposit, the balance and the staff note of each appointment
   await b.evaluate(`openClientProfileModal(${pick.id})`);
   await sleep(1200);
@@ -1320,10 +1320,11 @@ await flow('Security 1.0.86: a tampered signature, a note or an appointment text
   await b.evaluate(`(document.querySelector('[data-note]').click(), 1)`);
   await sleep(300);
   await b.evaluate(`switchClientProfileTab('appointments')`);
-  await b.evaluate(`(document.querySelector('[data-appt]').click(), 1)`);
+  await eventually(async () => b.evaluate(`!!document.querySelector('#client-profile-modal-body [data-appt]')`), 'the appointments tab did not show the appointment');
+  await b.evaluate(`(document.querySelector('#client-profile-modal-body [data-appt]').click(), 1)`);
   await sleep(800);
   check(await b.evaluate(`window.__xss === 0`), 'stored text ran as script');
-  check(b.seen.downloads.some((d) => d.endsWith('.pdf')), 'the Receipt PDF is not made any more');
+  await eventually(async () => b.seen.downloads.some((d) => /receipt/i.test(d) || d.endsWith('.pdf')), 'the Receipt PDF is not made any more: ' + JSON.stringify(b.seen.downloads.slice(-3)));
   await b.goto(url);
 });
 

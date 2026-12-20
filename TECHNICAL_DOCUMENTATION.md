@@ -437,6 +437,25 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.88
+
+**Security update: the high and medium findings of the final report of the security audit of 2026-12-20 that 1.0.86 did
+not fix (the report stays private; the ids are in `tests/security-1088.test.js`).**
+- **A failing route answers at once.** `app.get/post/put/patch/delete` wrap every handler: an async handler that rejects,
+  or a handler that throws, goes to one error handler that answers 500 (413 for a body too large, 400 for a bad body)
+  without details. 1.0.86 kept the process up, but the request never got an answer.
+- **Attribute escaping.** The calendar's `esc` (`public/js/day-views.js`) now encodes quotes: it is used in `title=""`.
+  The supply heatmap tooltip escapes its values.
+- **Client edit** (`PATCH /api/clients/:id`) no longer takes `staff_notes` or `id`: notes have their own route.
+- **Data routes.** `appDataNeed` gives the compliance records that tools keep in app data (`autoclave_`, `poli-sharps-`,
+  `poli-maint-`, `poli-bbp-`, and the old `studio_sanitization_logs`) the `compliance` level. `DELETE /api/app-data/:key`
+  checks the key as PUT does, so the fire log, documents, own checks and record-keeping lists cannot be wiped there.
+- **Inactive staff.** `onStaff` (src/access.js) also requires `active !== false`: a stopped trial or a deactivated person is
+  signed out, cannot sign in, and is not on the sign-in list.
+- **Pay terms** in the activity feed no longer carry the amounts (the feed is read by every signed-in person).
+- Tests: `tests/security-1088.test.js` (each fails on 1.0.87), click flow "Security 1.0.88" (CLICK_PORT +39); two tests of
+  `tool-data` and `access-gate` now expect the Compliance level for sharps records.
+
 ### 1.0.87
 
 - **Balance reminder** (Henry): a sixth client message kind, `balance` (`src/email.js`), off by default; setting

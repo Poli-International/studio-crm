@@ -26,7 +26,11 @@ describe("the tools' records", () => {
   it('the expenses need the Money permission to be changed', () => {
     expect(MONEY_DATA.test('poli-tax-tracker')).toBe(true);
     expect(needOf('PUT', '/api/app-data/:key', { params: { key: 'poli-tax-tracker' } })).toEqual(['finance']);
-    expect(needOf('PUT', '/api/app-data/:key', { params: { key: 'poli-sharps-disposal-v2' } })).toEqual(['any']);
+    // compliance records need the Compliance permission (security audit 2026-12-20); other tool data stays open
+    expect(needOf('PUT', '/api/app-data/:key', { params: { key: 'poli-sharps-disposal-v2' } })).toEqual(['compliance']);
+    expect(needOf('PUT', '/api/app-data/:key', { params: { key: 'autoclave_sterilization_cycle_logs' } })).toEqual(['compliance']);
+    expect(needOf('PUT', '/api/app-data/:key', { params: { key: 'studio_sanitization_logs' } })).toEqual(['compliance']);
+    expect(needOf('PUT', '/api/app-data/:key', { params: { key: 'poli-healing-tracker' } })).toEqual(['any']);
   });
 
   it('every tool page gets the language hand-over first, then the saving (server.js adds them to the page)', () => {

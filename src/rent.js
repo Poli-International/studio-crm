@@ -117,7 +117,8 @@ export function installRent(app, sqlite, deps) {
       ON CONFLICT(staff_id) DO UPDATE SET pay_type = excluded.pay_type, commission_percent = excluded.commission_percent, rent_amount = excluded.rent_amount,
       rent_period = excluded.rent_period, rent_start = excluded.rent_start, updated_at = excluded.updated_at`)
       .run(s.id, t.pay_type, t.commission_percent, t.rent_amount, t.rent_period, t.rent_start, new Date().toISOString());
-    deps.log({ category: 'staff', action: 'PAY_TERMS', title: `Pay terms: ${s.name}`, details: t.pay_type === 'commission' ? `Commission ${t.commission_percent}%` : `Booth rent ${t.rent_amount} every ${t.rent_period} from ${t.rent_start}`, badgeColor: 'blue' });
+    // no amounts: the activity feed is read by every signed-in person, and pay terms are Money (security audit 2026-12-20)
+    deps.log({ category: 'staff', action: 'PAY_TERMS', title: `Pay terms changed: ${s.name}`, details: t.pay_type === 'commission' ? 'Commission' : 'Booth rent', badgeColor: 'blue' });
     catchUp();
     res.json(one(s));
   });

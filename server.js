@@ -54,6 +54,15 @@ export function safeIsoDate(val, fallback = new Date().toISOString()) {
 }
 
 const app = express();
+// An async route that throws answers 500 instead of leaving the device waiting (security audit 2026-12-20: an
+// object where text was expected made 5 routes fail; 1.0.86 kept the server up, the request still hung). Every
+// route of server.js and src/ goes through these methods. app.get(name) with one argument stays the settings getter.
+for (const m of ['get', 'post', 'put', 'patch', 'delete']) {
+  const orig = app[m].bind(app);
+  app[m] = (path, ...handlers) => (handlers.length ? orig(path, ...handlers.map((h) => typeof h === 'function' && h.length < 4
+    ? function (req, res, next) { try { const r = h.call(this, req, res, next); if (r && typeof r.catch === 'function') r.catch(next); } catch (e) { next(e); } }
+    : h)) : orig(path));
+}
 const PORT = process.env.PORT || 3000;
 const APP_VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version;
 // the studio's files: photos, scans, backups (STUDIO_CRM_STORAGE is for the tests)
@@ -1284,7 +1293,8 @@ app.patch('/api/clients/:id', (req, res) => {
   const client = clients.find(c => c.id === parseInt(req.params.id));
   if (!client) return res.status(404).json({ error: 'Client not found' });
   
-  const { archived: _a, archived_at: _at, ...edits } = req.body || {};
+  // notes have their own route, and the id is the record's (security audit 2026-12-20: a note id written here ended in an onclick)
+  const { archived: _a, archived_at: _at, staff_notes: _n, id: _id, ...edits } = req.body || {};
   Object.assign(client, edits);
 
   if (client.assigned_staff_id !== undefined && client.assigned_staff_id !== null && client.assigned_staff_id !== '') {
@@ -5326,6 +5336,9 @@ app.put('/api/app-data/:key', (req, res) => {
   res.json({ ok: true, value: value === req.body.value ? undefined : value });
 });
 app.delete('/api/app-data/:key', (req, res) => {
+  // the same keys as PUT: the lists with their own routes (fire log, documents, own checks, record keeping) cannot be
+  // wiped from here (security audit 2026-12-20)
+  if (!(APP_DATA_KEY.test(req.params.key) || isToolData(req.params.key))) return res.status(400).json({ error: 'bad key' });
   delete appData[req.params.key];
   res.json({ ok: true });
 });
@@ -5645,6 +5658,12 @@ function openBrowser() {
 // an async route that fails is logged, not the end of the CRM: Node stops on an unhandled rejection, and one
 // bad request could stop the studio's server (security audit 2026-12-20)
 process.on('unhandledRejection', (e) => console.error('[server] a request failed:', e && e.message ? e.message : e));
+// the answer of a route that failed: no details (they can name files or data)
+app.use((err, req, res, next) => {
+  console.error('[server] ' + req.method + ' ' + req.path + ' failed:', err && err.message ? err.message : err);
+  if (res.headersSent) return next(err);
+  res.status(err && err.type === 'entity.too.large' ? 413 : err && err.status === 400 ? 400 : 500).json({ error: 'The request could not be handled' });
+});
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Studio CRM application server running on http://0.0.0.0:${PORT}`);
   console.log(`Open http://localhost:${PORT} in your browser. Keep this window open while you use the CRM.`);

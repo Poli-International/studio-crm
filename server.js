@@ -66,7 +66,7 @@ app.use(express.json({ limit: '15mb' })); // portfolio photos arrive as data URL
 installCalendarFeed(app, { staff: () => staff, appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
   studio: () => studioProfile().studioName || 'Studio' });
 // Optional studio password: when one is set, nothing below answers before the device has signed in.
-installAccess(app, sqlite, () => staff);
+const access = installAccess(app, sqlite, () => staff);
 installUpdate(app, { root: __dirname, version: APP_VERSION, sqlite, saveAll: () => saveAll(), copyBackup: (f) => copyBackupOut(f) });   // both are defined further down
 
 // Save state after every successful write (persistence block at the end of this file).
@@ -208,9 +208,9 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
     timestamp: new Date().toISOString(),
     category: category || 'general',
     action: action || 'ACTION',
-    title,
-    details: details || '',
-    user,
+    title: String(title ?? ''),   // text, whatever was sent: an object here crashed the search (security audit 2026-12-20)
+    details: String(details ?? ''),
+    user: String(user ?? ''),
     badgeColor
   };
   activityLogs.unshift(newEntry);
@@ -226,6 +226,7 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
   const payload = `data: ${JSON.stringify(newEntry)}\n\n`;
   const deltaPayload = `data: ${JSON.stringify({ type: 'activity_delta', op: 'create', id: newEntry.id, delta: newEntry, timestamp: new Date().toISOString() })}\n\n`;
   for (let i = sseClients.length - 1; i >= 0; i--) {
+    if (newEntry.category === 'financial' && sseClients[i].noMoney) continue;   // payments only to those with Money (security audit 2026-12-20)
     try {
       sseClients[i].write(payload);
       sseClients[i].write(deltaPayload);
@@ -785,6 +786,7 @@ app.get('/api/activity-logs/stream', (req, res) => {
   res.flushHeaders();
 
   res.write(`data: ${JSON.stringify({ type: 'connected', count: activityLogs.length })}\n\n`);
+  res.noMoney = !!req.may && !req.may('finance');
   sseClients.push(res);
 
   const cleanup = () => {
@@ -822,19 +824,16 @@ app.get('/api/activity-logs', async (req, res) => {
   });
 
   let result = Array.from(combinedMap.values());
+  if (req.may && !req.may('finance')) result = result.filter((a) => a.category !== 'financial');   // as /api/app-data (security audit 2026-12-20)
   if (req.query.category && req.query.category !== 'all') {
     result = result.filter(a => a.category === req.query.category);
   }
   if (req.query.search) {
-    const q = req.query.search.toLowerCase();
-    result = result.filter(a =>
-      a.title.toLowerCase().includes(q) ||
-      a.details.toLowerCase().includes(q) ||
-      a.action.toLowerCase().includes(q) ||
-      a.user.toLowerCase().includes(q)
-    );
+    // ?search=a&search=b is an array: it crashed the server (security audit 2026-12-20)
+    const q = String(req.query.search).toLowerCase();
+    result = result.filter((a) => [a.title, a.details, a.action, a.user].some((v) => String(v ?? '').toLowerCase().includes(q)));
   }
-  const limit = parseInt(req.query.limit || 50);
+  const limit = parseInt(String(req.query.limit || 50)) || 50;
   res.json(result.slice(0, limit));
 });
 
@@ -2313,6 +2312,7 @@ app.delete('/api/staff/:id', (req, res) => {
   const idx = staff.findIndex(s => s.id === idNum);
   if (idx === -1) return res.status(404).json({ error: 'Professional not found' });
   const removed = staff.splice(idx, 1)[0];
+  access.forgetStaff(removed.id);   // their login and sessions go with them (security audit 2026-12-20)
 
   logActivity({
     category: 'staff',
@@ -2408,6 +2408,8 @@ const waivers = [
 app.get('/api/waivers', (req, res) => res.json(waivers));
 
 app.post('/api/waivers', (req, res) => {
+  // a signature is a picture and nothing else (security audit 2026-12-20: a tampered one ran script for the admin)
+  if (req.body && req.body.signature && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(req.body.signature))) return res.status(400).json({ error: 'The signature is not a picture' });
   const staffVerifier = req.body.staff_verifier || req.body.staff_name || 'Admin Manager';
   const ipHash = req.body.ip_hash || '';
   
@@ -5585,6 +5587,9 @@ function openBrowser() {
   try { spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch (e) {}
 }
 
+// an async route that fails is logged, not the end of the CRM: Node stops on an unhandled rejection, and one
+// bad request could stop the studio's server (security audit 2026-12-20)
+process.on('unhandledRejection', (e) => console.error('[server] a request failed:', e && e.message ? e.message : e));
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Studio CRM application server running on http://0.0.0.0:${PORT}`);
   console.log(`Open http://localhost:${PORT} in your browser. Keep this window open while you use the CRM.`);

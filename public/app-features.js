@@ -609,7 +609,7 @@ function switchClientProfileTab(tabName) {
                                 <span style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-family:monospace;">
                                     <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> ${dateStr} at ${timeStr}
                                 </span>
-                                ${fromAppointment(n) ? '' : `<button type="button" onclick="confirmDeleteClientStaffNote(${client.id}, '${n.id}', '${escapeHtml((n.note || '').substring(0, 40))}')" style="background:none;border:none;color:var(--ti-alert, #EF4444);font-size:0.85rem;cursor:pointer;padding:2px 6px;" title="Delete Staff Note">&times;</button>`}
+                                ${fromAppointment(n) ? '' : `<button type="button" data-note="${escapeHtml(String(n.id))}" onclick="confirmDeleteClientStaffNote(${Number(client.id)}, this.dataset.note)" style="background:none;border:none;color:var(--ti-alert, #EF4444);font-size:0.85rem;cursor:pointer;padding:2px 6px;" title="Delete Staff Note">&times;</button>`}
                             </div>
                         </div>
 
@@ -662,7 +662,7 @@ function switchClientProfileTab(tabName) {
                         <span style="background:${statusColor}20;color:${statusColor};border:1px solid ${statusColor}50;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:800;">
                             ${escapeHtml(a.status || '')}
                         </span>
-                        <button type="button" onclick="generateClientAppointmentReceiptPDF(${JSON.stringify(a).replace(/"/g, '&quot;')}, ${client ? JSON.stringify(client).replace(/"/g, '&quot;') : 'null'})" style="padding:0.4rem 0.75rem;background:linear-gradient(135deg, var(--ti-blue, #3B82F6) 0%, var(--ti-blue, #1D4ED8) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(59,130,246,0.3);" title="Generate formal printable PDF receipt with Tax/VAT breakdown and artist gratuity">
+                        <button type="button" data-appt="${escapeHtml(String(a.id))}" onclick="generateClientAppointmentReceiptPDF(this.dataset.appt)" style="padding:0.4rem 0.75rem;background:linear-gradient(135deg, var(--ti-blue, #3B82F6) 0%, var(--ti-blue, #1D4ED8) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(59,130,246,0.3);" title="Generate formal printable PDF receipt with Tax/VAT breakdown and artist gratuity">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> Receipt PDF
                         </button>
                     </div>
@@ -846,6 +846,9 @@ function openClientScanLightbox(i) {
 window.openClientScanLightbox = openClientScanLightbox;
 
 function generateClientAppointmentReceiptPDF(a) {
+    // an id from the button; the record is looked up (its JSON in the onclick could run as script: security audit 2026-12-20)
+    if (typeof a !== 'object') a = ((currentActiveProfileClient || {}).appointments || []).find((x) => String(x.id) === String(a));
+    if (!a) return;
     const client = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
     const when = a.datetime ? new Date(a.datetime).toLocaleString() : [a.date, a.time].filter(Boolean).join(' ');
     const price = Number(a.estimated_price || a.price || a.amount || 0), deposit = Number(a.deposit_paid || a.deposit || 0);
@@ -873,8 +876,8 @@ async function viewClientConsentForm(formId) {
         form = await res.json();
     } catch (e) { showStudioToast('Could not open the consent form: the server did not answer'); return; }
     const responses = form.responses || {};
-    const picture = (src, alt) => `<img src="${src}" alt="${escapeHtml(alt)}" style="max-width:320px;max-height:320px;background:#FFF;border-radius:6px;display:block;margin:4px 0 4px auto;">`;
-    const isPicture = (v) => typeof v === 'string' && v.startsWith('data:image');
+    const picture = (src, alt) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" style="max-width:320px;max-height:320px;background:#FFF;border-radius:6px;display:block;margin:4px 0 4px auto;">`;
+    const isPicture = (v) => isImageData(v);
     const show = (v) => {
         if (isPicture(v)) return picture(v, 'Signature or drawing');
         // attached photos are saved as a list of { name, dataUrl } (Henry, 2026-10-17: they showed as [object Object])
@@ -1001,7 +1004,10 @@ async function handleStaffNoteSubmit(event, clientId) {
 window.handleStaffNoteSubmit = handleStaffNoteSubmit;
 
 // CONFIRM & DELETE CLIENT STAFF NOTE
-function confirmDeleteClientStaffNote(clientId, noteId, notePreview) {
+function confirmDeleteClientStaffNote(clientId, noteId) {
+    // the preview is looked up, not written into the button: a note's text in an onclick ran as script (security audit 2026-12-20)
+    const d = currentActiveProfileClient || {};
+    const notePreview = String(((d.staff_notes || (d.client || {}).staff_notes || []).find((n) => String(n.id) === String(noteId)) || {}).note || '').substring(0, 40);
     openDeletionConfirmModal({
         title: 'Delete Staff Note',
         message: 'Are you sure you want to permanently delete this confidential staff note?',
@@ -4017,14 +4023,14 @@ async function viewWaiverRecord(waiverId) {
     }
     const when = w.signed_at ? new Date(w.signed_at).toLocaleString() : "date not recorded";
     const line = (label, value) => `<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--ti-panel2, #1E293B);"><span style="width:150px;color:var(--ti-muted, #94A3B8);flex-shrink:0;">${label}</span><span>${escapeHtml(String(value || "-"))}</span></div>`;
-    const signature = typeof w.signature === "string" && w.signature.startsWith("data:image/") ? w.signature : "";
+    const signature = isImageData(w.signature) ? w.signature : "";
     overlay.innerHTML = `
         <div style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #334155);border-radius:14px;padding:22px;width:min(94vw,560px);max-height:90vh;overflow:auto;color:var(--ti-text, #F8FAFC);font-size:0.9rem;">
             <h3 style="margin:0 0 12px;font-size:1.1rem;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> Signed waiver</h3>
             ${line("Client", w.client_name)}${line("Service", w.service_type)}${line("Signed", when)}
             ${line("Age verified", w.age_verified ? "Yes" : "No")}${line("Medical disclosures", w.medical_disclosures)}${line("Verified by", w.staff_verifier)}
             <div style="margin-top:12px;color:var(--ti-muted, #94A3B8);">Signature</div>
-            ${signature ? `<img src="${signature}" alt="Client signature" style="display:block;margin-top:6px;max-width:100%;background:#FFF;border-radius:8px;" />` : `<div style="margin-top:6px;">No signature was captured.</div>`}
+            ${signature ? `<img src="${escapeHtml(signature)}" alt="Client signature" style="display:block;margin-top:6px;max-width:100%;background:#FFF;border-radius:8px;" />` : `<div style="margin-top:6px;">No signature was captured.</div>`}
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
                 <button type="button" onclick="downloadWaiverPdf(${Number(w.id)})" style="padding:9px 16px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-download></use></svg> Download PDF</button>
                 <button type="button" onclick="forceHideModal('waiver-record-modal-overlay')" style="padding:9px 16px;background:transparent;color:var(--ti-muted, #94A3B8);border:1px solid var(--ti-line2, #475569);border-radius:8px;cursor:pointer;">Close</button>
@@ -5328,6 +5334,10 @@ function studioIdentity() {
     try { p = JSON.parse(localStorage.getItem("poli_studio_profile") || "{}"); } catch (e) {}
     return { name: p.studioName || "", address: p.studioAddress || "", email: p.studioEmail || "", phone: p.studioPhone || "" };
 }
+// a picture stored as text: only a real base64 image, nothing that could close the attribute it goes into
+// (security audit 2026-12-20: a tampered signature like 'data:image/x" onerror=...' ran script)
+function isImageData(v) { return typeof v === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v); }
+window.isImageData = isImageData;
 function csvCell(v) {
     let s = v == null ? "" : String(v);
     // text a spreadsheet would run as a formula (a note starting "=HYPERLINK(") stays text; a negative number stays a number

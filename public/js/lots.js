@@ -68,7 +68,7 @@
   };
   window.exportRecall = function () {
     if (!recall) return;
-    var csv = rows().map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+    var csv = rows().map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');   // csvCell (app-features.js): a client field starting '=' stays text (security audit 2026-12-20)
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
     a.download = 'recall-' + recall.lot.lot_number.replace(/[^\w-]+/g, '_') + '.csv';

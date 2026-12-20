@@ -1275,6 +1275,29 @@ await flow('A Print button opens the print dialog', async () => {
   check((await b.evaluate('window.__ct.sig.prints')) === 1, 'the print dialog was not opened');
 });
 
+await flow('Security 1.0.86: a tampered signature, a note or an appointment text does not run as script', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const evil = `x');window.__xss=1;//`;
+  const c = await post('/api/clients', { name: 'Xss Person', phone: '555-0186' });
+  const form = await post(`/api/clients/${c.id}/consent-forms`, { formName: 'Xss form', schema: { sections: [] }, responses: { sig: 'data:image/x" onerror="window.__xss=1' } });
+  await post(`/api/clients/${c.id}/staff-notes`, { note: evil, author: 'Test' });
+  await post('/api/appointments', { client_id: c.id, client_name: 'Xss Person', datetime: '2026-12-01T10:00:00.000Z', service_type: 'Tattoo', estimated_price: 50, notes: '&quot;);window.__xss=1;//' });
+  await b.evaluate(`(window.__xss = 0, openClientProfileModal(${c.id}))`);
+  await eventually(async () => (await text('#client-profile-modal-body')).length > 0, 'the profile did not open');
+  await b.evaluate(`viewClientConsentForm(${form.id || (form.form || {}).id})`);
+  await sleep(800);
+  check(await b.evaluate(`![...document.querySelectorAll('img')].some((i) => (i.getAttribute('onerror') || '').includes('__xss'))`), 'a signature value became an attribute');
+  await b.evaluate(`switchClientProfileTab('notes')`);
+  await b.evaluate(`(document.querySelector('[data-note]').click(), 1)`);
+  await sleep(300);
+  await b.evaluate(`switchClientProfileTab('appointments')`);
+  await b.evaluate(`(document.querySelector('[data-appt]').click(), 1)`);
+  await sleep(800);
+  check(await b.evaluate(`window.__xss === 0`), 'stored text ran as script');
+  check(b.seen.downloads.some((d) => d.endsWith('.pdf')), 'the Receipt PDF is not made any more');
+  await b.goto(url);
+});
+
 await flow('Tablet kiosk: fill, sign, complete; the client and the signed form are saved', async () => {
   await b.clickText('Clients');
   await b.clickText('Consent Form Builder');

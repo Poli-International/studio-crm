@@ -3267,5 +3267,8 @@
  "Still owed": "ยอดค้างชำระ",
  "Balance due": "ยอดที่ต้องชำระ",
  "The signature is not a picture": "ลายเซ็นไม่ใช่รูปภาพ",
- "Still owes {0} from an earlier visit": "ยังค้างชำระ {0} จากการนัดครั้งก่อน"
+ "Still owes {0} from an earlier visit": "ยังค้างชำระ {0} จากการนัดครั้งก่อน",
+ "Balance reminder": "แจ้งเตือนยอดค้างชำระ",
+ "Balance reminder: days": "แจ้งเตือนยอดค้างชำระ: วัน",
+ "days apart, 3 times at most, from the day the rest is due": "วันห่างกัน สูงสุด 3 ครั้ง นับจากวันที่ครบกำหนดชำระส่วนที่เหลือ"
 }

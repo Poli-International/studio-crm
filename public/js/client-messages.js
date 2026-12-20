@@ -4,9 +4,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var tr = function (s) { return (window.pdfLabel ? window.pdfLabel(s) : s); };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
-  var KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize'];
-  var UNIT = { reminder: 'hours', aftercare: 'hours', checkin: 'days', deposit: 'link', downsize: 'days' };
-  var NAME = { reminder: 'Appointment reminder', aftercare: 'Aftercare sheet', checkin: 'Healing check-in', deposit: 'Deposit request', downsize: 'Downsize reminder' };
+  var KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize', 'balance'];
+  var UNIT = { reminder: 'hours', aftercare: 'hours', checkin: 'days', deposit: 'link', downsize: 'days', balance: 'days' };
+  var NAME = { reminder: 'Appointment reminder', aftercare: 'Aftercare sheet', checkin: 'Healing check-in', deposit: 'Deposit request', downsize: 'Downsize reminder', balance: 'Balance reminder' };
   var status = function (text, bad) { var p = $('email-status'); if (p) { p.textContent = tr(text); p.style.color = bad ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)'; } };
 
   function fill(s) {

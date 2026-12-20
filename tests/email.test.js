@@ -4,7 +4,7 @@ import net from 'node:net';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { due, windowOf, messageFor, nextSettings, publicSettings, seal, unseal, sheetFinder, TEXTS, LANGS, DEFAULTS, plainError } from '../src/email.js';
+import { due, windowOf, messageFor, sentKey, BALANCE_TIMES, nextSettings, publicSettings, seal, unseal, sheetFinder, TEXTS, LANGS, DEFAULTS, plainError } from '../src/email.js';
 import { needOf } from '../src/access.js';
 
 // Reminders, aftercare and healing check-ins that go out by themselves (1.0.59), from the studio's own
@@ -66,6 +66,42 @@ describe('what is due, and when', () => {
   });
 });
 
+describe('the balance reminder (1.0.87, Henry)', () => {
+  const s = { ...DEFAULTS, host: 'smtp.example.com', from_email: 'studio@example.com', balance: { on: true, days: 7 } };
+  const ann = { id: 1, name: 'Ann Lee', email: 'ann@example.com', language: 'fr' };
+  const due9 = Date.parse('2026-12-25T09:00:00');
+  const appt = (extra) => ({ id: 7, client_id: 1, datetime: '2026-12-01T10:00:00Z', status: 'completed', balance_due: '2026-12-25', ...extra });
+  const owes = (n) => () => n;
+  it('from the day the rest is due, not before; nothing when nothing is owed, no due day, or the debt is cancelled', () => {
+    expect(due(s, [appt()], () => ann, due9 - 3600e3, owes(30))).toEqual([]);
+    expect(due(s, [appt()], () => ann, due9 + 3600e3, owes(30))).toMatchObject([{ kind: 'balance', by: 'email', owed: 30 }]);
+    expect(due(s, [appt()], () => ann, due9 + 3600e3, owes(0))).toEqual([]);
+    expect(due(s, [appt({ balance_due: null })], () => ann, due9 + 3600e3, owes(30))).toEqual([]);
+    expect(due(s, [appt({ balance_cleared: true })], () => ann, due9 + 3600e3, owes(30))).toEqual([]);
+    expect(due({ ...s, balance: { on: false, days: 7 } }, [appt()], () => ann, due9 + 3600e3, owes(30))).toEqual([]);
+  });
+  it('again every N days, three times at most, each remembered on its own', () => {
+    const a = appt();
+    const at = (day) => due(s, [a], () => ann, due9 + day * 864e5 + 3600e3, owes(30)).length;
+    expect(at(0)).toBe(1); a.sent = { [sentKey('balance', a)]: 'x' };
+    expect(at(1)).toBe(0); expect(at(7)).toBe(1); a.sent[sentKey('balance', a)] = 'x';
+    expect(at(14)).toBe(1); a.sent[sentKey('balance', a)] = 'x';
+    expect(Object.keys(a.sent)).toEqual(['balance', 'balance2', 'balance3']);
+    expect(BALANCE_TIMES).toBe(3); expect(at(21)).toBe(0); expect(at(60)).toBe(0);
+  });
+  it('says what is owed and for which visit, in the client language', () => {
+    const [d] = due(s, [appt()], () => ann, due9 + 3600e3, owes(30));
+    const m = messageFor(d, { lang: 'en', studio: 'Ink Lab', phone: '555', money: (n) => n.toFixed(2) + ' €', sheetFor: () => null });
+    expect(m.lang).toBe('fr');
+    expect(m.body).toContain('30.00 €'); expect(m.body).toContain('Ink Lab'); expect(m.body).not.toMatch(/\{\w+\}/);
+  });
+  it('the setting: every 1 to 60 days, off by default', () => {
+    expect(DEFAULTS.balance).toEqual({ on: false, days: 7 });
+    expect(nextSettings({}, { balance: { on: true, days: '0' } }, os.tmpdir()).settings.balance).toEqual({ on: true, days: 1 });
+    expect(nextSettings({}, { balance: { on: true, days: '999' } }, os.tmpdir()).settings.balance).toEqual({ on: true, days: 60 });
+  });
+});
+
 describe('the message', () => {
   const ctx = { lang: 'en', studio: 'Ink House', phone: '02 123 4567', days: 7, sheetFor: () => ({ title: 'Tattoo care', description: 'Two weeks.', steps: ['Wash gently.', 'No swimming.'] }) };
   const a = { datetime: '2026-12-21T07:30:00Z', staff_name: 'Mia', service_type: 'Tattoo', status: 'scheduled' };
@@ -87,7 +123,7 @@ describe('the message', () => {
   });
 
   it('every language has the three messages and no placeholder left unfilled', () => {
-    for (const l of LANGS) for (const kind of ['reminder', 'aftercare', 'checkin']) {
+    for (const l of LANGS) for (const kind of ['reminder', 'aftercare', 'checkin', 'balance']) {
       const m = messageFor({ kind, appointment: a, client: { name: 'Ann', language: l } }, ctx);
       expect(m.subject + m.body, `${l} ${kind}`).not.toMatch(/\{\w+\}/);
     }

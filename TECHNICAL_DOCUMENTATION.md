@@ -437,6 +437,16 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.87
+
+- **Balance reminder** (Henry): a sixth client message kind, `balance` (`src/email.js`), off by default; setting
+  `balance: { on, days }` (1-60, default 7). Due from 09:00 on `appointment.balance_due`, then every `days`, at most
+  `BALANCE_TIMES` (3); each send is remembered as `sent.balance`, `sent.balance2`, `sent.balance3` (`sentKey`). Nothing
+  is due once nothing is owed or the debt is cancelled. The amount comes from the server's `balancesOwed()` through
+  the `owed` dependency of `installEmail`, formatted with the studio currency (`money`). By email when the studio's
+  email is set up and the client has an address; otherwise on To send today.
+- Tests: `tests/email.test.js` (the balance reminder), click flow 'Balance reminder (Henry, 1.0.87)'.
+
 ### 1.0.86
 
 **Security fixes from the audit of 2026-12-20 (the 4 high and 4 medium findings), and the balance still owed (Henry).**

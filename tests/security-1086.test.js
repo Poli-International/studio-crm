@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 // 1.0.86: the high and medium findings of the security audit of 2026-12-20, each replayed against a real server.
-const PORT = 3506;
+const PORT = 3519;
 const base = `http://127.0.0.1:${PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let dir, proc;

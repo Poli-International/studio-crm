@@ -311,6 +311,8 @@ Routes of the self-hosted server that the screens above rely on (the online demo
 | `GET` | `/api/consent-forms/{id}` | One saved consent form with its answers and signature. |
 | `GET` / `POST` | `/api/waivers` | Signed waivers, with the signature as a PNG data URL. |
 | `POST` | `/api/financial` | Record Payment: one transaction (client, amount, method). |
+| `GET` | `/api/balances` | What is still owed after each visit paid against (`?client_id=` for one client). |
+| `POST` | `/api/balances/:appointmentId/clear` | Cancel a debt (Money). |
 | `GET` / `POST` / `PATCH` | `/api/inventory`, `/api/inventory/{id}` | Stock items list, + Add item and Edit. The id is always the server's. |
 | `GET` / `POST` / `PUT` | `/api/inventory/suppliers`, `/api/inventory/suppliers/{id}` | Suppliers list, + Add supplier and Edit. Missing contact details stay empty; purchase orders go to `order_email`. |
 | `POST` | `/api/database/create-snapshot` | Back up now: a full SQLite copy in `storage/backups/`. |
@@ -434,6 +436,26 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 ---
 
 ## Version History
+
+### 1.0.86
+
+**Security fixes from the audit of 2026-12-20 (the 4 high and 4 medium findings), and the balance still owed (Henry).**
+- **Signatures** (consent forms viewed, waivers): shown only when they are a real base64 picture (`isImageData`), escaped;
+  `POST /api/waivers` refuses any other signature (400).
+- **Activity log**: a repeated `search` parameter or a non-text title no longer stops the server (`logActivity` stores
+  text); `process.on('unhandledRejection')` logs a failed async route instead of ending the process. Lines in the
+  `financial` category go only to logins with Money, in `GET /api/activity-logs` and in the live stream.
+- **Removed staff**: `DELETE /api/staff/:id` deletes their login and sessions (`forgetStaff`); a session or a sign-in
+  for an id no longer on the team is refused, so a new person given the same id inherits nothing.
+- **Buttons with records inside**: the staff-note delete and the Receipt PDF buttons carry an id (`data-note`,
+  `data-appt`) and look the record up; nothing from the record is written into the `onclick`.
+- **Recall CSV**: built with the shared `csvCell` (a cell starting `=`, `+`, `@` stays text).
+- **Balance still owed**: a payment taken for a visit stores `appointment_id`; paying less asks for the day the rest is
+  due (`balance_due` on the appointment). `GET /api/balances` (read: anyone signed in; the amount, not the payments)
+  gives price - deposit - linked payments (refunds count back) for each visit paid against; `POST /api/balances/:id/clear`
+  (Money) cancels a debt. Shown red at the top of the profile, on Today from the due date, and in Finance, Still owed.
+- Tests: `tests/security-1086.test.js` (each attack against a real server; fails on 1.0.85), `tests/balances.test.js`,
+  click flows 'Security 1.0.86' and 'Balance owed'.
 
 ### 1.0.85
 

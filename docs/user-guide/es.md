@@ -155,6 +155,8 @@ La **Calculadora de propinas** reparte una propina 80% artista, 15% aprendiz, 5%
 
 En la pantalla **Finanzas**, **Para su contable** descarga un mes de pagos completados y reembolsos, con los reembolsos como importes negativos: una hoja de cálculo (CSV) que se abre en Excel o Google Sheets, o un archivo para QuickBooks o Sage. El mes pasado está seleccionado para usted.
 
+**Pendiente de pago**: cuando un cliente paga solo una parte de una sesión, escriba lo que paga en **Registrar un pago**. La ventana muestra lo que quedará pendiente y pide el día en que se pagará el resto. El saldo aparece entonces en rojo arriba en la ficha del cliente, en **Hoy** desde ese día hasta que se pague, y en **Pendiente de pago** en la pantalla **Finanzas**. **Cobrar** registra el resto; **Cancelar la deuda** (solo con acceso a Dinero) la perdona.
+
 **Informe del mes** (pantalla Finanzas) muestra de un mes los ingresos por artista, las citas, ausencias y cancelaciones, los clientes atendidos y cuántos volvieron a reservar, los servicios más vendidos y el gasto en pedidos de compra. Descárguelo en PDF o CSV. El mes pasado ya está elegido.
 
 **Ventas en mostrador:** para vender productos de cuidado o joyas en recepción, abra **Ventas en mostrador**, escanee el código del artículo (o escriba su nombre y pulse Intro), compruebe la cantidad y el precio, elija el cliente o déjelo como cliente de paso, elija cómo se pagó y pulse **Cobrar**. Baja el stock, el pago queda registrado con los demás y puede **Imprimir recibo** o **Enviar recibo por correo**. Al final del día, introduzca el fondo de caja inicial y el efectivo en la caja: **Guardar el arqueo** indica si cuadra con los pagos en efectivo del día, o cuánto sobra o falta.

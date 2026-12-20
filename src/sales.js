@@ -96,7 +96,7 @@ export function installSales(app, sqlite, deps) {
     for (const l of checked.lines) {
       const item = deps.inventory().find((i) => Number(i.id) === l.item_id);
       item.quantity = Math.max(0, (Number(item.quantity) || 0) - l.qty);
-      item.sale_price = l.price;   // offered next time
+      if (!req.may || req.may('stock')) item.sale_price = l.price;   // offered next time; only with Stock (security audit 2026-12-20)
     }
     const pay = { id: deps.nextPaymentId(), client_id: client ? client.id : null, staff_id: null, amount: checked.total, method, type: 'payment',
       transaction_date: day, status: 'completed', source: 'counter', client_name: client ? client.name : '' };
@@ -128,6 +128,10 @@ export function installSales(app, sqlite, deps) {
   app.post('/api/sales/cash-count', (req, res) => {
     const b = req.body || {};
     const day = dayOk(b.day) ? b.day : deps.today();
+    // without Money: today's count, once (security audit 2026-12-20: any day could be rewritten later)
+    const money = !req.may || req.may('finance');
+    if (!money && day !== deps.today()) return res.status(403).json({ error: 'Only today can be counted. A past day needs the Money permission.' });
+    if (!money && sqlite.prepare('SELECT 1 FROM cash_counts WHERE day = ?').get(day)) return res.status(403).json({ error: 'Today is already counted. A change needs the Money permission.' });
     const float = Number(b.float || 0), counted = Number(b.counted);
     if (!(Number.isFinite(float) && float >= 0) || !(Number.isFinite(counted) && counted >= 0)) return res.status(400).json({ error: 'Enter the amounts in the drawer, 0 or more.' });
     const exp = cashExpected(day, deps.financial(), float);

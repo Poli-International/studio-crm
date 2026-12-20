@@ -276,6 +276,8 @@ export function installAi(app, sqlite, deps) {
   const view = () => ({ ...publicSettings(settings()), month_cost: monthCost(), providers: PROVIDERS, features_list: FEATURES });
 
   // The one way any feature calls the AI. Returns { data, cost, log_id } or throws an AiError.
+  // the worst case of the calls still running (security audit 2026-12-20: calls at the same moment passed the cap together)
+  let reserved = 0;
   async function ask(feature, { system, user, schema, maxTokens = 4000 }) {
     const s = modelFor(settings(), feature);
     const p = PROVIDERS[s.provider] || PROVIDERS.anthropic;
@@ -283,7 +285,9 @@ export function installAi(app, sqlite, deps) {
     if (!key && !p.keyless) throw new AiError('Enter the key from your AI provider in Settings, AI first.', 400);
     if (!s.model) throw new AiError('Enter the name of the model.', 400);
     if (!(s.cap > 0)) throw new AiError('Set a monthly spending cap in Settings, AI first.', 400);
-    const spent = monthCost();
+    const spent = monthCost() + reserved;
+    const worst = costOf(s, Math.ceil((String(system || '').length + String(user || '').length) / 3) + 500, maxTokens);
+    if (reserved > 0 && spent + worst > s.cap) throw new AiError(`This month's AI spending cap would be passed (${spent.toFixed(2)} of ${s.cap.toFixed(2)} US dollars, with the calls still running). Raise it in Settings, AI, or wait for next month.`, 409, 'capped');
     if (spent >= s.cap) throw new AiError(`This month's AI spending cap is reached (${spent.toFixed(2)} of ${s.cap.toFixed(2)} US dollars). Raise it in Settings, AI, or wait for next month.`, 409, 'capped');
     const logLine = (outcome, r = {}) => {
       const tin = r.tokens_in || 0, tout = r.tokens_out || 0;
@@ -291,13 +295,14 @@ export function installAi(app, sqlite, deps) {
         .run(new Date().toISOString(), deps.today(), feature, s.provider, s.model, tin, tout, costOf(s, tin, tout), outcome).lastInsertRowid);
     };
     let r;
+    reserved += worst;
     try {
       r = await (p.kind === 'anthropic' ? viaAnthropic : viaOpenAiStyle)(s, key, { system, user, schema, maxTokens });
     } catch (e) {
       logLine(e.outcome || 'error', e);
       // never the key in a message, whatever the provider sent back
       throw e instanceof AiError ? e : new AiError(key ? String(e.message || e).split(key).join('***') : String(e.message || e), 502);
-    }
+    } finally { reserved -= worst; }
     let data;
     try { data = JSON.parse(String(r.text).trim().replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch (e) { data = undefined; }
     const bad = data === undefined ? 'the answer is not JSON' : schemaError(schema, data);
@@ -364,6 +369,6 @@ export function installAi(app, sqlite, deps) {
   return {
     ask, promptOf, settings,
     on: (feature) => { const s = settings(); return !!s.features[feature] && (!!s.key_sealed || !!(PROVIDERS[s.provider] || {}).keyless); },
-    accepted: (logId, who) => sqlite.prepare('UPDATE ai_log SET accepted_by = ?, accepted_at = ? WHERE id = ?').run(String(who || '').slice(0, 120), new Date().toISOString(), Number(logId)),
+    accepted: (logId, who) => sqlite.prepare('UPDATE ai_log SET accepted_by = ?, accepted_at = ? WHERE id = ? AND accepted_by IS NULL').run(String(who || '').slice(0, 120), new Date().toISOString(), Number(logId)),
   };
 }

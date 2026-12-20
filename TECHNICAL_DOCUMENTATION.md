@@ -454,6 +454,13 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
   due (`balance_due` on the appointment). `GET /api/balances` (read: anyone signed in; the amount, not the payments)
   gives price - deposit - linked payments (refunds count back) for each visit paid against; `POST /api/balances/:id/clear`
   (Money) cancels a debt. Shown red at the top of the profile, on Today from the due date, and in Finance, Still owed.
+- **Deposits in the ledger**: a deposit entered on an appointment (booking or edit) is recorded by the CRM (`recordDeposit`:
+  method `Deposit`, `source: 'deposit'`, linked to the visit); a change records the difference, a lower deposit as a refund.
+  Appointments from before 1.0.86 are not back-filled. The balance does not count it twice, and Today's Paid step ignores it.
+  Completed now asks for the price less the deposit, as Today does.
+- **An old debt flags new work**: the booking form (client picked, follow-up, from an enquiry), the enquiry window and
+  To send today show "Still owes X from an earlier visit". `GET /api/balances?phone=&email=` finds the client of a
+  request not linked yet.
 - Tests: `tests/security-1086.test.js` (each attack against a real server; fails on 1.0.85), `tests/balances.test.js`,
   click flows 'Security 1.0.86' and 'Balance owed'.
 

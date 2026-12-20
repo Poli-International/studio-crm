@@ -155,7 +155,7 @@ A **Calculadora de gorjetas** divide uma gorjeta em 80% artista, 15% aprendiz, 5
 
 No ecrã **Finanças**, **Para o seu contabilista** transfere um mês de pagamentos concluídos e reembolsos, com os reembolsos como montantes negativos: uma folha de cálculo (CSV) que abre no Excel ou no Google Sheets, ou um ficheiro para QuickBooks ou Sage. O mês passado é selecionado para si.
 
-**Em dívida**: quando um cliente paga só parte de uma sessão, escreva o que paga em **Registar um pagamento**. A janela mostra o que ficará em dívida e pede o dia em que o resto será pago. O saldo aparece então a vermelho no topo da ficha do cliente, em **Hoje** a partir desse dia até ser pago, e em **Em dívida** no ecrã **Finanças**. **Receber pagamento** regista o resto; **Cancelar a dívida** (só com acesso a Dinheiro) perdoa-a.
+**Em dívida**: quando um cliente paga só parte de uma sessão, escreva o que paga em **Registar um pagamento**. A janela mostra o que ficará em dívida e pede o dia em que o resto será pago. O saldo aparece então a vermelho no topo da ficha do cliente, em **Hoje** a partir desse dia até ser pago, e em **Em dívida** no ecrã **Finanças**. **Receber pagamento** regista o resto; **Cancelar a dívida** (só com acesso a Dinheiro) perdoa-a. Os **sinais** introduzidos numa marcação são registados em Finanças pelo próprio CRM. Um cliente que ainda deve de uma sessão anterior aparece a vermelho quando o volta a marcar ou abre o seu pedido.
 
 **Relatório do mês** (ecrã Finanças) mostra de um mês as receitas por artista, as marcações, faltas e cancelamentos, os clientes atendidos e quantos voltaram a marcar, os serviços mais vendidos e o gasto em encomendas. Descarregue-o em PDF ou CSV. O mês passado já vem escolhido.
 

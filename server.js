@@ -1774,6 +1774,7 @@ app.post('/api/appointments', (req, res) => {
   if (clash && req.body.force !== true) return res.status(409).json(clashAnswer(clash));
   appointments.push(newApp);
   if (req.body.enquiry_id) enquiries.booked(req.body.enquiry_id, newApp);
+  recordDeposit(newApp);
 
   const appDate = new Date(newApp.datetime);
   const appDateStr = !isNaN(appDate.getTime()) ? appDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : (newApp.datetime || 'Scheduled Time');
@@ -1811,7 +1812,9 @@ app.patch('/api/appointments/:id', (req, res) => {
   const moved = ['datetime', 'duration_minutes', 'staff_id', 'staff_name', 'station'].some((f) => b[f] !== undefined);
   const clash = moved && findClash(next, appointments);
   if (clash && b.force !== true) return res.status(409).json(clashAnswer(clash));
+  const depositBefore = Number(appt.deposit_paid || 0);
   Object.assign(appt, next);
+  if (b.deposit_paid !== undefined) recordDeposit(appt, depositBefore);
   logActivity({ category: 'appointment', action: 'UPDATED', title: `Appointment Changed: ${appt.client_name}`,
     details: `${appt.service_type} on ${appt.datetime}`, user: 'Admin Manager', badgeColor: 'blue' });
   res.json(appt);
@@ -2136,9 +2139,21 @@ app.post('/api/financial', (req, res) => {
 // What is still owed after a visit (Henry, 2026-12-20: a $50 tattoo, $20 paid, $30 by Friday). For each visit a
 // payment was linked to: the price, less the deposit, less what was paid for it. A visit with no linked payment
 // (older ones) is not judged. The amount only: the payments themselves stay behind Money.
+// The deposit entered on an appointment goes into the ledger by itself, linked to the visit: kept by hand it was
+// forgotten, and the takings missed it (Henry; Patrick 2026-12-20). A change records the difference, a lower
+// deposit as a refund. Appointments from before 1.0.86 are left as they are: only a change is recorded.
+function recordDeposit(appt, before = 0) {
+  const diff = Math.round((Number(appt.deposit_paid || 0) - Number(before || 0)) * 100) / 100;
+  if (!diff) return;
+  financial.push({ id: financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1, client_id: appt.client_id, staff_id: appt.staff_id,
+    appointment_id: appt.id, amount: Math.abs(diff), method: 'Deposit', type: diff > 0 ? 'payment' : 'refund', transaction_date: studioDay(),
+    status: 'completed', source: 'deposit', client_name: appt.client_name || '' });
+  logActivity({ category: 'financial', action: diff > 0 ? 'DEPOSIT_RECORDED' : 'DEPOSIT_REDUCED', title: `${diff > 0 ? 'Deposit' : 'Deposit refunded'}: ${money(Math.abs(diff))}`,
+    details: `${appt.client_name || ''} · appointment #${appt.id}`, badgeColor: 'green' });
+}
 function balancesOwed() {
   const paid = new Map();
-  for (const f of financial) if (f.appointment_id) paid.set(f.appointment_id, (paid.get(f.appointment_id) || 0) + (f.type === 'refund' ? -1 : 1) * Number(f.amount || 0));
+  for (const f of financial) if (f.appointment_id && f.source !== 'deposit') paid.set(f.appointment_id, (paid.get(f.appointment_id) || 0) + (f.type === 'refund' ? -1 : 1) * Number(f.amount || 0));
   return appointments.filter((a) => (paid.has(a.id) || a.balance_tracked) && !a.balance_cleared && a.status !== 'cancelled').map((a) => ({
     appointment_id: a.id, client_id: a.client_id, client_name: a.client_name || (clients.find((c) => c.id === a.client_id) || {}).name || '',
     date: a.datetime || a.date || '', service: a.service_type || '', due: a.balance_due || null,
@@ -2146,6 +2161,14 @@ function balancesOwed() {
   })).filter((b) => b.owed > 0);
 }
 app.get('/api/balances', (req, res) => {
+  // an enquiry not linked to a client yet: the client with that phone or email (Patrick 2026-12-20: an old debt
+  // shows on any new request)
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  const ph = digits(req.query.phone), em = String(req.query.email || '').trim().toLowerCase();
+  if (!req.query.client_id && (ph.length >= 6 || em)) {
+    const ids = new Set(clients.filter((c) => (ph.length >= 6 && digits(c.phone) === ph) || (em && String(c.email || '').trim().toLowerCase() === em)).map((c) => Number(c.id)));
+    return res.json(balancesOwed().filter((b) => ids.has(Number(b.client_id))));
+  }
   const id = Number(req.query.client_id);
   res.json(balancesOwed().filter((b) => !id || Number(b.client_id) === id));
 });

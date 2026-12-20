@@ -1304,6 +1304,27 @@ await flow('Balance owed (Henry, 1.0.86): part paid on Completed, the rest due t
   await eventually(async () => (await api(`/api/balances?client_id=${c.id}`)).length === 0, 'paying the rest did not clear the balance');
 });
 
+await flow('An old debt shows on a new booking and a new enquiry (Patrick, 1.0.86)', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await post('/api/clients', { name: 'Debt Returner', phone: '555-0912', email: 'debt.returner@example.com' });
+  const old = await post('/api/appointments', { client_id: c.id, client_name: 'Debt Returner', datetime: '2026-11-02T10:00:00.000Z', service_type: 'Tattoo', estimated_price: 90 });
+  await post('/api/financial', { client_id: c.id, amount: 40, method: 'Cash', appointment_id: old.id });
+  // a new booking: the client picked from the list
+  await b.evaluate(`openNewAppointmentModal()`);
+  await b.type('#new-appt-client', 'Debt Ret');
+  await eventually(async () => (await text('#new-appt-client-autocomplete-dropdown')).includes('Debt Returner'), 'typing does not offer the client');
+  await b.evaluate(`document.querySelector('#new-appt-client-autocomplete-dropdown [data-id="${c.id}"]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))`);
+  await eventually(async () => (await text('#new-appt-debt')).includes('50'), 'the booking form does not say the client still owes 50');
+  await b.evaluate(`forceHideModal('new-appointment-modal-overlay')`);
+  // a new enquiry from the same phone, not linked to the client yet
+  await post('/api/enquiries', { name: 'D. Returner', phone: '555 0912', wants: 'A second tattoo' });
+  await b.clickText('Enquiries');
+  await b.evaluate(`loadEnquiries()`);
+  await eventually(async () => (await text('#enquiry-rows')).includes('D. Returner'), 'the enquiry is not listed');
+  await b.evaluate(`(document.querySelector('#enquiry-rows .enquiry-open[data-id]') && [...document.querySelectorAll('#enquiry-rows .enquiry-open[data-id]')].find((x) => (x.closest('tr,div') || x).innerText.includes('D. Returner')).click(), 1)`);
+  await eventually(async () => (await text('#enquiry-debt')).includes('50'), 'the enquiry does not say the client still owes 50');
+});
+
 await flow('Security 1.0.86: a tampered signature, a note or an appointment text does not run as script', async () => {
   const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
   const evil = `x');window.__xss=1;//`;

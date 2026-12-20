@@ -204,6 +204,7 @@
       var c = $('new-appt-client'), id = $('new-appt-client-id');
       if (c) c.value = t.client_name;
       if (id) id.value = String(t.client_id);
+      if (window.flagClientDebt) window.flagClientDebt($('new-appt-debt'), { clientId: t.client_id });
     }
   }
 

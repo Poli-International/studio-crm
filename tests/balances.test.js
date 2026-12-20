@@ -48,5 +48,34 @@ describe('balance still owed after a visit', () => {
     // the studio lets it go
     expect((await call('POST', `/api/balances/${a.id}/clear`)).status).toBe(200);
     expect(await owed()).toEqual([]);
+  
+
+});
+  it('a deposit entered on an appointment is recorded by the CRM, changes as a difference, and is not counted twice', async () => {
+    const c = (await call('POST', '/api/clients', { name: 'Deposit Person', phone: '555-0177' })).body;
+    const d = new Date(); d.setHours(23, 0, 0, 0);
+    const a = (await call('POST', '/api/appointments', { client_id: c.id, client_name: c.name, datetime: d.toISOString(), service_type: 'Tattoo', estimated_price: 200, deposit_paid: 75 })).body;
+    const lines = async () => (await call('GET', '/api/financial')).body.filter((f) => f.appointment_id === a.id && f.source === 'deposit');
+    expect(await lines()).toMatchObject([{ amount: 75, type: 'payment', method: 'Deposit' }]);
+    // a deposit taken today is not the session paid
+    expect((await call('GET', '/api/today')).body.find((t) => t.id === a.id).steps.paid).toBeFalsy();
+    await call('PATCH', `/api/appointments/${a.id}`, { deposit_paid: 100 });
+    await call('PATCH', `/api/appointments/${a.id}`, { deposit_paid: 60 });
+    await call('PATCH', `/api/appointments/${a.id}`, { notes: 'no deposit change' });
+    const l = await lines();
+    expect(l.map((f) => [f.type, f.amount])).toEqual([['payment', 75], ['payment', 25], ['refund', 40]]);
+    // the rest of the price, linked to the visit: nothing owed, the deposit not taken off twice
+    await call('POST', '/api/financial', { client_id: c.id, amount: 100, method: 'Cash', appointment_id: a.id });
+    expect((await call('GET', `/api/balances?client_id=${c.id}`)).body).toMatchObject([{ owed: 40 }]);
+    await call('POST', '/api/financial', { client_id: c.id, amount: 40, method: 'Cash', appointment_id: a.id });
+    expect((await call('GET', `/api/balances?client_id=${c.id}`)).body).toEqual([]);
+  });
+  it('an old debt is found by the phone or email of a new request (Patrick: it flags on any new tattoo or deposit request)', async () => {
+    const c = (await call('POST', '/api/clients', { name: 'Phone Owes', phone: '+66 81 234 5678', email: 'owes@example.com' })).body;
+    const a = (await call('POST', '/api/appointments', { client_id: c.id, client_name: c.name, datetime: '2026-12-10T10:00:00.000Z', estimated_price: 80 })).body;
+    await call('POST', '/api/financial', { client_id: c.id, amount: 30, method: 'Cash', appointment_id: a.id });
+    expect((await call('GET', '/api/balances?phone=081-234-5678x&email=')).body).toEqual([]);   // other digits: no match
+    expect((await call('GET', '/api/balances?phone=66812345678')).body).toMatchObject([{ client_id: c.id, owed: 50 }]);
+    expect((await call('GET', '/api/balances?email=OWES@example.com')).body).toMatchObject([{ client_id: c.id, owed: 50 }]);
   });
 });

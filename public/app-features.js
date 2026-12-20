@@ -4010,7 +4010,20 @@ async function handleClientAutocomplete(kind, query) {
 window.handleClientAutocomplete = handleClientAutocomplete;
 
 // Under the client's name in the booking form: under 18, age not recorded, or ID not checked
+// A debt from an earlier visit, in red wherever new work is booked or asked for (Patrick 2026-12-20)
+async function flagClientDebt(box, who) {
+    if (!box) return;
+    box.textContent = '';
+    const q = who && who.clientId ? 'client_id=' + Number(who.clientId)
+        : who && (who.phone || who.email) ? 'phone=' + encodeURIComponent(who.phone || '') + '&email=' + encodeURIComponent(who.email || '') : '';
+    if (!q) return;
+    const owed = await fetch('/api/balances?' + q).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const total = (Array.isArray(owed) ? owed : []).reduce((t, b) => t + Number(b.owed || 0), 0);
+    if (total > 0) box.textContent = pdfLabel('Still owes {0} from an earlier visit').replace('{0}', studioMoney(total));
+}
+window.flagClientDebt = flagClientDebt;
 function showBookingAgeNote(c) {
+    flagClientDebt(document.getElementById('new-appt-debt'), c && c.id ? { clientId: c.id } : null);
     const note = document.getElementById("new-appt-age-note");
     if (!note) return;
     const age = c && typeof c.age === "number" ? c.age : null;
@@ -5937,6 +5950,7 @@ function setAppointmentFormMode(appt) {
     if (form && !appt) form.reset();
     set("new-appt-client-id", appt && appt.client_id ? String(appt.client_id) : "");
     showBookingAgeNote(null);
+    if (appt && appt.client_id) flagClientDebt(document.getElementById('new-appt-debt'), { clientId: appt.client_id });
     const title = document.getElementById("new-appt-title");
     if (title) title.textContent = appt ? "Edit Appointment" : "Book Appointment";
     const save = document.getElementById("new-appt-save-btn");

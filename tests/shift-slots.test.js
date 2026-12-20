@@ -29,10 +29,10 @@ afterAll(async () => {
 describe('Auto Scheduler and the Shift Rota', () => {
   it('a shift to midnight gives evening slots; a rota artist off that day gets none', async () => {
     const artist = (await call('GET', '/api/staff')).body.find((p) => p.role !== 'manager');
-    await call('POST', '/api/staff/assign-shift', { staff_id: artist.id, date: '2026-12-21', start_time: '16:00', end_time: '00:00' });
-    const on = (await call('POST', '/api/appointments/propose-slots', { staff_id: artist.id, date: '2026-12-21', duration_minutes: 60 })).body.artists[0];
+    await call('POST', '/api/staff/assign-shift', { staff_id: artist.id, date: '2031-03-03', start_time: '16:00', end_time: '00:00' });
+    const on = (await call('POST', '/api/appointments/propose-slots', { staff_id: artist.id, date: '2031-03-03', duration_minutes: 60 })).body.artists[0];
     expect(on.available_slots.map((x) => x.time)).toEqual(['16:00', '17:30', '19:00', '20:30', '22:00']);
-    const off = (await call('POST', '/api/appointments/propose-slots', { staff_id: artist.id, date: '2026-12-22', duration_minutes: 60 })).body.artists[0];
+    const off = (await call('POST', '/api/appointments/propose-slots', { staff_id: artist.id, date: '2031-03-04', duration_minutes: 60 })).body.artists[0];
     expect(off.available_slots).toEqual([]);
     expect(off.shift_details).toMatch(/Not on shift/);
   });

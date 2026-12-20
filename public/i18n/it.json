@@ -3266,5 +3266,6 @@
  "Nobody owes anything.": "Nessuno deve nulla.",
  "Still owed": "Ancora dovuto",
  "Balance due": "Saldo da pagare",
- "The signature is not a picture": "La firma non è un'immagine"
+ "The signature is not a picture": "La firma non è un'immagine",
+ "Still owes {0} from an earlier visit": "Deve ancora {0} da una seduta precedente"
 }

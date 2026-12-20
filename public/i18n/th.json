@@ -3266,5 +3266,6 @@
  "Nobody owes anything.": "ไม่มีใครค้างชำระ",
  "Still owed": "ยอดค้างชำระ",
  "Balance due": "ยอดที่ต้องชำระ",
- "The signature is not a picture": "ลายเซ็นไม่ใช่รูปภาพ"
+ "The signature is not a picture": "ลายเซ็นไม่ใช่รูปภาพ",
+ "Still owes {0} from an earlier visit": "ยังค้างชำระ {0} จากการนัดครั้งก่อน"
 }

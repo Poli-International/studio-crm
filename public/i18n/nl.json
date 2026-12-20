@@ -3266,5 +3266,6 @@
  "Nobody owes anything.": "Niemand is iets verschuldigd.",
  "Still owed": "Nog verschuldigd",
  "Balance due": "Saldo te betalen",
- "The signature is not a picture": "De handtekening is geen afbeelding"
+ "The signature is not a picture": "De handtekening is geen afbeelding",
+ "Still owes {0} from an earlier visit": "Moet nog {0} betalen van een eerder bezoek"
 }

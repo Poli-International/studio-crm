@@ -5371,6 +5371,7 @@ const email = installEmail(app, {
   clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
   studio: () => { const p = studioProfile(); return { name: p.studioName || '', phone: p.studioPhone || '' }; },
   log: logActivity, quiet: () => !!process.env.STUDIO_CRM_TRIAL || !!studioMeta.demo,
+  owed: () => new Map(balancesOwed().map((b) => [b.appointment_id, b.owed])), money,
 });
 const emailPass = () => email.pass().then((n) => { if (n) scheduleStateSave(); }, (e) => console.warn('[email] ' + e.message));
 const EMAIL_EVERY = Number(process.env.STUDIO_CRM_EMAIL_EVERY_MS) || 10 * 60 * 1000;   // a test sets it shorter

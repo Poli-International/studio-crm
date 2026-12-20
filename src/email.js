@@ -13,11 +13,11 @@ import path from 'node:path';
 import nodemailer from 'nodemailer';
 import { aftercareText, UNCHECKED } from './aftercare-texts.js';
 
-export const KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize'];
+export const KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize', 'balance'];
 export const LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
 export const DEFAULTS = { host: '', port: 587, secure: false, user: '', from_name: '', from_email: '', lang: 'en',
   reminder: { on: false, hours: 24 }, aftercare: { on: false, hours: 2 }, checkin: { on: false, days: 7 },
-  deposit: { on: false, link: '' }, downsize: { on: false, days: 2 } };
+  deposit: { on: false, link: '' }, downsize: { on: false, days: 2 }, balance: { on: false, days: 7 } };
 
 // ---------------------------------------------------------------------------------------------
 // The texts, in the 8 languages. {client} {studio} {date} {time} {artist} {service} {phone} {days} {sheet} {link} {downsize}
@@ -29,6 +29,7 @@ export const TEXTS = {
     checkin: ['How is it healing?', 'Hello {client},\n\nIt has been {days} days since your visit to {studio}. How is it healing? If you have a question or would like a check-up, reply to this email or call {phone}.\n\n{studio}'],
     deposit: ["Your deposit for {studio}", "Hello {client},\n\nTo confirm your appointment at {studio} on {date} at {time}{with}, please pay the deposit here:\n{link}\n\nIf you have a question, reply to this email or call {phone}.\n\n{studio}"],
     downsize: ["Time to change your jewellery", "Hello {client},\n\nYour piercing from {studio} is ready for shorter jewellery around {downsize}. A bar that is too long can snag and move the piercing, so please come in or reply to book the change. You can also call {phone}.\n\n{studio}"],
+    balance: ["A reminder from {studio}", "Hello {client},\n\nThank you again for your visit to {studio} on {date}. {amount} is still to be paid.\n\nIf you have already paid, please ignore this message. If you have a question, reply to this email or call {phone}.\n\n{studio}"],
     with: ' with {artist}',
     e_enquiry: ["Your enquiry at {studio}", "Hello {client},\n\nThank you for your message to {studio} about {wants}. We would be glad to talk about it: when could you come in for a consultation?\n\nReply to this email or call {phone}.\n\n{studio}"],
     e_consultation: ["Your consultation at {studio}: {date}, {time}", "Hello {client},\n\nYour consultation at {studio} is on {date} at {time}. Bring any pictures or ideas you have.\n\nIf you need to change it, reply to this email or call {phone}.\n\n{studio}"],
@@ -49,6 +50,7 @@ export const TEXTS = {
     checkin: ['Comment se passe la cicatrisation ?', 'Bonjour {client},\n\nVotre visite chez {studio} date de {days} jours. Comment se passe la cicatrisation ? Pour une question ou un contrôle, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}'],
     deposit: ["Votre acompte pour {studio}", "Bonjour {client},\n\nPour confirmer votre rendez-vous chez {studio} le {date} à {time}{with}, merci de régler l'acompte ici :\n{link}\n\nPour toute question, répondez à cet email ou appelez le {phone}.\n\n{studio}"],
     downsize: ["Le moment de changer votre bijou", "Bonjour {client},\n\nVotre piercing fait chez {studio} est prêt pour un bijou plus court vers le {downsize}. Une barre trop longue peut s'accrocher et faire bouger le piercing : passez nous voir ou répondez pour prendre rendez-vous. Vous pouvez aussi appeler le {phone}.\n\n{studio}"],
+    balance: ["Un rappel de {studio}", "Bonjour {client},\n\nMerci encore pour votre visite chez {studio} le {date}. Il reste {amount} à régler.\n\nSi vous avez déjà payé, ne tenez pas compte de ce message. Pour toute question, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}"],
     with: ' avec {artist}',
     e_enquiry: ["Votre demande chez {studio}", "Bonjour {client},\n\nMerci pour votre message à {studio} au sujet de {wants}. Nous serons ravis d'en parler : quand pourriez-vous venir pour une consultation ?\n\nRépondez à cet e-mail ou appelez le {phone}.\n\n{studio}"],
     e_consultation: ["Votre consultation chez {studio} : {date}, {time}", "Bonjour {client},\n\nVotre consultation chez {studio} a lieu le {date} à {time}. Apportez vos images ou vos idées.\n\nSi vous devez la changer, répondez à cet e-mail ou appelez le {phone}.\n\n{studio}"],
@@ -69,6 +71,7 @@ export const TEXTS = {
     checkin: ['Come sta guarendo?', 'Ciao {client},\n\nsono passati {days} giorni dalla tua visita da {studio}. Come sta guarendo? Per una domanda o un controllo, rispondi a questa email o chiama il {phone}.\n\n{studio}'],
     deposit: ["Il tuo acconto per {studio}", "Ciao {client},\n\nper confermare il tuo appuntamento da {studio} il {date} alle {time}{with}, paga l'acconto qui:\n{link}\n\nPer qualsiasi domanda, rispondi a questa email o chiama il {phone}.\n\n{studio}"],
     downsize: ["È ora di cambiare il gioiello", "Ciao {client},\n\nil tuo piercing fatto da {studio} è pronto per un gioiello più corto verso il {downsize}. Una barretta troppo lunga può impigliarsi e spostare il piercing: passa da noi o rispondi per prenotare il cambio. Puoi anche chiamare il {phone}.\n\n{studio}"],
+    balance: ["Un promemoria da {studio}", "Ciao {client},\n\nGrazie ancora per la tua visita da {studio} il {date}. Restano da pagare {amount}.\n\nSe hai già pagato, ignora questo messaggio. Per qualsiasi domanda, rispondi a questa email o chiama il {phone}.\n\n{studio}"],
     with: ' con {artist}',
     e_enquiry: ["La tua richiesta a {studio}", "Ciao {client},\n\ngrazie per il tuo messaggio a {studio} su {wants}. Ne parliamo volentieri: quando potresti venire per una consulenza?\n\nRispondi a questa email o chiama il {phone}.\n\n{studio}"],
     e_consultation: ["La tua consulenza da {studio}: {date}, {time}", "Ciao {client},\n\nla tua consulenza da {studio} è il {date} alle {time}. Porta le immagini o le idee che hai.\n\nSe devi spostarla, rispondi a questa email o chiama il {phone}.\n\n{studio}"],
@@ -89,6 +92,7 @@ export const TEXTS = {
     checkin: ['Wie verläuft die Heilung?', 'Hallo {client},\n\nIhr Besuch bei {studio} ist {days} Tage her. Wie verläuft die Heilung? Bei Fragen oder für eine Kontrolle antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}'],
     deposit: ["Ihre Anzahlung für {studio}", "Hallo {client},\n\num Ihren Termin bei {studio} am {date} um {time}{with} zu bestätigen, zahlen Sie bitte die Anzahlung hier:\n{link}\n\nBei Fragen antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}"],
     downsize: ["Zeit für kürzeren Schmuck", "Hallo {client},\n\nIhr Piercing von {studio} ist um den {downsize} bereit für kürzeren Schmuck. Ein zu langer Stab kann hängen bleiben und das Piercing verschieben: Kommen Sie vorbei oder antworten Sie, um den Wechsel zu buchen. Sie können auch {phone} anrufen.\n\n{studio}"],
+    balance: ["Eine Erinnerung von {studio}", "Hallo {client},\n\nnochmals danke für Ihren Besuch bei {studio} am {date}. Es sind noch {amount} offen.\n\nWenn Sie bereits bezahlt haben, ignorieren Sie diese Nachricht bitte. Bei Fragen antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}"],
     with: ' mit {artist}',
     e_enquiry: ["Ihre Anfrage bei {studio}", "Hallo {client},\n\ndanke für Ihre Nachricht an {studio} zu {wants}. Wir sprechen gern darüber: Wann könnten Sie zu einer Beratung kommen?\n\nAntworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}"],
     e_consultation: ["Ihre Beratung bei {studio}: {date}, {time}", "Hallo {client},\n\nIhre Beratung bei {studio} ist am {date} um {time}. Bringen Sie Bilder oder Ideen mit.\n\nWenn Sie sie ändern müssen, antworten Sie auf diese E-Mail oder rufen Sie {phone} an.\n\n{studio}"],
@@ -109,6 +113,7 @@ export const TEXTS = {
     checkin: ['¿Cómo va la cicatrización?', 'Hola {client}:\n\nHan pasado {days} días desde su visita a {studio}. ¿Cómo va la cicatrización? Si tiene alguna pregunta o quiere una revisión, responda a este correo o llame al {phone}.\n\n{studio}'],
     deposit: ["Su depósito para {studio}", "Hola {client}:\n\nPara confirmar su cita en {studio} el {date} a las {time}{with}, pague el depósito aquí:\n{link}\n\nSi tiene alguna pregunta, responda a este correo o llame al {phone}.\n\n{studio}"],
     downsize: ["Es hora de cambiar la joya", "Hola {client}:\n\nSu piercing de {studio} está listo para una joya más corta hacia el {downsize}. Una barra demasiado larga puede engancharse y mover el piercing: venga o responda para reservar el cambio. También puede llamar al {phone}.\n\n{studio}"],
+    balance: ["Un recordatorio de {studio}", "Hola {client},\n\nGracias de nuevo por tu visita a {studio} el {date}. Quedan {amount} por pagar.\n\nSi ya has pagado, ignora este mensaje. Si tienes alguna pregunta, responde a este correo o llama al {phone}.\n\n{studio}"],
     with: ' con {artist}',
     e_enquiry: ["Su solicitud a {studio}", "Hola {client}:\n\nGracias por su mensaje a {studio} sobre {wants}. Nos encantará hablarlo: ¿cuándo podría venir a una consulta?\n\nResponda a este correo o llame al {phone}.\n\n{studio}"],
     e_consultation: ["Su consulta en {studio}: {date}, {time}", "Hola {client}:\n\nSu consulta en {studio} es el {date} a las {time}. Traiga las imágenes o ideas que tenga.\n\nSi necesita cambiarla, responda a este correo o llame al {phone}.\n\n{studio}"],
@@ -129,6 +134,7 @@ export const TEXTS = {
     checkin: ['Hoe geneest het?', 'Hallo {client},\n\nUw bezoek aan {studio} is {days} dagen geleden. Hoe geneest het? Heeft u een vraag of wilt u een controle? Beantwoord deze e-mail of bel {phone}.\n\n{studio}'],
     deposit: ["Uw aanbetaling voor {studio}", "Hallo {client},\n\nOm uw afspraak bij {studio} op {date} om {time}{with} te bevestigen, betaalt u de aanbetaling hier:\n{link}\n\nHeeft u een vraag? Beantwoord deze e-mail of bel {phone}.\n\n{studio}"],
     downsize: ["Tijd voor korter sieraad", "Hallo {client},\n\nUw piercing van {studio} is rond {downsize} klaar voor een korter sieraad. Een te lange staaf kan blijven haken en de piercing verplaatsen: kom langs of beantwoord deze e-mail om de wissel te boeken. U kunt ook {phone} bellen.\n\n{studio}"],
+    balance: ["Een herinnering van {studio}", "Hallo {client},\n\nNogmaals bedankt voor je bezoek aan {studio} op {date}. Er staat nog {amount} open.\n\nAls je al betaald hebt, mag je dit bericht negeren. Heb je een vraag, beantwoord dan deze e-mail of bel {phone}.\n\n{studio}"],
     with: ' met {artist}',
     e_enquiry: ["Uw aanvraag bij {studio}", "Hallo {client},\n\nBedankt voor uw bericht aan {studio} over {wants}. We praten er graag over: wanneer kunt u langskomen voor een consult?\n\nBeantwoord deze e-mail of bel {phone}.\n\n{studio}"],
     e_consultation: ["Uw consult bij {studio}: {date}, {time}", "Hallo {client},\n\nUw consult bij {studio} is op {date} om {time}. Neem afbeeldingen of ideeën mee.\n\nMoet u het verzetten? Beantwoord deze e-mail of bel {phone}.\n\n{studio}"],
@@ -149,6 +155,7 @@ export const TEXTS = {
     checkin: ['Como está a cicatrizar?', 'Olá {client},\n\nPassaram {days} dias desde a sua visita a {studio}. Como está a cicatrizar? Se tiver alguma dúvida ou quiser uma revisão, responda a este email ou ligue para {phone}.\n\n{studio}'],
     deposit: ["O seu sinal para {studio}", "Olá {client},\n\nPara confirmar a sua marcação em {studio} no dia {date} às {time}{with}, pague o sinal aqui:\n{link}\n\nSe tiver alguma dúvida, responda a este email ou ligue para {phone}.\n\n{studio}"],
     downsize: ["Hora de trocar a joia", "Olá {client},\n\nO seu piercing feito em {studio} está pronto para uma joia mais curta por volta de {downsize}. Uma barra demasiado comprida pode prender e deslocar o piercing: passe por cá ou responda para marcar a troca. Também pode ligar para {phone}.\n\n{studio}"],
+    balance: ["Um lembrete de {studio}", "Olá {client},\n\nObrigado mais uma vez pela sua visita a {studio} em {date}. Ainda faltam pagar {amount}.\n\nSe já pagou, ignore esta mensagem. Se tiver alguma pergunta, responda a este e-mail ou ligue para {phone}.\n\n{studio}"],
     with: ' com {artist}',
     e_enquiry: ["O seu pedido a {studio}", "Olá {client},\n\nObrigado pela sua mensagem a {studio} sobre {wants}. Teremos todo o gosto em falar: quando poderia vir a uma consulta?\n\nResponda a este email ou ligue para {phone}.\n\n{studio}"],
     e_consultation: ["A sua consulta em {studio}: {date}, {time}", "Olá {client},\n\nA sua consulta em {studio} é no dia {date} às {time}. Traga as imagens ou ideias que tiver.\n\nSe precisar de a alterar, responda a este email ou ligue para {phone}.\n\n{studio}"],
@@ -169,6 +176,7 @@ export const TEXTS = {
     checkin: ['แผลหายเป็นอย่างไรบ้าง', 'สวัสดีคุณ {client}\n\nผ่านมา {days} วันแล้วตั้งแต่คุณมาที่ {studio} แผลหายเป็นอย่างไรบ้าง หากมีคำถามหรือต้องการให้ตรวจดู โปรดตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}'],
     deposit: ["มัดจำสำหรับ {studio}", "สวัสดีคุณ {client}\n\nเพื่อยืนยันนัดหมายที่ {studio} วันที่ {date} เวลา {time}{with} กรุณาชำระมัดจำที่นี่:\n{link}\n\nหากมีคำถาม ตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}"],
     downsize: ["ถึงเวลาเปลี่ยนจิวเวลรี่", "สวัสดีคุณ {client}\n\nรูเจาะของคุณจาก {studio} พร้อมเปลี่ยนเป็นจิวที่สั้นลงประมาณวันที่ {downsize} ก้านที่ยาวเกินไปอาจเกี่ยวและทำให้รูเจาะเคลื่อน แวะมาที่ร้านหรือตอบกลับเพื่อนัดเปลี่ยน หรือโทร {phone}\n\n{studio}"],
+    balance: ["การแจ้งเตือนจาก {studio}", "สวัสดีคุณ{client}\n\nขอบคุณอีกครั้งที่มาใช้บริการที่ {studio} เมื่อ{date} ยังมียอดค้างชำระ {amount}\n\nหากคุณชำระแล้ว โปรดข้ามข้อความนี้ หากมีคำถาม ตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}"],
     with: ' กับ {artist}',
     e_enquiry: ["คำถามของคุณถึง {studio}", "สวัสดีคุณ{client}\n\nขอบคุณสำหรับข้อความถึง {studio} เรื่อง {wants} เรายินดีพูดคุยรายละเอียด คุณสะดวกเข้ามาปรึกษาเมื่อไร\n\nตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}"],
     e_consultation: ["นัดปรึกษาของคุณที่ {studio}: {date} {time}", "สวัสดีคุณ{client}\n\nนัดปรึกษาของคุณที่ {studio} คือวัน{date} เวลา {time} นำรูปหรือไอเดียที่มีมาด้วยได้เลย\n\nหากต้องการเปลี่ยน ตอบกลับอีเมลนี้หรือโทร {phone}\n\n{studio}"],
@@ -237,6 +245,10 @@ export function nextSettings(old, b, dataDir) {
     const v = parseInt(b.downsize.days, 10);
     n.downsize = { on: !!b.downsize.on, days: Number.isFinite(v) ? Math.min(30, Math.max(0, v)) : DEFAULTS.downsize.days };
   }
+  if (b.balance && typeof b.balance === 'object') {
+    const v = parseInt(b.balance.days, 10);
+    n.balance = { on: !!b.balance.on, days: Number.isFinite(v) ? Math.min(60, Math.max(1, v)) : DEFAULTS.balance.days };
+  }
   for (const k of ['reminder', 'aftercare', 'checkin']) if (b[k] && typeof b[k] === 'object') {
     const unit = k === 'checkin' ? 'days' : 'hours';
     const v = parseInt(b[k][unit], 10);
@@ -265,7 +277,8 @@ const startOf = (a) => Date.parse(a.datetime || a.date || '');
 const UPCOMING = ['scheduled', 'confirmed', 'booked', 'pending'];
 
 // The window in which a message of this kind may go for this appointment, or null.
-export function windowOf(kind, a, s) {
+export function windowOf(kind, a, s, owed = 0) {
+  if (kind === 'balance') return balanceWindow(a, s, owed);
   const start = startOf(a);
   if (!Number.isFinite(start)) return null;
   const status = String(a.status || 'scheduled').toLowerCase();
@@ -285,23 +298,35 @@ export function windowOf(kind, a, s) {
   return null;
 }
 
+// 1.0.87 (Henry): what is still owed after the visit, from the day the rest is due, every some days, 3 times at
+// most; paid or cancelled stops it. Each one remembers itself: a.sent.balance, a.sent.balance2, a.sent.balance3.
+export const BALANCE_TIMES = 3;
+const balanceSent = (a) => Object.keys(a.sent || {}).filter((k) => /^balance\d*$/.test(k)).length;
+export const sentKey = (kind, a) => (kind !== 'balance' ? kind : balanceSent(a) ? 'balance' + (balanceSent(a) + 1) : 'balance');
+function balanceWindow(a, s, owed) {
+  const n = balanceSent(a), from = Date.parse(String(a.balance_due || '') + 'T09:00:00');
+  if (!(owed > 0) || a.balance_cleared || !Number.isFinite(from) || n >= BALANCE_TIMES) return null;
+  const every = s.balance.days * D, start = from + n * every;
+  return [start, start + every];
+}
 const downsizeOf = (a) => (a.piercings || []).map((p) => Date.parse(p.downsize_date + 'T09:00:00')).filter(Number.isFinite).sort((x, y) => x - y)[0] || null;
 
-// Every message due now: [{ kind, appointment, client, by: 'email' | 'hand' }]
-export function due(s, appointments, clientOf, now = Date.now()) {
+// Every message due now: [{ kind, appointment, client, by: 'email' | 'hand', owed }]. owedOf(a): what is still owed.
+export function due(s, appointments, clientOf, now = Date.now(), owedOf = () => 0) {
   const out = [];
   for (const a of appointments) {
     if (a.archived || a.erased) continue;
     const c = clientOf(a);
     if (!c || c.archived) continue;
     for (const kind of KINDS) {
-      if (!s[kind] || !s[kind].on || (a.sent && a.sent[kind])) continue;
-      const w = windowOf(kind, a, s);
+      if (!s[kind] || !s[kind].on || (a.sent && a.sent[sentKey(kind, a)])) continue;
+      const owed = kind === 'balance' ? owedOf(a) : 0;
+      const w = windowOf(kind, a, s, owed);
       if (!w || now < w[0] || now >= w[1]) continue;
       const failed = a.sent_error && a.sent_error[kind];
       const by = c.email && c.email_ok !== false && ready(s) && !failed ? 'email' : 'hand';
       if (by === 'hand' && !c.phone && !c.email) continue;
-      out.push({ kind, appointment: a, client: c, by, error: failed || null });
+      out.push({ kind, appointment: a, client: c, by, error: failed || null, owed });
     }
   }
   return out;
@@ -310,7 +335,7 @@ export function due(s, appointments, clientOf, now = Date.now()) {
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (v[k] === undefined ? m : v[k]));
 
 // The message for one due item, in the client's language (or the studio's).
-export function messageFor({ kind, appointment: a, client: c }, ctx) {
+export function messageFor({ kind, appointment: a, client: c, owed }, ctx) {
   const lang = LANGS.includes(c.language) ? c.language : ctx.lang;
   const T = TEXTS[lang] || TEXTS.en;
   const start = new Date(startOf(a));
@@ -321,7 +346,7 @@ export function messageFor({ kind, appointment: a, client: c }, ctx) {
     date: start.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long' }),
     time: start.toLocaleTimeString(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' }),
     artist: a.staff_name || a.artist_name || '', service: (sheet && sheet.title) || a.service_type || a.service || '',
-    days: String(ctx.days || 7), link: ctx.link || '',
+    days: String(ctx.days || 7), link: ctx.link || '', amount: ctx.money ? ctx.money(owed || 0) : String(owed || 0),
     downsize: downsizeOf(a) ? new Date(downsizeOf(a)).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long' }) : '',
     sheet: sheet ? [sheet.description, ...sheet.steps.map((x, i) => `${i + 1}. ${x}`), sheet.unchecked && `(${UNCHECKED[lang] || UNCHECKED.en})`].filter(Boolean).join('\n') : '',
   };
@@ -345,8 +370,9 @@ export function sheetFinder(templates) {
 // phone}), templates, log, quiet (() => true when nothing may be sent: an update's trial start, the demo) }
 // ---------------------------------------------------------------------------------------------
 export function installEmail(app, deps) {
-  const { getSettings, setSettings, dataDir, appointments, clientOf, studio, templates, log, quiet } = deps;
-  const ctx = (s) => ({ lang: s.lang, studio: studio().name, phone: studio().phone, days: s.checkin.days, link: s.deposit.link, sheetFor: sheetFinder(templates()) });
+  const { getSettings, setSettings, dataDir, appointments, clientOf, studio, templates, log, quiet, owed = () => new Map(), money } = deps;
+  const ctx = (s) => ({ lang: s.lang, studio: studio().name, phone: studio().phone, days: s.checkin.days, link: s.deposit.link, sheetFor: sheetFinder(templates()), money });
+  const dueNow = (s) => { const o = owed(); return due(s, appointments(), clientOf, Date.now(), (a) => o.get(a.id) || 0); };
   const settings = () => ({ ...DEFAULTS, ...getSettings() });
   const sendOne = (s, to, m) => transportFor(s, dataDir).sendMail({
     from: s.from_name ? { name: s.from_name, address: s.from_email } : s.from_email, to, subject: m.subject, text: m.body });
@@ -373,7 +399,7 @@ export function installEmail(app, deps) {
   // what a person sends by hand today: clients with no email (or who said no to emails), and emails that failed
   const handItems = () => {
     const s = settings();
-    return due(s, appointments(), clientOf).filter((d) => d.by === 'hand').map((d) => {
+    return dueNow(s).filter((d) => d.by === 'hand').map((d) => {
       const m = messageFor(d, ctx(s));
       return { appointment_id: d.appointment.id, kind: d.kind, client_id: d.client.id, client_name: d.client.name, phone: d.client.phone || '',
         email: d.client.email || '', subject: m.subject, body: m.body, error: d.error };
@@ -384,7 +410,7 @@ export function installEmail(app, deps) {
     const b = req.body || {};
     const a = appointments().find((x) => String(x.id) === String(b.appointment_id));
     if (!a || !KINDS.includes(b.kind)) return res.status(404).json({ error: 'That message is not on the list any more.' });
-    a.sent = { ...(a.sent || {}), [b.kind]: 'by hand ' + new Date().toISOString() };
+    a.sent = { ...(a.sent || {}), [sentKey(b.kind, a)]: 'by hand ' + new Date().toISOString() };
     res.json({ ok: true });
   });
 
@@ -396,12 +422,12 @@ export function installEmail(app, deps) {
     try {
       const s = settings();
       if (!ready(s)) return 0;
-      for (const d of due(s, appointments(), clientOf).filter((x) => x.by === 'email')) {
+      for (const d of dueNow(s).filter((x) => x.by === 'email')) {
         const m = messageFor(d, ctx(s));
         const a = d.appointment;
         try {
           await sendOne(s, d.client.email, m);
-          a.sent = { ...(a.sent || {}), [d.kind]: new Date().toISOString() };
+          a.sent = { ...(a.sent || {}), [sentKey(d.kind, a)]: new Date().toISOString() };
           sent++;
           log({ category: 'client', action: 'EMAIL_SENT', title: `${LABEL[d.kind]} emailed: ${d.client.name}`, details: m.subject, badgeColor: 'emerald' });
         } catch (e) {
@@ -415,7 +441,7 @@ export function installEmail(app, deps) {
   return { pass, handItems };
 }
 
-const LABEL = { reminder: 'Reminder', aftercare: 'Aftercare', checkin: 'Healing check-in', deposit: 'Deposit request', downsize: 'Downsize reminder' };
+const LABEL = { reminder: 'Reminder', aftercare: 'Aftercare', checkin: 'Healing check-in', deposit: 'Deposit request', downsize: 'Downsize reminder', balance: 'Balance reminder' };
 
 // what went wrong, in words a studio can act on
 export function plainError(e) {

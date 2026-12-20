@@ -2571,6 +2571,37 @@ await flow('Email and reminders: the settings save without showing the password;
   } finally { await fresh.stop(); }
 });
 
+// 1.0.87 (Henry): the balance reminder, switched on in Settings; a client who owes and has no email is on To send today.
+await flow('Balance reminder (Henry, 1.0.87): switched on in Settings, the client who still owes is on To send today with the amount', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 39);
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => { location.reload(); return true; })`);
+    await eventually(async () => b.evaluate(`!!document.getElementById('email-settings-card') && typeof navigateToDestination === 'function'`), 'no email card on the page', 15);
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-settings').click(); return !!document.getElementById('email-balance-on').offsetParent; })()`), 'no Balance reminder switch in Settings');
+    await b.evaluate(`(() => { document.getElementById('email-balance-on').checked = true; document.getElementById('email-balance-n').value = '5'; return true; })()`);
+    await b.clickText('Save', '#email-settings-card');
+    await eventually(async () => (await text('#email-status')).includes('Saved'), 'the settings were not saved: ' + await text('#email-status'));
+    const saved = await api('/api/email/settings');
+    check(saved.balance && saved.balance.on === true && saved.balance.days === 5, 'the balance setting came back wrong: ' + JSON.stringify(saved.balance));
+    // a visit last week: 90, 40 paid, the rest due yesterday
+    const c = await post('/api/clients', { name: 'Owes Hand', phone: '+66 81 444 5555' });
+    const a = await post('/api/appointments', { client_id: c.id, client_name: 'Owes Hand', datetime: new Date(Date.now() - 7 * 864e5).toISOString(), service_type: 'Tattoo', estimated_price: 90 });
+    const y = new Date(Date.now() - 864e5); const ymd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+    await post('/api/financial', { client_id: c.id, amount: 40, method: 'Cash', appointment_id: a.id, balance_due: ymd });
+    await b.evaluate(`(() => { document.getElementById('nav-dest-dashboard').click(); window.loadToSendToday(); return true; })()`);
+    await eventually(async () => /Owes Hand[\s\S]*Balance reminder/.test(await text('#to-send-today')), 'the client who owes is not on To send today: ' + await text('#to-send-today'));
+    check(await b.evaluate(`decodeURIComponent(document.querySelector('#to-send-today a[href^="https://wa.me/66814445555"]').href).includes('50')`), 'the WhatsApp text does not say 50 is still to be paid');
+    await b.clickText('Sent', '#to-send-today');
+    await eventually(async () => !(await text('#to-send-today')).includes('Owes Hand'), 'Sent did not take it off the list');
+    // paid: no more reminders
+    await post('/api/financial', { client_id: c.id, amount: 50, method: 'Cash', appointment_id: a.id });
+    const items = await api('/api/client-messages/today');
+    check(!items.some((m) => m.client_name === 'Owes Hand'), 'a reminder is still due after the client paid');
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.60: the Calendar grid (a column per artist, a click on a free time books it) and Today (the next step, one button).
 await flow('Calendar grid and Today: a booking shows in its artist column; a free time opens the form filled in; Arrived moves Today to the form', async () => {
   const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 11);

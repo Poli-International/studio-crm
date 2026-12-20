@@ -3267,5 +3267,8 @@
  "Still owed": "Nog verschuldigd",
  "Balance due": "Saldo te betalen",
  "The signature is not a picture": "De handtekening is geen afbeelding",
- "Still owes {0} from an earlier visit": "Moet nog {0} betalen van een eerder bezoek"
+ "Still owes {0} from an earlier visit": "Moet nog {0} betalen van een eerder bezoek",
+ "Balance reminder": "Herinnering openstaand bedrag",
+ "Balance reminder: days": "Herinnering openstaand bedrag: dagen",
+ "days apart, 3 times at most, from the day the rest is due": "dagen ertussen, hooguit 3 keer, vanaf de dag dat de rest betaald moet zijn"
 }

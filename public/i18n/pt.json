@@ -3267,5 +3267,8 @@
  "Still owed": "Em dívida",
  "Balance due": "Saldo a pagar",
  "The signature is not a picture": "A assinatura não é uma imagem",
- "Still owes {0} from an earlier visit": "Ainda deve {0} de uma sessão anterior"
+ "Still owes {0} from an earlier visit": "Ainda deve {0} de uma sessão anterior",
+ "Balance reminder": "Lembrete de saldo",
+ "Balance reminder: days": "Lembrete de saldo: dias",
+ "days apart, 3 times at most, from the day the rest is due": "dias de intervalo, no máximo 3 vezes, a partir do dia em que o resto é devido"
 }

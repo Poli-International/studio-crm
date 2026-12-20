@@ -2816,6 +2816,25 @@ await flow('Record keeping and Say it: the records time is saved and the review 
   } finally { await fresh.stop(); }
 });
 
+// 1.0.88 (security audit 2026-12-20): a booking whose service name carries a quote and a handler stays text in the calendar tooltip.
+await flow('Security 1.0.88: a quote in a booking name stays inside the calendar tooltip', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 39);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    const artist = (await api('/api/staff')).find((p) => p.role !== 'manager');
+    const when = await b.evaluate(`(() => { const d = new Date(); d.setHours(11, 0, 0, 0); return d.toISOString(); })()`);
+    const evil = 'Tattoo" onmouseover="window.__pwned=1';
+    const booked = await b.evaluate(`fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Q Test', staff_id: ${artist.id}, datetime: '${when}', duration_minutes: 60, service_type: ${JSON.stringify(evil)}, force: true }) }).then((r) => r.json())`);
+    await reloadPage();
+    await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-calendar').click(); document.querySelector('[data-cal-view=day]').click(); return !!document.querySelector('#cal-grid [data-appt="${booked.id}"]'); })()`), 'the booking is not on the grid');
+    const el = `document.querySelector('#cal-grid [data-appt="${booked.id}"]')`;
+    check(await b.evaluate(`!${el}.hasAttribute('onmouseover') && ${el}.getAttribute('title').includes('onmouseover="window.__pwned=1')`), 'the quote broke out of the tooltip: ' + await b.evaluate(`${el}.outerHTML.slice(0, 300)`));
+    await b.evaluate(`(${el}.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })), true)`);
+    check(!(await b.evaluate('window.__pwned')), 'the handler in the booking name ran');
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.63: one code path opens every tool; a client tool opened from the client's record saves its result there.
 await flow('Connected tools: every tool window opens; Aftercare from a client record names the client and Save to client adds a note', async () => {
   const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 14);

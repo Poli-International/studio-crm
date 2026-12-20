@@ -142,7 +142,7 @@ describe('the gate and the level check on a running server', () => {
     expect(JSON.parse((await call('GET', '/api/app-data', { cookie: desk })).text).money).toBe(false);
     expect(JSON.parse((await call('GET', '/api/app-data', { cookie: admin })).text).money).toBe(true);
     expect((await call('PUT', '/api/app-data/poli-tax-tracker', { cookie: desk, body: { value: '[]' } })).status).toBe(403);
-    expect((await call('PUT', '/api/app-data/poli-sharps-disposal-v2', { cookie: desk, body: { value: '[]' } })).status).toBe(201);
+    expect((await call('PUT', '/api/app-data/poli-sharps-disposal-v2', { cookie: desk, body: { value: '[]' } })).status).toBe(403);   // Compliance (audit 2026-12-20)
     expect((await call('PUT', '/api/app-data/poli-tax-tracker', { cookie: admin, body: { value: '[]' } })).status).toBe(201);
   });
 

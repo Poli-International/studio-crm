@@ -191,6 +191,9 @@ const appDataNeed = (req) => {
   const key = String(((req || {}).params || {}).key || '');
   if (ADMIN_DATA.test(key)) return 'admin';
   if (/^poli-tax-/.test(key)) return 'finance';                          // the Tax Deduction Tracker's expenses
+  // the compliance records the tools keep here (sterilisation, spore tests, sharps, machines, training) and the old
+  // sanitisation log: the same level as their own routes (security audit 2026-12-20: any login could rewrite them)
+  if (/^(autoclave_|poli-sharps-|poli-maint-|poli-bbp-)/.test(key) || key === 'studio_sanitization_logs') return 'compliance';
   return /^poli_form_builder_autosave/.test(key) ? 'forms' : 'any';     // the consent form designs
 };
 
@@ -369,7 +372,8 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   const saveLogins = (value) => setSetting('staffLogins', JSON.stringify(value));
   // staff logins are on once anyone has one (and the studio password is set); the studio password stays the administrator's
   const loginsOn = () => !!access && Object.keys(logins()).length > 0;
-  const onStaff = (id) => getStaff().some((p) => Number(p.id) === Number(id));
+  // on the team and not set inactive: a stopped trial or a deactivated person no longer signs in (security audit 2026-12-20)
+  const onStaff = (id) => getStaff().some((p) => Number(p.id) === Number(id) && p.active !== false);
   // a staff member removed: their login and sessions go too, so a new person given the same id does not inherit them
   const forgetStaff = (id) => {
     const all = logins();
@@ -504,7 +508,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   app.get('/api/access/people', (req, res) => {
     if (!loginsOn()) return res.json([]);
     const all = logins();
-    res.json(getStaff().filter((p) => all[p.id]).map((p) => ({ id: p.id, name: p.name })));
+    res.json(getStaff().filter((p) => all[p.id] && p.active !== false).map((p) => ({ id: p.id, name: p.name })));   // not the inactive
   });
 
   // Give a staff member a level and a login password, change them, or remove the login.

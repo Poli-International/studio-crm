@@ -3,7 +3,8 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var tr = function (s) { return (window.pdfLabel ? window.pdfLabel(s) : s); };
-  var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+  // quotes too: esc is used inside title="..." (security audit 2026-12-20: a service name broke out of the attribute)
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }); };
   var dayKey = function (d) { return d.toLocaleDateString('sv'); };           // the studio day, as the server counts it
   var hhmm = function (d) { return d.toTimeString().slice(0, 5); };

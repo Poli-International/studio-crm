@@ -1235,14 +1235,14 @@ async function renderD3SupplyUsageHeatmap() {
                 tooltip.style('display', 'block')
                     .html(`
                         <div style="font-weight:800;color:var(--ti-rose-ink, #F472B6);font-size:0.85rem;margin-bottom:4px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flame></use></svg> ${d.day} &bull; ${d.shift}
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flame></use></svg> ${escapeHtml(String(d.day))} &bull; ${escapeHtml(String(d.shift))}
                         </div>
                         <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);margin-bottom:6px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Shift Hours: ${d.shift_hours || 'Procedure Block'}
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Shift Hours: ${escapeHtml(String(d.shift_hours || 'Procedure Block'))}
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
                             <span>Supply Units Burned:</span>
-                            <strong style="color:#FFF;">${d.units_used} units</strong>
+                            <strong style="color:#FFF;">${escapeHtml(String(d.units_used))} units</strong>
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
                             <span>Client Procedures:</span>
@@ -1250,7 +1250,7 @@ async function renderD3SupplyUsageHeatmap() {
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
                             <span>Most used item:</span>
-                            <strong style="color:var(--ti-green, #34D399);">${d.top_supply || '-'}</strong>
+                            <strong style="color:var(--ti-green, #34D399);">${escapeHtml(String(d.top_supply || '-'))}</strong>
                         </div>
                         <div style="background:var(--ti-bg2, #0F172A);padding:4px 6px;border-radius:4px;margin-top:4px;font-size:0.7rem;color:var(--ti-gold, #FBBF24);">
                             ${d.risk_level === 'CRITICAL' ? 'Peak Procedure Load: Pre-stage supply trays!' : 'Sufficient buffer stock on hand.'}

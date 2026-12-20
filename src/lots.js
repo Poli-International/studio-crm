@@ -127,6 +127,8 @@ export function installLots(app, { inventory, lots, appointments, consumptions, 
     const use = { id: nextId(consumptions()), appointment_id: a.id, client_name: c.name || a.client_name || '', artist_name: staffName(a), procedure_type: a.service_type || '',
       date: String(a.datetime || '').slice(0, 10), items: [{ id: item.id, name: item.name, qty, lot_number: entry.lot_number }] };
     entry.consumption_id = use.id;
+    // what really left the stock: a later delete gives back only that (security audit 2026-12-20: it gave back the full qty)
+    entry.taken = Math.min(qty, Math.max(0, Number(item.quantity) || 0));
     a.used = (a.used || []).concat(entry);
     item.quantity = Math.max(0, (Number(item.quantity) || 0) - qty);
     consumptions().push(use);
@@ -141,7 +143,7 @@ export function installLots(app, { inventory, lots, appointments, consumptions, 
     if (!a || !a.used || !a.used[n]) return res.status(404).json({ error: 'That line was not found' });
     const [entry] = a.used.splice(n, 1);
     const item = itemOf(entry.item_id);
-    if (item) item.quantity = (Number(item.quantity) || 0) + entry.qty;
+    if (item) item.quantity = (Number(item.quantity) || 0) + (entry.taken != null ? entry.taken : entry.qty);   // older lines: as before
     const list = consumptions();
     const i = list.findIndex((u) => u.id === entry.consumption_id);
     if (i >= 0) list.splice(i, 1);

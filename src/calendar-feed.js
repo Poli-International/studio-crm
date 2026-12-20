@@ -43,7 +43,7 @@ const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.fr
 export function installCalendarFeed(app, { staff, appointments, clientOf, studio }) {
   app.get('/calendar/:file', (req, res) => {
     const m = /^([a-f0-9]{40})\.ics$/.exec(req.params.file || '');
-    const person = m && staff().find((p) => p.calendar_token && same(String(p.calendar_token), m[1]));
+    const person = m && staff().find((p) => p.active !== false && p.calendar_token && same(String(p.calendar_token), m[1]));   // not for an inactive person (security audit 2026-12-20)
     res.set('Cache-Control', 'no-store');
     if (!person) return res.status(404).type('text/plain').send('This calendar address is not in use. Ask the studio for the new one.');
     res.type('text/calendar; charset=utf-8').send(icsFor(person, appointments(), clientOf, { studio: studio() }));

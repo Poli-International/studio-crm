@@ -290,7 +290,8 @@ function renderClientProfileHeader(data) {
         const loyaltyTier = client.loyalty_tier || '';
         const phone = client.phone || 'No phone recorded';
         const email = client.email || 'No email recorded';
-        const totalSpent = studioMoney((data.stats && data.stats.totalSpend) || 0);
+        // null: this login has no Money permission (1.0.89), not a client who spent nothing
+        const totalSpent = data.stats && data.stats.totalSpend === null ? '-' : studioMoney((data.stats && data.stats.totalSpend) || 0);
 
         tagsEl.innerHTML = `
             <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> ${escapeHtml(email)}</span>
@@ -4818,7 +4819,7 @@ window.printFlashSheet = printFlashSheet;
 function exportFlashCsv() {
     const sheetId = (document.getElementById("flash-filter-sheet") || {}).value || "";
     const sheetName = (id) => ((galleryState.sheets || []).find((s) => s.id === id) || {}).name || "";
-    const cell = (x) => { const s = x === null || x === undefined ? "" : String(x); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const cell = csvCell;   // the shared cell: it also neutralises spreadsheet formulas (security audit 2026-12-20)
     const rows = [["Title", "Sheet", "Category", "Artist", "Size", "Price", "Deposit", "Est. hours", "Status", "Times booked", "Last booked", "Last client", "Likes", "Added"]];
     flashInSheet(sheetId).forEach((f) => {
         const b = Array.isArray(f.bookings) ? f.bookings : [];

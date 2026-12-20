@@ -53,7 +53,9 @@ export function installPiercings(app, { appointments, lots, staffName, log }) {
     if (!a) return;
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || !(a.piercings || [])[n]) return res.status(404).json({ error: 'That piercing is not on this visit.' });
-    a.piercings.splice(n, 1);
+    const [gone] = a.piercings.splice(n, 1);
+    // the removal is in the activity log like the recording (security audit 2026-12-20)
+    log({ category: 'client', action: 'PIERCING_REMOVED', title: `Piercing removed: ${gone.placement || ''}`, details: [gone.material, gone.gauge, gone.lot_number].filter(Boolean).join(', ') });
     res.json({ ok: true, piercings: a.piercings });
   });
   app.get('/api/clients/:id/piercings', (req, res) => res.json(piercingsOf(req.params.id, appointments(), staffName)));

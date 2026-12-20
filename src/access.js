@@ -254,8 +254,9 @@ export const ROUTE_RULES = [
   { area: 'The shared data of the screens (studio settings in it: administrators; form designs: Forms)', read: 'any', write: appDataNeed, routes: ['/api/app-data', '/api/app-data/:key'] },
   { area: 'Everyone at work: clocking in, station status, messages, the activity feed, photos, the scanner, the tablets list', read: 'any', write: 'any',
     routes: ['/api/staff/:id/shift', '/api/staff/:id/clients', '/api/stations/:id/status', '/api/messages', '/api/messages/:id', '/api/activity-logs',
-      '/api/activity-logs/:id', '/api/activity-logs/stream', '/api/photos/:name', '/api/scanner/devices', '/api/kiosk/devices', '/api/kiosk/addresses',
+      '/api/activity-logs/stream', '/api/photos/:name', '/api/scanner/devices', '/api/kiosk/devices', '/api/kiosk/addresses',
       '/api/studio-meta', '/api/sync/status'] },
+  { area: 'An activity line: everyone reads it; only an administrator removes one (security audit 2026-12-20)', read: 'any', write: 'any', remove: 'admin', routes: ['/api/activity-logs/:id'] },
   { area: 'The incident log: everyone signed in records, reads and adds follow-up notes; nothing is changed or removed', read: 'any', write: 'any', routes: ['/api/incidents', '/api/incidents/:id/notes'] },
 ];
 const RULE_OF = new Map(ROUTE_RULES.flatMap((g) => g.routes.map((r) => [r, g])));
@@ -399,8 +400,12 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   const checkHash = (password, entry) => { const given = hashOf(password, Buffer.from(entry.salt, 'hex')); const stored = Buffer.from(entry.hash, 'hex'); return given.length === stored.length && crypto.timingSafeEqual(given, stored); };
   const lock = makeLock();
   // answers 429 while the address or the login is locked; the first lock is half a minute, later ones longer
-  const lockedOut = (keys, res) => {
-    const wait = lock.waitFor(keys);
+  // the computer the CRM runs on is never kept out by the lock of a login that someone elsewhere keeps hitting: it waits
+  // only for its own wrong passwords (security audit 2026-12-20). Through a tunnel the visitor's address counts, not the
+  // tunnel's loopback.
+  const lockedOut = (keys, res, req) => {
+    const own = req && isLoopback(addressOf(req)) ? keys.filter((k) => k.startsWith('address:')) : keys;
+    const wait = lock.waitFor(own);
     if (!wait) return false;
     res.status(429).json({ error: wait > LOCK.first ? 'Too many wrong passwords. Wait a few minutes and try again.' : 'Too many wrong passwords. Wait half a minute and try again.' });
     return true;
@@ -481,6 +486,10 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     const p = cleanPath(req.path);
     const have = levelOf(req);
     if (have === 'kiosk') req.kioskSession = session(req);
+    // the person signed in (with staff logins): the author of what they write, never a name from the request body
+    const me = session(req);
+    const person = me && me.staffId ? getStaff().find((x) => Number(x.id) === Number(me.staffId)) : null;
+    req.me = person ? { id: person.id, name: person.name } : null;
     req.may = (need) => allowed(have, need);                 // for a route that shows part of its answer by level   // the tablet's own name lives here: see kioskOf() in server.js
     if (p === '/api' || p.startsWith('/api/')) return next();
     // a kiosk tablet that wanders to a CRM page (the home page, an old bookmark) goes back to its own page
@@ -594,7 +603,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     if (body.staff_id && !onStaff(body.staff_id)) { forgetStaff(body.staff_id); return res.status(401).json({ error: 'Wrong password' }); }   // removed from the team
     const entry = body.staff_id && loginsOn() ? logins()[body.staff_id] : null;
     const keys = ['address:' + addressOf(req), entry ? 'login:' + Number(body.staff_id) : 'login:studio'];
-    if (lockedOut(keys, res)) return;
+    if (lockedOut(keys, res, req)) return;
     const ok = entry ? checkHash(body.password, entry) : matches(body.password);
     if (!ok) {
       lock.fail(keys);
@@ -624,7 +633,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   // A tablet signs in as a kiosk: it can then only receive forms and send them back signed.
   app.post('/api/kiosk/login', (req, res) => {
     const keys = ['address:' + addressOf(req), 'login:kiosk'];
-    if (lockedOut(keys, res)) return;
+    if (lockedOut(keys, res, req)) return;
     const entry = kioskAccess();
     if (!entry || !checkHash((req.body || {}).password, entry)) {
       lock.fail(keys);

@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 import fs from 'fs';
+import { AsyncLocalStorage } from 'async_hooks';
 import { formatMoney } from './src/money.js';
 import { STATUSES, toTimestamp, findClash, blocksTime } from './src/bookings.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
@@ -69,13 +70,20 @@ const APP_VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.jso
 const STORAGE_DIR = process.env.STUDIO_CRM_STORAGE || path.join(__dirname, 'storage');
 const PHOTO_DIR = path.join(STORAGE_DIR, 'photos');
 
-app.use(express.json({ limit: '15mb' })); // portfolio photos arrive as data URLs
+// before sign-in only small bodies (the sign-in and kiosk sign-in routes); the 15 MB parser for photos comes after the
+// gate below (security audit 2026-12-20: 15 MB bodies were parsed for anyone who could reach the address)
+app.use(['/api/access', '/api/kiosk/login'], express.json({ limit: '64kb' }));
 
 // An artist's calendar feed (1.0.64): a calendar app cannot sign in, so its private address answers before the gate below.
 installCalendarFeed(app, { staff: () => staff, appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
   studio: () => studioProfile().studioName || 'Studio' });
 // Optional studio password: when one is set, nothing below answers before the device has signed in.
 const access = installAccess(app, sqlite, () => staff);
+app.use(express.json({ limit: '15mb' })); // after the gate: portfolio photos arrive as data URLs
+// the person signed in, for everything a request writes in the activity log (security audit 2026-12-20: the log took
+// a name from the request, or always "Admin Manager")
+const requestPerson = new AsyncLocalStorage();
+app.use((req, res, next) => requestPerson.run(req.me || null, next));
 installUpdate(app, { root: __dirname, version: APP_VERSION, sqlite, saveAll: () => saveAll(), copyBackup: (f) => copyBackupOut(f) });   // both are defined further down
 
 // Save state after every successful write (persistence block at the end of this file).
@@ -209,7 +217,9 @@ let nextActivityId = 8;
 function logActivity({ category, action, title, details, user = 'Admin Manager', badgeColor = 'blue' }) {
   // "Admin Manager" is the demo owner's name, written into ~50 routes as "who did it": it now names the
   // studio's own owner (in an emptied studio "Studio owner", until the studio renames them)
-  if (user === 'Admin Manager') {
+  const signedIn = requestPerson.getStore();   // with staff logins: the person who did it, whatever the route wrote
+  if (signedIn && signedIn.name) user = signedIn.name;
+  else if (user === 'Admin Manager') {
     try { user = (staff.find((s) => s.role === 'manager') || {}).name || 'Studio'; } catch (e) { /* the staff list is not built yet */ }
   }
   const newEntry = {
@@ -973,7 +983,7 @@ app.post('/api/clients/:id/id-check', (req, res) => {
   const dob = String(b.dob || '').trim();
   if (dob && ageOn(dob) === null) return res.status(400).json({ error: 'The date of birth is not a valid date' });
   if (dob) client.dob = dob; // the birth date read from the ID
-  client.id_check = { type, last4: last4.toUpperCase(), checked_by: String(b.checked_by || '').slice(0, 80) || 'Front desk', checked_at: new Date().toISOString() };
+  client.id_check = { type, last4: last4.toUpperCase(), checked_by: (req.me && req.me.name) || String(b.checked_by || '').slice(0, 80) || 'Front desk', checked_at: new Date().toISOString() };
   logActivity({ category: 'compliance', action: 'CLIENT_ID_CHECKED', title: `ID checked: ${client.name}`,
     details: `${type} ending ${client.id_check.last4}` + (dob ? `, born ${dob}` : ''), user: client.id_check.checked_by, badgeColor: 'emerald' });
   res.json({ ok: true, id_check: client.id_check, dob: client.dob || '', age: clientAge(client) });
@@ -1294,7 +1304,7 @@ app.patch('/api/clients/:id', (req, res) => {
   if (!client) return res.status(404).json({ error: 'Client not found' });
   
   // notes have their own route, and the id is the record's (security audit 2026-12-20: a note id written here ended in an onclick)
-  const { archived: _a, archived_at: _at, staff_notes: _n, id: _id, ...edits } = req.body || {};
+  const { archived: _a, archived_at: _at, staff_notes: _n, id: _id, id_check: _ic, ...edits } = req.body || {};   // the ID check: its own route
   Object.assign(client, edits);
 
   if (client.assigned_staff_id !== undefined && client.assigned_staff_id !== null && client.assigned_staff_id !== '') {
@@ -1376,6 +1386,14 @@ app.post('/api/clients/:id/erase', (req, res) => {
     for (const n of i.notes || []) if (named.has(n.text)) n.text = named.swap(n.text);
   }
   for (const l of activityLogs) if (named.has(l.title) || named.has(l.details)) { l.title = named.swap(l.title); l.details = ''; }
+  // flash bookings, services and stations kept the name and id (security audit 2026-12-20): any text that names them,
+  // any client id that is theirs, at any depth
+  const forget = (node) => { if (!node || typeof node !== 'object') return;
+    for (const k of Object.keys(node)) { const v = node[k];
+      if (typeof v === 'string') { if (named.has(v)) node[k] = named.swap(v); }
+      else if (/client_?id$/i.test(k) && Number(v) === client.id) node[k] = null;
+      else forget(v); } };
+  [flashDesigns, services, studioStations].forEach(forget);
   photosIn(eraseFromToolData(appData, named)).forEach((n) => photos.add(n));   // healing logs, caliper readings, stretching plans...
 
   const forms = sqlite.prepare("SELECT id, uploaded_at FROM documents WHERE entity_type = 'client' AND entity_id = ?").all(id);
@@ -1538,7 +1556,7 @@ app.get('/api/clients/:id/profile', (req, res) => {
       totalAppointments: clientApps.length,
       signedWaiversCount: clientWaivers.length,
       totalTattooWorkCount: clientWork.length,
-      totalSpend: totalSpend,
+      totalSpend: !req.may || req.may('finance') ? totalSpend : null,   // Money only (security audit 2026-12-20)
       lastVisit: clientObj.lastVisit || (clientApps[0] ? clientApps[0].date : '')
     }
   });
@@ -1609,6 +1627,7 @@ app.post('/api/clients/:id/tattoo-work', (req, res) => {
     category: req.body.category || 'Tattoo Session',
     date: req.body.date || studioDay(),
     artist: req.body.artist || clientObj.assigned_staff_name || '', // it named a sample artist
+    added_by: (req.me && req.me.name) || '',   // who added it (security audit 2026-12-20)
     image_url: req.body.image_url,
     notes: req.body.notes || '',
     description: req.body.description || '',
@@ -2063,7 +2082,7 @@ app.post('/api/messages', (req, res) => {
 
   const newMsg = {
     id: nextMessageId++,
-    author: author || 'Team Member',
+    author: (req.me && req.me.name) || author || 'Team Member',   // the person signed in (security audit 2026-12-20)
     role: role || 'Studio Staff',
     avatar: avatar || '💬',
     channel: channel || 'general',
@@ -2553,6 +2572,8 @@ const staffShifts = [];
 app.get('/api/staff/shifts', (req, res) => res.json(staffShifts));
 app.post('/api/staff/:id/shift', (req, res) => {
   const staffId = parseInt(req.params.id);
+  // one's own clock; another person's only with the rota (security audit 2026-12-20)
+  if (req.me && req.me.id !== staffId && !req.may('rota')) return res.status(403).json({ error: 'You can clock in and out only yourself' });
   const member = staff.find(s => s.id === staffId);
   if (!member) return res.status(404).json({ error: 'Staff member not found' });
 
@@ -2721,7 +2742,7 @@ app.post('/api/clients/:id/staff-notes', (req, res) => {
     return res.status(400).json({ error: 'Note text content is required' });
   }
 
-  const staffAuthor = author || 'Admin Manager';
+  const staffAuthor = (req.me && req.me.name) || author || 'Admin Manager';   // the person signed in (security audit 2026-12-20)
   const staffRole = author_role || (staff.find(s => s.name === staffAuthor)?.title || 'Studio Staff');
   
   const newStaffNote = {
@@ -4246,12 +4267,14 @@ function resetSyncSchedule() {
 }
 
 // REST Endpoints for CSV Synchronization
+// the CSV addresses can carry a key: administrators see them, the others only whether each is set (security audit 2026-12-20)
+const syncStatusFor = (req) => (req.may && !req.may('admin') ? { ...syncState, clientsUrl: syncState.clientsUrl ? 'set' : '', inventoryUrl: syncState.inventoryUrl ? 'set' : '' } : syncState);
 app.get('/api/sync/status', (req, res) => {
-  res.json(syncState);
+  res.json(syncStatusFor(req));
 });
 
 app.get('/api/inventory/sync-status', (req, res) => {
-  res.json(syncState);
+  res.json(syncStatusFor(req));
 });
 
 app.post('/api/sync/trigger', async (req, res) => {
@@ -5352,6 +5375,7 @@ const KEEP_ON_CLEAR = new Set(['inventoryCategories', 'aftercareTemplates', 'stu
 const APP_DATA_KEEP = /^(poli_kiosk_exit_pin|poli_studio_profile|poli_studio_logo|poli_benchmark_studio_rates_v1|studio_vat_config|studio_remote_sync_config|studio_messenger_macros|studio_scheduled_reports|poli_form_builder_autosave(:.+)?|poli_pdf_generator_settings|poli_builder_theme_customization)$/;
 app.get('/api/studio-meta', (req, res) => res.json({ ...studioMeta, version: APP_VERSION }));
 app.post('/api/admin/start-empty', (req, res) => {
+  const staffBefore = staff.map((s) => s.id);   // their logins go with them, or a new hire with the same id gets one (security audit 2026-12-20)
   for (const [key, [get]] of Object.entries(PERSISTED)) {
     const v = get();
     if (Array.isArray(v) && !KEEP_ON_CLEAR.has(key)) v.splice(0, v.length);
@@ -5371,7 +5395,8 @@ app.post('/api/admin/start-empty', (req, res) => {
   nextMessageId = 1;
   kioskQueue.clear();   // the forms waiting on tablets were for demo clients
   try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries; DELETE FROM sales; DELETE FROM cash_counts; DELETE FROM pay_terms; DELETE FROM rent_ledger;'); } catch (e) {}
-  studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
+  studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
+  for (const id of staffBefore) if (!staff.some((s) => s.id === id)) access.forgetStaff(id);
   res.json({ ok: true, removedKeys });
 });
 

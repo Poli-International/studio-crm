@@ -437,6 +437,26 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.89
+
+**Security update: the low findings of the security audit of 2026-12-20 (the report stays private; the ids are in
+`tests/security-1089.test.js`).**
+- **Who did it.** `req.me` (src/access.js) is the person signed in. `logActivity` names them through an
+  `AsyncLocalStorage` for every line a request writes (the 30-odd routes that wrote "Admin Manager", and the name a
+  request sent). Team messages, staff notes, the ID check and accepted AI drafts take that name too; a tattoo work
+  gets `added_by`. Removing an activity line: administrators only.
+- **Before sign-in** only 64 KB bodies (`/api/access`, `/api/kiosk/login`); the 15 MB parser is after the gate.
+- **Own clock only** (`POST /api/staff/:id/shift`) without the rota. **Money**: a client's total spend is `null`
+  without it (the profile shows -); a past day's cash count, or a second count of today, needs it.
+- **The client edit** no longer takes `id_check`. A counter sale changes the stored sale price only with Stock. A
+  visit's usage line remembers what really left the stock (`taken`) and gives back only that.
+- **Erase** also clears the name and id in flash bookings, services and stations. **Start with an empty studio** forgets
+  the logins of the staff it removes. **The calendar feed** answers only for an active person.
+- **Sign-in lock**: the CRM computer itself waits only for its own wrong passwords, never for the shared lock of a login.
+- **AI cap**: the calls still running reserve their worst case, so calls at the same moment cannot pass the cap.
+- **Logs and exports**: removing a piercing is logged; the flash designs CSV uses the formula-safe `csvCell`; the CSV
+  sync addresses are shown only to administrators.
+
 ### 1.0.88
 
 **Security update: the high and medium findings of the final report of the security audit of 2026-12-20 that 1.0.86 did

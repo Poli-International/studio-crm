@@ -323,7 +323,7 @@ export function installAiFeatures(app, deps) {
   app.post('/api/ai/accepted', (req, res) => {
     const b = req.body || {};
     if (!Number(b.log_id)) return res.status(400).json({ error: 'Which draft?' });
-    ai.accepted(b.log_id, String(b.who || 'Someone at the studio'));
+    ai.accepted(b.log_id, (req.me && req.me.name) || String(b.who || 'Someone at the studio'));   // the person signed in (security audit 2026-12-20)
     res.json({ ok: true });
   });
 }

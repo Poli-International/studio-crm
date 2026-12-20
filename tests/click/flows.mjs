@@ -629,15 +629,15 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   const spentBefore = (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend;
   await press('.appointment-row', 'Mar 4, 2031', 'Completed');
   await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer to record the payment');
-  check((await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '200.00', 'the payment is not filled in with the price');
+  await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '125.00', 'the payment is not filled in with the price less the deposit');   // 200 - 75, as Today (1.0.86)
   check((await b.evaluate(`document.getElementById('record-payment-client').value`)) === 'Alex Rivera', 'the payment is not filled in with the client');   // the name since 1.0.78
   // 1.0.81 (Henry): the payment carries the appointment's artist, so the month report is not "No artist"
   const artistId = Number((await api('/api/appointments')).find((a) => a.id === appt.id).staff_id) || null;
   check(artistId, 'the appointment has no artist to carry');
   await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-artist').value`)) === String(artistId), 'the payment is not filled in with the artist');
   await b.clickText('Save payment', '#record-payment-modal-overlay');
-  await eventually(async () => (await api('/api/financial')).some((f) => Number(f.staff_id) === artistId && Number(f.amount) === 200), 'the payment was saved without its artist');
-  await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 200, 'the client\'s total spent did not go up');
+  await eventually(async () => (await api('/api/financial')).some((f) => Number(f.staff_id) === artistId && Number(f.amount) === 125), 'the payment was saved without its artist');
+  await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 125, 'the client\'s total spent did not go up');
   // the profile shows the deposit, the balance and the staff note of each appointment
   await b.evaluate(`openClientProfileModal(${pick.id})`);
   await sleep(1200);
@@ -1273,6 +1273,80 @@ await flow('A Print button opens the print dialog', async () => {
   await b.clickText('Health Alerts');
   await b.clickText('Print Client Health Directory');
   check((await b.evaluate('window.__ct.sig.prints')) === 1, 'the print dialog was not opened');
+});
+
+await flow('Balance owed (Henry, 1.0.86): part paid on Completed, the rest due today; red on the profile, on Today and in Finance; paid from Finance', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await post('/api/clients', { name: 'Owing Person', phone: '555-0150' });
+  const when = await b.evaluate(`(() => { const d = new Date(); d.setHours(9, 0, 0, 0); return d.toISOString(); })()`);
+  const a = await post('/api/appointments', { client_id: c.id, client_name: 'Owing Person', datetime: when, service_type: 'Tattoo', estimated_price: 50 });
+  const day = await b.evaluate(`(() => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })()`);
+  await b.evaluate(`setAppointmentStatus(${a.id}, 'completed')`);
+  await eventually(async () => shown('record-payment-modal-overlay'), 'Completed does not offer the payment');
+  await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '50.00', 'the payment is not filled in with the price');
+  check(await b.evaluate(`getComputedStyle(document.getElementById('record-payment-due-wrap')).display === 'none'`), 'Rest due on shows when everything is paid');
+  await b.evaluate(`(() => { const i = document.getElementById('record-payment-amount'); i.value = '20'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check((await text('#record-payment-owed')).includes('30'), 'paying 20 of 50 does not say 30 is still owed');
+  await b.evaluate(`(document.getElementById('record-payment-due').value = '${day}', 1)`);
+  await b.clickText('Save payment');
+  await eventually(async () => (await api(`/api/balances?client_id=${c.id}`)).some((x) => x.owed === 30 && x.due === day), 'the balance was not saved');
+  await b.evaluate(`openClientProfileModal(${c.id})`);
+  await eventually(async () => (await text('#client-profile-balance')).includes('30'), 'the profile does not show the balance');
+  await b.evaluate(`forceHideModal('client-profile-modal-overlay')`);
+  await b.evaluate(`renderToday()`);
+  await eventually(async () => (await text(`[data-balance-row="${a.id}"]`)).includes('Owing Person'), 'Today does not show the balance due today');
+  await b.evaluate(`refreshBalances()`);
+  await eventually(async () => (await text('#still-owed-rows')).includes('Owing Person'), 'Finance does not list the balance');
+  await b.evaluate(`(document.querySelector('#still-owed-rows [data-balance="${a.id}"]').click(), 1)`);
+  await eventually(async () => shown('record-payment-modal-overlay'), 'Take payment does not open the payment');
+  await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '30.00', 'Take payment is not filled in with what is owed');
+  await b.clickText('Save payment');
+  await eventually(async () => (await api(`/api/balances?client_id=${c.id}`)).length === 0, 'paying the rest did not clear the balance');
+});
+
+await flow('An old debt shows on a new booking and a new enquiry (Patrick, 1.0.86)', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await post('/api/clients', { name: 'Debt Returner', phone: '555-0912', email: 'debt.returner@example.com' });
+  const old = await post('/api/appointments', { client_id: c.id, client_name: 'Debt Returner', datetime: '2026-11-02T10:00:00.000Z', service_type: 'Tattoo', estimated_price: 90 });
+  await post('/api/financial', { client_id: c.id, amount: 40, method: 'Cash', appointment_id: old.id });
+  // a new booking: the client picked from the list
+  await b.evaluate(`openNewAppointmentModal()`);
+  await b.type('#new-appt-client', 'Debt Ret');
+  await eventually(async () => (await text('#new-appt-client-autocomplete-dropdown')).includes('Debt Returner'), 'typing does not offer the client');
+  await b.evaluate(`document.querySelector('#new-appt-client-autocomplete-dropdown [data-id="${c.id}"]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))`);
+  await eventually(async () => (await text('#new-appt-debt')).includes('50'), 'the booking form does not say the client still owes 50');
+  await b.evaluate(`forceHideModal('new-appointment-modal-overlay')`);
+  // a new enquiry from the same phone, not linked to the client yet
+  await post('/api/enquiries', { name: 'D. Returner', phone: '555 0912', wants: 'A second tattoo' });
+  await b.clickText('Enquiries');
+  await b.evaluate(`loadEnquiries()`);
+  await eventually(async () => (await text('#enquiry-rows')).includes('D. Returner'), 'the enquiry is not listed');
+  await b.evaluate(`(document.querySelector('#enquiry-rows .enquiry-open[data-id]') && [...document.querySelectorAll('#enquiry-rows .enquiry-open[data-id]')].find((x) => (x.closest('tr,div') || x).innerText.includes('D. Returner')).click(), 1)`);
+  await eventually(async () => (await text('#enquiry-debt')).includes('50'), 'the enquiry does not say the client still owes 50');
+});
+
+await flow('Security 1.0.86: a tampered signature, a note or an appointment text does not run as script', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const evil = `x');window.__xss=1;//`;
+  const c = await post('/api/clients', { name: 'Xss Person', phone: '555-0186' });
+  const form = await post(`/api/clients/${c.id}/consent-forms`, { formName: 'Xss form', schema: { sections: [] }, responses: { sig: 'data:image/x" onerror="window.__xss=1' } });
+  await post(`/api/clients/${c.id}/staff-notes`, { note: evil, author: 'Test' });
+  await post('/api/appointments', { client_id: c.id, client_name: 'Xss Person', datetime: '2026-12-01T10:00:00.000Z', service_type: 'Tattoo', estimated_price: 50, notes: '&quot;);window.__xss=1;//' });
+  await b.evaluate(`(window.__xss = 0, openClientProfileModal(${c.id}))`);
+  await eventually(async () => (await text('#client-profile-modal-body')).length > 0, 'the profile did not open');
+  await b.evaluate(`viewClientConsentForm(${form.id || (form.form || {}).id})`);
+  await sleep(800);
+  check(await b.evaluate(`![...document.querySelectorAll('img')].some((i) => (i.getAttribute('onerror') || '').includes('__xss'))`), 'a signature value became an attribute');
+  await b.evaluate(`switchClientProfileTab('notes')`);
+  await b.evaluate(`(document.querySelector('[data-note]').click(), 1)`);
+  await sleep(300);
+  await b.evaluate(`switchClientProfileTab('appointments')`);
+  await eventually(async () => b.evaluate(`!!document.querySelector('#client-profile-modal-body [data-appt]')`), 'the appointments tab did not show the appointment');
+  await b.evaluate(`(document.querySelector('#client-profile-modal-body [data-appt]').click(), 1)`);
+  await sleep(800);
+  check(await b.evaluate(`window.__xss === 0`), 'stored text ran as script');
+  await eventually(async () => b.seen.downloads.some((d) => /receipt/i.test(d) || d.endsWith('.pdf')), 'the Receipt PDF is not made any more: ' + JSON.stringify(b.seen.downloads.slice(-3)));
+  await b.goto(url);
 });
 
 await flow('Tablet kiosk: fill, sign, complete; the client and the signed form are saved', async () => {

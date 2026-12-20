@@ -156,10 +156,21 @@
   function renderToday() {
     var box = $('today-list');
     if (!box) return Promise.resolve();
-    return getJSON('/api/today').then(function (l) {
+    return Promise.all([getJSON('/api/today'), getJSON('/api/balances')]).then(function (got) {
+      var l = got[0];
       today = Array.isArray(l) ? l : [];
-      if (!today.length) { box.innerHTML = '<p style="margin:0;font-size:0.85rem;color:var(--ti-muted, #94A3B8);">' + esc(tr('No appointments today.')) + '</p>'; return; }
-      box.innerHTML = today.map(function (t, i) {
+      // a balance promised for today or before stays here until it is paid (Henry, 2026-12-20)
+      var d = new Date(), day = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      var dues = (Array.isArray(got[1]) ? got[1] : []).filter(function (b) { return b.due && b.due <= day; }).map(function (b) {
+        return '<div data-balance-row="' + Number(b.appointment_id) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-top:1px solid var(--ti-line, #374151);font-size:0.85rem;">'
+          + '<strong style="color:var(--ti-alert, #EF4444);">' + esc(tr('Balance due')) + '</strong>'
+          + '<span style="font-weight:700;">' + esc(b.client_name) + '</span>'
+          + '<span style="color:var(--ti-muted, #94A3B8);">' + esc(b.due) + '</span>'
+          + '<strong style="color:var(--ti-alert, #EF4444);">' + esc(window.StudioSettings ? window.StudioSettings.format(Number(b.owed)) : Number(b.owed).toFixed(2)) + '</strong>'
+          + '<span style="margin-left:auto;"><button type="button" onclick="payBalance(' + Number(b.appointment_id) + ')" style="padding:5px 12px;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">' + esc(tr('Take payment')) + '</button></span></div>';
+      }).join('');
+      if (!today.length) { box.innerHTML = dues + '<p style="margin:0;font-size:0.85rem;color:var(--ti-muted, #94A3B8);">' + esc(tr('No appointments today.')) + '</p>'; return; }
+      box.innerHTML = dues + today.map(function (t, i) {
         var off = !!FREE[t.status];
         var chips = Object.keys(STEP).map(function (k) {
           var done = t.steps[k];
@@ -187,12 +198,13 @@
     else if (t.next === 'aftercare') window.openClientProfileModal(t.client_id);
     else if (t.next === 'lots') window.openVisit(t.id);
     else if (t.next === 'done') window.setAppointmentStatus(t.id, 'completed');
-    else if (t.next === 'paid') window.openQuickRecordPaymentModal({ clientId: t.client_id, staffId: t.staff_id, amount: Math.max(0, t.price - t.deposit_paid) });
+    else if (t.next === 'paid') window.openQuickRecordPaymentModal({ clientId: t.client_id, staffId: t.staff_id, appointmentId: t.id, amount: Math.max(0, t.price - t.deposit_paid) });
     else if (t.next === 'followup') {
       window.openNewAppointmentModal();
       var c = $('new-appt-client'), id = $('new-appt-client-id');
       if (c) c.value = t.client_name;
       if (id) id.value = String(t.client_id);
+      if (window.flagClientDebt) window.flagClientDebt($('new-appt-debt'), { clientId: t.client_id });
     }
   }
 

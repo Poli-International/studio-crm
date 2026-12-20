@@ -225,6 +225,9 @@ export const ROUTE_RULES = [
     write: (req) => ({ invoice: 'stock', inklabel: 'stock', packet: 'stock', receipt: 'finance' }[((req || {}).body || {}).kind] || 'compliance'), routes: ['/api/ai/read'] },
   { area: 'Booth rent and pay terms: how each artist is paid, the rent due and paid, the statement', read: 'finance', write: 'finance',
     routes: ['/api/rent', '/api/rent/terms/:staffId', '/api/rent/:staffId/payments', '/api/rent/payments/:id', '/api/rent/:staffId/statement'] },
+  // the amount still owed after a visit, for the desk too; letting a debt go is a Money decision (Henry, 2026-12-20)
+  { area: 'Balances still owed after a visit (the amount, not the payments)', read: 'any', write: 'finance',
+    routes: ['/api/balances', '/api/balances/:appointmentId/clear'] },
   { area: 'Money: the ledger, the margin, the commissions, the accounting exports', read: 'finance', write: 'clients', remove: 'finance',
     routes: ['/api/financial', '/api/financial/:id', '/api/financials/margin-calculator', '/api/staff/commissions', '/api/accounting/export/quickbooks', '/api/accounting/export/sage', '/api/accounting/export/csv', '/api/reports/month'] },
   { area: 'Clients and bookings: enquiries, clients, appointments, waivers, signed forms, work photos, gallery, flash, sending a form to a tablet, the messages to send by hand today', read: 'any', write: 'clients',
@@ -366,6 +369,13 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   const saveLogins = (value) => setSetting('staffLogins', JSON.stringify(value));
   // staff logins are on once anyone has one (and the studio password is set); the studio password stays the administrator's
   const loginsOn = () => !!access && Object.keys(logins()).length > 0;
+  const onStaff = (id) => getStaff().some((p) => Number(p.id) === Number(id));
+  // a staff member removed: their login and sessions go too, so a new person given the same id does not inherit them
+  const forgetStaff = (id) => {
+    const all = logins();
+    if (all[id]) { delete all[id]; saveLogins(all); }
+    for (const [t, x] of sessions) if (Number(x.staffId) === Number(id)) sessions.delete(t);
+  };
   // the roles: the built-in ones with the areas the studio gave them, then the studio's own
   const roleList = () => {
     let saved = [];
@@ -408,6 +418,8 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     const k = keyOf(tokenOf(req));
     const s = sessions.get(k);
     if (!s || s.expiry <= Date.now()) return null;
+    // a removed staff member is signed out (security audit 2026-12-20: their cookie kept working)
+    if (s.staffId && !onStaff(s.staffId)) { sessions.delete(k); return null; }
     if (idleMinutes && s.level !== 'kiosk' && Date.now() - (s.lastUse || 0) > idleMinutes * 60000) { sessions.delete(k); return null; }
     s.lastUse = Date.now();
     return s;
@@ -575,6 +587,7 @@ export function installAccess(app, sqlite, getStaff = () => []) {
 
   app.post('/api/access/login', (req, res) => {
     const body = req.body || {};
+    if (body.staff_id && !onStaff(body.staff_id)) { forgetStaff(body.staff_id); return res.status(401).json({ error: 'Wrong password' }); }   // removed from the team
     const entry = body.staff_id && loginsOn() ? logins()[body.staff_id] : null;
     const keys = ['address:' + addressOf(req), entry ? 'login:' + Number(body.staff_id) : 'login:studio'];
     if (lockedOut(keys, res)) return;
@@ -647,4 +660,5 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     startSession(req, res);    // this one stays in
     res.json({ ok: true, passwordSet: true });
   });
+  return { forgetStaff };
 }

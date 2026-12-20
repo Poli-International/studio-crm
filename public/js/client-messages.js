@@ -60,7 +60,7 @@
   };
 
   // ---- To send today -------------------------------------------------------------------------
-  var items = [];
+  var items = [], owing = {};   // client id -> still owed from an earlier visit (Patrick 2026-12-20)
   function digits(p) { return String(p || '').replace(/[^\d]/g, ''); }
   function render() {
     var box = $('to-send-today'), list = $('to-send-today-list');
@@ -75,6 +75,7 @@
       return '<div data-to-send="' + i + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:0.85rem;border-top:1px solid var(--ti-line, #374151);padding-top:8px;">'
         + '<strong>' + esc(m.client_name) + '</strong><span style="color:var(--ti-muted, #9CA3AF);">' + esc(tr(NAME[m.kind])) + '</span>'
         + (m.error ? '<span style="color:var(--ti-alert-ink, #F87171);">' + esc(tr(m.error)) + '</span>' : '')
+        + (owing[m.client_id] > 0 ? '<span data-owes style="color:var(--ti-alert, #EF4444);font-weight:800;">' + esc(tr('Still owes {0} from an earlier visit').replace('{0}', window.StudioSettings ? window.StudioSettings.format(owing[m.client_id]) : owing[m.client_id].toFixed(2))) + '</span>' : '')
         + '<span style="display:flex;gap:12px;">' + links.join('') + '</span>'
         + '<button type="button" onclick="markMessageSent(' + i + ')" style="margin-left:auto;padding:4px 10px;background:transparent;color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">' + esc(tr('Sent')) + '</button>'
         + '</div>';
@@ -82,8 +83,13 @@
   }
   function loadToday() {
     if (!$('to-send-today')) return;
-    fetch('/api/client-messages/today').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; })
-      .then(function (l) { items = Array.isArray(l) ? l : []; render(); });
+    var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }); };
+    Promise.all([get('/api/client-messages/today'), get('/api/balances')]).then(function (got) {
+      items = Array.isArray(got[0]) ? got[0] : [];
+      owing = {};
+      (Array.isArray(got[1]) ? got[1] : []).forEach(function (b) { owing[b.client_id] = (owing[b.client_id] || 0) + Number(b.owed || 0); });
+      render();
+    });
   }
   window.markMessageSent = function (i) {
     var m = items[i];

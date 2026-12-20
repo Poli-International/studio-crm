@@ -66,7 +66,7 @@ app.use(express.json({ limit: '15mb' })); // portfolio photos arrive as data URL
 installCalendarFeed(app, { staff: () => staff, appointments: () => appointments, clientOf: (a) => clients.find((c) => c.id === Number(a.client_id)) || null,
   studio: () => studioProfile().studioName || 'Studio' });
 // Optional studio password: when one is set, nothing below answers before the device has signed in.
-installAccess(app, sqlite, () => staff);
+const access = installAccess(app, sqlite, () => staff);
 installUpdate(app, { root: __dirname, version: APP_VERSION, sqlite, saveAll: () => saveAll(), copyBackup: (f) => copyBackupOut(f) });   // both are defined further down
 
 // Save state after every successful write (persistence block at the end of this file).
@@ -208,9 +208,9 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
     timestamp: new Date().toISOString(),
     category: category || 'general',
     action: action || 'ACTION',
-    title,
-    details: details || '',
-    user,
+    title: String(title ?? ''),   // text, whatever was sent: an object here crashed the search (security audit 2026-12-20)
+    details: String(details ?? ''),
+    user: String(user ?? ''),
     badgeColor
   };
   activityLogs.unshift(newEntry);
@@ -226,6 +226,7 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
   const payload = `data: ${JSON.stringify(newEntry)}\n\n`;
   const deltaPayload = `data: ${JSON.stringify({ type: 'activity_delta', op: 'create', id: newEntry.id, delta: newEntry, timestamp: new Date().toISOString() })}\n\n`;
   for (let i = sseClients.length - 1; i >= 0; i--) {
+    if (newEntry.category === 'financial' && sseClients[i].noMoney) continue;   // payments only to those with Money (security audit 2026-12-20)
     try {
       sseClients[i].write(payload);
       sseClients[i].write(deltaPayload);
@@ -785,6 +786,7 @@ app.get('/api/activity-logs/stream', (req, res) => {
   res.flushHeaders();
 
   res.write(`data: ${JSON.stringify({ type: 'connected', count: activityLogs.length })}\n\n`);
+  res.noMoney = !!req.may && !req.may('finance');
   sseClients.push(res);
 
   const cleanup = () => {
@@ -822,19 +824,16 @@ app.get('/api/activity-logs', async (req, res) => {
   });
 
   let result = Array.from(combinedMap.values());
+  if (req.may && !req.may('finance')) result = result.filter((a) => a.category !== 'financial');   // as /api/app-data (security audit 2026-12-20)
   if (req.query.category && req.query.category !== 'all') {
     result = result.filter(a => a.category === req.query.category);
   }
   if (req.query.search) {
-    const q = req.query.search.toLowerCase();
-    result = result.filter(a =>
-      a.title.toLowerCase().includes(q) ||
-      a.details.toLowerCase().includes(q) ||
-      a.action.toLowerCase().includes(q) ||
-      a.user.toLowerCase().includes(q)
-    );
+    // ?search=a&search=b is an array: it crashed the server (security audit 2026-12-20)
+    const q = String(req.query.search).toLowerCase();
+    result = result.filter((a) => [a.title, a.details, a.action, a.user].some((v) => String(v ?? '').toLowerCase().includes(q)));
   }
-  const limit = parseInt(req.query.limit || 50);
+  const limit = parseInt(String(req.query.limit || 50)) || 50;
   res.json(result.slice(0, limit));
 });
 
@@ -1775,6 +1774,7 @@ app.post('/api/appointments', (req, res) => {
   if (clash && req.body.force !== true) return res.status(409).json(clashAnswer(clash));
   appointments.push(newApp);
   if (req.body.enquiry_id) enquiries.booked(req.body.enquiry_id, newApp);
+  recordDeposit(newApp);
 
   const appDate = new Date(newApp.datetime);
   const appDateStr = !isNaN(appDate.getTime()) ? appDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : (newApp.datetime || 'Scheduled Time');
@@ -1812,7 +1812,9 @@ app.patch('/api/appointments/:id', (req, res) => {
   const moved = ['datetime', 'duration_minutes', 'staff_id', 'staff_name', 'station'].some((f) => b[f] !== undefined);
   const clash = moved && findClash(next, appointments);
   if (clash && b.force !== true) return res.status(409).json(clashAnswer(clash));
+  const depositBefore = Number(appt.deposit_paid || 0);
   Object.assign(appt, next);
+  if (b.deposit_paid !== undefined) recordDeposit(appt, depositBefore);
   logActivity({ category: 'appointment', action: 'UPDATED', title: `Appointment Changed: ${appt.client_name}`,
     details: `${appt.service_type} on ${appt.datetime}`, user: 'Admin Manager', badgeColor: 'blue' });
   res.json(appt);
@@ -2102,11 +2104,16 @@ app.post('/api/financial', (req, res) => {
   }
 
   let staffId = req.body.staff_id ? parseInt(req.body.staff_id) : null;
+  // the visit it pays for, and the day the rest is promised when it is not all paid (Henry, 2026-12-20)
+  const appt = req.body.appointment_id ? appointments.find((a) => a.id === Number(req.body.appointment_id)) : null;
+  if (appt) appt.balance_tracked = true;   // judged from now on, even if this payment is deleted later
+  if (appt && /^\d{4}-\d\d-\d\d$/.test(String(req.body.balance_due || ''))) appt.balance_due = String(req.body.balance_due);
 
   const newTransaction = {
     id: financial.length ? Math.max(...financial.map(f => f.id)) + 1 : 1,
     client_id: clientId,
     staff_id: staffId,
+    appointment_id: appt ? appt.id : null,
     amount: paymentAmount(req.body.amount),
     method: req.body.method.trim(),
     type: req.body.type || 'payment',
@@ -2127,6 +2134,52 @@ app.post('/api/financial', (req, res) => {
   });
 
   res.status(201).json(newTransaction);
+});
+
+// What is still owed after a visit (Henry, 2026-12-20: a $50 tattoo, $20 paid, $30 by Friday). For each visit a
+// payment was linked to: the price, less the deposit, less what was paid for it. A visit with no linked payment
+// (older ones) is not judged. The amount only: the payments themselves stay behind Money.
+// The deposit entered on an appointment goes into the ledger by itself, linked to the visit: kept by hand it was
+// forgotten, and the takings missed it (Henry; Patrick 2026-12-20). A change records the difference, a lower
+// deposit as a refund. Appointments from before 1.0.86 are left as they are: only a change is recorded.
+function recordDeposit(appt, before = 0) {
+  const diff = Math.round((Number(appt.deposit_paid || 0) - Number(before || 0)) * 100) / 100;
+  if (!diff) return;
+  financial.push({ id: financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1, client_id: appt.client_id, staff_id: appt.staff_id,
+    appointment_id: appt.id, amount: Math.abs(diff), method: 'Deposit', type: diff > 0 ? 'payment' : 'refund', transaction_date: studioDay(),
+    status: 'completed', source: 'deposit', client_name: appt.client_name || '' });
+  logActivity({ category: 'financial', action: diff > 0 ? 'DEPOSIT_RECORDED' : 'DEPOSIT_REDUCED', title: `${diff > 0 ? 'Deposit' : 'Deposit refunded'}: ${money(Math.abs(diff))}`,
+    details: `${appt.client_name || ''} · appointment #${appt.id}`, badgeColor: 'green' });
+}
+function balancesOwed() {
+  const paid = new Map();
+  for (const f of financial) if (f.appointment_id && f.source !== 'deposit') paid.set(f.appointment_id, (paid.get(f.appointment_id) || 0) + (f.type === 'refund' ? -1 : 1) * Number(f.amount || 0));
+  return appointments.filter((a) => (paid.has(a.id) || a.balance_tracked) && !a.balance_cleared && a.status !== 'cancelled').map((a) => ({
+    appointment_id: a.id, client_id: a.client_id, client_name: a.client_name || (clients.find((c) => c.id === a.client_id) || {}).name || '',
+    date: a.datetime || a.date || '', service: a.service_type || '', due: a.balance_due || null,
+    owed: Math.round((Number(a.estimated_price || a.price || 0) - Number(a.deposit_paid || 0) - (paid.get(a.id) || 0)) * 100) / 100,
+  })).filter((b) => b.owed > 0);
+}
+app.get('/api/balances', (req, res) => {
+  // an enquiry not linked to a client yet: the client with that phone or email (Patrick 2026-12-20: an old debt
+  // shows on any new request)
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  const ph = digits(req.query.phone), em = String(req.query.email || '').trim().toLowerCase();
+  if (!req.query.client_id && (ph.length >= 6 || em)) {
+    const ids = new Set(clients.filter((c) => (ph.length >= 6 && digits(c.phone) === ph) || (em && String(c.email || '').trim().toLowerCase() === em)).map((c) => Number(c.id)));
+    return res.json(balancesOwed().filter((b) => ids.has(Number(b.client_id))));
+  }
+  const id = Number(req.query.client_id);
+  res.json(balancesOwed().filter((b) => !id || Number(b.client_id) === id));
+});
+// a debt the studio lets go: the visit is no longer counted as owing
+app.post('/api/balances/:appointmentId/clear', (req, res) => {
+  const a = appointments.find((x) => x.id === Number(req.params.appointmentId));
+  if (!a) return res.status(404).json({ error: 'Appointment not found' });
+  a.balance_cleared = true;
+  logActivity({ category: 'financial', action: 'BALANCE_CLEARED', title: `Balance cancelled: ${a.client_name || 'client ' + a.client_id}`, details: `Appointment #${a.id}`, badgeColor: 'amber' });
+  saveAll();
+  res.json({ ok: true });
 });
 
 app.delete('/api/financial/:id', (req, res) => {
@@ -2313,6 +2366,7 @@ app.delete('/api/staff/:id', (req, res) => {
   const idx = staff.findIndex(s => s.id === idNum);
   if (idx === -1) return res.status(404).json({ error: 'Professional not found' });
   const removed = staff.splice(idx, 1)[0];
+  access.forgetStaff(removed.id);   // their login and sessions go with them (security audit 2026-12-20)
 
   logActivity({
     category: 'staff',
@@ -2408,6 +2462,8 @@ const waivers = [
 app.get('/api/waivers', (req, res) => res.json(waivers));
 
 app.post('/api/waivers', (req, res) => {
+  // a signature is a picture and nothing else (security audit 2026-12-20: a tampered one ran script for the admin)
+  if (req.body && req.body.signature && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(req.body.signature))) return res.status(400).json({ error: 'The signature is not a picture' });
   const staffVerifier = req.body.staff_verifier || req.body.staff_name || 'Admin Manager';
   const ipHash = req.body.ip_hash || '';
   
@@ -5585,6 +5641,9 @@ function openBrowser() {
   try { spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch (e) {}
 }
 
+// an async route that fails is logged, not the end of the CRM: Node stops on an unhandled rejection, and one
+// bad request could stop the studio's server (security audit 2026-12-20)
+process.on('unhandledRejection', (e) => console.error('[server] a request failed:', e && e.message ? e.message : e));
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Studio CRM application server running on http://0.0.0.0:${PORT}`);
   console.log(`Open http://localhost:${PORT} in your browser. Keep this window open while you use the CRM.`);

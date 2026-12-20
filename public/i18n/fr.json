@@ -3255,5 +3255,17 @@
  "This entry is not in the log": "Cette entrée n'est pas dans le registre",
  "The camera did not start. Close the window and try again.": "La caméra n'a pas démarré. Fermez la fenêtre et réessayez.",
  "Camera": "Caméra",
- "Open the signed forms": "Ouvrir les formulaires signés"
+ "Open the signed forms": "Ouvrir les formulaires signés",
+ "Rest due on": "Reste dû le",
+ "Still owed after this payment:": "Reste dû après ce paiement :",
+ "Still owes": "Doit encore",
+ "due": "échéance",
+ "Cancel this debt? The client will no longer be shown as owing it.": "Annuler cette dette ? Le client ne sera plus indiqué comme la devant.",
+ "Only someone with Money access can cancel a debt": "Seule une personne avec l'accès Argent peut annuler une dette",
+ "Cancel the debt": "Annuler la dette",
+ "Nobody owes anything.": "Personne ne doit rien.",
+ "Still owed": "Reste dû",
+ "Balance due": "Solde à payer",
+ "The signature is not a picture": "La signature n'est pas une image",
+ "Still owes {0} from an earlier visit": "Doit encore {0} d'une séance précédente"
 }

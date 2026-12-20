@@ -66,6 +66,7 @@
       if (!isNaN(d)) $('enquiry-consultation_at').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     }
     $('enquiry-form-title').textContent = e ? e.name : 'New enquiry';
+    if (window.flagClientDebt) window.flagClientDebt($('enquiry-debt'), e ? { clientId: e.client_id, phone: e.phone, email: e.email } : null);
     $('enquiry-stage-fields').style.display = e ? '' : 'none';
     ['enquiry-message-btn', 'enquiry-book-btn', 'enquiry-delete-btn'].forEach(function (id) { $(id).style.display = e ? '' : 'none'; });
     $('enquiry-book-btn').style.display = e && !['booked', 'lost'].includes(e.stage) ? '' : 'none';
@@ -125,6 +126,7 @@
       var set = function (id, v) { var el = $(id); if (el && v != null && v !== '') el.value = v; };
       set('new-appt-client-id', String(r.client.id));
       set('new-appt-client', r.client.name);
+      if (window.flagClientDebt) window.flagClientDebt($('new-appt-debt'), { clientId: r.client.id });
       set('new-appt-price', e.quote);
       set('new-appt-deposit', e.deposit_paid);
       set('new-appt-notes', e.wants);

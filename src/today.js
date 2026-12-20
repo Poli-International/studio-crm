@@ -18,7 +18,7 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
       const cid = Number(a.client_id);
       const start = t(a);
       const price = Number(a.estimated_price || a.price || 0);
-      const paidToday = financial.some((f) => Number(f.client_id) === cid && f.transaction_date === day && f.type !== 'refund' && f.status !== 'refunded');
+      const paidToday = financial.some((f) => Number(f.client_id) === cid && f.transaction_date === day && f.type !== 'refund' && f.status !== 'refunded' && f.source !== 'deposit');   // a deposit taken today is not the session paid
       const steps = {
         arrived: !!a.arrived_at || a.status === 'completed',
         // ponytail: a form signed in the 30 days before the visit counts for it; a per-visit form link comes with the visit (1.0.61)

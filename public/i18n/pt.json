@@ -3255,5 +3255,17 @@
  "This entry is not in the log": "Esta entrada não está no registo",
  "The camera did not start. Close the window and try again.": "A câmara não arrancou. Feche a janela e tente novamente.",
  "Camera": "Câmara",
- "Open the signed forms": "Abrir os formulários assinados"
+ "Open the signed forms": "Abrir os formulários assinados",
+ "Rest due on": "Restante a pagar em",
+ "Still owed after this payment:": "Ainda em dívida após este pagamento:",
+ "Still owes": "Ainda deve",
+ "due": "vence",
+ "Cancel this debt? The client will no longer be shown as owing it.": "Cancelar esta dívida? O cliente deixará de aparecer como devedor.",
+ "Only someone with Money access can cancel a debt": "Só quem tem acesso a Dinheiro pode cancelar uma dívida",
+ "Cancel the debt": "Cancelar a dívida",
+ "Nobody owes anything.": "Ninguém deve nada.",
+ "Still owed": "Em dívida",
+ "Balance due": "Saldo a pagar",
+ "The signature is not a picture": "A assinatura não é uma imagem",
+ "Still owes {0} from an earlier visit": "Ainda deve {0} de uma sessão anterior"
 }

@@ -404,7 +404,10 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   // only for its own wrong passwords (security audit 2026-12-20). Through a tunnel the visitor's address counts, not the
   // tunnel's loopback.
   const lockedOut = (keys, res, req) => {
-    const own = req && isLoopback(addressOf(req)) ? keys.filter((k) => k.startsWith('address:')) : keys;
+    // the socket itself, and no Cloudflare header: a header is written by the visitor (lifecycle pass 2026-12-21: a claimed
+    // loopback Cf-Connecting-Ip skipped the lock when a second proxy ran on the CRM computer)
+    const here = req && isLoopback(req.socket.remoteAddress) && !req.headers['cf-connecting-ip'] && !req.headers['x-forwarded-for'];
+    const own = here ? keys.filter((k) => k.startsWith('address:')) : keys;
     const wait = lock.waitFor(own);
     if (!wait) return false;
     res.status(429).json({ error: wait > LOCK.first ? 'Too many wrong passwords. Wait a few minutes and try again.' : 'Too many wrong passwords. Wait half a minute and try again.' });
@@ -423,17 +426,26 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   };
   // The idle lock is held here as well as in the open page: a phone whose browser was closed was otherwise signed
   // in for 30 days (tunnel test, 2026-12-12). A kiosk tablet on its stand is never signed out for waiting.
-  const session = (req) => {
+  const session = (req, touch = true) => {   // touch: false for a look that is not a use (the live stream)
     const k = keyOf(tokenOf(req));
     const s = sessions.get(k);
     if (!s || s.expiry <= Date.now()) return null;
     // a removed staff member is signed out (security audit 2026-12-20: their cookie kept working)
     if (s.staffId && !onStaff(s.staffId)) { sessions.delete(k); return null; }
     if (idleMinutes && s.level !== 'kiosk' && Date.now() - (s.lastUse || 0) > idleMinutes * 60000) { sessions.delete(k); return null; }
-    s.lastUse = Date.now();
+    if (touch) s.lastUse = Date.now();
     return s;
   };
   const signedIn = (req) => !!session(req);
+  // for a connection that stays open (the activity stream): is it still signed in, and may it still see money? Checked at
+  // each message, without counting as a use (lifecycle pass 2026-12-21: a stream kept sending after sign-out)
+  const liveState = (req) => {
+    if (!access) return { open: true, money: true };
+    const s = session(req, false);
+    if (!s) return { open: false, money: false };
+    const lvl = s.level === 'kiosk' ? 'kiosk' : loginsOn() ? (s.level || 'front_desk') : 'admin';
+    return { open: true, money: allowed(lvl, 'finance') };
+  };
   // without staff logins everyone who is in may do everything, as before
   const levelOf = (req) => {
     const s = session(req) || {};
@@ -600,7 +612,8 @@ export function installAccess(app, sqlite, getStaff = () => []) {
 
   app.post('/api/access/login', (req, res) => {
     const body = req.body || {};
-    if (body.staff_id && !onStaff(body.staff_id)) { forgetStaff(body.staff_id); return res.status(401).json({ error: 'Wrong password' }); }   // removed from the team
+    // removed or inactive: refused; the login itself is removed by the team routes, never by a sign-in attempt (lifecycle pass 2026-12-21)
+    if (body.staff_id && !onStaff(body.staff_id)) return res.status(401).json({ error: 'Wrong password' });
     const entry = body.staff_id && loginsOn() ? logins()[body.staff_id] : null;
     const keys = ['address:' + addressOf(req), entry ? 'login:' + Number(body.staff_id) : 'login:studio'];
     if (lockedOut(keys, res, req)) return;
@@ -624,6 +637,10 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     saveKioskSessions();
     if (!password) { sqlite.prepare("DELETE FROM app_state WHERE key = 'kioskAccess'").run(); return res.json({ ok: true, kioskPasswordSet: false }); }
     if (password.length < 6) return res.status(400).json({ error: 'Use at least 6 characters' });
+    // each try counts: the "same as the studio password" answer must not become a way to guess it (lifecycle pass 2026-12-21)
+    const keys = ['address:' + addressOf(req), 'kiosk-password-set'];
+    if (lockedOut(keys, res, req)) return;
+    lock.fail(keys);
     if (access && matches(password)) return res.status(400).json({ error: 'Use a different password from the studio password' });
     const salt = crypto.randomBytes(16);
     setSetting('kioskAccess', JSON.stringify({ salt: salt.toString('hex'), hash: hashOf(password, salt).toString('hex') }));
@@ -655,7 +672,10 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   // Set, change or remove the password. Changing or removing needs the current one.
   app.post('/api/access/password', (req, res) => {
     const { current = '', next = '' } = req.body || {};
-    if (access && !matches(current)) return res.status(403).json({ error: 'The current password is wrong' });
+    const keys = ['address:' + addressOf(req), 'login:studio'];   // wrong guesses count as at the sign-in (lifecycle pass 2026-12-21)
+    if (access && lockedOut(keys, res, req)) return;
+    if (access && !matches(current)) { lock.fail(keys); return res.status(403).json({ error: 'The current password is wrong' }); }
+    if (access) lock.succeed(keys);
     if (!next) {
       access = null;
       write(null);
@@ -673,5 +693,5 @@ export function installAccess(app, sqlite, getStaff = () => []) {
     startSession(req, res);    // this one stays in
     res.json({ ok: true, passwordSet: true });
   });
-  return { forgetStaff };
+  return { forgetStaff, liveState };
 }

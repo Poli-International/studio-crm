@@ -237,6 +237,9 @@ export function nextSettings(old, b, dataDir) {
   if (b.from_name !== undefined) n.from_name = str(b.from_name, 100);
   if (b.from_email !== undefined) n.from_email = str(b.from_email, 200);
   if (b.lang !== undefined && LANGS.includes(b.lang)) n.lang = b.lang;
+  // another server or account: the saved password does not follow it, it is typed again (lifecycle pass 2026-12-21: a
+  // new server address received the studio's mailbox password)
+  if (!b.password && n.pass_sealed && (n.host !== (old || {}).host || Number(n.port) !== Number((old || {}).port) || n.user !== (old || {}).user)) delete n.pass_sealed;
   if (b.password) n.pass_sealed = seal(dataDir, String(b.password).slice(0, 500));
   if (b.forget_password) delete n.pass_sealed;
   // the deposit request carries the studio's own payment link (Stripe, Square, PayPal, a bank QR page): no link, no request
@@ -265,7 +268,8 @@ export function nextSettings(old, b, dataDir) {
 export const ready = (s) => !!(s && s.host && s.from_email && (!s.user || s.pass_sealed));
 
 export function transportFor(s, dataDir) {
-  return nodemailer.createTransport({ host: s.host, port: s.port, secure: !!s.secure, auth: s.user ? { user: s.user, pass: unseal(dataDir, s.pass_sealed) } : undefined,
+  // requireTLS: the password never goes over a connection that was not encrypted first (lifecycle pass 2026-12-21)
+  return nodemailer.createTransport({ host: s.host, port: s.port, secure: !!s.secure, requireTLS: !s.secure && !/^(localhost|127\.\d+\.\d+\.\d+|::1)$/i.test(String(s.host || '')),   // a relay on this computer: no network to listen on auth: s.user ? { user: s.user, pass: unseal(dataDir, s.pass_sealed) } : undefined,
     connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
 }
 

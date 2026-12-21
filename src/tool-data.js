@@ -14,6 +14,8 @@ const baseOf = (key) => String(key).split(':')[0];
 export const isToolData = (key) => TOOL_DATA.test(baseOf(key));
 
 // named: mentions() from src/erase.js. Changes appData in place; answers what was removed (for its photos).
+// the screens' own lists that name clients (aftercare sheets sent, tips): erased like the tools' lists (lifecycle pass 2026-12-21)
+const SCREEN_LISTS = /^(studio_aftercare_dispatches|studio_tip_records)$/;
 export function eraseFromToolData(appData, named) {
   const removed = [];
   const swap = (node) => {
@@ -28,10 +30,10 @@ export function eraseFromToolData(appData, named) {
     } else if (node && typeof node === 'object') for (const k of Object.keys(node)) drop(node[k]);
   };
   for (const key of Object.keys(appData)) {
-    if (!isToolData(key) || !named.has(appData[key])) continue;
+    if (!(isToolData(key) || SCREEN_LISTS.test(key)) || !named.has(appData[key])) continue;
     let value;
     try { value = JSON.parse(appData[key]); } catch (e) { appData[key] = named.swap(appData[key]); continue; }
-    if (PERSON_DATA.test(baseOf(key))) {
+    if (PERSON_DATA.test(baseOf(key)) || SCREEN_LISTS.test(key)) {
       if (!value || typeof value !== 'object' || (!Array.isArray(value) && !Object.values(value).some(Array.isArray))) { removed.push(value); delete appData[key]; continue; }
       drop(value);
       swap(value);   // a mention outside the lists

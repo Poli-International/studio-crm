@@ -245,7 +245,10 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
   const payload = `data: ${JSON.stringify(newEntry)}\n\n`;
   const deltaPayload = `data: ${JSON.stringify({ type: 'activity_delta', op: 'create', id: newEntry.id, delta: newEntry, timestamp: new Date().toISOString() })}\n\n`;
   for (let i = sseClients.length - 1; i >= 0; i--) {
-    if (newEntry.category === 'financial' && sseClients[i].noMoney) continue;   // payments only to those with Money (security audit 2026-12-20)
+    // still signed in, still allowed: checked now, not when the stream opened (lifecycle pass 2026-12-21)
+    const live = sseClients[i].req ? access.liveState(sseClients[i].req) : { open: true, money: !sseClients[i].noMoney };
+    if (!live.open) { try { sseClients[i].end(); } catch (e) { /* already closed */ } sseClients.splice(i, 1); continue; }
+    if (newEntry.category === 'financial' && (sseClients[i].noMoney || !live.money)) continue;   // payments only to those with Money (security audit 2026-12-20)
     try {
       sseClients[i].write(payload);
       sseClients[i].write(deltaPayload);
@@ -256,10 +259,21 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
   return newEntry;
 }
 
+// an open stream whose device signed out (or lost its login) is closed, not written to (lifecycle pass 2026-12-21)
+function streamStillOpen(res) {
+  const live = res.req ? access.liveState(res.req) : { open: true };
+  if (!live.open) { try { res.end(); } catch (e) { /* already closed */ } }
+  return live.open;
+}
+
+// the CSV addresses that activity lines kept before 1.0.90 (lifecycle pass 2026-12-21): blanked once, at start
+try { sqlite.prepare("UPDATE activity_logs SET details = 'CSV auto-sync settings changed' WHERE action = 'SYNC_CONFIG_UPDATED' AND details LIKE '%http%'").run(); } catch (e) { /* no table yet */ }
+
 // Function to broadcast delta SSE events to all connected clients
 function broadcastSseDelta(op, data) {
   const payload = `data: ${JSON.stringify({ type: 'activity_delta', op, data, timestamp: new Date().toISOString() })}\n\n`;
   for (let i = sseClients.length - 1; i >= 0; i--) {
+    if (!streamStillOpen(sseClients[i])) { sseClients.splice(i, 1); continue; }
     try {
       sseClients[i].write(payload);
     } catch (e) {
@@ -272,6 +286,7 @@ function broadcastSseDelta(op, data) {
 function broadcastSseEvent(eventType, data) {
   const payload = `data: ${JSON.stringify({ type: eventType, data, timestamp: new Date().toISOString() })}\n\n`;
   for (let i = sseClients.length - 1; i >= 0; i--) {
+    if (!streamStillOpen(sseClients[i])) { sseClients.splice(i, 1); continue; }
     try {
       sseClients[i].write(payload);
     } catch (e) {
@@ -1103,6 +1118,8 @@ function withTabletMedicalQuestions(sent, fromTablet) {
 }
 
 app.post('/api/kiosk/submit', async (req, res) => {
+  // a kiosk tablet, or a person allowed to file forms at the desk (lifecycle pass 2026-12-21: any staff login could)
+  if (!req.kioskSession && !(req.may && req.may('clients'))) return res.status(403).json({ error: 'This needs the Clients permission.' });
   const b = req.body || {};
   const name = kioskOf(req, b.kiosk);
   const item = kioskQueue.get(name);
@@ -1201,6 +1218,7 @@ app.delete('/api/activity-logs/:id', (req, res) => {
   // Broadcast deletion event via SSE so all connected clients update instantly
   const payload = `data: ${JSON.stringify({ type: 'deleted', id: logId })}\n\n`;
   for (let i = sseClients.length - 1; i >= 0; i--) {
+    if (!streamStillOpen(sseClients[i])) { sseClients.splice(i, 1); continue; }
     try {
       sseClients[i].write(payload);
     } catch (e) {
@@ -4294,7 +4312,7 @@ app.post('/api/sync/config', (req, res) => {
     category: 'system',
     action: 'SYNC_CONFIG_UPDATED',
     title: `CSV Auto-Sync Settings Updated`,
-    details: `Updated interval to ${syncState.intervalMinutes}m. Enabled: ${syncState.enabled}. Clients URL: ${syncState.clientsUrl || 'None'}, Inventory URL: ${syncState.inventoryUrl || 'None'}`,
+    details: `Updated interval to ${syncState.intervalMinutes}m. Enabled: ${syncState.enabled}. Clients URL: ${syncState.clientsUrl ? 'set' : 'None'}, Inventory URL: ${syncState.inventoryUrl ? 'set' : 'None'}`,
     user: req.body.user || 'Admin Manager',
     badgeColor: 'blue'
   });
@@ -5047,17 +5065,9 @@ app.post('/api/stations/:id/status', (req, res) => {
   if (assignedStaff !== undefined) station.assignedStaff = assignedStaff;
   if (currentClient !== undefined) station.currentClient = currentClient;
 
-  // Broadcast to Activity Feed
-  const newLog = {
-    id: Date.now(),
-    timestamp: new Date().toISOString(),
-    title: `Station ${station.name} Status Changed`,
-    category: 'compliance',
-    details: `Status updated to ${status.toUpperCase()} by studio manager. Staff: ${station.assignedStaff || 'Unassigned'}`,
-    user: station.assignedStaff || 'Studio Staff'
-  };
-  activityLogs.unshift(newLog);
-  broadcastSseEvent('activity_log', newLog);
+  // through logActivity: the person signed in is the author, the line is saved and broadcast (lifecycle pass 2026-12-21)
+  logActivity({ category: 'compliance', action: 'STATION_STATUS', title: `Station ${station.name} Status Changed`,
+    details: `Status updated to ${String(station.status || '').toUpperCase()}. Staff: ${station.assignedStaff || 'Unassigned'}`, badgeColor: 'blue' });
 
   res.json({ success: true, station });
 });
@@ -5394,8 +5404,15 @@ app.post('/api/admin/start-empty', (req, res) => {
   nextActivityId = 1;
   nextMessageId = 1;
   kioskQueue.clear();   // the forms waiting on tablets were for demo clients
+  // the clients' signed forms go with the clients: their numbers are given again (lifecycle pass 2026-12-21)
+  try {
+    const forms = sqlite.prepare("SELECT id, uploaded_at FROM documents WHERE entity_type = 'client'").all();
+    sqlite.exec("DELETE FROM documents WHERE entity_type = 'client'");
+    const scanDir = path.join(STORAGE_DIR, 'scans');
+    removeFiles(scanDir, scanFilesOf(scanDir, forms.map((f) => docIdFor(f.id, f.uploaded_at))));
+  } catch (e) { console.error('[start-empty] the signed forms were not removed: ' + e.message); }
   try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries; DELETE FROM sales; DELETE FROM cash_counts; DELETE FROM pay_terms; DELETE FROM rent_ledger;'); } catch (e) {}
-  studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
+  studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
   for (const id of staffBefore) if (!staff.some((s) => s.id === id)) access.forgetStaff(id);
   res.json({ ok: true, removedKeys });
 });

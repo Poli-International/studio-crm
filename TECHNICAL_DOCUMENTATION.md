@@ -437,6 +437,25 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.90
+
+**Security update: the lifecycle pass of the security audit (2026-12-21, on 1.0.89). The report stays private; the ids
+are in `tests/security-1090.test.js`.**
+- **Sign-in lock** (a side effect of 1.0.89): the CRM computer skips the shared lock only when the socket itself is
+  local and no `Cf-Connecting-Ip` or `X-Forwarded-For` header is present; a claimed loopback address in a header no
+  longer counts. A sign-in attempt for a removed or inactive person is refused without deleting the login. The
+  password and kiosk-password routes count wrong tries like the sign-in.
+- **Kiosk submit**: a kiosk tablet, or a person with Clients (the desk's own rule).
+- **Live activity stream**: every broadcast checks the connection's session again (`liveState`, which does not count
+  as a use for the idle lock): a signed-out or removed person's stream is closed, and money lines follow the current
+  permission.
+- **Email**: another server, port or user drops the saved password (typed again); `requireTLS` unless the server is
+  this computer.
+- **Erase** also clears the screens' own lists (aftercare sheets sent, tips). **Start with an empty studio** removes the
+  clients' signed forms and their scan copies.
+- **Activity lines**: the CSV sync line says only whether each address is set (older lines blanked at start); a station
+  status change goes through `logActivity` (author, id, saved).
+
 ### 1.0.89
 
 **Security update: the low findings of the security audit of 2026-12-20 (the report stays private; the ids are in

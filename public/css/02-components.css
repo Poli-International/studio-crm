@@ -578,3 +578,16 @@
     overflow-wrap: anywhere !important;
 }
 /* end poli-stat-card-axis ------------------------------------------------------------- */
+
+/* Phones: the Compliance screen and its windows (1.0.91, phone-size check of 2026-12-21). Buttons and the close cross
+   big enough for a finger, tick boxes and round choices bigger, each choice beside its words, no text under 12 px. */
+.choice-row { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.choice-row input { width: auto; margin: 0; }
+@media (max-width: 640px) {
+  #dest-compliance button, #fire-log-modal-overlay button, #documents-modal-overlay button,
+  #inspection-day-overlay button, #retention-overlay button { min-height: 40px !important; }
+  #fire-log-modal-overlay button[aria-label], #documents-modal-overlay button[aria-label],
+  #inspection-day-overlay button[aria-label], #retention-overlay button[aria-label] { min-width: 40px; min-height: 40px !important; font-size: 1.6rem; }
+  #dest-compliance input[type="checkbox"], #fire-log-modal-overlay input[type="radio"] { width: 22px; height: 22px; }
+  #compliance-summary span { font-size: 12px !important; }
+}

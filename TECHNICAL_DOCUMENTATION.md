@@ -437,6 +437,14 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.91
+
+**The new Compliance screens on a phone (phone-size check of 2026-12-21, done by Claude in a 390 px browser instead of
+Patrick's phone).** Nothing was cut off. Fixed: in the fire log form, each result choice sits beside its words
+(`.choice-row`; the round button stood alone above them); the due dates no longer break in two; on phones
+(`max-width: 640px`) the buttons of the Compliance screen and of its windows are at least 40 px high, the close cross
+40 x 40, the tick boxes and round choices 22 px, and the summary tiles' labels 12 px.
+
 ### 1.0.90
 
 **Security update: the lifecycle pass of the security audit (2026-12-21, on 1.0.89). The report stays private; the ids

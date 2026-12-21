@@ -45,8 +45,8 @@
       + '<div><label for="fire-by" style="' + label + '">' + esc(tr('Checked by')) + '</label><input id="fire-by" required autocomplete="off" style="' + field + '"></div></div>'
       + '<div id="fire-inspector-row" style="display:none;"><label for="fire-inspector" style="' + label + '">' + esc(tr('Inspector or company, certificate number')) + '</label><input id="fire-inspector" style="' + field + '"></div>'
       + '<fieldset style="border:none;padding:0;margin:0;display:flex;gap:16px;flex-wrap:wrap;font-size:0.88rem;"><legend style="' + label + '">' + esc(tr('Result')) + '</legend>'
-      + '<label><input type="radio" name="fire-result" value="ok" checked> ' + esc(tr('All working')) + '</label>'
-      + '<label><input type="radio" name="fire-result" value="fault"> ' + esc(tr('A problem was found')) + '</label></fieldset>'
+      + '<label class="choice-row"><input type="radio" name="fire-result" value="ok" checked> ' + esc(tr('All working')) + '</label>'
+      + '<label class="choice-row"><input type="radio" name="fire-result" value="fault"> ' + esc(tr('A problem was found')) + '</label></fieldset>'
       + '<div><label for="fire-notes" style="' + label + '">' + esc(tr('Notes (what was wrong and what was done)')) + '</label><textarea id="fire-notes" rows="2" style="' + field + '"></textarea></div>'
       + '<div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" onclick="hideFireForm()" style="' + btn('transparent', 'var(--ti-muted, #9CA3AF)') + 'border:1px solid var(--ti-line2, #475569);">' + esc(tr('Cancel')) + '</button>'
       + '<button type="submit" style="' + btn('var(--ti-alert, #DC2626)', '#FFF') + '">' + esc(tr('Save the check')) + '</button></div></form>'
@@ -72,7 +72,7 @@
     $('fire-next').innerHTML = next.map(function (n) {
       var late = n.due <= localDay();
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0;"><span>' + esc(nameOf(n.kind)) + '</span><strong style="color:'
-        + (late ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)') + ';">' + esc(tr(late ? 'Due' : 'Next')) + ' ' + esc(n.due) + '</strong></div>';
+        + (late ? 'var(--ti-alert-ink, #F87171)' : 'var(--ti-text2, #D1D5DB)') + ';white-space:nowrap;">' + esc(tr(late ? 'Due' : 'Next')) + ' ' + esc(n.due) + '</strong></div>';
     }).join('');
     $('fire-list').innerHTML = list.length ? list.map(function (e) {
       return '<div data-fire="' + esc(e.id) + '" style="border:1px solid var(--ti-line, #374151);border-radius:10px;padding:0.6rem 0.9rem;background:var(--ti-bg2, #0F172A);font-size:0.85rem;">'

@@ -3270,5 +3270,16 @@
  "Still owes {0} from an earlier visit": "Moet nog {0} betalen van een eerder bezoek",
  "Balance reminder": "Herinnering openstaand bedrag",
  "Balance reminder: days": "Herinnering openstaand bedrag: dagen",
- "days apart, 3 times at most, from the day the rest is due": "dagen ertussen, hooguit 3 keer, vanaf de dag dat de rest betaald moet zijn"
+ "days apart, 3 times at most, from the day the rest is due": "dagen ertussen, hooguit 3 keer, vanaf de dag dat de rest betaald moet zijn",
+ "No show": "Niet verschenen",
+ "Cancel appointment": "Afspraak annuleren",
+ "Reschedule": "Verzetten",
+ "The appointment is open again. Payments already recorded stay in Finance.": "De afspraak staat weer open. Al vastgelegde betalingen blijven in Financiën.",
+ "The time is free again.": "De tijd is weer vrij.",
+ "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid.": "De tijd is weer vrij. De aanbetaling blijft in Financiën: om die terug te geven, open de afspraak en verlaag de betaalde aanbetaling.",
+ "Remove this appointment? This cannot be undone.": "Deze afspraak verwijderen? Dit kan niet ongedaan worden gemaakt.",
+ "It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.": "Er is een aanbetaling van {0}, die in Financiën blijft: vul die niet opnieuw in bij een nieuwe afspraak. Voor een andere datum gebruikt u Bewerken en wijzigt u de datum: de aanbetaling gaat mee.",
+ "There is already a client on file: {0}. Add a new one anyway?": "Er is al een klant bekend: {0}. Toch een nieuwe toevoegen?",
+ "{0} already on file were left out": "{0} al bekende zijn overgeslagen",
+ "Coming appointments still booked with them: {0}. Give them to another artist in the Calendar first.": "Komende afspraken bij deze persoon: {0}. Geef ze eerst aan een andere artiest in de Agenda."
 }

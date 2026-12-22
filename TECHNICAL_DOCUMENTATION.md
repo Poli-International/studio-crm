@@ -437,6 +437,29 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.92
+
+**No show, Cancel appointment, Reschedule and Undo (Henry, 2026-12-21), and the figures found wrong in the review before it.**
+- **Buttons** (`apptStatusButtons`, public/app-features.js): under Today, in the Calendar list and in the appointment's
+  window. They use `PATCH /api/appointments/:id/status`; Undo sets `scheduled`. Reschedule is the Edit window.
+- **A new date** (`PATCH /api/appointments/:id`): the reminder may go out again, `arrived_at` is cleared, and a cancelled
+  or no-show appointment is booked again. Editing one without a new date changes nothing else and is not a clash.
+- **`toPay()`** (src/bookings.js): price, less deposit, less the payments linked to the visit; 0 when cancelled or a no-show;
+  null when done with no linked payment (not known). `GET /api/appointments` and the profile send it as `to_pay`;
+  `balancesOwed()`, Finance and the Calendar list use it.
+- **Counts**: cancelled and no-show appointments are out of Finance's due and deposits, the Dashboard and the daily
+  summary; the Auto Scheduler offers their time again.
+- **Months** follow the studio's clock, not UTC (Finance, month report, purchase orders): `dayOf` in src/studio-day.js.
+- **Client list**: a payment's day is midnight on the studio's clock (east of Greenwich it was in the future each morning).
+- **Auto Scheduler station**: the rota's, else the artist's usual one, else none (it was an invented "Station #1").
+- **Purchase order**: saved as the window shows it (supplier, number, quantities); no price known counts as 0, not 15.00.
+- **Deposits**: deleting a deposit's payment lowers the appointment's `deposit_paid`; Remove warns when there is one.
+- **Edit appointment**: a service, artist or station that is not in the lists is kept (saving erased the service or the
+  station).
+- **Warnings**: a client already on file (New client; a CSV import leaves them out and says how many); a team member who
+  still has coming appointments.
+- Tests: `tests/appointments-1092.test.js`, click flow "No show, Cancel appointment, Undo and Reschedule".
+
 ### 1.0.91
 
 **The new Compliance screens on a phone (phone-size check of 2026-12-21, done by Claude in a 390 px browser instead of

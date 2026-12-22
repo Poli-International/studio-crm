@@ -21,6 +21,14 @@ const span = (a) => {
 const sameArtist = (a, b) => (a.staff_id && b.staff_id) ? a.staff_id === b.staff_id : (!!text(a.staff_name) && text(a.staff_name) !== NOBODY && text(a.staff_name) === text(b.staff_name));
 const sameStation = (a, b) => !!text(a.station) && text(a.station) === text(b.station);
 
+// What is still to pay for a visit: the price, less the deposit, less what was paid for it. Cancelled or a no-show owes
+// nothing (Patrick, 2026-12-22). null = not known: done, and no payment was ever linked to it (visits before 1.0.86).
+export function toPay(a, paid) {
+  if (!blocksTime(a.status) || a.balance_cleared) return 0;
+  if (a.status === 'completed' && paid === undefined && !a.balance_tracked) return null;
+  return Math.max(0, Math.round((Number(a.estimated_price || a.price || 0) - Number(a.deposit_paid || 0) - (paid || 0)) * 100) / 100);
+}
+
 // The first appointment that is in the way of `cand`, as { same: 'artist' | 'station', with }, or null. The artist is checked first.
 export function findClash(cand, appointments) {
   const [s, e] = span(cand);

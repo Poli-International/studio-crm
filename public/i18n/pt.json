@@ -3270,5 +3270,16 @@
  "Still owes {0} from an earlier visit": "Ainda deve {0} de uma sessão anterior",
  "Balance reminder": "Lembrete de saldo",
  "Balance reminder: days": "Lembrete de saldo: dias",
- "days apart, 3 times at most, from the day the rest is due": "dias de intervalo, no máximo 3 vezes, a partir do dia em que o resto é devido"
+ "days apart, 3 times at most, from the day the rest is due": "dias de intervalo, no máximo 3 vezes, a partir do dia em que o resto é devido",
+ "No show": "Faltou",
+ "Cancel appointment": "Cancelar marcação",
+ "Reschedule": "Remarcar",
+ "The appointment is open again. Payments already recorded stay in Finance.": "A marcação está de novo aberta. Os pagamentos já registados ficam em Finanças.",
+ "The time is free again.": "O horário está de novo livre.",
+ "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid.": "O horário está de novo livre. O sinal fica em Finanças: para o devolver, abra a marcação e reduza o sinal pago.",
+ "Remove this appointment? This cannot be undone.": "Remover esta marcação? Não é possível anular.",
+ "It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.": "Tem um sinal de {0}, que fica em Finanças: não o escreva de novo numa nova marcação. Para outra data, use Editar e mude a data: o sinal acompanha-a.",
+ "There is already a client on file: {0}. Add a new one anyway?": "Já existe um cliente registado: {0}. Adicionar um novo mesmo assim?",
+ "{0} already on file were left out": "{0} já registados não foram importados",
+ "Coming appointments still booked with them: {0}. Give them to another artist in the Calendar first.": "Marcações futuras ainda com esta pessoa: {0}. Passe-as primeiro a outro artista no Calendário."
 }

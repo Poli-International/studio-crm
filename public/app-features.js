@@ -2764,7 +2764,9 @@ async function showClientBalance(clientId) {
     if (!box) { box = document.createElement('div'); box.id = 'client-profile-balance'; box.style.cssText = 'margin-top:6px;font-weight:800;color:var(--ti-alert, #EF4444);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'; tags.after(box); }
     box.innerHTML = '';
     const owed = await fetch('/api/balances?client_id=' + Number(clientId)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    box.innerHTML = (Array.isArray(owed) ? owed : []).map(balanceLine).join('');
+    const credit = await clientCredit(clientId);
+    box.innerHTML = (Array.isArray(owed) ? owed : []).map(balanceLine).join('')
+        + (credit > 0 ? `<span id="client-profile-credit" style="color:var(--ti-gold, #FBBF24);">${escapeHtml(pdfLabel('Credit: {0}').replace('{0}', studioMoney(credit)))}</span>` : '');
 }
 function balanceLine(b) {
     return `<span>${escapeHtml(pdfLabel('Still owes'))} ${escapeHtml(studioMoney(b.owed))}${b.due ? ' · ' + escapeHtml(pdfLabel('due')) + ' ' + escapeHtml(b.due) : ''}</span>`
@@ -3672,8 +3674,9 @@ async function renderFinanceSummary() {
     const list = Array.isArray(appts) ? appts : [];
     const open = list.filter(apptOpen);
     const deposit = (a) => Number(a.deposit_paid || 0);
-    const withDeposit = open.filter((a) => deposit(a) > 0);
-    set('deposits', money(withDeposit.reduce((t, a) => t + deposit(a), 0)), withDeposit.length + ' ' + pdfLabel('upcoming sessions with a deposit'));
+    const withDeposit = open.filter((a) => deposit(a) > 0), credits = list.reduce((t, a) => t + apptCredit(a), 0);
+    set('deposits', money(withDeposit.reduce((t, a) => t + deposit(a), 0)), withDeposit.length + ' ' + pdfLabel('upcoming sessions with a deposit')
+        + (credits > 0 ? ' · ' + pdfLabel('{0} in client credits').replace('{0}', money(credits)) : ''));
     set('due', money(open.reduce((t, a) => t + Number(a.to_pay || 0), 0)), open.length + ' ' + pdfLabel('upcoming sessions'));
     const done = list.filter((a) => a.status === 'completed' && localMonth(new Date(a.datetime || a.date || '')) === month);
     set('done', String(done.length), pdfLabel('this month'));
@@ -4020,12 +4023,26 @@ window.handleClientAutocomplete = handleClientAutocomplete;
 async function flagClientDebt(box, who) {
     if (!box) return;
     box.textContent = '';
+    if (box.id === 'new-appt-debt') offerClientCredit(who && who.clientId);
     const q = who && who.clientId ? 'client_id=' + Number(who.clientId)
         : who && (who.phone || who.email) ? 'phone=' + encodeURIComponent(who.phone || '') + '&email=' + encodeURIComponent(who.email || '') : '';
     if (!q) return;
     const owed = await fetch('/api/balances?' + q).then((r) => (r.ok ? r.json() : [])).catch(() => []);
     const total = (Array.isArray(owed) ? owed : []).reduce((t, b) => t + Number(b.owed || 0), 0);
     if (total > 0) box.textContent = pdfLabel('Still owes {0} from an earlier visit').replace('{0}', studioMoney(total));
+}
+// a new booking: the client's credit, to use as the deposit (1.0.93)
+let creditAsked = 0;
+async function offerClientCredit(clientId) {
+    const box = document.getElementById('new-appt-credit'), tick = document.getElementById('new-appt-use-credit');
+    if (!box || !tick) return;
+    const mine = ++creditAsked;   // another client picked meanwhile: that answer counts, not this one
+    tick.checked = false;
+    box.style.display = 'none';
+    const credit = clientId && !editingAppointmentId ? await clientCredit(clientId) : 0;
+    if (mine !== creditAsked || !(credit > 0)) return;
+    document.getElementById('new-appt-credit-text').textContent = pdfLabel('Use the credit of {0} as deposit').replace('{0}', studioMoney(credit));
+    box.style.display = 'block';
 }
 window.flagClientDebt = flagClientDebt;
 function showBookingAgeNote(c) {
@@ -5856,8 +5873,10 @@ window.apptOpen = apptOpen;
 
 // No show and Cancel appointment while it is open, Undo once it is completed, cancelled or a no-show (Henry, 2026-12-21).
 // The same buttons under Today, in the Calendar list and in the appointment's window.
-function apptStatusButtons(id, status) {
-    const b = (to, label, ink) => `<button type="button" onclick="setAppointmentStatus(${Number(id)}, '${to}')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:${ink};border:1px solid var(--ti-line2, #475569);">${escapeHtml(pdfLabel(label))}</button> `;
+function apptStatusButtons(id, status, deposit) {
+    const button = (run, label, ink) => `<button type="button" onclick="${run}" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:${ink};border:1px solid var(--ti-line2, #475569);">${escapeHtml(pdfLabel(label))}</button> `;
+    const b = (to, label, ink) => button(`setAppointmentStatus(${Number(id)}, '${to}')`, label, ink);
+    if (!apptOn({ status }) && Number(deposit) > 0) return b("scheduled", "Undo", "var(--ti-blue, #38BDF8)") + button(`openDepositChoice(${Number(id)})`, "Deposit", "var(--ti-gold, #FBBF24)");
     return apptOpen({ status }) ? b("no-show", "No show", "var(--ti-text, #E2E8F0)") + b("cancelled", "Cancel appointment", "var(--ti-text, #E2E8F0)") : b("scheduled", "Undo", "var(--ti-blue, #38BDF8)");
 }
 window.apptStatusButtons = apptStatusButtons;
@@ -5895,7 +5914,7 @@ async function renderAppointmentsList() {
             + `<td style="padding:8px;text-align:right;">` // may wrap: nowrap pushed Remove off a 768 px tablet
             + `<button type="button" onclick="openEditAppointment(${Number(a.id)})" style="${btn}background:var(--ti-line, #334155);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">Edit</button> `
             + (open ? `<button type="button" onclick="setAppointmentStatus(${Number(a.id)}, 'completed')" style="${btn}background:var(--ti-green, #10B981);color:#FFF;border:none;">Completed</button> ` : "")
-            + apptStatusButtons(a.id, a.status)
+            + apptStatusButtons(a.id, a.status, a.deposit_paid)
             + `<button type="button" onclick="openVisit(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">Lots used</button> `
             + `<button type="button" onclick="removeAppointment(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">Remove</button></td></tr>`;
     };
@@ -5943,16 +5962,79 @@ async function setAppointmentStatus(id, status) {
     const price = appt ? Number(appt.estimated_price || appt.price || 0) : 0;
     if (editingAppointmentId === Number(id)) closeNewAppointmentModal();   // pressed in the appointment's own window
     if (status === "scheduled") showStudioToast("The appointment is open again. Payments already recorded stay in Finance.");
-    else if (status !== "completed") showStudioToast(appt && Number(appt.deposit_paid) > 0
-        ? "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid." : "The time is free again.");
+    else if (status !== "completed") {
+        showStudioToast("The time is free again.");
+        if (appt && Number(appt.deposit_paid) > 0) openDepositChoice(id);
+    }
     if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: Math.max(0, price - Number(appt.deposit_paid || 0)) });
 }
 window.setAppointmentStatus = setAppointmentStatus;
 
+// The deposit of a cancelled or missed appointment: a credit for the next booking, moved, refunded or kept (Henry, 2026-12-21).
+async function openDepositChoice(id) {
+    let appts = [];
+    try { appts = await (await fetch("/api/appointments")).json(); } catch (e) { /* said below */ }
+    const a = (Array.isArray(appts) ? appts : []).find((x) => Number(x.id) === Number(id));
+    if (!a) { showStudioToast("This appointment could not be loaded"); return; }
+    let box = document.getElementById("deposit-choice-overlay");
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "deposit-choice-overlay";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,0.85);z-index:2000007;align-items:center;justify-content:center;";
+        document.body.appendChild(box);
+    }
+    const t = (s) => escapeHtml(pdfLabel(s));
+    const others = a.client_id ? appts.filter((x) => Number(x.client_id) === Number(a.client_id) && apptOpen(x) && new Date(x.datetime).getTime() > Date.now() - 864e5 && (x.to_pay !== 0 || !Number(x.estimated_price))) : [];
+    const card = "display:block;width:100%;text-align:left;padding:11px 14px;margin-top:8px;background:var(--ti-panel2, #1E293B);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:10px;cursor:pointer;font-size:0.9rem;";
+    const choice = (key, label, note) => `<button type="button" data-choice="${key}" onclick="settleDepositChoice(${Number(id)}, '${key}')" style="${card}"><strong>${t(label)}</strong><span style="display:block;margin-top:2px;font-size:0.78rem;color:var(--ti-muted, #94A3B8);">${t(note)}</span></button>`;
+    const title = pdfLabel("Deposit of {0}: what happens to it?").replace("{0}", studioMoney(a.deposit_paid));
+    box.setAttribute("aria-label", title);
+    box.innerHTML = `<div style="background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-line, #334155);border-radius:14px;padding:20px;width:min(94vw,460px);max-height:90vh;overflow:auto;box-sizing:border-box;color:var(--ti-text, #F8FAFC);">
+        <h3 style="margin:0;font-size:1.05rem;">${escapeHtml(title)}</h3>
+        <div style="margin:4px 0 6px;font-size:0.82rem;color:var(--ti-muted, #94A3B8);">${escapeHtml([a.client_name, a.service_type].filter(Boolean).join(" · "))}</div>
+        ${a.client_id ? choice("credit", "Leave it as a credit", "Offered when you book this client again.") : ""}
+        ${others.length ? `<div style="${card}cursor:default;"><label for="deposit-choice-to" style="font-weight:700;">${t("Move it to another appointment")}</label><div style="display:flex;gap:8px;margin-top:6px;"><select id="deposit-choice-to" style="flex:1;min-width:0;padding:7px;background:var(--ti-bg2, #0F172A);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line2, #475569);border-radius:8px;">${others.map((x) => `<option value="${Number(x.id)}">${escapeHtml(new Date(x.datetime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + " · " + (x.service_type || ""))}</option>`).join("")}</select><button type="button" data-choice="move" onclick="settleDepositChoice(${Number(id)}, 'move')" style="padding:7px 14px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:700;cursor:pointer;">${t("Move")}</button></div></div>` : ""}
+        ${choice("refund", "Refund it", "A refund is recorded in Finance. The money itself is given back by you.")}
+        ${choice("keep", "Keep it", "The studio keeps the deposit. Nothing changes in Finance.")}
+        <div style="text-align:right;margin-top:12px;"><button type="button" onclick="forceHideModal('deposit-choice-overlay')" style="padding:8px 14px;background:transparent;color:var(--ti-muted, #94A3B8);border:1px solid var(--ti-line2, #475569);border-radius:8px;cursor:pointer;">${t("Decide later")}</button></div>
+    </div>`;
+    forceShowModal("deposit-choice-overlay");
+}
+window.openDepositChoice = openDepositChoice;
+
+async function settleDepositChoice(id, choice) {
+    let a;
+    try {
+        const res = await fetch("/api/appointments/" + Number(id) + "/deposit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ choice, to: (document.getElementById("deposit-choice-to") || {}).value }) });
+        a = await res.json();
+        if (!res.ok) { showStudioToast(a.error || "Could not save: the server did not answer"); return; }
+    } catch (e) { showStudioToast("Could not save: the server did not answer"); return; }
+    forceHideModal("deposit-choice-overlay");
+    const credit = a.deposit_choice === "credit" ? pdfLabel("Credit: {0}").replace("{0}", studioMoney(a.deposit_paid)) : "";
+    showStudioToast(choice === "credit" ? credit : choice === "move" ? pdfLabel("The deposit is now on the other appointment.") + (credit ? " " + credit : "")
+        : choice === "refund" ? pdfLabel("The refund is recorded in Finance.") : pdfLabel("The studio keeps the deposit. Nothing changes in Finance."));
+    if (editingAppointmentId === Number(id)) closeNewAppointmentModal();   // it still shows the old deposit
+    refreshAppointmentViews();
+    if (window.renderToday) window.renderToday();
+    if (currentActiveProfileClient && a.client_id && document.getElementById("client-profile-balance")) showClientBalance(a.client_id);
+}
+window.settleDepositChoice = settleDepositChoice;
+
+// A client's credit: the deposits left as a credit on their cancelled or missed appointments (src/deposits.js counts the same)
+const apptCredit = (a) => (a.deposit_choice === "credit" && !apptOn(a) ? Number(a.deposit_paid || 0) : 0);
+async function clientCredit(clientId) {
+    const appts = await fetch("/api/appointments").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    return (Array.isArray(appts) ? appts : []).filter((a) => a.client_id && Number(a.client_id) === Number(clientId)).reduce((t, a) => t + apptCredit(a), 0);
+}
+
 async function removeAppointment(id) {
     // Remove, then book again with the same deposit typed in, counted the deposit twice in Finance (1.0.92)
-    let deposit = 0;
-    try { deposit = Number(((await (await fetch("/api/appointments")).json()).find((a) => Number(a.id) === Number(id)) || {}).deposit_paid || 0); } catch (e) { /* asked without it */ }
+    let appt = {};
+    try { appt = (await (await fetch("/api/appointments")).json()).find((a) => Number(a.id) === Number(id)) || {}; } catch (e) { /* asked without it */ }
+    const deposit = Number(appt.deposit_paid || 0);
+    if (apptCredit(appt) > 0) { showStudioToast("This appointment holds a credit for the client. Use it or refund it first."); openDepositChoice(id); return; }
     if (!window.confirm(pdfLabel("Remove this appointment? This cannot be undone.") + (deposit > 0 ? "\n\n" + pdfLabel("It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.").replace("{0}", studioMoney(deposit)) : ""))) return;
     try {
         const res = await fetch("/api/appointments/" + id, { method: "DELETE" });
@@ -6002,7 +6084,7 @@ function setAppointmentFormMode(appt) {
     const title = document.getElementById("new-appt-title");
     if (title) title.textContent = appt ? "Edit Appointment" : "Book Appointment";
     const statusBox = document.getElementById("new-appt-status-actions");
-    if (statusBox) statusBox.innerHTML = appt ? apptStatusButtons(appt.id, appt.status) : "";
+    if (statusBox) statusBox.innerHTML = appt ? apptStatusButtons(appt.id, appt.status, appt.deposit_paid) : "";
     const save = document.getElementById("new-appt-save-btn");
     if (save) save.textContent = appt ? "Save changes" : "Book appointment";
     if (!appt) return;
@@ -6074,6 +6156,7 @@ async function handleSaveNewAppointment(event) {
             client_id: pickedClient || undefined, // a client picked from the list: the booking is theirs
             enquiry_id: editedId ? undefined : (window.bookingEnquiryId || undefined), // booked from an enquiry (1.0.66)
             datetime: isNaN(when.getTime()) ? undefined : when.toISOString(),
+            use_credit: !editedId && !!(document.getElementById("new-appt-use-credit") || {}).checked,
             status: editedId ? undefined : "scheduled"
         });
         const send = (extra) => fetch(editedId ? "/api/appointments/" + editedId : "/api/appointments", {

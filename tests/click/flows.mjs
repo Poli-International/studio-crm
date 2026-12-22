@@ -1315,6 +1315,8 @@ await flow('No show, Cancel appointment, Undo and Reschedule (Henry, 1.0.92): un
   const inToday = async (label) => { const t = await b.click(await b.evaluate(`(() => { const el = [...document.querySelectorAll('${row} button')].find((x) => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`)); check(t && !t.covered, `"${label}" under Today ` + (t ? 'is covered by ' + t.covered : 'is not on the screen')); };
   await inToday('No show');
   await eventually(async () => (await status()) === 'no-show', 'No show was not saved');
+  await eventually(async () => shown('deposit-choice-overlay'), 'No show does not ask about the deposit');
+  await b.clickText('Decide later', '#deposit-choice-overlay button');
   await eventually(async () => { const t = await text(row); return t.includes('Undo') && !t.includes('Reschedule'); }, 'Today does not offer Undo after No show');
   await inToday('Undo');
   await eventually(async () => (await status()) === 'scheduled', 'Undo did not open it again');
@@ -1331,6 +1333,8 @@ await flow('No show, Cancel appointment, Undo and Reschedule (Henry, 1.0.92): un
   await b.clickText('Calendar');
   await press('.appointment-row', 'Missing Person', 'Cancel appointment');
   await eventually(async () => (await status()) === 'cancelled', 'Cancel appointment was not saved');
+  await eventually(async () => shown('deposit-choice-overlay'), 'Cancel appointment does not ask about the deposit');
+  await b.clickText('Decide later', '#deposit-choice-overlay button');
   await eventually(async () => { const t = await b.evaluate(`[...document.querySelectorAll('.appointment-row')].find((r) => r.innerText.includes('Missing Person')).innerText`); return t.includes('Undo') && !t.includes('Completed'); }, 'a cancelled appointment still offers Completed');
   // and its window closes after Undo
   await press('.appointment-row', 'Missing Person', 'Edit');
@@ -1340,6 +1344,43 @@ await flow('No show, Cancel appointment, Undo and Reschedule (Henry, 1.0.92): un
   // Remove says what happens to the deposit
   await press('.appointment-row', 'Missing Person', 'Remove');
   await eventually(async () => b.seen.dialogs.some((d) => d.includes('deposit of')), 'Remove does not mention the deposit');
+});
+
+await flow('A deposit after No show (Henry, 1.0.93): left as a credit, seen on the profile, used on a new booking; moved; refunded', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await post('/api/clients', { name: 'Credit Person', phone: '555-0194' });
+  const booking = (datetime, deposit_paid) => post('/api/appointments', { client_id: c.id, datetime, service_type: 'Tattoo', estimated_price: 100, deposit_paid });
+  const get = async (id) => (await api('/api/appointments')).find((x) => x.id === id);
+  const a = await booking('2031-08-01T10:00:00.000Z', 50);
+  await b.evaluate(`setAppointmentStatus(${a.id}, 'no-show').then(() => 1)`);
+  await eventually(async () => (await text('#deposit-choice-overlay')).includes('50.00'), 'the window does not say how much the deposit is');
+  check(!(await text('#deposit-choice-overlay')).includes('Move it'), 'Move is offered with no other appointment');
+  await b.clickText('Leave it as a credit', '#deposit-choice-overlay button');
+  await eventually(async () => (await get(a.id)).deposit_choice === 'credit' && !(await shown('deposit-choice-overlay')), 'the credit was not saved');
+  await b.evaluate(`openClientProfileModal(${c.id})`);
+  await eventually(async () => (await text('#client-profile-credit')).includes('50.00'), 'the profile does not show the credit');
+  await b.evaluate(`forceHideModal('client-profile-modal-overlay')`);
+  await b.evaluate('renderFinanceSummary().then(() => 1)');
+  check((await b.evaluate(`document.getElementById('fin-deposits-sub').textContent`)).includes('client credits'), 'Finance does not show the credits');
+  // the next booking
+  await b.evaluate('openNewAppointmentModal()');
+  await b.evaluate(`(() => { const v = (i, x) => { document.getElementById(i).value = x; }; v('new-appt-client', 'Credit Person'); v('new-appt-client-id', '${c.id}'); v('new-appt-date', '2031-08-09'); v('new-appt-price', '30'); showBookingAgeNote({ id: ${c.id} }); })()`);
+  await eventually(async () => (await text('#new-appt-credit')).includes('50.00'), 'the booking does not offer the credit');
+  await b.evaluate(`(document.getElementById('new-appt-use-credit').click(), 1)`);
+  await b.clickText('Book appointment', '#new-appt-save-btn');
+  await eventually(async () => (await api('/api/appointments')).some((x) => x.client_id === c.id && x.estimated_price === 30 && x.deposit_paid === 30), 'the credit did not pay the new booking');
+  check((await get(a.id)).deposit_paid === 20, 'what was not used did not stay as a credit');
+  // moved to another appointment, from the Deposit button
+  const d = await booking('2031-08-20T10:00:00.000Z', 0);
+  await b.evaluate(`openDepositChoice(${a.id}).then(() => 1)`);
+  await b.evaluate(`(document.getElementById('deposit-choice-to').value = '${d.id}', 1)`);
+  await b.clickText('Move', '#deposit-choice-overlay [data-choice="move"]');
+  await eventually(async () => (await get(d.id)).deposit_paid === 20 && (await get(a.id)).deposit_paid === 0, 'the deposit did not move');
+  // refunded
+  await b.evaluate(`setAppointmentStatus(${d.id}, 'cancelled').then(() => 1)`);
+  await eventually(async () => shown('deposit-choice-overlay'), 'Cancel does not ask about the deposit');
+  await b.clickText('Refund it', '#deposit-choice-overlay button');
+  await eventually(async () => (await api('/api/financial')).some((f) => f.type === 'refund' && f.amount === 20 && f.appointment_id === d.id), 'the refund is not in Finance');
 });
 
 await flow('Warnings (1.0.92): a client already on file, an artist with coming appointments; a purchase order saved as shown', async () => {

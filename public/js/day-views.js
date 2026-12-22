@@ -182,7 +182,7 @@
           : '<span style="color:var(--ti-green, #34D399);font-weight:700;">' + esc(tr('All done')) + '</span>';
         // did not come, called to cancel, or another day (Henry, 2026-12-21); Undo for a wrong press
         if (window.apptOpen(t)) action = '<button type="button" onclick="openEditAppointment(' + Number(t.id) + ')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">' + esc(tr('Reschedule')) + '</button>' + window.apptStatusButtons(t.id, t.status) + action;
-        else action = window.apptStatusButtons(t.id, t.status) + action;
+        else action = window.apptStatusButtons(t.id, t.status, t.deposit_paid) + action;
         return '<div data-today-row="' + Number(t.id) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-top:1px solid var(--ti-line, #374151);font-size:0.85rem;' + '' + '">'
           + '<strong style="min-width:3.2em;">' + esc(hhmm(new Date(t.datetime))) + '</strong>'
           + '<span style="font-weight:700;">' + esc(t.client_name) + '</span>'

@@ -6,6 +6,7 @@ import fs from 'fs';
 import { AsyncLocalStorage } from 'async_hooks';
 import { formatMoney } from './src/money.js';
 import { STATUSES, toTimestamp, findClash, blocksTime, toPay } from './src/bookings.js';
+import { creditOn, useCredit, settleDeposit, takeOffDeposit } from './src/deposits.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
 import { studioDay, dayOf } from './src/studio-day.js';
 import { sqlite } from './src/db/index.js';
@@ -1819,6 +1820,7 @@ app.post('/api/appointments', (req, res) => {
   appointments.push(newApp);
   if (req.body.enquiry_id) enquiries.booked(req.body.enquiry_id, newApp);
   recordDeposit(newApp);
+  if (req.body.use_credit === true) useCredit(newApp, appointments);   // after the deposit typed in: a credit is no new money
 
   const appDate = new Date(newApp.datetime);
   const appDateStr = !isNaN(appDate.getTime()) ? appDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : (newApp.datetime || 'Scheduled Time');
@@ -1857,7 +1859,7 @@ app.patch('/api/appointments/:id', (req, res) => {
   // a cancelled or no-show appointment given a new date is booked again (1.0.92)
   const minute = (v) => Math.floor(Date.parse(v || '') / 60000);
   const newDate = b.datetime !== undefined && minute(next.datetime) !== minute(appt.datetime);
-  if (newDate && !blocksTime(next.status)) next.status = 'scheduled';
+  if (newDate && !blocksTime(next.status)) { next.status = 'scheduled'; next.deposit_choice = undefined; }   // its deposit is a deposit again
   if (newDate && next.status !== 'completed') {
     delete next.arrived_at;
     if (next.sent) { next.sent = { ...next.sent }; delete next.sent.reminder; }
@@ -1878,6 +1880,7 @@ app.delete('/api/appointments/:id', (req, res) => {
   const id = parseInt(req.params.id);
   const idx = appointments.findIndex(a => a.id === id);
   if (idx === -1) return res.status(404).json({ error: 'Appointment not found' });
+  if (creditOn(appointments[idx]) > 0) return res.status(409).json({ error: 'This appointment holds a credit for the client. Use it or refund it first.' });
   const removedApp = appointments.splice(idx, 1)[0];
 
   logActivity({
@@ -1900,6 +1903,7 @@ app.patch('/api/appointments/:id/status', (req, res) => {
   const clash = !blocksTime(targetApp.status) && blocksTime(req.body.status) && findClash({ ...targetApp, status: req.body.status }, appointments);
   if (clash && req.body.force !== true) return res.status(409).json(clashAnswer(clash));
   targetApp.status = req.body.status;
+  if (blocksTime(targetApp.status)) delete targetApp.deposit_choice;   // undone: the deposit is a deposit again
   logActivity({
     category: 'appointment',
     action: 'STATUS_CHANGE',
@@ -1909,6 +1913,22 @@ app.patch('/api/appointments/:id/status', (req, res) => {
     badgeColor: targetApp.status === 'completed' ? 'green' : (targetApp.status === 'cancelled' ? 'red' : 'blue')
   });
   res.json(targetApp);
+});
+
+// The deposit of a cancelled or missed appointment: kept, refunded, left as a credit, or moved (1.0.93, src/deposits.js)
+app.post('/api/appointments/:id/deposit', (req, res) => {
+  const a = appointments.find((x) => x.id === Number(req.params.id));
+  if (!a) return res.status(404).json({ error: 'Appointment not found' });
+  const { choice, to } = req.body || {};
+  const target = choice === 'move' ? appointments.find((x) => x.id === Number(to)) : null;
+  const before = Number(a.deposit_paid || 0);
+  const done = settleDeposit(a, { choice, to: target, paid: target && paidByVisit().get(target.id), refund: recordDeposit });
+  if (done.error) return res.status(400).json(done);
+  // a refund writes its own line
+  if (choice !== 'refund') logActivity({ category: 'financial', action: 'DEPOSIT_SETTLED', title: `Deposit ${{ keep: 'kept', credit: 'left as a credit', move: 'moved to another appointment' }[choice]}: ${money(before)}`,
+    details: `${a.client_name || ''} · appointment #${a.id}${target ? ' to #' + target.id : ''}`, badgeColor: 'green' });
+  saveAll();
+  res.json(a);
 });
 
 // Supplier Configuration & PO Auto-Dispatch Engine
@@ -2247,8 +2267,11 @@ app.delete('/api/financial/:id', (req, res) => {
   if (idx === -1) return res.status(404).json({ error: 'Transaction record not found' });
   const removed = financial.splice(idx, 1)[0];
   // a deposit's payment deleted: the appointment no longer says it was paid (1.0.92)
-  const visit = removed.source === 'deposit' && appointments.find((a) => a.id === removed.appointment_id);
-  if (visit) visit.deposit_paid = Math.max(0, Math.round((Number(visit.deposit_paid || 0) - signedAmount(removed)) * 100) / 100);
+  if (removed.source === 'deposit') {
+    const visit = appointments.find((a) => a.id === removed.appointment_id), amount = signedAmount(removed);
+    if (amount > 0) takeOffDeposit(appointments, removed.appointment_id, amount);
+    else if (visit) visit.deposit_paid = Math.round((Number(visit.deposit_paid || 0) - amount) * 100) / 100;   // a refund deleted
+  }
 
   logActivity({
     category: 'financial',

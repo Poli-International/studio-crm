@@ -437,6 +437,21 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.93
+
+**The deposit of a cancelled or missed appointment (Henry, 2026-12-21): a credit, moved, refunded or kept.**
+- **Rules** in src/deposits.js (no Express; the online demo uses the same file). `POST /api/appointments/:id/deposit`
+  `{ choice: 'credit' | 'move' | 'refund' | 'keep', to }`; same permission as the other booking routes.
+- **A credit is not new money**: it stays on the appointment it was paid for (`deposit_choice: 'credit'`). Using it
+  (`use_credit: true` on a new booking, or `move`) lowers `deposit_paid` there and raises it on the new one, up to what is
+  still to pay; `deposit_from` says where it came from. Payments are never changed, so takings and exports stay the same.
+- **Deleting a deposit's payment** follows `deposit_from` to the appointment that has the money now (`takeOffDeposit`).
+- An appointment that holds a credit cannot be removed (409). Undo and a new date make it a normal deposit again.
+- **Screens**: `openDepositChoice` after No show or Cancel, and the Deposit button beside Undo; the credit on the profile,
+  in Finance under Deposits, and as a tick box in Book Appointment.
+- **Phone layout**: the shared full-width rule for fields no longer stretches tick boxes and radio buttons (01-base.css).
+- Tests: `tests/deposits-1093.test.js`, click flow "A deposit after No show".
+
 ### 1.0.92
 
 **No show, Cancel appointment, Reschedule and Undo (Henry, 2026-12-21), and the figures found wrong in the review before it.**

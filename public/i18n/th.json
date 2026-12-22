@@ -3298,5 +3298,8 @@
  "This appointment holds a credit for the client. Use it or refund it first.": "นัดหมายนี้มีเครดิตของลูกค้าอยู่ โปรดใช้หรือคืนเงินก่อน",
  "{0} in client credits": "เครดิตลูกค้า {0}",
  "There is no deposit on this appointment": "นัดหมายนี้ไม่มีเงินมัดจำ",
- "That appointment is already paid": "นัดหมายนั้นชำระเงินครบแล้ว"
+ "That appointment is already paid": "นัดหมายนั้นชำระเงินครบแล้ว",
+ "No follow-up needed": "ไม่ต้องนัดติดตาม",
+ "Cancelled: {0}": "ยกเลิก: {0} ครั้ง",
+ "No-shows: {0}": "ไม่มาตามนัด: {0} ครั้ง"
 }

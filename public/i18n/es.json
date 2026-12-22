@@ -3298,5 +3298,8 @@
  "This appointment holds a credit for the client. Use it or refund it first.": "Esta cita guarda un saldo a favor del cliente. Úselo o devuélvalo primero.",
  "{0} in client credits": "{0} en saldos a favor de clientes",
  "There is no deposit on this appointment": "Esta cita no tiene depósito",
- "That appointment is already paid": "Esa cita ya está pagada"
+ "That appointment is already paid": "Esa cita ya está pagada",
+ "No follow-up needed": "No necesita seguimiento",
+ "Cancelled: {0}": "Cancelaciones: {0}",
+ "No-shows: {0}": "Veces que no se presentó: {0}"
 }

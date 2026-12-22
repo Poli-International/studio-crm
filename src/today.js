@@ -1,6 +1,6 @@
 // Today (1.0.60): the day's appointments in time order, each with its next step.
 // The steps of a visit, in order: arrived, form signed, lots used (1.0.61), session done, paid, aftercare given,
-// follow-up booked. A studio that keeps no lots has nothing to record there: that step counts as done.
+// follow-up booked (or not needed: `no_followup`, 1.0.94). A studio that keeps no lots has nothing to record there: that step counts as done.
 import { studioDay } from './studio-day.js';
 
 export const STEPS = ['arrived', 'form', 'lots', 'done', 'paid', 'aftercare', 'followup'];
@@ -27,13 +27,13 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
         done: a.status === 'completed',
         paid: paidToday || (price > 0 && Number(a.deposit_paid || 0) >= price),
         aftercare: (client.aftercare_given || []).some((g) => String(g.appointment_id) === String(a.id)),
-        followup: appointments.some((b) => b !== a && Number(b.client_id) === cid && t(b) > start && !OFF.includes(b.status) && !b.archived),
+        followup: !!a.no_followup || appointments.some((b) => b !== a && Number(b.client_id) === cid && t(b) > start && !OFF.includes(b.status) && !b.archived),
       };
       const off = OFF.includes(a.status);
       return {
         id: a.id, datetime: a.datetime, duration_minutes: a.duration_minutes || 60, status: a.status || 'scheduled',
         client_id: a.client_id, client_name: client.name || a.client_name || '', staff_id: a.staff_id || null, staff_name: a.staff_name || '', station: a.station || '',
-        service_type: a.service_type || '', price, deposit_paid: Number(a.deposit_paid || 0),
+        service_type: a.service_type || '', price, deposit_paid: Number(a.deposit_paid || 0), no_followup: !!a.no_followup,
         steps, next: off ? null : (STEPS.find((s) => !steps[s]) || null),
       };
     });
@@ -51,5 +51,13 @@ export function installToday(app, { appointments, clientOf, forms, financial, lo
       save();
     }
     res.json({ ok: true, arrived_at: a.arrived_at });
+  });
+  // no next visit to book: Today asked for one before "All done" (Henry, 2026-12-22)
+  app.post('/api/appointments/:id/no-followup', (req, res) => {
+    const a = appointments().find((x) => String(x.id) === String(req.params.id));
+    if (!a) return res.status(404).json({ error: 'That appointment was not found' });
+    a.no_followup = true;
+    save();
+    res.json({ ok: true });
   });
 }

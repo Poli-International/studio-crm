@@ -5,7 +5,8 @@
 
 const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
-// Once, for a studio from before 1.0.61: the lot each item names becomes its first lot. Returns how many were made.
+// The lot an item names is one of its lots: at each start, and when an item is added or edited. It ran once per studio, so a
+// lot typed on a stock item later was never offered on a visit (Henry, 2026-12-22). Returns how many were made.
 export function lotsFromItems(inventory, lots) {
   let made = 0;
   for (const item of inventory) {
@@ -17,6 +18,14 @@ export function lotsFromItems(inventory, lots) {
   }
   return made;
 }
+// after an item is added or edited: its lot is in the lots, with the expiry date typed on the item
+export function keepItemLot(item, lots) {
+  lotsFromItems([item], lots);
+  const lot = lots.find((l) => l.item_id === item.id && l.lot_number === text(item.lot_number, 60));
+  if (lot && item.exp_date) lot.exp_date = item.exp_date;
+}
+// a new item never takes the id of a removed one that still has lots: it would get its lots and their recall
+export const nextItemId = (inventory, lots) => Math.max(nextId(inventory), ...lots.map((l) => (Number(l.item_id) || 0) + 1));
 const nextId = (list) => list.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
 
 // every visit a lot was used on, oldest first
@@ -93,7 +102,7 @@ export function installLots(app, { inventory, lots, appointments, consumptions, 
     for (const p of plan) {
       let item = p.item;
       if (!item) {
-        item = { id: nextId(inventory()), name: p.name, sku: p.code, item_type: 'General', category: 'General', quantity: 0, supplier, lot_number: '', exp_date: '' };
+        item = { id: nextItemId(inventory(), lots()), name: p.name, sku: p.code, item_type: 'General', category: 'General', quantity: 0, supplier, lot_number: '', exp_date: '' };
         if (p.price !== null) item.price = item.unit_cost = p.price;
         inventory().push(item);
         made++;

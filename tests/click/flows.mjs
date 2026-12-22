@@ -2776,6 +2776,49 @@ await flow('Lots: Record lots used from Today takes the lot out of stock; Recall
   } finally { await fresh.stop(); }
 });
 
+// 1.0.94 (Henry, 2026-12-22): his steps: an item added with its lot, the lot on the visit, no follow-up, the profile.
+await flow('A lot typed on a stock item is offered on the visit; No follow-up needed ends the visit; the profile counts cancellations', async () => {
+  const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 12);
+  try {
+    await b.goto(fresh.url);
+    await b.evaluate(`fetch('/api/access/skip', { method: 'POST' }).then(() => true)`);
+    const post = (url, body) => b.evaluate(`fetch('${url}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body || {}))} }).then((r) => r.json())`);
+    await reloadPage();
+    await b.evaluate(`(document.getElementById('nav-dest-inventory').click(), openInventoryItemForm(), true)`);
+    await b.evaluate(`(() => { const set = (k, v) => { document.getElementById('inventory-item-' + k).value = v; }; set('name', 'Click ink'); set('sku', 'CLK-INK'); set('quantity', '5'); set('lot_number', 'HN/22-7'); set('exp_date', '2030-01-31'); document.getElementById('inventory-item-save-btn').click(); return true; })()`);
+    await eventually(async () => (await text('#lots-tbody')).includes('HN/22-7'), 'the lot typed on the item is not in Lots and recall');
+    const item = (await api('/api/inventory')).find((i) => i.name === 'Click ink');
+    const c = await post('/api/clients', { name: 'Follow Person' });
+    const at = await b.evaluate(`(() => { const d = new Date(); d.setHours(9, 0, 0, 0); return d.toISOString(); })()`);
+    const booked = await post('/api/appointments', { client_id: c.id, datetime: at, duration_minutes: 60, service_type: 'Tattoo', estimated_price: 50, deposit_paid: 50, force: true });
+    for (const s of ['cancelled', 'cancelled', 'no-show']) {
+      const a = await post('/api/appointments', { client_id: c.id, datetime: '2031-01-05T10:00:00.000Z', duration_minutes: 30, service_type: 'Tattoo', force: true });
+      await b.evaluate(`fetch('/api/appointments/${a.id}/status', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: '${s}' }) }).then((r) => r.status)`);
+    }
+    await post(`/api/appointments/${booked.id}/arrived`);
+    await post(`/api/clients/${c.id}/consent-forms`, { formName: 'Consent', schema: { fields: [] }, responses: { sig: 'data:image/png;base64,iVBORw0KGgo=' } });
+    await reloadPage();
+    const row = `[data-today-row="${booked.id}"]`;
+    await eventually(async () => (await text(row)).includes('Record lots used'), 'Today does not ask for the lots: ' + await text(row));
+    await b.evaluate(`(document.querySelector('${row} [data-today]').click(), true)`);
+    await eventually(async () => b.evaluate(`document.getElementById('visit-modal-overlay').style.display === 'flex'`), 'the visit window did not open');
+    await b.evaluate(`(() => { const s = document.getElementById('visit-item'); s.value = '${item.id}'; s.dispatchEvent(new Event('change')); return true; })()`);
+    check((await b.evaluate(`document.getElementById('visit-lot').selectedOptions[0].textContent`)).includes('HN/22-7'), 'the lot is not the one offered on the visit');
+    await b.clickText('Add', '#visit-modal-overlay');
+    await eventually(async () => (await text('#visit-used')).includes('HN/22-7'), 'the lot is not recorded on the visit');
+    await b.evaluate(`(window.forceHideModal('visit-modal-overlay'), true)`);
+    await b.evaluate(`fetch('/api/appointments/${booked.id}/status', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'completed' }) }).then((r) => r.status)`);
+    await post(`/api/clients/${c.id}/aftercare`, { appointment_id: booked.id, template_id: 'tattoo' });
+    await reloadPage();
+    await eventually(async () => (await text(row)).includes('Book follow-up'), 'Today does not offer the follow-up: ' + await text(row));
+    await b.clickText('No follow-up needed', row);
+    await eventually(async () => (await text(row)).includes('All done'), 'the visit is not done: ' + await text(row));
+    await b.evaluate(`(openClientProfileModal(${c.id}), true)`);
+    await eventually(async () => /Cancelled: 2 · No-shows: 1/.test(await text('#client-profile-balance')), 'the profile does not count them: ' + await text('#client-profile-balance'));
+    check(await b.evaluate(`document.getElementById('client-profile-modal-overlay').textContent.includes(new Date().toLocaleDateString('sv'))`), 'Client Since is not today');
+  } finally { await fresh.stop(); }
+});
+
 // 1.0.62: compliance records (the tools' records), what falls due, the inspector pack.
 await flow('Compliance records: an old spore test is overdue on Today and Compliance; the inspector pack downloads; the invented sample tests are gone', async () => {
   const fresh = await startFreshServer(Number(process.env.CLICK_PORT || 3412) + 13);

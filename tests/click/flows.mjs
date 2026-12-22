@@ -638,11 +638,11 @@ await flow('Book an appointment for a client picked from the list, then edit it'
   await b.clickText('Save payment', '#record-payment-modal-overlay');
   await eventually(async () => (await api('/api/financial')).some((f) => Number(f.staff_id) === artistId && Number(f.amount) === 125), 'the payment was saved without its artist');
   await eventually(async () => (await api(`/api/clients/${pick.id}/profile`)).stats.totalSpend === spentBefore + 125, 'the client\'s total spent did not go up');
-  // the profile shows the deposit, the balance and the staff note of each appointment
+  // the profile shows the deposit and the staff note of each appointment; paid in full, no balance (it said $125.00 before 1.0.92)
   await b.evaluate(`openClientProfileModal(${pick.id})`);
   await sleep(1200);
   await b.evaluate(`switchClientProfileTab('appointments')`);
-  await eventually(async () => { const t = await text('#client-profile-modal-body'); return t.includes('Deposit paid: $75.00') && t.includes('Balance: $125.00') && t.includes('Edit check'); }, 'the profile does not show the deposit, balance and note');
+  await eventually(async () => { const t = await text('#client-profile-modal-body'); return t.includes('Deposit paid: $75.00') && !t.includes('Balance: $125.00') && t.includes('Edit check'); }, 'the profile does not show the deposit and note, or shows a balance that was paid');
   // Henry looked for the appointment's note under Staff Notes: it is there too, saying where it came from
   await b.evaluate(`switchClientProfileTab('notes')`);
   await eventually(async () => { const t = await text('#client-profile-modal-body'); return t.includes('Edit check') && t.includes('From appointment'); }, 'the appointment note is not in Staff Notes');
@@ -1302,6 +1302,63 @@ await flow('Balance owed (Henry, 1.0.86): part paid on Completed, the rest due t
   await eventually(async () => (await b.evaluate(`document.getElementById('record-payment-amount').value`)) === '30.00', 'Take payment is not filled in with what is owed');
   await b.clickText('Save payment');
   await eventually(async () => (await api(`/api/balances?client_id=${c.id}`)).length === 0, 'paying the rest did not clear the balance');
+});
+
+await flow('No show, Cancel appointment, Undo and Reschedule (Henry, 1.0.92): under Today, in the Calendar and in the appointment window', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await post('/api/clients', { name: 'Missing Person', phone: '555-0192' });
+  const when = await b.evaluate(`(() => { const d = new Date(); d.setHours(7, 0, 0, 0); return d.toISOString(); })()`);
+  const a = await post('/api/appointments', { client_id: c.id, client_name: 'Missing Person', datetime: when, service_type: 'Backpiece, part 2', station: 'Old Room', estimated_price: 90, deposit_paid: 30 });
+  const status = async () => (await api('/api/appointments')).find((x) => x.id === a.id).status;
+  const row = `[data-today-row="${a.id}"]`;
+  await b.evaluate('renderToday().then(() => 1)');
+  const inToday = async (label) => { const t = await b.click(await b.evaluate(`(() => { const el = [...document.querySelectorAll('${row} button')].find((x) => x.innerText.trim() === ${JSON.stringify(label)}); return el ? window.__ct.key(el) : null; })()`)); check(t && !t.covered, `"${label}" under Today ` + (t ? 'is covered by ' + t.covered : 'is not on the screen')); };
+  await inToday('No show');
+  await eventually(async () => (await status()) === 'no-show', 'No show was not saved');
+  await eventually(async () => { const t = await text(row); return t.includes('Undo') && !t.includes('Reschedule'); }, 'Today does not offer Undo after No show');
+  await inToday('Undo');
+  await eventually(async () => (await status()) === 'scheduled', 'Undo did not open it again');
+  // Reschedule: the appointment's window, another day, the deposit goes with it
+  await eventually(async () => (await text(row)).includes('Reschedule'), 'Today does not offer Reschedule');
+  await inToday('Reschedule');
+  await eventually(async () => shown('new-appointment-modal-overlay'), 'Reschedule does not open the appointment');
+  await b.evaluate(`(document.getElementById('new-appt-date').value = '2031-06-04', 1)`);
+  await b.clickText('Save changes');
+  await eventually(async () => (await api('/api/appointments')).some((x) => x.id === a.id && x.datetime.startsWith('2031-06-0') && x.deposit_paid === 30), 'the new date was not saved with its deposit');
+  const moved = (await api('/api/appointments')).find((x) => x.id === a.id);
+  check(moved.service_type === 'Backpiece, part 2' && moved.station === 'Old Room', `saving changed a service or station that is not in the list: ${moved.service_type}, ${moved.station}`);
+  // the Calendar list
+  await b.clickText('Calendar');
+  await press('.appointment-row', 'Missing Person', 'Cancel appointment');
+  await eventually(async () => (await status()) === 'cancelled', 'Cancel appointment was not saved');
+  await eventually(async () => { const t = await b.evaluate(`[...document.querySelectorAll('.appointment-row')].find((r) => r.innerText.includes('Missing Person')).innerText`); return t.includes('Undo') && !t.includes('Completed'); }, 'a cancelled appointment still offers Completed');
+  // and its window closes after Undo
+  await press('.appointment-row', 'Missing Person', 'Edit');
+  await eventually(async () => (await text('#new-appt-status-actions')).includes('Undo'), 'the appointment window has no Undo');
+  await b.evaluate(`(document.querySelector('#new-appt-status-actions button').click(), 1)`);
+  await eventually(async () => (await status()) === 'scheduled' && !(await shown('new-appointment-modal-overlay')), 'Undo in the window did not save and close');
+  // Remove says what happens to the deposit
+  await press('.appointment-row', 'Missing Person', 'Remove');
+  await eventually(async () => b.seen.dialogs.some((d) => d.includes('deposit of')), 'Remove does not mention the deposit');
+});
+
+await flow('Warnings (1.0.92): a client already on file, an artist with coming appointments; a purchase order saved as shown', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  await post('/api/clients', { name: 'Twice Person', phone: '555 0193' });
+  await b.evaluate('openNewClientModal()');
+  await b.type('#new-client-name', 'Twice Again');
+  await b.type('#new-client-phone', '555-0193');
+  await b.clickText('Save client');
+  await eventually(async () => b.seen.dialogs.some((d) => d.includes('already a client on file') && d.includes('Twice Person')), 'a second client with the same phone gives no warning');
+  const p = await post('/api/staff', { name: 'Leaving Artist', role: 'artist' });
+  await post('/api/appointments', { client_name: 'Someone', staff_id: p.id, datetime: '2031-07-01T10:00:00.000Z', service_type: 'Tattoo' });
+  await b.evaluate(`renderStaffList().then(() => removeStaffMember(${p.id})).then(() => 1)`);
+  await eventually(async () => b.seen.dialogs.some((d) => d.includes('Leaving Artist') && d.includes('booked with them: 1')), 'removing an artist does not say who is still booked');
+  await post('/api/inventory', { name: 'No Price Flow', sku: 'NPF', quantity: 0, reorder_point: 4 });
+  await b.evaluate('openPOModal().then(() => 1)');
+  const shownTotal = (await text('#po-total-cost')).replace(/[^\d.]/g, ''), units = Number(await text('#po-total-units'));
+  await b.evaluate('executePOAndTriggerSupplierEmail()');
+  await eventually(async () => { const o = (await api('/api/inventory/purchase-orders'))[0]; return o && o.totalCost.toFixed(2) === Number(shownTotal).toFixed(2) && o.items.reduce((t, i) => t + i.orderQty, 0) === units; }, 'the saved purchase order is not the one shown');
 });
 
 await flow('An old debt shows on a new booking and a new enquiry (Patrick, 1.0.86)', async () => {

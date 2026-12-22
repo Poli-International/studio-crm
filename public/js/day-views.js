@@ -180,12 +180,15 @@
         var action = off ? '<span style="color:var(--ti-muted, #94A3B8);">' + esc(tr(t.status)) + '</span>'
           : t.next ? '<button type="button" data-today="' + i + '" style="padding:5px 12px;background:var(--ti-blue, #3B82F6);color:#FFF;border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">' + esc(tr(STEP[t.next][1])) + '</button>'
           : '<span style="color:var(--ti-green, #34D399);font-weight:700;">' + esc(tr('All done')) + '</span>';
-        return '<div data-today-row="' + Number(t.id) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-top:1px solid var(--ti-line, #374151);font-size:0.85rem;' + (off ? 'opacity:0.6;' : '') + '">'
+        // did not come, called to cancel, or another day (Henry, 2026-12-21); Undo for a wrong press
+        if (window.apptOpen(t)) action = '<button type="button" onclick="openEditAppointment(' + Number(t.id) + ')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">' + esc(tr('Reschedule')) + '</button>' + window.apptStatusButtons(t.id, t.status) + action;
+        else action = window.apptStatusButtons(t.id, t.status) + action;
+        return '<div data-today-row="' + Number(t.id) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-top:1px solid var(--ti-line, #374151);font-size:0.85rem;' + '' + '">'
           + '<strong style="min-width:3.2em;">' + esc(hhmm(new Date(t.datetime))) + '</strong>'
           + '<span style="font-weight:700;">' + esc(t.client_name) + '</span>'
           + '<span style="color:var(--ti-muted, #94A3B8);">' + esc([t.service_type, t.staff_name, t.station].filter(Boolean).join(' · ')) + '</span>'
           + '<span style="display:flex;gap:4px;">' + chips + '</span>'
-          + '<span style="margin-left:auto;">' + action + '</span></div>';
+          + '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;">' + action + '</span></div>';
       }).join('');
     });
   }

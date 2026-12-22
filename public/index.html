@@ -5495,7 +5495,8 @@ docker compose up -d</pre>
                 </div>
                 <div style="margin-top:14px;"><label for="new-appt-notes" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Notes</label><textarea id="new-appt-notes" rows="3" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;resize:vertical;"></textarea></div>
             </div>
-            <div style="padding:14px 20px;background:var(--ti-panel2, #1E293B);border-top:1px solid var(--ti-line, #334155);display:flex;gap:10px;justify-content:flex-end;">
+            <div style="padding:14px 20px;background:var(--ti-panel2, #1E293B);border-top:1px solid var(--ti-line, #334155);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center;">
+                <span id="new-appt-status-actions" style="margin-right:auto;display:flex;gap:6px;flex-wrap:wrap;"></span>
                 <button type="button" onclick="closeNewAppointmentModal()" style="padding:10px 20px;background:transparent;color:var(--ti-muted, #94A3B8);border:1px solid var(--ti-line2, #475569);border-radius:8px;font-weight:700;font-size:0.85rem;cursor:pointer;">Cancel</button>
                 <button type="submit" id="new-appt-save-btn" style="padding:10px 20px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:0.85rem;cursor:pointer;">Book appointment</button>
             </div>

@@ -3270,5 +3270,16 @@
  "Still owes {0} from an earlier visit": "Schuldet noch {0} von einem früheren Termin",
  "Balance reminder": "Erinnerung an offenen Betrag",
  "Balance reminder: days": "Erinnerung an offenen Betrag: Tage",
- "days apart, 3 times at most, from the day the rest is due": "Tage Abstand, höchstens 3-mal, ab dem Tag, an dem der Rest fällig ist"
+ "days apart, 3 times at most, from the day the rest is due": "Tage Abstand, höchstens 3-mal, ab dem Tag, an dem der Rest fällig ist",
+ "No show": "Nicht erschienen",
+ "Cancel appointment": "Termin absagen",
+ "Reschedule": "Verschieben",
+ "The appointment is open again. Payments already recorded stay in Finance.": "Der Termin ist wieder offen. Bereits erfasste Zahlungen bleiben unter Finanzen.",
+ "The time is free again.": "Die Zeit ist wieder frei.",
+ "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid.": "Die Zeit ist wieder frei. Die Anzahlung bleibt unter Finanzen: Um sie zurückzugeben, öffnen Sie den Termin und verringern Sie die bezahlte Anzahlung.",
+ "Remove this appointment? This cannot be undone.": "Diesen Termin entfernen? Das kann nicht rückgängig gemacht werden.",
+ "It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.": "Er hat eine Anzahlung von {0}, die unter Finanzen bleibt: Geben Sie sie bei einem neuen Termin nicht noch einmal ein. Für ein anderes Datum nutzen Sie Bearbeiten und ändern das Datum: Die Anzahlung geht mit.",
+ "There is already a client on file: {0}. Add a new one anyway?": "Es gibt bereits einen Kunden: {0}. Trotzdem einen neuen anlegen?",
+ "{0} already on file were left out": "{0} bereits vorhandene wurden ausgelassen",
+ "Coming appointments still booked with them: {0}. Give them to another artist in the Calendar first.": "Kommende Termine bei dieser Person: {0}. Geben Sie sie zuerst im Kalender einem anderen Künstler."
 }

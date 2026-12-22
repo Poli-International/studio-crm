@@ -3270,5 +3270,16 @@
  "Still owes {0} from an earlier visit": "Doit encore {0} d'une séance précédente",
  "Balance reminder": "Rappel de solde",
  "Balance reminder: days": "Rappel de solde : jours",
- "days apart, 3 times at most, from the day the rest is due": "jours d'intervalle, 3 fois au plus, à partir du jour où le reste est dû"
+ "days apart, 3 times at most, from the day the rest is due": "jours d'intervalle, 3 fois au plus, à partir du jour où le reste est dû",
+ "No show": "Absent",
+ "Cancel appointment": "Annuler le rendez-vous",
+ "Reschedule": "Changer la date",
+ "The appointment is open again. Payments already recorded stay in Finance.": "Le rendez-vous est de nouveau ouvert. Les paiements déjà enregistrés restent dans Finances.",
+ "The time is free again.": "Le créneau est de nouveau libre.",
+ "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid.": "Le créneau est de nouveau libre. L'acompte reste dans Finances : pour le rendre, ouvrez le rendez-vous et baissez l'acompte payé.",
+ "Remove this appointment? This cannot be undone.": "Supprimer ce rendez-vous ? Cette action est irréversible.",
+ "It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.": "Il a un acompte de {0}, qui reste dans Finances : ne le saisissez pas de nouveau sur un nouveau rendez-vous. Pour une autre date, utilisez Modifier et changez la date : l'acompte suit.",
+ "There is already a client on file: {0}. Add a new one anyway?": "Ce client est déjà enregistré : {0}. En ajouter un nouveau quand même ?",
+ "{0} already on file were left out": "{0} déjà enregistrés n'ont pas été importés",
+ "Coming appointments still booked with them: {0}. Give them to another artist in the Calendar first.": "Rendez-vous à venir encore prévus avec cette personne : {0}. Confiez-les d'abord à un autre artiste dans le Calendrier."
 }

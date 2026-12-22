@@ -252,7 +252,11 @@ window.handleSaveStaffMember = handleSaveStaffMember;
 async function removeStaffMember(id) {
     const member = staffList.find((s) => Number(s.id) === Number(id));
     if (!member) return;
-    if (!window.confirm(`Remove ${member.name} from the team? Their past appointments and notes are kept.`)) return;
+    // their coming bookings stay in the Calendar with nobody to do them: say how many (1.0.92)
+    const appts = await fetch('/api/appointments').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const coming = (Array.isArray(appts) ? appts : []).filter((a) => Number(a.staff_id) === Number(id) && window.apptOpen(a) && new Date(a.datetime).getTime() > Date.now()).length;
+    if (!window.confirm(`Remove ${member.name} from the team? Their past appointments and notes are kept.`
+        + (coming ? '\n\n' + pdfLabel('Coming appointments still booked with them: {0}. Give them to another artist in the Calendar first.').replace('{0}', coming) : ''))) return;
     try {
         const res = await fetch('/api/staff/' + member.id, { method: 'DELETE' });
         if (!res.ok) throw new Error('HTTP ' + res.status);

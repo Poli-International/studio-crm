@@ -3270,5 +3270,16 @@
  "Still owes {0} from an earlier visit": "ยังค้างชำระ {0} จากการนัดครั้งก่อน",
  "Balance reminder": "แจ้งเตือนยอดค้างชำระ",
  "Balance reminder: days": "แจ้งเตือนยอดค้างชำระ: วัน",
- "days apart, 3 times at most, from the day the rest is due": "วันห่างกัน สูงสุด 3 ครั้ง นับจากวันที่ครบกำหนดชำระส่วนที่เหลือ"
+ "days apart, 3 times at most, from the day the rest is due": "วันห่างกัน สูงสุด 3 ครั้ง นับจากวันที่ครบกำหนดชำระส่วนที่เหลือ",
+ "No show": "ไม่มาตามนัด",
+ "Cancel appointment": "ยกเลิกนัดหมาย",
+ "Reschedule": "เลื่อนนัด",
+ "The appointment is open again. Payments already recorded stay in Finance.": "นัดหมายเปิดอีกครั้งแล้ว การชำระเงินที่บันทึกไว้ยังอยู่ในการเงิน",
+ "The time is free again.": "เวลานี้ว่างอีกครั้งแล้ว",
+ "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid.": "เวลานี้ว่างอีกครั้งแล้ว เงินมัดจำยังอยู่ในการเงิน หากต้องการคืนเงิน ให้เปิดนัดหมายแล้วลดยอดมัดจำที่ชำระ",
+ "Remove this appointment? This cannot be undone.": "ลบนัดหมายนี้หรือไม่ ไม่สามารถย้อนกลับได้",
+ "It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.": "นัดหมายนี้มีเงินมัดจำ {0} ซึ่งยังอยู่ในการเงิน อย่ากรอกซ้ำในนัดหมายใหม่ หากต้องการเปลี่ยนวัน ให้ใช้ แก้ไข แล้วเปลี่ยนวันที่ เงินมัดจำจะย้ายตามไปด้วย",
+ "There is already a client on file: {0}. Add a new one anyway?": "มีลูกค้ารายนี้ในระบบแล้ว: {0} ต้องการเพิ่มรายใหม่หรือไม่",
+ "{0} already on file were left out": "ข้าม {0} รายที่มีอยู่แล้ว",
+ "Coming appointments still booked with them: {0}. Give them to another artist in the Calendar first.": "นัดหมายที่กำลังจะมาถึงกับช่างคนนี้: {0} โปรดโอนให้ช่างคนอื่นในปฏิทินก่อน"
 }

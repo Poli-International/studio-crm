@@ -5,9 +5,9 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import { AsyncLocalStorage } from 'async_hooks';
 import { formatMoney } from './src/money.js';
-import { STATUSES, toTimestamp, findClash, blocksTime } from './src/bookings.js';
+import { STATUSES, toTimestamp, findClash, blocksTime, toPay } from './src/bookings.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
-import { studioDay } from './src/studio-day.js';
+import { studioDay, dayOf } from './src/studio-day.js';
 import { sqlite } from './src/db/index.js';
 import { startHttps, studioAddress } from './src/https.js';
 import { installAccess } from './src/access.js';
@@ -36,14 +36,6 @@ import { installCompliance, removeInvented } from './src/compliance.js';
 import { installPiercings, piercingsOf } from './src/piercings.js';
 import { installCalendarFeed, installCalendarTokens } from './src/calendar-feed.js';
 import { monthReport } from './src/month-report.js';
-
-// A date or a timestamp as the studio's day (YYYY-MM-DD): the day on the studio's clock, not the UTC day. A bare day stays as it is.
-const dayOf = (v) => {
-  const s = String(v || '');
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? s.slice(0, 10) : studioDay(d);
-};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1551,7 +1543,8 @@ app.get('/api/clients/:id/profile', (req, res) => {
   }
 
   const mine = belongsTo(clientObj);
-  const clientApps = appointments.filter(mine);
+  const paid = paidByVisit();
+  const clientApps = appointments.filter(mine).map((a) => ({ ...a, to_pay: toPay(a, paid.get(a.id)) }));
   const clientWaivers = waivers.filter(mine);
   const clientWork = clientTattooWork.filter(mine);
   const totalSpend = financial.filter(mine).reduce((sum, t) => sum + signedAmount(t), 0);   // refunds taken off
@@ -1678,6 +1671,7 @@ app.delete('/api/clients/:id/tattoo-work/:workId', (req, res) => {
 
 // Appointments & Calendar API
 app.get('/api/appointments', (req, res) => {
+  const paid = paidByVisit();
   const enriched = appointments.map(a => {
     let sName = a.staff_name;
     if (a.staff_id) {
@@ -1692,7 +1686,8 @@ app.get('/api/appointments', (req, res) => {
     return {
       ...a,
       staff_name: sName || 'Unassigned Professional',
-      client_name: cName || 'Guest Client'
+      client_name: cName || 'Guest Client',
+      to_pay: toPay(a, paid.get(a.id))
     };
   });
   res.json(enriched);
@@ -1712,7 +1707,9 @@ app.post('/api/appointments/propose-slots', (req, res) => {
     const artistShift = monthlySchedules.find(s => s.staff_id === artist.id && s.date === targetDate);
     const shiftStart = artistShift ? artistShift.start_time || '10:00' : '10:00';
     const shiftEnd = artistShift ? artistShift.end_time || '19:00' : '19:00';
-    const station = artistShift ? artistShift.station || 'Station #1' : 'Station #1';
+    // the rota's station, else the one the artist usually works at, else none: it was "Station #1", which no studio has,
+    // so the booking was missing from the Stations view and the clash check (1.0.92)
+    const station = (artistShift && artistShift.station) || (studioStations.find((s) => s.assignedStaff && s.assignedStaff === artist.name) || {}).name || '';
 
     // in minutes; a shift ending at 00:00 (or before it starts) ends at midnight: "00" read as no end, so 16:00-00:00
     // stopped at 19:00 (Henry, 2026-12-17). Slots stay on the chosen day.
@@ -1726,7 +1723,7 @@ app.post('/api/appointments/propose-slots', (req, res) => {
     const existingApps = appointments.filter(a => {
       if (Number(a.staff_id) !== Number(artist.id)) return false;
       const appDate = dayOf(a.datetime);
-      return appDate === targetDate && a.status !== 'cancelled';
+      return appDate === targetDate && blocksTime(a.status);   // a no-show gives its time back too
     });
 
     const proposedSlots = [];
@@ -1856,10 +1853,20 @@ app.patch('/api/appointments/:id', (req, res) => {
   for (const f of ['service_type', 'station', 'notes']) if (b[f] !== undefined) next[f] = String(b[f]);
   if (b.datetime !== undefined) next.datetime = toTimestamp(b.datetime);
   for (const f of ['duration_minutes', 'estimated_price', 'deposit_paid']) if (b[f] !== undefined && !isNaN(Number(b[f]))) next[f] = Number(b[f]);
+  // a new date (to the minute, as the form sends it): the reminder goes out again and the client has not arrived yet;
+  // a cancelled or no-show appointment given a new date is booked again (1.0.92)
+  const minute = (v) => Math.floor(Date.parse(v || '') / 60000);
+  const newDate = b.datetime !== undefined && minute(next.datetime) !== minute(appt.datetime);
+  if (newDate && !blocksTime(next.status)) next.status = 'scheduled';
+  if (newDate && next.status !== 'completed') {
+    delete next.arrived_at;
+    if (next.sent) { next.sent = { ...next.sent }; delete next.sent.reminder; }
+  }
   const moved = ['datetime', 'duration_minutes', 'staff_id', 'staff_name', 'station'].some((f) => b[f] !== undefined);
-  const clash = moved && findClash(next, appointments);
+  const clash = moved && blocksTime(next.status) && findClash(next, appointments);
   if (clash && b.force !== true) return res.status(409).json(clashAnswer(clash));
   const depositBefore = Number(appt.deposit_paid || 0);
+  if (!next.arrived_at) delete appt.arrived_at;
   Object.assign(appt, next);
   if (b.deposit_paid !== undefined) recordDeposit(appt, depositBefore);
   logActivity({ category: 'appointment', action: 'UPDATED', title: `Appointment Changed: ${appt.client_name}`,
@@ -2198,13 +2205,18 @@ function recordDeposit(appt, before = 0) {
   logActivity({ category: 'financial', action: diff > 0 ? 'DEPOSIT_RECORDED' : 'DEPOSIT_REDUCED', title: `${diff > 0 ? 'Deposit' : 'Deposit refunded'}: ${money(Math.abs(diff))}`,
     details: `${appt.client_name || ''} · appointment #${appt.id}`, badgeColor: 'green' });
 }
-function balancesOwed() {
+// what was paid for each visit, the deposit not counted
+function paidByVisit() {
   const paid = new Map();
   for (const f of financial) if (f.appointment_id && f.source !== 'deposit') paid.set(f.appointment_id, (paid.get(f.appointment_id) || 0) + (f.type === 'refund' ? -1 : 1) * Number(f.amount || 0));
-  return appointments.filter((a) => (paid.has(a.id) || a.balance_tracked) && !a.balance_cleared && a.status !== 'cancelled').map((a) => ({
+  return paid;
+}
+function balancesOwed() {
+  const paid = paidByVisit();
+  return appointments.filter((a) => paid.has(a.id) || a.balance_tracked).map((a) => ({
     appointment_id: a.id, client_id: a.client_id, client_name: a.client_name || (clients.find((c) => c.id === a.client_id) || {}).name || '',
     date: a.datetime || a.date || '', service: a.service_type || '', due: a.balance_due || null,
-    owed: Math.round((Number(a.estimated_price || a.price || 0) - Number(a.deposit_paid || 0) - (paid.get(a.id) || 0)) * 100) / 100,
+    owed: toPay(a, paid.get(a.id)),
   })).filter((b) => b.owed > 0);
 }
 app.get('/api/balances', (req, res) => {
@@ -2234,6 +2246,9 @@ app.delete('/api/financial/:id', (req, res) => {
   const idx = financial.findIndex(f => f.id === idNum);
   if (idx === -1) return res.status(404).json({ error: 'Transaction record not found' });
   const removed = financial.splice(idx, 1)[0];
+  // a deposit's payment deleted: the appointment no longer says it was paid (1.0.92)
+  const visit = removed.source === 'deposit' && appointments.find((a) => a.id === removed.appointment_id);
+  if (visit) visit.deposit_paid = Math.max(0, Math.round((Number(visit.deposit_paid || 0) - signedAmount(removed)) * 100) / 100);
 
   logActivity({
     category: 'financial',
@@ -3536,20 +3551,18 @@ app.delete('/api/inventory/suppliers/:id', (req, res) => {
 });
 
 app.post('/api/inventory/send-po-email', (req, res) => {
-  const { supplierEmail } = req.body;
-  const primary = suppliers.find((s) => s.is_primary) || suppliers[0] || {};
+  const { supplierEmail, supplier_id, po_number, items: shown } = req.body || {};
+  const primary = suppliers.find((s) => String(s.id) === String(supplier_id)) || suppliers.find((s) => s.is_primary) || suppliers[0] || {};
   const targetEmail = supplierEmail || primary.order_email || primary.email;
-  const lowStockItems = inventory.filter(i => i.quantity <= reorderAtHere(i));
-  const itemsToReorder = lowStockItems.length ? lowStockItems.map(i => {
-    const rPoint = reorderAtHere(i);
-    const qtyNeeded = Math.max(20, rPoint * 2 - i.quantity);
-    const estCost = qtyNeeded * (i.price || 15);
-    return { id: i.id, name: i.name, sku: i.sku, currentQty: i.quantity, orderQty: qtyNeeded, estCost };
-  }) : [];
+  // the order as the window shows it (1.0.92): the saved one had other quantities, and 15.00 for an item with no price
+  const ordered = Array.isArray(shown)
+    ? shown.map((x) => [inventory.find((i) => i.name === (x || {}).name && String(i.sku || '') === String((x || {}).sku || '')), Math.floor(Number((x || {}).qty))]).filter(([i, qty]) => i && qty > 0)
+    : inventory.filter(i => i.quantity <= reorderAtHere(i)).map((i) => [i, Math.max(1, reorderAtHere(i) * 2 - i.quantity)]);
+  const itemsToReorder = ordered.map(([i, orderQty]) => ({ id: i.id, name: i.name, sku: i.sku, currentQty: i.quantity, orderQty, estCost: orderQty * (Number(i.unit_cost || i.price) || 0) }));
   if (!itemsToReorder.length) return res.status(400).json({ error: 'No items are below their reorder level' });
 
   const totalCost = itemsToReorder.reduce((s, i) => s + i.estCost, 0);
-  const poNumber = `PO-${Date.now().toString().slice(-6)}`;
+  const poNumber = /^PO-[\d-]{4,20}$/.test(String(po_number || '')) && !purchaseOrders.some((p) => p.po_number === po_number) ? po_number : `PO-${Date.now().toString().slice(-6)}`;
 
   const po = {
     po_number: poNumber,
@@ -3557,6 +3570,8 @@ app.post('/api/inventory/send-po-email', (req, res) => {
     items: itemsToReorder,
     totalCost,
     status: 'ready',
+    supplier_id: primary.id || null,
+    supplier_name: primary.name || '',
     supplier_email: targetEmail
   };
   purchaseOrders.unshift(po);
@@ -3624,7 +3639,7 @@ app.post('/api/inventory/purchase-orders', (req, res) => {
   if (Array.isArray(body.items) && body.items.length > 0) {
     itemsToReorder = body.items.map(item => {
       const orderQty = parseInt(item.order_qty || item.quantity || item.qty || item.orderQty) || 20;
-      const unitCost = parseFloat(item.unit_cost || item.price || item.unitCost || item.cost) || 15.0;
+      const unitCost = parseFloat(item.unit_cost || item.price || item.unitCost || item.cost) || 0;   // no price known: 0, not an invented 15.00
       const estCost = orderQty * unitCost;
       return {
         id: item.id || item.item_id || Math.floor(Math.random() * 90000) + 1000,
@@ -3648,7 +3663,7 @@ app.post('/api/inventory/purchase-orders', (req, res) => {
     itemsToReorder = lowStockItems.map(i => {
       const thresh = reorderAtHere(i);
       const qtyNeeded = Math.max(20, thresh * 2 - i.quantity);
-      const unitCost = parseFloat(i.price || i.cost || i.unit_cost) || 15.0;
+      const unitCost = parseFloat(i.unit_cost || i.price || i.cost) || 0;
       const estCost = qtyNeeded * unitCost;
       return {
         id: i.id,
@@ -3759,8 +3774,15 @@ app.post('/api/clients/import-csv', (req, res) => {
   }
 
   let importedCount = 0;
+  // the same list pasted twice doubled every client (1.0.92): the same name with the same email or phone (or
+  // with neither, on both sides) is on file already
+  const low = (v) => String(v || '').trim().toLowerCase(), digits = (v) => String(v || '').replace(/\D/g, '');
+  const onFile = (r) => clients.some((c) => low(c.name) === low(r.name) && ((low(r.email) && low(c.email) === low(r.email)) || (digits(r.phone) && digits(c.phone) === digits(r.phone))
+    || (!low(r.email) && !digits(r.phone) && !low(c.email) && !digits(c.phone))));
+  let skipped = 0;
   rows.forEach(r => {
-    if (r.name) {
+    if (r.name && onFile(r)) skipped++;
+    else if (r.name) {
       clients.push({
         id: clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1,
         name: r.name,
@@ -3782,12 +3804,12 @@ app.post('/api/clients/import-csv', (req, res) => {
     category: 'client',
     action: 'CSV_IMPORT',
     title: `Batch Client CSV Import Completed`,
-    details: `Imported ${importedCount} client records into studio database.`,
+    details: `Imported ${importedCount} client records into studio database.` + (skipped ? ` ${skipped} already on file were left out.` : ''),
     user: 'Admin Manager',
     badgeColor: 'purple'
   });
 
-  res.json({ success: true, count: importedCount });
+  res.json({ success: true, count: importedCount, skipped });
 });
 
 app.post('/api/inventory/import-csv', (req, res) => {

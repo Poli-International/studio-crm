@@ -647,7 +647,7 @@ function switchClientProfileTab(tabName) {
         `;
 
         appointments.forEach(a => {
-            const statusColor = a.status === 'CONFIRMED' || a.status === 'COMPLETED' ? '#10B981' : (a.status === 'CANCELLED' ? '#EF4444' : '#F59E0B');
+            const statusColor = a.status === 'confirmed' || a.status === 'completed' ? '#10B981' : (a.status === 'cancelled' || a.status === 'no-show' ? '#EF4444' : '#F59E0B');
             apptHtml += `
                 <div style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
                     <div>
@@ -655,7 +655,7 @@ function switchClientProfileTab(tabName) {
                         <div style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> <strong>${escapeHtml(a.date || (a.datetime ? new Date(a.datetime).toLocaleDateString() : ''))}</strong> &bull; ${escapeHtml(a.time || (a.datetime ? new Date(a.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))} &bull; Artist: <strong style="color:var(--ti-blue-ink, #60A5FA);">${escapeHtml(a.staff_name || 'Not recorded')}</strong>
                         </div>
-                        ${Number(a.deposit_paid) > 0 ? `<div class="cp-appt-deposit" style="font-size:0.8rem;color:var(--ti-gold, #FBBF24);margin-top:4px;">${escapeHtml(pdfLabel("Deposit paid"))}: ${studioMoney(a.deposit_paid)} &bull; ${escapeHtml(pdfLabel("Balance"))}: ${studioMoney(Math.max(0, Number(a.estimated_price || a.price || a.amount || 0) - Number(a.deposit_paid)))}</div>` : ''}
+                        ${Number(a.deposit_paid) > 0 ? `<div class="cp-appt-deposit" style="font-size:0.8rem;color:var(--ti-gold, #FBBF24);margin-top:4px;">${escapeHtml(pdfLabel("Deposit paid"))}: ${studioMoney(a.deposit_paid)}${a.to_pay > 0 ? ` &bull; ${escapeHtml(pdfLabel("Balance"))}: ${studioMoney(a.to_pay)}` : ""}</div>` : ''}
                         ${a.notes ? `<div class="cp-appt-note" style="font-size:0.8rem;color:var(--ti-text2, #CBD5E1);margin-top:4px;white-space:pre-wrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> ${escapeHtml(a.notes)}</div>` : ''}
                     </div>
 
@@ -1577,7 +1577,7 @@ function renderD3ClientAppointmentTimeline(appointments) {
         const cx = appts.length === 1 ? width / 2 : i * step;
         const cy = height / 2;
 
-        const isCompleted = a.status === 'COMPLETED';
+        const isCompleted = a.status === 'completed';
         const color = isCompleted ? '#10B981' : '#6366F1';
 
         // Outer glow
@@ -3444,7 +3444,9 @@ window.executeClearAllActivityLogs = executeClearAllActivityLogs;
 
 async function executePOAndTriggerSupplierEmail() {
     try {
-        const r = await fetch('/api/inventory/send-po-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const r = await fetch('/api/inventory/send-po-email', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ supplier_id: (document.getElementById('po-supplier-select') || {}).value, supplierEmail: (document.getElementById('po-supplier-email') || {}).value, po_number: poState.number,
+                items: poState.items.map((i) => ({ name: i.name, sku: i.sku, qty: i.qty })) }) });
         if (r.status === 400) { showStudioToast('No items are below their reorder level'); return; }
         if (!r.ok) throw new Error();
     } catch (e) { showStudioToast('Could not save: the server did not answer'); return; }
@@ -3465,7 +3467,7 @@ async function fetchAndRenderDailyStudioSummary() {
         const items = Array.isArray(stock) ? stock : (stock.items || []);
         const card = (label, value) => '<div class="summary-card" style="background:var(--ti-bg2, #0F172A);padding:12px;border-radius:8px;border:1px solid var(--ti-line, #334155);"><div style="font-size:0.75rem;color:var(--ti-muted, #94A3B8);">' + label + '</div><div style="font-size:1.3rem;font-weight:800;color:var(--ti-blue, #38BDF8);">' + value + '</div></div>';
         body.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:12px;">'
-            + card('Appointments today', appts.filter((a) => a.datetime && new Date(a.datetime).toLocaleDateString('en-CA') === today).length)
+            + card('Appointments today', appts.filter((a) => a.datetime && apptOn(a) && new Date(a.datetime).toLocaleDateString('en-CA') === today).length)
             + card('Clients on file', clients.length)
             + card('Stock items', items.length)
             + card('Low stock', items.filter(isLow).length)
@@ -3652,7 +3654,8 @@ async function renderFinanceSummary() {
     if (!el('fin-paid')) return;
     const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null), () => null);
     const [payments, appts] = await Promise.all([get('/api/financial'), get('/api/appointments')]);
-    const month = new Date().toISOString().slice(0, 7);
+    const localMonth = (d) => (isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA').slice(0, 7));   // the month here, not in UTC (1.0.92)
+    const month = localMonth(new Date());
     const money = studioMoney;
     const set = (id, value, sub) => { el('fin-' + id).textContent = value; el('fin-' + id + '-sub').textContent = sub; };
     if (Array.isArray(payments)) {
@@ -3667,12 +3670,12 @@ async function renderFinanceSummary() {
         }
     } else set('paid', '—', pdfLabel('Administrators only'));
     const list = Array.isArray(appts) ? appts : [];
-    const open = list.filter((a) => a.status !== 'completed' && a.status !== 'cancelled');
-    const price = (a) => Number(a.estimated_price || a.price || 0), deposit = (a) => Number(a.deposit_paid || 0);
+    const open = list.filter(apptOpen);
+    const deposit = (a) => Number(a.deposit_paid || 0);
     const withDeposit = open.filter((a) => deposit(a) > 0);
     set('deposits', money(withDeposit.reduce((t, a) => t + deposit(a), 0)), withDeposit.length + ' ' + pdfLabel('upcoming sessions with a deposit'));
-    set('due', money(open.reduce((t, a) => t + Math.max(0, price(a) - deposit(a)), 0)), open.length + ' ' + pdfLabel('upcoming sessions'));
-    const done = list.filter((a) => a.status === 'completed' && String(a.datetime || a.date || '').slice(0, 7) === month);
+    set('due', money(open.reduce((t, a) => t + Number(a.to_pay || 0), 0)), open.length + ' ' + pdfLabel('upcoming sessions'));
+    const done = list.filter((a) => a.status === 'completed' && localMonth(new Date(a.datetime || a.date || '')) === month);
     set('done', String(done.length), pdfLabel('this month'));
 }
 window.renderFinanceSummary = renderFinanceSummary;
@@ -3712,8 +3715,9 @@ async function renderClientsTable() {
     // newest activity first (added, a form, a waiver, a payment): the list showed the oldest 100 of thousands,
     // and the client just served could not be found without remembering the name (Patrick's tablet test, 2026-12-17)
     const lastBy = new Map();
-    // SQLite's time has no zone and is UTC
-    const seen = (id, at) => { const v = String(at || ''); const t = Date.parse(/^\d{4}-\d\d-\d\d \d/.test(v) ? v.replace(' ', 'T') + 'Z' : v) || 0; if (t > (lastBy.get(Number(id)) || 0)) lastBy.set(Number(id), t); };
+    // SQLite's time has no zone and is UTC; a bare day (a payment's) is midnight here: read as UTC it was in the future
+    // until 7 in the morning in Thailand, above the client just served (1.0.92)
+    const seen = (id, at) => { const v = String(at || ''); const t = Date.parse(/^\d{4}-\d\d-\d\d$/.test(v) ? v + 'T00:00:00' : /^\d{4}-\d\d-\d\d \d/.test(v) ? v.replace(' ', 'T') + 'Z' : v) || 0; if (t > (lastBy.get(Number(id)) || 0)) lastBy.set(Number(id), t); };
     clients.forEach((c) => seen(c.id, c.created_at));
     forms.forEach((f) => seen(f.client_id, f.at));
     waivers.forEach((w) => seen(w.client_id, w.signed_at));
@@ -3790,6 +3794,7 @@ async function loadStations() {
         const prev = sel.value;
         sel.innerHTML = `<option value="">${escapeHtml(pdfLabel("No station"))}</option>` +
             studioStationList.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name + (s.type ? " (" + s.type + ")" : ""))}</option>`).join("");
+        if (prev && editingAppointmentId && ![...sel.options].some((o) => o.value === prev)) keepOption(sel, prev);
         if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
     }
     return studioStationList;
@@ -3897,7 +3902,7 @@ async function renderDashboardKpis() {
 
     const today_ = list(payments).filter((p) => String(p.transaction_date || "").slice(0, 10) === today && p.status === "completed");
     const paidToday = today_.filter((p) => !isRefund(p));
-    const apptsToday = list(appts).filter((a) => a.datetime && new Date(a.datetime).toLocaleDateString("en-CA") === today);
+    const apptsToday = list(appts).filter((a) => a.datetime && apptOn(a) && new Date(a.datetime).toLocaleDateString("en-CA") === today);
     set("kpi-revenue-value", money(today_.reduce((t, p) => t + signedPayment(p), 0)));   // refunds taken off
     const n = (k, one, many) => k + " " + (k === 1 ? one : many);   // "1 appointment", never "1 appointments" (1.0.78)
     set("kpi-revenue-badge", n(paidToday.length, "payment", "payments"));
@@ -3910,7 +3915,7 @@ async function renderDashboardKpis() {
     set("kpi-stations-sub", st.filter((s) => s.status === "ready").length + " ready");
 
     const now = Date.now(), week = 7 * 24 * 3600 * 1000;
-    const upcoming = list(appts).filter((a) => { const t = new Date(a.datetime).getTime(); return t >= now && t < now + week && a.status !== "cancelled"; });
+    const upcoming = list(appts).filter((a) => { const t = new Date(a.datetime).getTime(); return t >= now && t < now + week && apptOn(a); });
     const consults = upcoming.filter((a) => /consult/i.test(a.service_type || "")).length;
     set("kpi-clients-value", upcoming.length + " Scheduled");
     set("kpi-clients-badge", "Next 7 days");
@@ -5157,7 +5162,7 @@ async function findSchedulerSlots() {
     schedState.picked = null;
     box.innerHTML = schedState.slots.length ? schedState.slots.map((s, i) =>
         `<label style="display:flex;gap:8px;align-items:center;background:var(--ti-panel2, #1E293B);padding:6px 10px;border-radius:6px;border:1px solid var(--ti-line, #334155);margin-bottom:6px;cursor:pointer;color:var(--ti-text, #E2E8F0);">
-           <input type="radio" name="sched-slot" value="${i}" /> ${escapeHtml(s.displayTime || s.time)} · ${escapeHtml(s.station || "")}</label>`).join("")
+           <input type="radio" name="sched-slot" value="${i}" /> ${escapeHtml(s.displayTime || s.time)}${s.station ? " · " + escapeHtml(s.station) : ""}</label>`).join("")
         : "No free slot that day.";
     // the shift the slots come from, so a day off or the standard hours are not a surprise (Henry, 2026-12-17)
     if (who.shift_details) box.insertAdjacentHTML("afterbegin", `<div style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);margin-bottom:6px;">${escapeHtml(pdfLabel("Shift:"))} ${escapeHtml(pdfLabel(who.shift_details))}</div>`);
@@ -5714,7 +5719,7 @@ function filterProcurementChartBySupplier(supplier) {
     const el = document.getElementById("d3-dashboard-procurement-health-chart");
     const orders = procState.orders.filter((o) => !supplier || supplier === "all" || String(o.supplier_id) === String(supplier));
     const months = [...Array(6)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); return d.toLocaleDateString("en-CA").slice(0, 7); });
-    const spend = months.map((m) => orders.filter((o) => String(o.created_at || "").slice(0, 7) === m).reduce((t, o) => t + Number(o.totalCost || o.total_cost || 0), 0));
+    const spend = months.map((m) => orders.filter((o) => new Date(o.created_at || "").toLocaleDateString("en-CA").slice(0, 7) === m).reduce((t, o) => t + Number(o.totalCost || o.total_cost || 0), 0));
     const badge = document.getElementById("dashboard-procurement-discount-badge");
     if (badge) badge.textContent = orders.length + " orders";
     if (el) drawBarChart(el, months, spend);
@@ -5809,6 +5814,13 @@ async function handleSaveNewClient(event) {
         return;
     }
     const editedId = editingClientId;
+    if (!editedId) {
+        // the same person added twice (1.0.92): the same email or phone, or the same name
+        const low = (v) => String(v || "").trim().toLowerCase(), digits = (v) => String(v || "").replace(/\D/g, "");
+        const list = await fetch("/api/clients").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+        const same = (Array.isArray(list) ? list : []).find((c) => (low(newClient.email) && low(c.email) === low(newClient.email)) || (digits(newClient.phone) && digits(c.phone) === digits(newClient.phone)) || low(c.name) === low(newClient.name));
+        if (same && !window.confirm(pdfLabel("There is already a client on file: {0}. Add a new one anyway?").replace("{0}", [same.name, same.phone, same.email].filter(Boolean).join(", ")))) return;
+    }
     try {
         const res = await fetch(editedId ? "/api/clients/" + editedId : "/api/clients", {
             method: editedId ? "PATCH" : "POST",
@@ -5837,6 +5849,19 @@ async function handleSaveNewClient(event) {
 }
 window.handleSaveNewClient = handleSaveNewClient;
 
+// Still going ahead or done (not cancelled, not a no-show); and still to come: neither of those, nor completed.
+function apptOn(a) { return a.status !== "cancelled" && a.status !== "no-show"; }
+function apptOpen(a) { return apptOn(a) && a.status !== "completed"; }
+window.apptOpen = apptOpen;
+
+// No show and Cancel appointment while it is open, Undo once it is completed, cancelled or a no-show (Henry, 2026-12-21).
+// The same buttons under Today, in the Calendar list and in the appointment's window.
+function apptStatusButtons(id, status) {
+    const b = (to, label, ink) => `<button type="button" onclick="setAppointmentStatus(${Number(id)}, '${to}')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:${ink};border:1px solid var(--ti-line2, #475569);">${escapeHtml(pdfLabel(label))}</button> `;
+    return apptOpen({ status }) ? b("no-show", "No show", "var(--ti-text, #E2E8F0)") + b("cancelled", "Cancel appointment", "var(--ti-text, #E2E8F0)") : b("scheduled", "Undo", "var(--ti-blue, #38BDF8)");
+}
+window.apptStatusButtons = apptStatusButtons;
+
 // --- Calendar: every booked appointment, the coming ones first ---
 async function renderAppointmentsList() {
     const tbody = document.getElementById("schedule-appointments-tbody");
@@ -5858,19 +5883,19 @@ async function renderAppointmentsList() {
     const cell = (v, style) => `<td style="padding:8px;${style || ""}">${escapeHtml(String(v == null ? "" : v))}</td>`;
     const btn = "padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;";
     const row = (a) => {
-        const open = a.status !== "completed" && a.status !== "cancelled";
+        const open = apptOpen(a);
         return `<tr class="appointment-row" style="border-bottom:1px solid var(--ti-panel2, #1E293B);">`
             + cell(new Date(a.datetime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }), "font-weight:700;color:#FFF;")
             + cell(a.client_name || a.client) + cell(a.service_type) + cell(a.staff_name || a.artist_name)
             + cell(Number(a.estimated_price || a.price || 0).toFixed(2))
-            // Henry: the deposit and what is still to pay, at a glance (payments are recorded per
-            // client, not per appointment, so they are not subtracted here)
+            // Henry: the deposit and what is still to pay, at a glance; the server takes off the payments made for it
             + cell(Number(a.deposit_paid || 0).toFixed(2))
-            + cell(Math.max(0, Number(a.estimated_price || a.price || 0) - Number(a.deposit_paid || 0)).toFixed(2), "font-weight:700;")
+            + cell(a.to_pay == null ? "\u2013" : Number(a.to_pay).toFixed(2), "font-weight:700;")
             + cell(a.status || "scheduled")
             + `<td style="padding:8px;text-align:right;">` // may wrap: nowrap pushed Remove off a 768 px tablet
             + `<button type="button" onclick="openEditAppointment(${Number(a.id)})" style="${btn}background:var(--ti-line, #334155);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">Edit</button> `
             + (open ? `<button type="button" onclick="setAppointmentStatus(${Number(a.id)}, 'completed')" style="${btn}background:var(--ti-green, #10B981);color:#FFF;border:none;">Completed</button> ` : "")
+            + apptStatusButtons(a.id, a.status)
             + `<button type="button" onclick="openVisit(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">Lots used</button> `
             + `<button type="button" onclick="removeAppointment(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">Remove</button></td></tr>`;
     };
@@ -5916,12 +5941,19 @@ async function setAppointmentStatus(id, status) {
     // Henry, 2026-10-17: "Total spent" did not move when a session was completed. Spent is what was paid, so the
     // payment is recorded here, filled in with the client and the price; close the window if it was paid already.
     const price = appt ? Number(appt.estimated_price || appt.price || 0) : 0;
+    if (editingAppointmentId === Number(id)) closeNewAppointmentModal();   // pressed in the appointment's own window
+    if (status === "scheduled") showStudioToast("The appointment is open again. Payments already recorded stay in Finance.");
+    else if (status !== "completed") showStudioToast(appt && Number(appt.deposit_paid) > 0
+        ? "The time is free again. The deposit stays in Finance: to give it back, open the appointment and lower Deposit paid." : "The time is free again.");
     if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: Math.max(0, price - Number(appt.deposit_paid || 0)) });
 }
 window.setAppointmentStatus = setAppointmentStatus;
 
 async function removeAppointment(id) {
-    if (!window.confirm("Remove this appointment? This cannot be undone.")) return;
+    // Remove, then book again with the same deposit typed in, counted the deposit twice in Finance (1.0.92)
+    let deposit = 0;
+    try { deposit = Number(((await (await fetch("/api/appointments")).json()).find((a) => Number(a.id) === Number(id)) || {}).deposit_paid || 0); } catch (e) { /* asked without it */ }
+    if (!window.confirm(pdfLabel("Remove this appointment? This cannot be undone.") + (deposit > 0 ? "\n\n" + pdfLabel("It has a deposit of {0}, which stays in Finance: do not type it again on a new appointment. For another date, use Edit and change the date: the deposit moves with it.").replace("{0}", studioMoney(deposit)) : ""))) return;
     try {
         const res = await fetch("/api/appointments/" + id, { method: "DELETE" });
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -5940,13 +5972,28 @@ function openNewAppointmentModal() {
     forceShowModal("new-appointment-modal-overlay");
 }
 
+function keepOption(sel, v) {
+    const o = document.createElement("option");
+    o.value = o.textContent = String(v);
+    o.setAttribute("data-kept", "");
+    sel.appendChild(o);
+}
+
 // The booking form also edits a booked appointment: editingAppointmentId says which.
 let editingAppointmentId = null;
 function setAppointmentFormMode(appt) {
     editingAppointmentId = appt ? appt.id : null;
     autocompleteClients = null; // clients added since the last booking must be offered too
     loadStations();             // and stations added in Settings since
-    const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+    // a service, artist or station that is not in the list is added to it for this window: the box was empty, and Save
+    // erased it from the appointment (1.0.92)
+    document.querySelectorAll("#new-appointment-modal-overlay option[data-kept]").forEach((o) => o.remove());
+    const set = (id, v) => {
+        const el = document.getElementById(id);
+        if (!el || v === undefined || v === null) return;
+        if (el.tagName === "SELECT" && v !== "" && ![...el.options].some((o) => o.value === String(v))) keepOption(el, v);
+        el.value = v;
+    };
     const form = document.querySelector("#new-appointment-modal-overlay form");
     if (form && !appt) form.reset();
     set("new-appt-client-id", appt && appt.client_id ? String(appt.client_id) : "");
@@ -5954,6 +6001,8 @@ function setAppointmentFormMode(appt) {
     if (appt && appt.client_id) flagClientDebt(document.getElementById('new-appt-debt'), { clientId: appt.client_id });
     const title = document.getElementById("new-appt-title");
     if (title) title.textContent = appt ? "Edit Appointment" : "Book Appointment";
+    const statusBox = document.getElementById("new-appt-status-actions");
+    if (statusBox) statusBox.innerHTML = appt ? apptStatusButtons(appt.id, appt.status) : "";
     const save = document.getElementById("new-appt-save-btn");
     if (save) save.textContent = appt ? "Save changes" : "Book appointment";
     if (!appt) return;
@@ -6598,7 +6647,7 @@ async function submitCSVImport(event) {
         return;
     }
     const n = result.count != null ? result.count : (result.imported != null ? result.imported : rows.length);
-    showStudioToast("Imported " + n + (target === "inventory" ? " stock items" : " clients"));
+    showStudioToast(pdfLabel("Imported " + n + (target === "inventory" ? " stock items" : " clients")) + (result.skipped ? ". " + pdfLabel("{0} already on file were left out").replace("{0}", result.skipped) : ""));
     if (box) box.value = "";
     validateCsvInRealTime();
     renderClientsTable();

@@ -1,6 +1,7 @@
 // The owner's month report (1.0.64): takings per artist, no-shows, rebooking, top services, stock spend.
 // A pure function of the lists, so the same figures go to the screen, the PDF and the CSV.
 import { signedAmount } from './payments.js';
+import { dayOf } from './studio-day.js';
 
 const NO_SHOW = ['no-show', 'no_show', 'noshow'];
 const CANCELLED = ['cancelled', 'canceled'];
@@ -10,7 +11,7 @@ const st = (a) => String(a.status || '').toLowerCase();
 // order was paid (else made).
 export function monthReport(month, { appointments = [], financial = [], staff = [], purchaseOrders = [] }) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month || ''))) return { error: 'Choose a month.' };
-  const inMonth = (d) => String(d || '').slice(0, 7) === month;
+  const inMonth = (d) => dayOf(d).slice(0, 7) === month;   // the studio's month, not the UTC one (1.0.92)
   const nameOf = (id) => (staff.find((p) => Number(p.id) === Number(id)) || {}).name || 'No artist';
   const appts = appointments.filter((a) => !a.archived && inMonth(a.datetime || a.date));
   const pays = financial.filter((f) => f.status === 'completed' && inMonth(f.transaction_date));   // as For your accountant counts them

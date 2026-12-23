@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
+import { AFTERCARE_TRANSLATIONS, addAftercareTranslations } from '../src/aftercare-texts.js';
 
 // 1.0.95: mistakes in the translated consent forms. The wording before is kept in each entry (`es_before_1095`):
 // a form a studio saved in its own language holds the old sentence, and is corrected when it is opened.
@@ -27,6 +28,25 @@ describe('consent form wording (1.0.95)', () => {
     expect(say('CAPACITY OF REFLECTION: I affirm', 'nl')).not.toMatch(/medicijnen/);
     expect(say('I understand the inherent risks of tattooing', 'es')).toMatch(/cicatrices/);
     expect(say('LEGAL CUSTODY CERTIFICATION', 'de')).toMatch(/^SORGERECHTLICHE.*Sorgerecht habe/);
+  });
+
+  it('the English: a doctor "may" be needed, retinol 4 weeks everywhere', () => {
+    const templates = fs.readFileSync(new URL('../public/tools/form-builder/js/templates.js', import.meta.url), 'utf8');
+    expect(templates).not.toMatch(/legally required to obtain|within 14 days\)|Mandatory Physician \/ Doctor/);
+    for (const start of ['IMPORTANT: Clients with conditions', 'Physician / Doctor Clearance', 'Accutane (within 12 months)']) {
+      const key = Object.keys(TRANSLATION_DICTIONARY).find((k) => k.startsWith(start));
+      expect(templates, start).toContain(`'${key}'`);   // the form and the dictionary use the same sentence
+      expect(TRANSLATION_DICTIONARY[key].en).toBe(key);
+    }
+    for (const l of langs) expect(say('Accutane (within 12 months)', l), l).not.toMatch(/14/);
+  });
+
+  it('a saved aftercare sheet: our wrong sentence is corrected, the studio\'s own is kept', () => {
+    const es = AFTERCARE_TRANSLATIONS.pmu ? 'pmu' : Object.keys(AFTERCARE_TRANSLATIONS).find((id) => /microblading/.test(AFTERCARE_TRANSLATIONS[id].es.description));
+    const sheet = { id: es, translations: { es: { title: 'x', description: 'Pautas para conservar el pigmento tras microblading, cejas empolvadas y lip blush.', steps: ['El paso de nuestro estudio.'] } } };
+    addAftercareTranslations([sheet]);
+    expect(sheet.translations.es.description).toBe(AFTERCARE_TRANSLATIONS[es].es.description);
+    expect(sheet.translations.es.steps).toEqual(['El paso de nuestro estudio.']);
   });
 
   it('the medical questions keep one answer per English answer', () => {

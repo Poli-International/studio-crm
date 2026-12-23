@@ -437,6 +437,25 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.95
+
+**Consent forms: two English sentences changed, and mistakes in the 7 translations corrected.**
+- **English**: on the tattoo form, clients with certain conditions "may need" a doctor's written authorization (it said "are
+  legally required", which is not the law everywhere), under the title "Physician / Doctor Clearance" (no "Mandatory"). On the
+  permanent make-up form, Retin-A/Retinol is 4 weeks in the warning too (it said 14 days there, 4 weeks in the answers).
+- **Translations**: every text a client reads was compared with the English: `public/tools/form-builder/js/form-translator.js`,
+  the medical and kiosk texts in its `i18n.json`, `src/email.js`, `src/aftercare-texts.js`. Words missing or wrong in a
+  declaration, "may" translated as "must", aftercare advice titled as care before the procedure, typing mistakes, polite and
+  familiar forms mixed.
+- **Forms a studio saved** hold the old sentence, so each corrected entry keeps it (`es_before_1095`, `en_before_1095`):
+  `translateText` looks a text up in every value of an entry, and `loadForm` translates on opening. Without it, a saved form
+  would keep the mistake and could no longer change language. A sentence the studio rewrote matches nothing and stays.
+  Signed forms are printed as signed, never translated again.
+- **Aftercare sheets already saved**: `CORRECTED` replaces only our own four wrong sentences.
+- Not yet read by native speakers. Test: `tests/form-wording-1095.test.js`.
+- **Quick Export from the Duration Report** opened behind the report and could not be clicked: `openQuickTableExportModal`
+  now uses `forceShowModal`, and its unused double in `app-features.js` is gone. Click flow "Duration Report: Quick Export".
+
 ### 1.0.94
 
 **Lot numbers typed on a stock item can be chosen on a visit; no follow-up needed; cancellations on the profile (Henry, 2026-12-22).**

@@ -4234,17 +4234,17 @@
       },
       "medications": {
         "label": "Farmaci attualmente assunti",
-        "placeholder": "Elenca tutti i farmaci soggetti a prescrizione e da banco"
+        "placeholder": "Elenchi tutti i farmaci soggetti a prescrizione e da banco"
       },
       "blood_thinners": {
-        "label": "Assumi anticoagulanti o aspirina?",
+        "label": "Assume anticoagulanti o aspirina?",
         "options": [
           "Sì",
           "No"
         ]
       },
       "pregnant": {
-        "label": "Sei in gravidanza o in fase di allattamento?",
+        "label": "È in gravidanza o in fase di allattamento?",
         "options": [
           "Sì",
           "No",
@@ -4252,14 +4252,14 @@
         ]
       },
       "alcohol_24hrs": {
-        "label": "Hai consumato alcolici nelle ultime 24 ore?",
+        "label": "Ha consumato alcolici nelle ultime 24 ore?",
         "options": [
           "Sì",
           "No"
         ]
       },
       "eaten_4hrs": {
-        "label": "Hai mangiato nelle ultime 4 ore?",
+        "label": "Ha mangiato nelle ultime 4 ore?",
         "options": [
           "Sì",
           "No"
@@ -4408,22 +4408,22 @@
       "exit": "Esci dal chiosco",
       "no_sections": "Nessuna sezione in questo modulo. Aggiungete sezioni nell'editor.",
       "back_to_editor": "Torna all'editor",
-      "review": "Controllate e completate i campi qui sotto",
+      "review": "Controlli e completi i campi qui sotto",
       "staff_pin": "PIN del personale",
       "staff_only": "Solo personale",
-      "enter_pin": "Inserite il PIN del chiosco per uscire dal modulo.",
+      "enter_pin": "Inserisca il PIN del chiosco per uscire dal modulo.",
       "pin": "PIN del chiosco",
       "cancel": "Annulla",
       "unlock": "Sblocca",
       "wrong_pin": "PIN errato",
       "thank_you": "Grazie",
-      "submitted": "Il modulo è stato inviato. Restituite il tablet allo studio.",
+      "submitted": "Il modulo è stato inviato. Restituisca il tablet allo studio.",
       "staff_exit": "Personale: esci",
       "step_of": "Passo {current} di {total}",
       "previous": "Passo precedente",
       "complete": "Completa e vedi il PDF",
       "next": "Passo successivo",
-      "please_complete": "Completate:",
+      "please_complete": "Completi:",
       "and_more": "e altri",
       "required": "Obbligatorio"
     },
@@ -7214,7 +7214,7 @@
       "notice_desc": "Por favor, responda a todas las declaraciones de salud con precisión. Es posible que los clientes con afecciones de alto riesgo deban presentar una autorización médica antes del procedimiento.",
       "validation_error": "Por favor responda: {label}",
       "allergies": {
-        "label": "Alergias (marca todas las que correspondan)",
+        "label": "Alergias (marque todas las que correspondan)",
         "options": [
           "Ninguna",
           "Látex",
@@ -11746,12 +11746,12 @@
         "options": [
           "ไม่มี",
           "โรคเบาหวาน",
-          "โรคฮีโมฟีเลีย / โรคเลือดออก ณ์หยุดยาก",
+          "โรคฮีโมฟีเลีย / โรคเลือดออกหยุดยาก",
           "โรคหัวใจ",
           "โรคลมชัก / ภาวะชัก",
-          "โรคผิวหนัง (กลาก, สะเก็ดเงิน)",
+          "โรคผิวหนัง (ผื่นผิวหนังอักเสบ/เอ็กซีมา, สะเก็ดเงิน)",
           "มีแนวโน้มเกิดแผลเป็นคีลอยด์ง่าย",
-          "โรคภูมิคุ้มกันบกพร่อง",
+          "ความผิดปกติของระบบภูมิคุ้มกัน",
           "โรคตับอักเสบ (Hepatitis)",
           "HIV/AIDS",
           "อื่น ๆ (โปรดระบุ)"
@@ -11762,7 +11762,7 @@
         "placeholder": "ระบุรายการยาตามใบสั่งแพทย์และยาที่ซื้อทานเองทั้งหมด"
       },
       "blood_thinners": {
-        "label": "กำลังใช้ยาละลายละลายลิ่มเลือดหรือแอสไพรินหรือไม่?",
+        "label": "กำลังใช้ยาละลายลิ่มเลือดหรือแอสไพรินหรือไม่?",
         "options": [
           "ใช่",
           "ไม่ใช่"

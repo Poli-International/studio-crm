@@ -149,7 +149,7 @@ export const AFTERCARE_TRANSLATIONS = {
       'Appliquez 2 fois par jour une quantité grande comme un grain de riz du baume fourni, avec un coton-tige propre.',
       'Pas de maquillage, de sérum ni d\'exfoliant AHA/BHA près de la zone pendant 10 jours.',
       'Une légère desquamation et un éclaircissement la première semaine sont normaux : la couleur revient entre la 2e et la 4e semaine.'] },
-    it: { title: 'Cura dopo il trucco permanente: sopracciglia e labbra', description: 'Indicazioni per mantenere il pigmento dopo microblading, sopracciglia polverose e lip blush.', steps: [
+    it: { title: 'Cura dopo il trucco permanente: sopracciglia e labbra', description: 'Indicazioni per mantenere il pigmento dopo microblading, powder brows e lip blush.', steps: [
       'Tamponate delicatamente il liquido in eccesso con un fazzoletto pulito e sterile ogni ora per le prime 6 ore.',
       'Tenete la zona asciutta (acqua, sudore, vapore) per 7 giorni.',
       'Applicate 2 volte al giorno una quantità grande come un chicco di riso del balsamo fornito, con un cotton fioc pulito.',
@@ -161,19 +161,19 @@ export const AFTERCARE_TRANSLATIONS = {
       'Tragen Sie 2 Mal täglich eine reiskorngroße Menge des mitgegebenen Balsams mit einem sauberen Wattestäbchen auf.',
       'Kein Make-up, keine Seren und keine AHA/BHA-Peelings in der Nähe des Bereichs für 10 Tage.',
       'Leichtes Schuppen und Verblassen in der ersten Woche ist normal: die Farbe kommt in Woche 2 bis 4 zurück.'] },
-    es: { title: 'Cuidados tras la micropigmentación: cejas y labios', description: 'Pautas para conservar el pigmento tras microblading, cejas empolvadas y lip blush.', steps: [
+    es: { title: 'Cuidados tras la micropigmentación: cejas y labios', description: 'Pautas para conservar el pigmento tras microblading, cejas efecto polvo y lip blush.', steps: [
       'Seque a toques el exceso de líquido con un pañuelo limpio y estéril cada hora durante las primeras 6 horas.',
       'Mantenga la zona seca (agua, sudor, vapor) durante 7 días.',
       'Aplique 2 veces al día una cantidad del tamaño de un grano de arroz del bálsamo entregado, con un bastoncillo limpio.',
       'Nada de maquillaje, sérums ni exfoliantes AHA/BHA cerca de la zona durante 10 días.',
-      'Una ligera descamación y aclarado en la primera semana es normal: el color vuelve entre la 2.ª y la 4.ª semana.'] },
+      'Una ligera descamación y aclarado en la primera semana son normales: el color vuelve entre la 2.ª y la 4.ª semana.'] },
     nl: { title: 'Nazorg na permanente make-up: powder brows en lippen', description: 'Richtlijnen voor goed pigmentbehoud na microblading, powder brows en lip blush.', steps: [
       'Dep de eerste 6 uur elk uur voorzichtig overtollig vocht weg met een schoon, steriel doekje.',
       'Houd het gebied 7 dagen droog (water, zweet, stoom).',
       'Breng 2 keer per dag een rijstkorrelgrote hoeveelheid van de meegegeven balsem aan met een schoon wattenstaafje.',
       'Geen make-up, serums of AHA/BHA-peelings bij het gebied gedurende 10 dagen.',
       'Licht vervellen en verbleken in de eerste week is normaal: de kleur komt terug in week 2 tot 4.'] },
-    pt: { title: 'Cuidados após maquilhagem permanente: sobrancelhas e lábios', description: 'Orientações para manter o pigmento após microblading, sobrancelhas em pó e lip blush.', steps: [
+    pt: { title: 'Cuidados após maquilhagem permanente: sobrancelhas e lábios', description: 'Orientações para manter o pigmento após microblading, sobrancelhas efeito pó e lip blush.', steps: [
       'Seque com toques o excesso de líquido com um lenço limpo e esterilizado de hora a hora nas primeiras 6 horas.',
       'Mantenha a zona seca (água, suor, vapor) durante 7 dias.',
       'Aplique 2 vezes por dia uma quantidade do tamanho de um grão de arroz do bálsamo fornecido, com um cotonete limpo.',
@@ -190,7 +190,15 @@ export const AFTERCARE_TRANSLATIONS = {
 
 export const AFTERCARE_LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
 
-// Fills each built-in sheet's missing languages; never replaces a language the sheet has.
+// 1.0.95: sentences of ours that were wrong, already copied into a studio's sheets. Only these exact texts are replaced.
+const CORRECTED = {
+  'Indicazioni per mantenere il pigmento dopo microblading, sopracciglia polverose e lip blush.': 'Indicazioni per mantenere il pigmento dopo microblading, powder brows e lip blush.',
+  'Pautas para conservar el pigmento tras microblading, cejas empolvadas y lip blush.': 'Pautas para conservar el pigmento tras microblading, cejas efecto polvo y lip blush.',
+  'Una ligera descamación y aclarado en la primera semana es normal: el color vuelve entre la 2.ª y la 4.ª semana.': 'Una ligera descamación y aclarado en la primera semana son normales: el color vuelve entre la 2.ª y la 4.ª semana.',
+  'Orientações para manter o pigmento após microblading, sobrancelhas em pó e lip blush.': 'Orientações para manter o pigmento após microblading, sobrancelhas efeito pó e lip blush.',
+};
+
+// Fills each built-in sheet's missing languages; a language the sheet has keeps the studio's wording.
 export function addAftercareTranslations(templates) {
   let changed = 0;
   for (const t of templates) {
@@ -199,6 +207,9 @@ export function addAftercareTranslations(templates) {
     t.translations = t.translations || {};
     for (const [lang, text] of Object.entries(seed)) {
       if (!t.translations[lang]) { t.translations[lang] = JSON.parse(JSON.stringify(text)); changed++; }
+      const mine = t.translations[lang];
+      if (CORRECTED[mine.description]) { mine.description = CORRECTED[mine.description]; changed++; }
+      (mine.steps || []).forEach((step, i) => { if (CORRECTED[step]) { mine.steps[i] = CORRECTED[step]; changed++; } });
     }
   }
   return changed;

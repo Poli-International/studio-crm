@@ -3820,6 +3820,18 @@ await flow('Tidy, Translate and Message to enquiry: hidden while off; a tidied n
   } finally { await fresh.stop(); fakeAi.close(); }
 });
 
+await flow('Duration Report: Quick Export opens in front of the report, can be clicked, with the report chosen (1.0.95)', async () => {
+  await reloadPage();
+  await eventually(async () => b.evaluate(`typeof openSessionDurationReportModal === 'function'`), 'the page did not load');
+  await b.evaluate(`(openSessionDurationReportModal(), true)`);
+  await b.clickText('Quick Export (Alt+E)', '#session-duration-report-modal-overlay');
+  await eventually(async () => shown('quick-table-export-modal-overlay'), 'the export window did not open');
+  // waited for: the window grows into place while it opens
+  await eventually(async () => b.evaluate(`[...document.querySelectorAll('#quick-table-export-modal-overlay button')].every((x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`), 'the export window is behind the report');
+  check((await b.evaluate(`document.getElementById('quick-export-target-select').value`)) === 'session-duration-breakdown-table', 'the report is not the list chosen');
+  await b.evaluate(`(closeQuickTableExportModal(), forceHideModal('session-duration-report-modal-overlay'), true)`);
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

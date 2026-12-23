@@ -175,11 +175,13 @@
         var off = !!FREE[t.status];
         var chips = Object.keys(STEP).map(function (k) {
           var done = t.steps[k];
-          return '<span title="' + esc(tr(STEP[k][0])) + '" aria-label="' + esc(tr(STEP[k][0]) + ': ' + tr(done ? 'done' : 'not yet')) + '" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + (done ? 'var(--ti-green, #10B981)' : 'transparent') + ';border:1px solid ' + (done ? 'var(--ti-green, #10B981)' : 'var(--ti-line2, #475569)') + ';"></span>';
+          var name = tr(k === 'followup' && t.no_followup ? 'No follow-up needed' : STEP[k][0]);
+          return '<span title="' + esc(name) + '" aria-label="' + esc(name + ': ' + tr(done ? 'done' : 'not yet')) + '" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + (done ? 'var(--ti-green, #10B981)' : 'transparent') + ';border:1px solid ' + (done ? 'var(--ti-green, #10B981)' : 'var(--ti-line2, #475569)') + ';"></span>';
         }).join('');
         var action = off ? '<span style="color:var(--ti-muted, #94A3B8);">' + esc(tr(t.status)) + '</span>'
           : t.next ? '<button type="button" data-today="' + i + '" style="padding:5px 12px;background:var(--ti-blue, #3B82F6);color:#FFF;border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">' + esc(tr(STEP[t.next][1])) + '</button>'
           : '<span style="color:var(--ti-green, #34D399);font-weight:700;">' + esc(tr('All done')) + '</span>';
+        if (t.next === 'followup') action = '<button type="button" onclick="noFollowUp(' + Number(t.id) + ')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">' + esc(tr('No follow-up needed')) + '</button>' + action;
         // did not come, called to cancel, or another day (Henry, 2026-12-21); Undo for a wrong press
         if (window.apptOpen(t)) action = '<button type="button" onclick="openEditAppointment(' + Number(t.id) + ')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">' + esc(tr('Reschedule')) + '</button>' + window.apptStatusButtons(t.id, t.status) + action;
         else action = window.apptStatusButtons(t.id, t.status, t.deposit_paid) + action;
@@ -192,6 +194,11 @@
       }).join('');
     });
   }
+
+  window.noFollowUp = function (id) {
+    fetch('/api/appointments/' + id + '/no-followup', { method: 'POST' }).then(function (r) { if (!r.ok) throw new Error(); return renderToday(); })
+      .catch(function () { window.showStudioToast('Could not save: the server did not answer'); });
+  };
 
   function nextStep(i) {
     var t = today[i];

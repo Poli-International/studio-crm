@@ -416,7 +416,7 @@ function switchClientProfileTab(tabName) {
                             </div>
                             <div style="display:flex;justify-content:space-between;">
                                 <span style="color:var(--ti-muted, #9CA3AF);">Client Since:</span>
-                                <strong style="color:#FFF;">${escapeHtml(client.created_at ? String(client.created_at).slice(0, 10) : 'Not recorded')}</strong>
+                                <strong style="color:#FFF;">${escapeHtml(client.created_at ? (String(client.created_at).length > 10 ? new Date(client.created_at).toLocaleDateString('sv') : client.created_at) : 'Not recorded')}</strong>
                             </div>
                             <form id="cp-id-check-form" onsubmit="saveClientIdCheck(event, ${Number(client.id)})" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:8px;padding:0.75rem;">
                                 <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;font-weight:700;">${escapeHtml(pdfLabel('Record an ID check'))}</div>
@@ -2382,6 +2382,7 @@ async function saveInventoryItem(event) {
     forceHideModal("inventory-item-modal-overlay");
     showStudioToast(editedId ? "Item updated: " + body.name : "Item added: " + body.name);
     renderInventoryItems();
+    if (window.reloadLots) window.reloadLots();   // its lot is in Lots and recall
 }
 
 // --- Suppliers: list, Add supplier and Edit (POST /api/inventory/suppliers, PUT .../:id) ---
@@ -2764,9 +2765,13 @@ async function showClientBalance(clientId) {
     if (!box) { box = document.createElement('div'); box.id = 'client-profile-balance'; box.style.cssText = 'margin-top:6px;font-weight:800;color:var(--ti-alert, #EF4444);font-size:0.9rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'; tags.after(box); }
     box.innerHTML = '';
     const owed = await fetch('/api/balances?client_id=' + Number(clientId)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    const credit = await clientCredit(clientId);
+    const appts = await clientAppts(clientId), credit = creditIn(appts);
+    // how often they cancelled or did not come (Henry, 2026-12-22); nothing for a client who never did
+    const missed = [["cancelled", "Cancelled: {0}"], ["no-show", "No-shows: {0}"]].map(([s, label]) => [appts.filter((a) => a.status === s).length, label])
+        .filter(([n]) => n).map(([n, label]) => pdfLabel(label).replace("{0}", n)).join(" · ");
     box.innerHTML = (Array.isArray(owed) ? owed : []).map(balanceLine).join('')
-        + (credit > 0 ? `<span id="client-profile-credit" style="color:var(--ti-gold, #FBBF24);">${escapeHtml(pdfLabel('Credit: {0}').replace('{0}', studioMoney(credit)))}</span>` : '');
+        + (credit > 0 ? `<span id="client-profile-credit" style="color:var(--ti-gold, #FBBF24);">${escapeHtml(pdfLabel('Credit: {0}').replace('{0}', studioMoney(credit)))}</span>` : '')
+        + (missed ? `<span id="client-profile-missed" style="color:var(--ti-muted, #94A3B8);">${escapeHtml(missed)}</span>` : '');
 }
 function balanceLine(b) {
     return `<span>${escapeHtml(pdfLabel('Still owes'))} ${escapeHtml(studioMoney(b.owed))}${b.due ? ' · ' + escapeHtml(pdfLabel('due')) + ' ' + escapeHtml(b.due) : ''}</span>`
@@ -6024,10 +6029,12 @@ window.settleDepositChoice = settleDepositChoice;
 
 // A client's credit: the deposits left as a credit on their cancelled or missed appointments (src/deposits.js counts the same)
 const apptCredit = (a) => (a.deposit_choice === "credit" && !apptOn(a) ? Number(a.deposit_paid || 0) : 0);
-async function clientCredit(clientId) {
+async function clientAppts(clientId) {
     const appts = await fetch("/api/appointments").then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    return (Array.isArray(appts) ? appts : []).filter((a) => a.client_id && Number(a.client_id) === Number(clientId)).reduce((t, a) => t + apptCredit(a), 0);
+    return (Array.isArray(appts) ? appts : []).filter((a) => a.client_id && Number(a.client_id) === Number(clientId));
 }
+const creditIn = (appts) => appts.reduce((t, a) => t + apptCredit(a), 0);
+const clientCredit = async (clientId) => creditIn(await clientAppts(clientId));
 
 async function removeAppointment(id) {
     // Remove, then book again with the same deposit typed in, counted the deposit twice in Finance (1.0.92)

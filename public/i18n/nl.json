@@ -3298,5 +3298,8 @@
  "This appointment holds a credit for the client. Use it or refund it first.": "Deze afspraak bevat een tegoed van de klant. Gebruik het of betaal het eerst terug.",
  "{0} in client credits": "{0} aan klanttegoeden",
  "There is no deposit on this appointment": "Deze afspraak heeft geen aanbetaling",
- "That appointment is already paid": "Die afspraak is al betaald"
+ "That appointment is already paid": "Die afspraak is al betaald",
+ "No follow-up needed": "Geen vervolgafspraak nodig",
+ "Cancelled: {0}": "Afgezegd: {0}",
+ "No-shows: {0}": "Niet verschenen: {0}"
 }

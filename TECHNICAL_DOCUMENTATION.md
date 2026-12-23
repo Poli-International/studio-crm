@@ -437,6 +437,19 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.94
+
+**Lot numbers typed on a stock item can be chosen on a visit; no follow-up needed; cancellations on the profile (Henry, 2026-12-22).**
+- **Lots**: a lot number typed when adding or editing a stock item went on the item only, never in `stockLots`, which the
+  visit window, Sales and Recall read (since 1.0.61: `lotsFromItems` ran once per studio). `keepItemLot` (src/lots.js) now
+  runs on `POST` and `PATCH /api/inventory`, and `lotsFromItems` at each start, which repairs saved studios.
+- **A changed lot number adds a lot** and keeps the old one: it may already be on a visit, or still be on the shelf.
+- **A new item's id** (`nextItemId`) skips the ids of removed items that still have lots.
+- **Follow-up**: `POST /api/appointments/:id/no-followup` sets `no_followup`; Today counts the step as done.
+- **Profile**: how many times the client cancelled or did not come, beside the balance and the credit. "Client Since" follows the
+  studio's clock (it was the UTC day).
+- Tests: `tests/lots-1094.test.js`, click flow "A lot typed on a stock item".
+
 ### 1.0.93
 
 **The deposit of a cancelled or missed appointment (Henry, 2026-12-21): a credit, moved, refunded or kept.**

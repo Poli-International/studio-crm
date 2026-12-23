@@ -32,7 +32,7 @@ import { installRent } from './src/rent.js';
 import { installAi } from './src/ai.js';
 import { installAiFeatures } from './src/ai-features.js';
 import { installToday } from './src/today.js';
-import { installLots, lotsFromItems } from './src/lots.js';
+import { installLots, keepItemLot, lotsFromItems, nextItemId } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
 import { installPiercings, piercingsOf } from './src/piercings.js';
 import { installCalendarFeed, installCalendarTokens } from './src/calendar-feed.js';
@@ -2023,8 +2023,9 @@ app.get('/api/inventory', (req, res) => {
 app.post('/api/inventory', (req, res) => {
   // the id is the server's: length + 1 repeated an id after a deletion, and the body could set one
   const { id: _ignored, ...fields } = req.body || {};
-  const newItem = { ...fields, id: inventory.length ? Math.max(...inventory.map((i) => Number(i.id) || 0)) + 1 : 1 };
+  const newItem = { ...fields, id: nextItemId(inventory, stockLots) };
   inventory.push(newItem);
+  keepItemLot(newItem, stockLots);
 
   logActivity({
     category: 'inventory',
@@ -2044,6 +2045,7 @@ app.patch('/api/inventory/:id', (req, res) => {
   const oldQty = item.quantity;
   const { id: _keep, ...changes } = req.body || {};
   Object.assign(item, changes);
+  keepItemLot(item, stockLots);
 
   logActivity({
     category: 'inventory',
@@ -3932,7 +3934,7 @@ app.post('/api/inventory/import-csv', (req, res) => {
       updatedCount++;
       processedRows.push({ ...existing, action: 'updated', row: rowNum });
     } else {
-      const maxId = inventory.length ? Math.max(...inventory.map(i => i.id || 0)) : 0;
+      const maxId = nextItemId(inventory, stockLots) - 1;
       const createdItem = {
         id: maxId + 1,
         name: name,
@@ -4259,7 +4261,7 @@ async function runAutomatedCsvSync(triggeredBy = 'Automated Schedule') {
           if (r.item_type || r.category) existing.item_type = item_type;
           stats.inventoryUpdated++;
         } else {
-          const maxId = inventory.length ? Math.max(...inventory.map(i => i.id)) : 0;
+          const maxId = nextItemId(inventory, stockLots) - 1;
           inventory.push({
             id: maxId + 1,
             name,
@@ -5457,7 +5459,7 @@ app.post('/api/admin/start-empty', (req, res) => {
     removeFiles(scanDir, scanFilesOf(scanDir, forms.map((f) => docIdFor(f.id, f.uploaded_at))));
   } catch (e) { console.error('[start-empty] the signed forms were not removed: ' + e.message); }
   try { sqlite.exec('DELETE FROM activity_logs; DELETE FROM inventory_logs; DELETE FROM enquiries; DELETE FROM sales; DELETE FROM cash_counts; DELETE FROM pay_terms; DELETE FROM rent_ledger;'); } catch (e) {}
-  studioMeta = { demo: false, clearedAt: new Date().toISOString(), lots_from_items: true };
+  studioMeta = { demo: false, clearedAt: new Date().toISOString() };
   for (const id of staffBefore) if (!staff.some((s) => s.id === id)) access.forgetStaff(id);
   res.json({ ok: true, removedKeys });
 });
@@ -5699,12 +5701,8 @@ function scheduleStateSave() {
 recordsToTables(restoreState() > 0);
 // 1.0.62: the Autoclave tool's invented cycles and spore tests out of the studio's records
 { const n = removeInvented(appData); if (n) { console.log(`[compliance] ${n} invented sterilisation record(s) removed`); scheduleStateSave(); } }
-// 1.0.61: the lot each stock item names becomes its first lot, once
-if (!studioMeta.lots_from_items) {
-  const made = lotsFromItems(inventory, stockLots);
-  if (made) console.log(`[lots] ${made} lot(s) made from the stock items`);
-  studioMeta.lots_from_items = true;
-}
+// the lot each stock item names is one of its lots (at each start since 1.0.94: a lot typed on an item was missing)
+{ const made = lotsFromItems(inventory, stockLots); if (made) console.log(`[lots] ${made} lot(s) made from the stock items`); }
 // the old reminder job marked appointments and wrote activity lines though nothing was ever sent: take them out of saved studios
 appointments.forEach((a) => { delete a.reminder_sent; delete a.reminder_sent_at; });
 for (let i = activityLogs.length - 1; i >= 0; i--) if (activityLogs[i].action === 'REMINDER_SENT') activityLogs.splice(i, 1);

@@ -120,12 +120,16 @@
 },
     "PRE-PROCEDURE AFTERCARE CONFIRMATION: I confirm that prior to this procedure, I have received comprehensive verbal and written advice on aftercare, hygiene, and healing instructions from the artist.": {
         "en": "PRE-PROCEDURE AFTERCARE CONFIRMATION: I confirm that prior to this procedure, I have received comprehensive verbal and written advice on aftercare, hygiene, and healing instructions from the artist.",
-        "fr": "CONFIRMATION DES SOINS PRÉALABLES : Je confirme qu'avant cette procédure, j'ai reçu des conseils verbaux et écrits complets sur les soins, l'hygiène et la cicatrisation de la part du praticien.",
-        "it": "CONFERMA DELLE CURE PRE-PROCEDURA: Confermo che prima di questa procedura ho ricevuto consigli verbali e scritti completi su cura post-trattamento, igiene e istruzioni di guarigione dall'artista.",
+        "fr": "CONFIRMATION DES CONSEILS DE SOINS REÇUS AVANT LA PROCÉDURE : Je confirme qu'avant cette procédure, j'ai reçu des conseils verbaux et écrits complets sur les soins, l'hygiène et la cicatrisation de la part du praticien.",
+        "fr_before_1095": "CONFIRMATION DES SOINS PRÉALABLES : Je confirme qu'avant cette procédure, j'ai reçu des conseils verbaux et écrits complets sur les soins, l'hygiène et la cicatrisation de la part du praticien.",
+        "it": "CONFERMA DELLE ISTRUZIONI POST-TRATTAMENTO RICEVUTE: Confermo che prima di questa procedura ho ricevuto consigli verbali e scritti completi su cura post-trattamento, igiene e istruzioni di guarigione dall'artista.",
+        "it_before_1095": "CONFERMA DELLE CURE PRE-PROCEDURA: Confermo che prima di questa procedura ho ricevuto consigli verbali e scritti completi su cura post-trattamento, igiene e istruzioni di guarigione dall'artista.",
         "de": "BESTÄTIGUNG DER NACHSORGE VOR DEM EINGRIFF: Ich bestätige, dass ich vor diesem Eingriff umfassende mündliche und schriftliche Anweisungen zu Nachsorge, Hygiene und Heilung vom Künstler erhalten habe.",
-        "es": "CONFIRMACIÓN DE CUIDADOS PREVIOS: Confirmo que antes de este procedimiento, he recibido asesoramiento verbal y escrito completo sobre cuidados posteriores, higiene e instrucciones de cicatrización por parte del artista.",
+        "es": "CONFIRMACIÓN DE INSTRUCCIONES DE CUIDADOS POSTERIORES: Confirmo que antes de este procedimiento, he recibido asesoramiento verbal y escrito completo sobre cuidados posteriores, higiene e instrucciones de cicatrización por parte del artista.",
+        "es_before_1095": "CONFIRMACIÓN DE CUIDADOS PREVIOS: Confirmo que antes de este procedimiento, he recibido asesoramiento verbal y escrito completo sobre cuidados posteriores, higiene e instrucciones de cicatrización por parte del artista.",
         "nl": "BEVESTIGING VAN NAZORG VOORAF: Ik bevestig dat ik voorafgaand aan deze ingreep uitgebreid mondeling en schriftelijk advies heb ontvangen over nazorg, hygiëne en genezingsinstructies van de artiest.",
-        "pt": "CONFIRMAÇÃO DE CUIDADOS PRÉ-PROCEDIMENTO: Confirmo que, antes deste procedimento, recebi orientações verbais e escritas abrangentes sobre cuidados posteriores, higiene e cicatrização do profissional.",
+        "pt": "CONFIRMAÇÃO DAS INSTRUÇÕES DE CUIDADOS POSTERIORES: Confirmo que, antes deste procedimento, recebi orientações verbais e escritas abrangentes sobre cuidados posteriores, higiene e cicatrização do profissional.",
+        "pt_before_1095": "CONFIRMAÇÃO DE CUIDADOS PRÉ-PROCEDIMENTO: Confirmo que, antes deste procedimento, recebi orientações verbais e escritas abrangentes sobre cuidados posteriores, higiene e cicatrização do profissional.",
         "th": "การยืนยันการรับทราบการดูแลหลังบริการ: ข้าพเจ้ายืนยันว่าก่อนเริ่มการรับบริการ ข้าพเจ้าได้รับคำแนะนำและคำอธิบายอย่างครบถ้วนทั้งทางวาจาและลายลักษณ์อักษรเกี่ยวกับการดูแลหลังสัก สุขอานามัย และขั้นตอนการรักษาแผลจากช่างสักแล้ว"
 },
     "I understand the inherent risks of tattooing including temporary swelling, redness, infection, allergic reaction, scarring, and permanent skin alteration.": {
@@ -133,7 +137,8 @@
         "fr": "Je comprends les risques inhérents au tatouage, notamment le gonflement temporaire, les rougeurs, l'infection, les réactions allergiques, les cicatrices et l'altération cutanée permanente.",
         "it": "Comprendo i rischi intrinseci del tatuaggio, inclusi gonfiore temporaneo, arrossamento, infezione, reazione allergica, cicatrici e alterazione cutanea permanente.",
         "de": "Ich verstehe die inhärenten Risiken des Tätowierens, einschließlich vorübergehender Schwellung, Rötung, Infektion, allergischer Reaktion, Narbenbildung und dauerhafter Hautveränderung.",
-        "es": "Entiendo los riesgos inherentes del tatuaje, incluidos hinchazón temporal, enrojecimiento, infección, reacción alérgica, cicatrización y alteración cutánea permanente.",
+        "es": "Entiendo los riesgos inherentes del tatuaje, incluidos hinchazón temporal, enrojecimiento, infección, reacción alérgica, cicatrices y alteración cutánea permanente.",
+        "es_before_1095": "Entiendo los riesgos inherentes del tatuaje, incluidos hinchazón temporal, enrojecimiento, infección, reacción alérgica, cicatrización y alteración cutánea permanente.",
         "nl": "Ik begrijp de inherente risico's van tatoeëren, waaronder tijdelijke zwelling, roodheid, infectie, allergische reactie, littekenvorming en permanente huidverandering.",
         "pt": "Compreendo os riscos inerentes da tatuagem, incluindo inchaço temporário, vermelhidão, infecção, reação alérgica, cicatrizes e alteração permanente da pele.",
         "th": "ข้าพเจ้าเข้าใจถึงความเสี่ยงที่อาจเกิดขึ้นจากการสัก ซึ่งรวมถึงอาการบวมชั่วคราว รอยแดง การติดเชื้อ อาการแพ้ การเกิดแผลเป็น และการเปลี่ยนแปลงของผิวหนังอย่างถาวร"
@@ -784,7 +789,8 @@
         "fr": "Cochez toutes les conditions applicables pour garantir la sécurité",
         "it": "Seleziona tutte le condizioni applicabili per garantire l'esecuzione sicura",
         "de": "Alle zutreffenden Punkte ankreuzen für eine sichere Durchführung",
-        "es": "Marca todas las condiciones aplicables para garantizar una sesión segura",
+        "es": "Marque todas las condiciones aplicables para garantizar una sesión segura",
+        "es_before_1095": "Marca todas las condiciones aplicables para garantizar una sesión segura",
         "nl": "Vink alle van toepassing zijnde aandoeningen aan voor een veilige behandeling",
         "pt": "Marque todas as condições aplicáveis para garantir a segurança do procedimento",
         "th": "โปรดทำเครื่องหมายในทุกข้อที่ตรงกับท่าน เพื่อความปลอดภัยในการทำหัตถการ"
@@ -1318,7 +1324,8 @@
         "es": "Nombre del especialista certificado en PMU",
         "nl": "Naam van de gecertificeerde PMU-specialist",
         "pt": "Nome do profissional certificado em micropigmentação",
-        "th": "ชื่อช่างฝักสักคิ้ว/แต่งหน้ากึ่งถาวรที่ได้รับใบรับรอง (PMU)"
+        "th": "ชื่อช่างสักคิ้ว/แต่งหน้ากึ่งถาวรที่ได้รับใบรับรอง (PMU)",
+        "th_before_1095": "ชื่อช่างฝักสักคิ้ว/แต่งหน้ากึ่งถาวรที่ได้รับใบรับรอง (PMU)"
     },
     "Workstation / Sterilization Lot #": {
         "en": "Workstation / Sterilization Lot #",
@@ -1596,7 +1603,8 @@
         "it": "IMPORTANTE: I clienti affetti da patologie cardiovascolari, diabete, epilessia, emofilia, epatite, immunodeficienza o lesioni cutanee attive devono per legge ottenere un nulla osta scritto dal proprio medico prima della procedura.",
         "de": "WICHTIG: Kunden mit Herz-Kreislauf-Erkrankungen, Diabetes, Epilepsie, Blutgerinnungsstörungen, Hepatitis, geschwächtem Immunsystem oder akuten Hauterkrankungen benötigen vor dem Eingriff eine schriftliche ärztliche Unbedenklichkeitsbescheinigung.",
         "es": "IMPORTANTE: Los clientes con enfermedades cardiovasculares, diabetes, epilepsia, trastornos de la coagulación/hemofilia, hepatitis, inmunodeficiencia o problemas cutáneos activos deben obtener autorización médica por escrito antes del procedimiento.",
-        "nl": "BELANGRIJK: Klanten met aandoeningen zoals hart- en vaatziekten, diabetes, epilepsie, stollingsstoornissen, hepatitis, verminderde immuniteit of huiduitslag zijn wettelijk verplicht vooraf schriftelijke toestemming van hun arts te overleggen.",
+        "nl": "BELANGRIJK: Klanten met aandoeningen zoals hart- en vaatziekten, diabetes, epilepsie, stollingsstoornissen, hepatitis, verminderde immuniteit of actieve huidaandoeningen zijn wettelijk verplicht vooraf schriftelijke toestemming van hun arts te overleggen.",
+        "nl_before_1095": "BELANGRIJK: Klanten met aandoeningen zoals hart- en vaatziekten, diabetes, epilepsie, stollingsstoornissen, hepatitis, verminderde immuniteit of huiduitslag zijn wettelijk verplicht vooraf schriftelijke toestemming van hun arts te overleggen.",
         "pt": "IMPORTANTE: Clientes com doenças cardiovasculares, diabetes, epilepsia, distúrbios hemorrágicos/hemofilia, hepatite, imunidade comprometida ou lesões ativas de pele devem obrigatoriamente apresentar autorização médica por escrito antes do procedimento.",
         "th": "ข้อสำคัญ: ผู้รับบริการที่มีภาวะสุขภาพ เช่น โรคหัวใจและหลอดเลือด โรคเบาหวาน โรคลมชัก ภาวะเลือดออกผิดปกติ/ฮีโมฟีเลีย โรคตับอักเสบ ระบบภูมิคุ้มกันบกพร่อง หรือมีอาการโรคผิวหนังที่ยังไม่หาย ต้องได้รับหนังสือยินยอมเป็นลายลักษณ์อักษรจากแพทย์ประจำตัวก่อนรับการบริการตามที่กฎหมายกำหนด"
     },
@@ -1862,7 +1870,8 @@
     },
     "Surface / Microdermal": {
         "en": "Surface / Microdermal",
-        "fr": "Surface / Implat microdermal",
+        "fr": "Surface / Implant microdermal",
+        "fr_before_1095": "Surface / Implat microdermal",
         "it": "Surface / Microdermal",
         "de": "Surface / Mikrodermal-Anker",
         "es": "Superficie / Microdermal",
@@ -2018,7 +2027,8 @@
         "es": "Certifico que tengo al menos 18 años de edad (o que mi tutor legal está presente con documento de identidad).",
         "nl": "Ik verklaar dat ik ten minste 18 jaar oud ben (of dat mijn wettelijke voogd met identiteitsbewijs aanwezig is).",
         "pt": "Declaro que tenho pelo menos 18 anos de idade (ou que meu responsável legal está presente com documento oficial).",
-        "th": "ข้าพเจ้าขอรับรองว่าข้าพเจ้ามีอายุอย่างน้อย 18 ปีบริบูรณ์ (หรือมีผู้ปกครองตามกฎหมายมาด้วยพร้อม ID)"
+        "th": "ข้าพเจ้าขอรับรองว่าข้าพเจ้ามีอายุอย่างน้อย 18 ปีบริบูรณ์ (หรือมีผู้ปกครองตามกฎหมายมาด้วยพร้อมบัตรประจำตัว)",
+        "th_before_1095": "ข้าพเจ้าขอรับรองว่าข้าพเจ้ามีอายุอย่างน้อย 18 ปีบริบูรณ์ (หรือมีผู้ปกครองตามกฎหมายมาด้วยพร้อม ID)"
     },
     "DECLARATION OF CAPACITY: I declare that I am in full capacity of my own reflection, judgment, and sound mind, and am not under the influence of drugs, alcohol, or narcotics.": {
         "en": "DECLARATION OF CAPACITY: I declare that I am in full capacity of my own reflection, judgment, and sound mind, and am not under the influence of drugs, alcohol, or narcotics.",
@@ -2026,7 +2036,8 @@
         "it": "DICHIARAZIONE DI CAPACITÀ: Dichiaro di essere in piena capacità di intendere e di volere, nel pieno possesso delle mie facoltà mentali e non sotto l'effetto di alcol, droghe o stupefacenti.",
         "de": "ERKLÄRUNG ZUR URTEILSFÄHIGKEIT: Ich erkläre, dass ich bei vollem Bewusstsein und im Vollbesitz meiner geistigen Kräfte bin und nicht unter dem Einfluss von Drogen, Alkohol oder Rauschmitteln stehe.",
         "es": "DECLARACIÓN DE DISCERNIMIENTO: Declaro que me encuentro en pleno uso de mis facultades mentales y capacidad de reflexión, y que no estoy bajo la influencia de drogas, alcohol ni estupefacientes.",
-        "nl": "VERKLARING VAN WILBEKWAAMHEID: Ik verklaar dat ik volledig wilsbekwaam en bij vol bewustzijn ben en niet onder invloed verkeer van alcohol, drugs of verdovende middelen.",
+        "nl": "VERKLARING VAN WILSBEKWAAMHEID: Ik verklaar dat ik volledig wilsbekwaam en bij vol bewustzijn ben en niet onder invloed verkeer van alcohol, drugs of verdovende middelen.",
+        "nl_before_1095": "VERKLARING VAN WILBEKWAAMHEID: Ik verklaar dat ik volledig wilsbekwaam en bij vol bewustzijn ben en niet onder invloed verkeer van alcohol, drugs of verdovende middelen.",
         "pt": "DECLARAÇÃO DE DISCERNIMENTO: Declaro estar em plena capacidade de reflexão, discernimento e consciência, e não estar sob a influência de álcool, drogas ou entorpecentes.",
         "th": "คำแถลงความสามารถทางกฎหมาย: ข้าพเจ้าขอรับรองว่าข้าพเจ้ามีสติสัมปชัญญะสมบูรณ์ มีความสามารถในการยั้งคิดและตัดสินใจด้วยตนเองอย่างเต็มที่ และไม่ได้อยู่ภายใต้อิทธิพลของยา สุรา หรือสารเสพติดใดๆ"
     },
@@ -2036,7 +2047,8 @@
         "it": "CAPACITÀ DI INTENDERE: Confermo di essere sano di mente, nella piena capacità decisionale e non sotto l'influsso di droghe, alcol o sostanze stupefacenti.",
         "de": "URTEILSFÄHIGKEIT: Ich bestätige, dass ich im Vollbesitz meiner geistigen Kräfte und entscheidungsfähig bin sowie nicht unter dem Einfluss von Drogen, Alkohol oder Betäubungsmitteln stehe.",
         "es": "CAPACIDAD DE REFLEXIÓN: Afirmo que estoy en pleno uso de mis facultades mentales, con total capacidad de decisión y sin estar bajo la influencia de drogas, alcohol ni narcóticos.",
-        "nl": "WILSBEKWAAMHEID: Ik bevestig dat ik bij mijn volle verstand ben, volledig wilsbekwaam ben in mijn beslissingen en niet onder invloed ben van alcohol, drugs of medicijnen.",
+        "nl": "WILSBEKWAAMHEID: Ik bevestig dat ik bij mijn volle verstand ben, volledig wilsbekwaam ben in mijn beslissingen en niet onder invloed ben van alcohol, drugs of verdovende middelen.",
+        "nl_before_1095": "WILSBEKWAAMHEID: Ik bevestig dat ik bij mijn volle verstand ben, volledig wilsbekwaam ben in mijn beslissingen en niet onder invloed ben van alcohol, drugs of medicijnen.",
         "pt": "CAPACIDADE DE REFLEXÃO: Afirmo estar lúcido, em plena capacidade mental de decisão e não estar sob a influência de quaisquer substâncias psicoativas, álcool ou entorpecentes.",
         "th": "ความสามารถในการตัดสินใจ: ข้าพเจ้ายืนยันว่าข้าพเจ้ามีสติสัมปชัญญะสมบูรณ์ มีความสามารถทางจิตในการตัดสินใจอย่างเต็มที่ และไม่ได้อยู่ภายใต้อิทธิพลของยา สุรา หรือสารเสพติดใดๆ"
     },
@@ -2055,19 +2067,23 @@
         "fr": "DÉCLARATION DE DISCERNEMENT : J'affirme être sain(e) d'esprit, en pleine capacité de réflexion, non intoxiqué(e) et pleinement engagé(e) à mener à terme ce projet d'envergure.",
         "it": "DICHIARAZIONE DI DISCERNIMENTO: Confermo di essere sano di mente, in piena capacità di riflessione, non sotto l'influenza di sostanze e pienamente determinato a completare questo progetto.",
         "de": "REFLEXIONSERKLÄRUNG: Ich bestätige, dass ich im Vollbesitz meiner geistigen Kräfte bin, nicht unter Alkoholeinfluss/Drogen stehe und mich voll zur Durchführung dieses Großprojekts verpflichte.",
-        "es": "DECLARACIÓN DE DISCERNIMIENTO: Afirmo que estoy en pleno uso de mis facultades, con capacidad de reflexión y plenamente comprometido/a a completar este extenso proyecto.",
+        "es": "DECLARACIÓN DE DISCERNIMIENTO: Afirmo que estoy en pleno uso de mis facultades, con capacidad de reflexión, que no estoy bajo los efectos del alcohol ni de las drogas y que estoy plenamente comprometido/a a completar este extenso proyecto.",
+        "es_before_1095": "DECLARACIÓN DE DISCERNIMIENTO: Afirmo que estoy en pleno uso de mis facultades, con capacidad de reflexión y plenamente comprometido/a a completar este extenso proyecto.",
         "nl": "VERKLARING VAN REFLECTIE: Ik bevestig dat ik wilsbekwaam ben, niet onder invloed verkeer en mij volledig inzet voor het voltooien van dit omvangrijke project.",
         "pt": "DECLARAÇÃO DE REFLEXÃO: Afirmo estar lúcido, em plena capacidade de reflexão, sem estar sob a influência de álcool/drogas e totalmente comprometido em concluir este grande projeto.",
         "th": "คำแถลงการยั้งคิดไตร่ตรอง: ข้าพเจ้ายืนยันว่าข้าพเจ้ามีสติสัมปชัญญะสมบูรณ์ มีความสามารถในการยั้งคิด ไม่ได้อยู่ภายใต้อิทธิพลของยา/สุรา และมีความตั้งใจอย่างเต็มที่ที่จะดำเนินโครงการงานสักขนาดใหญ่นี้ให้เสร็จสิ้น"
     },
     "PRE-PROCEDURE AFTERCARE ADVICE: I confirm that I have been provided with detailed verbal and written aftercare instructions conforming to professional body piercing standards (sterile saline spray 0.9% USP, non-touch technique, downsizing timeline) prior to the piercing.": {
         "en": "PRE-PROCEDURE AFTERCARE ADVICE: I confirm that I have been provided with detailed verbal and written aftercare instructions conforming to professional body piercing standards (sterile saline spray 0.9% USP, non-touch technique, downsizing timeline) prior to the piercing.",
-        "fr": "CONSEILS DE SOINS PRÉ-PROCÉDURE : Je confirme avoir reçu des instructions de soins verbales et écrites détaillées conformes aux normes professionnelles de piercing corporel (spray salin stérile 0,9 % USP, technique sans contact, calendrier de réduction de taille) avant le perçage.",
+        "fr": "CONSEILS DE SOINS REÇUS AVANT LA PROCÉDURE : Je confirme avoir reçu des instructions de soins verbales et écrites détaillées conformes aux normes professionnelles de piercing corporel (spray salin stérile 0,9 % USP, technique sans contact, calendrier de réduction de taille) avant le perçage.",
+        "fr_before_1095": "CONSEILS DE SOINS PRÉ-PROCÉDURE : Je confirme avoir reçu des instructions de soins verbales et écrites détaillées conformes aux normes professionnelles de piercing corporel (spray salin stérile 0,9 % USP, technique sans contact, calendrier de réduction de taille) avant le perçage.",
         "it": "INFORMATIVA CURA POST-PROCEDURA: Confermo di aver ricevuto istruzioni dettagliate verbali e scritte conformi agli standard professionali di body piercing (soluzione salina sterile 0,9% USP, tecnica no-touch, tempistiche di downsizing) prima del piercing.",
         "de": "NACHSORGEAUFKLÄRUNG VOR DEM EINGRIFF: Ich bestätige, dass ich vor dem Piercing ausführliche mündliche und schriftliche Nachsorgeanweisungen gemäß professionellen Bodypiercing-Standards (sterile Kochsalzlösung 0,9% USP, No-Touch-Technik, Downsizing-Plan) erhalten habe.",
-        "es": "CONSEJOS DE CUIDADOS PREVIOS: Confirmo que he recibido instrucciones detalladas verbales y escritas conformes a los Estándares Profesionales de Piercing (suero salino estéril 0,9% USP, técnica sin contacto, calendario de cambio a barra más corta) antes del procedimiento.",
+        "es": "CONSEJOS DE CUIDADOS POSTERIORES: Confirmo que he recibido instrucciones detalladas verbales y escritas conformes a los Estándares Profesionales de Piercing (suero salino estéril 0,9% USP, técnica sin contacto, calendario de cambio a barra más corta) antes del procedimiento.",
+        "es_before_1095": "CONSEJOS DE CUIDADOS PREVIOS: Confirmo que he recibido instrucciones detalladas verbales y escritas conformes a los Estándares Profesionales de Piercing (suero salino estéril 0,9% USP, técnica sin contacto, calendario de cambio a barra más corta) antes del procedimiento.",
         "nl": "VOORAFGAAND NAZORGADVIES: Ik bevestig dat ik voorafgaand aan het piercen uitgebreide mondelinge en schriftelijke nazorginstructies heb ontvangen conform professionele bodypiercing-normen (steriele zoutspray 0,9% USP, non-touch techniek, downsizing-schema).",
-        "pt": "INSTRUÇÕES DE CUIDADOS PRÉVIOS: Confirmo que recebi orientações verbais e escritas detalhadas em conformidade com os Padrões Profissionais de Body Piercing (soro fisiológico estéril 0,9% USP, técnica sem toque, cronograma de downsizing) antes da perfuração.",
+        "pt": "INSTRUÇÕES DE CUIDADOS POSTERIORES: Confirmo que recebi orientações verbais e escritas detalhadas em conformidade com os Padrões Profissionais de Body Piercing (soro fisiológico estéril 0,9% USP, técnica sem toque, cronograma de downsizing) antes da perfuração.",
+        "pt_before_1095": "INSTRUÇÕES DE CUIDADOS PRÉVIOS: Confirmo que recebi orientações verbais e escritas detalhadas em conformidade com os Padrões Profissionais de Body Piercing (soro fisiológico estéril 0,9% USP, técnica sem toque, cronograma de downsizing) antes da perfuração.",
         "th": "คำแนะนำการดูแลหลังทำก่อนเริ่มหัตถการ: ข้าพเจ้ายืนยันว่าข้าพเจ้าได้รับคำแนะนำรายละเอียดการดูแลหลังเจาะทั้งทางวาจาและลายลักษณ์อักษร ซึ่งเป็นไปตามมาตรฐานการเจาะร่างกายระดับมืออาชีพ (สเปรย์น้ำเกลือปราศจากเชื้อ 0.9% USP, เทคนิคการไม่สัมผัสแผล, กรอบเวลาการเปลี่ยนก้านจิวเวลรี่ให้สั้นลง) ก่อนทำการเจาะเรียบร้อยแล้ว"
     },
     "PRE-PROCEDURE AFTERCARE CONFIRMATION: I confirm that prior to this procedure, I have received comprehensive verbal and written advice on aftercare, hygiene, and healing instructions.": {
@@ -2075,28 +2091,37 @@
         "fr": "CONFIRMATION DES CONSEILS DE SOINS : Je confirme avoir reçu avant l'acte des conseils oraux et écrits complets concernant l'hygiène, les soins et la cicatrisation.",
         "it": "CONFERMA CURA POST-TRATTAMENTO: Confermo di aver ricevuto prima della procedura informazioni orali e scritte complete su igiene, cura e guarigione.",
         "de": "BESTÄTIGUNG DER NACHSORGEAUFKLÄRUNG: Ich bestätige, dass ich vor dem Eingriff eine umfassende mündliche und schriftliche Beratung zu Hygiene und Nachsorge erhalten habe.",
-        "es": "CONFIRMACIÓN DE CUIDADOS PREVIOS: Confirmo que antes de este procedimiento he recibido asesoramiento exhaustivo verbal y escrito sobre higiene, cuidados y cicatrización.",
+        "es": "CONFIRMACIÓN DE INSTRUCCIONES DE CUIDADOS POSTERIORES: Confirmo que antes de este procedimiento he recibido asesoramiento exhaustivo verbal y escrito sobre higiene, cuidados y cicatrización.",
+        "es_before_1095": "CONFIRMACIÓN DE CUIDADOS PREVIOS: Confirmo que antes de este procedimiento he recibido asesoramiento exhaustivo verbal y escrito sobre higiene, cuidados y cicatrización.",
         "nl": "BEVESTIGING VOORAFGAANDE NAZORG: Ik bevestig dat ik voorafgaand aan deze behandeling uitgebreid mondeling en schriftelijk advies over hygiëne en wondverzorging heb gekregen.",
         "pt": "CONFIRMAÇÃO DE CUIDADOS PRÉVIOS: Confirmo que, antes deste procedimento, recebi orientações completas verbais e escritas sobre higiene, cuidados e cicatrização.",
         "th": "การยืนยันคำแนะนำการดูแลหลังทำก่อนเริ่มหัตถการ: ข้าพเจ้ายืนยันว่าก่อนเริ่มหัตถการนี้ ข้าพเจ้าได้รับคำแนะนำอย่างครบถ้วนทั้งทางวาจาและลายลักษณ์อักษรเกี่ยวกับการดูแลหลังทำ สุขอนามัย และขั้นตอนการฟื้นตัวของแผล"
     },
     "TRUTHFUL DISCLOSURE CERTIFICATION: I solemnly declare under penalty of false statement that all medical disclosures made in this form are accurate, complete, and true to the best of my knowledge.": {
         "en": "TRUTHFUL DISCLOSURE CERTIFICATION: I solemnly declare under penalty of false statement that all medical disclosures made in this form are accurate, complete, and true to the best of my knowledge.",
-        "fr": "CERTIFICATION D'EXACTITUDE : Je déclare solennellement que toutes les déclarations médicales fournies dans ce formulaire sont exactes, complètes et conformes à la vérité.",
-        "it": "AUTOCERTIFICAZIONE DI VERIDICITÀ: Dichiaro solennemente, sotto la mia responsabilità, che tutte le dichiarazioni sanitarie rese in questo modulo sono esatte, complete e veritiere.",
+        "fr": "CERTIFICATION D'EXACTITUDE : Je déclare solennellement que toutes les déclarations médicales fournies dans ce formulaire sont, à ma connaissance, exactes, complètes et conformes à la vérité.",
+        "fr_before_1095": "CERTIFICATION D'EXACTITUDE : Je déclare solennellement que toutes les déclarations médicales fournies dans ce formulaire sont exactes, complètes et conformes à la vérité.",
+        "it": "AUTOCERTIFICAZIONE DI VERIDICITÀ: Dichiaro solennemente, sotto la mia responsabilità, che tutte le dichiarazioni sanitarie rese in questo modulo sono, per quanto a mia conoscenza, esatte, complete e veritiere.",
+        "it_before_1095": "AUTOCERTIFICAZIONE DI VERIDICITÀ: Dichiaro solennemente, sotto la mia responsabilità, che tutte le dichiarazioni sanitarie rese in questo modulo sono esatte, complete e veritiere.",
         "de": "WAHRHEITSERKLÄRUNG: Ich erkläre feierlich, dass alle in diesem Formular gemachten gesundheitlichen Angaben nach bestem Wissen und Gewissen richtig und vollständig sind.",
-        "es": "CERTIFICACIÓN DE VERACIDAD: Declaro solemnemente que todas las declaraciones médicas contenidas en este formulario son exactas, completas y verídicas.",
-        "nl": "VERKLARING NAAR WAARHEID: Ik verklaar plechtig dat alle in dit formulier verstrekte medische gegevens naar waarheid en volledig zijn ingevuld.",
-        "pt": "DECLARAÇÃO DE VERACIDADE: Declaro solenemente, sob as penas da lei, que todas as informações médicas prestadas neste formulário são exatas, completas e verdadeiras.",
-        "th": "การรับรองการเปิดเผยข้อมูลตามจริง: ข้าพเจ้าขอแจ้งและรับรองว่าข้อมูลประวัติทางการแพทย์ทั้งหมดที่ระบุในแบบฟอร์มนี้มีความถูกต้อง ครบถ้วน และเป็นความจริงทุกประการ"
+        "es": "CERTIFICACIÓN DE VERACIDAD: Declaro solemnemente que todas las declaraciones médicas contenidas en este formulario son, según mi leal saber y entender, exactas, completas y verídicas.",
+        "es_before_1095": "CERTIFICACIÓN DE VERACIDAD: Declaro solemnemente que todas las declaraciones médicas contenidas en este formulario son exactas, completas y verídicas.",
+        "nl": "VERKLARING NAAR WAARHEID: Ik verklaar plechtig dat alle in dit formulier verstrekte medische gegevens naar mijn beste weten juist en volledig zijn en naar waarheid zijn ingevuld.",
+        "nl_before_1095": "VERKLARING NAAR WAARHEID: Ik verklaar plechtig dat alle in dit formulier verstrekte medische gegevens naar waarheid en volledig zijn ingevuld.",
+        "pt": "DECLARAÇÃO DE VERACIDADE: Declaro solenemente, sob as penas da lei, que todas as informações médicas prestadas neste formulário são, até onde é do meu conhecimento, exatas, completas e verdadeiras.",
+        "pt_before_1095": "DECLARAÇÃO DE VERACIDADE: Declaro solenemente, sob as penas da lei, que todas as informações médicas prestadas neste formulário são exatas, completas e verdadeiras.",
+        "th": "การรับรองการเปิดเผยข้อมูลตามจริง: ข้าพเจ้าขอแจ้งและรับรองว่าข้อมูลประวัติทางการแพทย์ทั้งหมดที่ระบุในแบบฟอร์มนี้มีความถูกต้อง ครบถ้วน และเป็นความจริงเท่าที่ข้าพเจ้าทราบ",
+        "th_before_1095": "การรับรองการเปิดเผยข้อมูลตามจริง: ข้าพเจ้าขอแจ้งและรับรองว่าข้อมูลประวัติทางการแพทย์ทั้งหมดที่ระบุในแบบฟอร์มนี้มีความถูกต้อง ครบถ้วน และเป็นความจริงทุกประการ"
     },
     "RELEASE OF LIABILITY: I release the studio, practitioner, and staff from any liability resulting from undisclosed, concealed, or misrepresented medical conditions or allergies.": {
         "en": "RELEASE OF LIABILITY: I release the studio, practitioner, and staff from any liability resulting from undisclosed, concealed, or misrepresented medical conditions or allergies.",
         "fr": "DÉCHARGE DE RESPONSABILITÉ : Je dégage le studio, le praticien et le personnel de toute responsabilité résultant d'antécédents médicaux ou d'allergies non divulgués, dissimulés ou erronés.",
         "it": "ESONERO DI RESPONSABILITÀ: Esonero lo studio, l'operatore e lo staff da ogni responsabilità derivante da patologie, allergie o condizioni mediche omesse o travisate.",
-        "de": "HAFTUNGSFREISTELLUNG: Ich stelle das Studio, den Behandler und das Personal von jeglicher Haftung frei, die auf verschwiegene oder falsche medizinische Angaben zurückzuführen ist.",
+        "de": "HAFTUNGSFREISTELLUNG: Ich stelle das Studio, den Behandler und das Personal von jeglicher Haftung frei, die auf verschwiegene oder falsche Angaben zu Erkrankungen oder Allergien zurückzuführen ist.",
+        "de_before_1095": "HAFTUNGSFREISTELLUNG: Ich stelle das Studio, den Behandler und das Personal von jeglicher Haftung frei, die auf verschwiegene oder falsche medizinische Angaben zurückzuführen ist.",
         "es": "EXENCIÓN DE RESPONSABILIDAD: Eximo al estudio, al profesional y al personal de toda responsabilidad derivada de afecciones médicas o alergias no declaradas o falsificadas.",
-        "nl": "VRIJWARING VAN AANSPRAKELIJKHEID: Ik vrijwaar de studio, behandelaar en medewerkers van elke aansprakelijkheid voortvloeiend uit niet-gemelde of verzwegen medische aandoeningen.",
+        "nl": "VRIJWARING VAN AANSPRAKELIJKHEID: Ik vrijwaar de studio, behandelaar en medewerkers van elke aansprakelijkheid voortvloeiend uit niet-gemelde, verzwegen of onjuist weergegeven medische aandoeningen of allergieën.",
+        "nl_before_1095": "VRIJWARING VAN AANSPRAKELIJKHEID: Ik vrijwaar de studio, behandelaar en medewerkers van elke aansprakelijkheid voortvloeiend uit niet-gemelde of verzwegen medische aandoeningen.",
         "pt": "ISENÇÃO DE RESPONSABILIDADE: Isento o estúdio, o profissional e a equipe de qualquer responsabilidade decorrente de condições médicas ou alergias omitidas ou falsificadas.",
         "th": "การปลดภาระรับผิดชอบ: ข้าพเจ้ายินยอมปลดเว้นความรับผิดของสตูดิโอ ผู้ให้บริการ และพนักงาน จากความเสียหายหรือความผิดพลาดใดๆ ที่เกิดจากการปกปิด ซ่อนเร้น หรือให้ข้อมูลเท็จเกี่ยวกับสภาวะทางร่างกายหรือการแพ้ของข้าพเจ้า"
     },
@@ -2113,8 +2138,10 @@
     "LEGAL CUSTODY CERTIFICATION: I solemnly certify under penalty of perjury that I am the biological parent or court-appointed legal guardian with legal custody of the minor named above.": {
         "en": "LEGAL CUSTODY CERTIFICATION: I solemnly certify under penalty of perjury that I am the biological parent or court-appointed legal guardian with legal custody of the minor named above.",
         "fr": "ATTESTATION D'AUTORITÉ PARENTALE : J'atteste sur l'honneur et sous peine de sanctions être le parent biologique ou le tuteur légal détenant la garde légale du mineur nommé ci-dessus.",
-        "it": "CERTIFICAZIONE DI POTESTÀ GENITORIALE: Dichiaro solennemente sotto la mia responsabilità di essere il genitore biologico o il tutore legale con potestà sul minore indicato.",
-        "de": "SORGERICHTLICHE VERSICHERUNG: Ich versichere an Eides statt, dass ich der leibliche Elternteil oder der gerichtlich bestellte Vormund des genannten Minderjährigen bin.",
+        "it": "CERTIFICAZIONE DI RESPONSABILITÀ GENITORIALE: Dichiaro solennemente sotto la mia responsabilità di essere il genitore biologico con responsabilità genitoriale o il tutore legale nominato dal tribunale del minore sopra indicato.",
+        "it_before_1095": "CERTIFICAZIONE DI POTESTÀ GENITORIALE: Dichiaro solennemente sotto la mia responsabilità di essere il genitore biologico o il tutore legale con potestà sul minore indicato.",
+        "de": "SORGERECHTLICHE VERSICHERUNG: Ich versichere an Eides statt, dass ich der leibliche Elternteil oder der gerichtlich bestellte Vormund des oben genannten Minderjährigen bin und das Sorgerecht habe.",
+        "de_before_1095": "SORGERICHTLICHE VERSICHERUNG: Ich versichere an Eides statt, dass ich der leibliche Elternteil oder der gerichtlich bestellte Vormund des genannten Minderjährigen bin.",
         "es": "CERTIFICACIÓN DE CUSTODIA LEGAL: Certifico solemnemente bajo pena de perjurio que soy el progenitor biológico o tutor legal con custodia legal del menor antes nombrado.",
         "nl": "VERKLARING OUDERLIJK GEZAG: Ik verklaar op erewoord dat ik de biologische ouder of wettelijk benoemde voogd met het gezag over de bovengenoemde minderjarige ben.",
         "pt": "CERTIFICAÇÃO DE GUARDA LEGAL: Declaro solenemente, sob as penas da lei, que sou o pai/mãe biológico(a) ou tutor legal detentor da guarda do menor acima qualificado.",
@@ -2128,7 +2155,8 @@
         "es": "Acepto permanecer presente en las instalaciones del estudio durante toda la duración del procedimiento.",
         "nl": "Ik ga ermee akkoord tijdens de gehele behandeling in de studio aanwezig te blijven.",
         "pt": "Concordo em permanecer presente nas dependências do estúdio durante todo o procedimento.",
-        "th": "ข้าพเจ้ายินยอมที่จะอยู่อำนวยความสะดวกและเฝ้าสังเกตการณ์ภายในบริเวณสตูดิโอตลอดระยะเวลาของการทำหัตถการ"
+        "th": "ข้าพเจ้ายินยอมที่จะอยู่ภายในบริเวณสตูดิโอตลอดระยะเวลาของการทำหัตถการ",
+        "th_before_1095": "ข้าพเจ้ายินยอมที่จะอยู่อำนวยความสะดวกและเฝ้าสังเกตการณ์ภายในบริเวณสตูดิโอตลอดระยะเวลาของการทำหัตถการ"
     },
     "DESIGN FLEXIBILITY: I understand that successful cover-ups require significant flexibility in size, darker tones, and placement expansion.": {
         "en": "DESIGN FLEXIBILITY: I understand that successful cover-ups require significant flexibility in size, darker tones, and placement expansion.",
@@ -2462,12 +2490,18 @@
     },
     "Accutane (within 12 months), Retin-A/Retinol (within 14 days), chemical peels, botox/fillers (within 3 weeks), pregnancy/nursing, or active cold sores (lip blush) require prior medical consultation or procedure postponement.": {
         "en": "Accutane (within 12 months), Retin-A/Retinol (within 14 days), chemical peels, botox/fillers (within 3 weeks), pregnancy/nursing, or active cold sores (lip blush) require prior medical consultation or procedure postponement.",
-        "fr": "L'isotrétinoïne/Roaccutane (<12 mois), la trétinoïne/rétinol (<14 jours), peelings chimiques, botox/fillers (<3 semaines), grossesse/allaitement ou boutons de fièvre nécessitent un avis médical préalable ou le report de l'acte.",
-        "it": "Accutane (<12 mesi), Retinolo/Retin-A (<14 giorni), peeling chimici, botox/filler (<3 settimane), gravidanza/allattamento o herpes attivo richiedono un rinvio o consulto medico.",
-        "de": "Roaccutan (<12 Monate), Retinol (<14 Tage), chemische Peelings, Botox/Filler (<3 Wochen), Schwangerschaft/Stillzeit oder akuter Herpes erfordern eine Verschiebung oder ärztliche Freigabe.",
-        "es": "Accutane (<12 meses), Retin-A/Retinol (<14 días), peelings químicos, botox/rellenos (<3 semanas), embarazo/lactancia o herpes activo requieren consulta médica previa o posponer la cita.",
-        "nl": "Roaccutane (<12 mnd), Retinol (<14 dgn), chemische peelings, botox/fillers (<3 wkn), zwangerschap/borstvoeding of koortslip vereisen doktersadvies of uitstel.",
-        "pt": "Roacutan (<12 meses), Retinol/Retin-A (<14 dias), peelings químicos, botox/preenchedores (<3 semanas), gravidez/amamentação ou herpes ativo exigem consulta médica ou adiamento.",
+        "fr": "L'isotrétinoïne/Roaccutane (<12 mois), la trétinoïne/rétinol (<14 jours), peelings chimiques, botox/fillers (<3 semaines), grossesse/allaitement ou boutons de fièvre actifs (pour un lip blush) nécessitent un avis médical préalable ou le report de l'acte.",
+        "fr_before_1095": "L'isotrétinoïne/Roaccutane (<12 mois), la trétinoïne/rétinol (<14 jours), peelings chimiques, botox/fillers (<3 semaines), grossesse/allaitement ou boutons de fièvre nécessitent un avis médical préalable ou le report de l'acte.",
+        "it": "Accutane (<12 mesi), Retinolo/Retin-A (<14 giorni), peeling chimici, botox/filler (<3 settimane), gravidanza/allattamento o herpes labiale attivo (per il lip blush) richiedono un rinvio o consulto medico.",
+        "it_before_1095": "Accutane (<12 mesi), Retinolo/Retin-A (<14 giorni), peeling chimici, botox/filler (<3 settimane), gravidanza/allattamento o herpes attivo richiedono un rinvio o consulto medico.",
+        "de": "Roaccutan (<12 Monate), Retinol (<14 Tage), chemische Peelings, Botox/Filler (<3 Wochen), Schwangerschaft/Stillzeit oder akuter Lippenherpes (bei Lip Blush) erfordern eine Verschiebung oder ärztliche Freigabe.",
+        "de_before_1095": "Roaccutan (<12 Monate), Retinol (<14 Tage), chemische Peelings, Botox/Filler (<3 Wochen), Schwangerschaft/Stillzeit oder akuter Herpes erfordern eine Verschiebung oder ärztliche Freigabe.",
+        "es": "Accutane (<12 meses), Retin-A/Retinol (<14 días), peelings químicos, botox/rellenos (<3 semanas), embarazo/lactancia o herpes labial activo (para lip blush) requieren consulta médica previa o posponer la cita.",
+        "es_before_1095": "Accutane (<12 meses), Retin-A/Retinol (<14 días), peelings químicos, botox/rellenos (<3 semanas), embarazo/lactancia o herpes activo requieren consulta médica previa o posponer la cita.",
+        "nl": "Roaccutane (<12 mnd), Retinol (<14 dgn), chemische peelings, botox/fillers (<3 wkn), zwangerschap/borstvoeding of een actieve koortslip (bij lip blush) vereisen doktersadvies of uitstel.",
+        "nl_before_1095": "Roaccutane (<12 mnd), Retinol (<14 dgn), chemische peelings, botox/fillers (<3 wkn), zwangerschap/borstvoeding of koortslip vereisen doktersadvies of uitstel.",
+        "pt": "Roacutan (<12 meses), Retinol/Retin-A (<14 dias), peelings químicos, botox/preenchedores (<3 semanas), gravidez/amamentação ou herpes labial ativo (para lip blush) exigem consulta médica ou adiamento.",
+        "pt_before_1095": "Roacutan (<12 meses), Retinol/Retin-A (<14 dias), peelings químicos, botox/preenchedores (<3 semanas), gravidez/amamentação ou herpes ativo exigem consulta médica ou adiamento.",
         "th": "การใช้ยา Accutane (ภายใน 12 เดือน), Retin-A/Retinol (ภายใน 14 วัน), การผลัดเซลล์ผิวด้วยสารเคมี, โบท็อกซ์/ฟิลเลอร์ (ภายใน 3 สัปดาห์), การตั้งครรภ์/ให้นมบุตร หรือการเป็นเริม (สำหรับการสักปาก) จำเป็นต้องปรึกษาแพทย์ก่อนหรือเลื่อนการทำหัตถการออกไป"
     },
     "Have you used Accutane, Retin-A, or had chemical peels recently?": {
@@ -3447,7 +3481,8 @@
         "de": "Umfassende Studio-Beratung, medizinische Sicherheitsauskunft, ärztliche Freigabeklausel und rechtliche Einverständniserklärung für professionelle Tattoo-Termine.",
         "es": "Consulta integral de estudio, declaración de seguridad médica, cláusula de autorización médica y consentimiento legal informado para citas de tatuaje profesional.",
         "nl": "Uitgebreide studio-intake, medische veiligheidsverklaring, doktersautorisatieclausule en wettelijke toestemmingsverklaring voor professionele tatoeageafspraken.",
-        "pt": "Consulta completa de estúdio, declaração de segurança médica, cláusula de autorizzazione médica e termo de consentimento livre e esclarecido para tatuagem profissional.",
+        "pt": "Consulta completa de estúdio, declaração de segurança médica, cláusula de autorização médica e termo de consentimento livre e esclarecido para tatuagem profissional.",
+        "pt_before_1095": "Consulta completa de estúdio, declaração de segurança médica, cláusula de autorizzazione médica e termo de consentimento livre e esclarecido para tatuagem profissional.",
         "th": "แบบฟอร์มปรึกษาครบวงจร, การเปิดเผยข้อมูลความปลอดภัยทางการแพทย์, ข้อกำหนดการอนุญาตจากแพทย์ และหนังสือยินยอมสละสิทธิ์ทางกฎหมายสำหรับการนัดหมายสักมืออาชีพ"
     },
     "jane.doe@example.com": {
@@ -3502,12 +3537,18 @@
     },
     "Certain health conditions (including heart murmurs, hemophilia/blood clotting disorders, diabetes, immune disorders, pregnancy, or keloid scarring history) may mandate prior doctor authorization under professional body piercing standards.": {
         "en": "Certain health conditions (including heart murmurs, hemophilia/blood clotting disorders, diabetes, immune disorders, pregnancy, or keloid scarring history) may mandate prior doctor authorization under professional body piercing standards.",
-        "fr": "Certains états de santé (notamment souffles cardiaques, troubles de la coagulation/hémophilie, diabète, immunodéficience, grossesse ou antécédents de chéloïdes) exigent une autorisation médicale préalable selon les normes professionnelles de piercing corporel.",
-        "it": "Alcune condizioni di salute (tra cui soffi cardiaci, disturbi della coagulazione/emofilia, diabete, deficit immunitari, gravidanza o cheloidi) richiedono nulla osta medico preventivo secondo gli standard professionali di body piercing.",
-        "de": "Bestimmte Erkrankungen (einschließlich Herzgeräusche, Blutgerinnungsstörungen/Hämophilie, Diabetes, Immunschwäche, Schwangerschaft oder Keloidbildung) erfordern gemäß professionellen Bodypiercing-Standards eine vorherige ärztliche Freigabe.",
-        "es": "Ciertas condiciones de salud (incluidos soplos cardíacos, trastornos de coagulación/hemofilia, diabetes, problemas inmunitarios, embarazo o historial de queloides) exigen autorización médica previa según los Estándares Profesionales de Piercing.",
-        "nl": "Bepaalde gezondheidsaandoeningen (waaronder hartruis, stollingsstoornissen/hemofilie, diabetes, immuunstoornissen, zwangerschap of neiging tot keloïden) vereisen vooraf doktersgoedkeuring conform professionele bodypiercing-normen.",
-        "pt": "Determinadas condições de saúde (como sopro cardíaco, distúrbios de coagulação/hemofilia, diabetes, distúrbios imunológicos, gravidez ou histórico de queloides) exigem autorização médica prévia sob os Padrões Profissionais de Body Piercing.",
+        "fr": "Certains états de santé (notamment souffles cardiaques, troubles de la coagulation/hémophilie, diabète, immunodéficience, grossesse ou antécédents de chéloïdes) peuvent exiger une autorisation médicale préalable selon les normes professionnelles de piercing corporel.",
+        "fr_before_1095": "Certains états de santé (notamment souffles cardiaques, troubles de la coagulation/hémophilie, diabète, immunodéficience, grossesse ou antécédents de chéloïdes) exigent une autorisation médicale préalable selon les normes professionnelles de piercing corporel.",
+        "it": "Alcune condizioni di salute (tra cui soffi cardiaci, disturbi della coagulazione/emofilia, diabete, deficit immunitari, gravidanza o cheloidi) possono richiedere un nulla osta medico preventivo secondo gli standard professionali di body piercing.",
+        "it_before_1095": "Alcune condizioni di salute (tra cui soffi cardiaci, disturbi della coagulazione/emofilia, diabete, deficit immunitari, gravidanza o cheloidi) richiedono nulla osta medico preventivo secondo gli standard professionali di body piercing.",
+        "de": "Bestimmte Erkrankungen (einschließlich Herzgeräusche, Blutgerinnungsstörungen/Hämophilie, Diabetes, Immunschwäche, Schwangerschaft oder Keloidbildung) können gemäß professionellen Bodypiercing-Standards eine vorherige ärztliche Freigabe erfordern.",
+        "de_before_1095": "Bestimmte Erkrankungen (einschließlich Herzgeräusche, Blutgerinnungsstörungen/Hämophilie, Diabetes, Immunschwäche, Schwangerschaft oder Keloidbildung) erfordern gemäß professionellen Bodypiercing-Standards eine vorherige ärztliche Freigabe.",
+        "es": "Ciertas condiciones de salud (incluidos soplos cardíacos, trastornos de coagulación/hemofilia, diabetes, problemas inmunitarios, embarazo o historial de queloides) pueden exigir autorización médica previa según los Estándares Profesionales de Piercing.",
+        "es_before_1095": "Ciertas condiciones de salud (incluidos soplos cardíacos, trastornos de coagulación/hemofilia, diabetes, problemas inmunitarios, embarazo o historial de queloides) exigen autorización médica previa según los Estándares Profesionales de Piercing.",
+        "nl": "Bepaalde gezondheidsaandoeningen (waaronder hartruis, stollingsstoornissen/hemofilie, diabetes, immuunstoornissen, zwangerschap of neiging tot keloïden) kunnen conform professionele bodypiercing-normen vooraf doktersgoedkeuring vereisen.",
+        "nl_before_1095": "Bepaalde gezondheidsaandoeningen (waaronder hartruis, stollingsstoornissen/hemofilie, diabetes, immuunstoornissen, zwangerschap of neiging tot keloïden) vereisen vooraf doktersgoedkeuring conform professionele bodypiercing-normen.",
+        "pt": "Determinadas condições de saúde (como sopro cardíaco, distúrbios de coagulação/hemofilia, diabetes, distúrbios imunológicos, gravidez ou histórico de queloides) podem exigir autorização médica prévia sob os Padrões Profissionais de Body Piercing.",
+        "pt_before_1095": "Determinadas condições de saúde (como sopro cardíaco, distúrbios de coagulação/hemofilia, diabetes, distúrbios imunológicos, gravidez ou histórico de queloides) exigem autorização médica prévia sob os Padrões Profissionais de Body Piercing.",
         "th": "ภาวะสุขภาพบางประการ (รวมถึงเสียงฟู่ที่หัวใจ, โรคฮีโมฟีเลีย/ความผิดปกติของการแข็งตัวของเลือด, เบาหวาน, ความผิดปกติของระบบภูมิคุ้มกัน, การตั้งครรภ์ หรือประวัติการเกิดแผลเป็นคีลอยด์) อาจจำเป็นต้องได้รับอนุญาตจากแพทย์ก่อนตามมาตรฐานการเจาะร่างกายระดับมืออาชีพ"
     },
     "No medical clearance required": {
@@ -3623,7 +3664,8 @@
     "Legally required consent form for minor services (earlobes/piercings), requiring legal guardian identification, relationship verification, physician authorization review, capacity of reflection, and dual signatures.": {
         "en": "Legally required consent form for minor services (earlobes/piercings), requiring legal guardian identification, relationship verification, physician authorization review, capacity of reflection, and dual signatures.",
         "fr": "Formulaire légal obligatoire pour actes sur mineurs (lobes/piercings), requérant identification du tuteur, vérification du lien de parenté, contrôle d'avis médical, discernement et double signature.",
-        "it": "Modulo legale obbligatorio per prestazioni su minori (lobi/piercing), con identificazione del tutore, verifica della potestà, controllo del nulla osta medico, discernimento e doppia firma.",
+        "it": "Modulo legale obbligatorio per prestazioni su minori (lobi/piercing), con identificazione del tutore, verifica della responsabilità genitoriale, controllo del nulla osta medico, discernimento e doppia firma.",
+        "it_before_1095": "Modulo legale obbligatorio per prestazioni su minori (lobi/piercing), con identificazione del tutore, verifica della potestà, controllo del nulla osta medico, discernimento e doppia firma.",
         "de": "Rechtlich vorgeschriebene Einwilligung für Minderjährige (Ohrläppchen/Piercings) mit Identitätsnachweis der Erziehungsberechtigten, Sorgerechtsprüfung, Arztfreigabe, Urteilsfähigkeit und doppelter Unterschrift.",
         "es": "Formulario de consentimiento legal obligatorio para menores (lóbulos/piercings), con identificación del tutor legal, acreditación de tutela, autorización médica, discernimiento y doble firma.",
         "nl": "Wettelijk verplicht toestemmingsformulier voor minderjarigen (oorlellen/piercings), met identiteitscontrole van de voogd, verificatie van het gezag, doktersautorisatie, wilsbekwaamheid en dubbele handtekening.",
@@ -3712,12 +3754,15 @@
     },
     "PRE-PROCEDURE AFTERCARE ADVICE: I confirm that I have been provided with comprehensive verbal and written aftercare instructions (dry/wet healing protocol, sun avoidance, touch-up schedule) prior to procedure.": {
         "en": "PRE-PROCEDURE AFTERCARE ADVICE: I confirm that I have been provided with comprehensive verbal and written aftercare instructions (dry/wet healing protocol, sun avoidance, touch-up schedule) prior to procedure.",
-        "fr": "CONSEILS DE SOINS PRÉ-PROCÉDURE : Je confirme avoir reçu des instructions de soins verbales et écrites complètes (protocole de cicatrisation, protection solaire, retouche) avant l'acte.",
+        "fr": "CONSEILS DE SOINS REÇUS AVANT LA PROCÉDURE : Je confirme avoir reçu des instructions de soins verbales et écrites complètes (protocole de cicatrisation, protection solaire, retouche) avant l'acte.",
+        "fr_before_1095": "CONSEILS DE SOINS PRÉ-PROCÉDURE : Je confirme avoir reçu des instructions de soins verbales et écrites complètes (protocole de cicatrisation, protection solaire, retouche) avant l'acte.",
         "it": "INFORMATIVA CURA POST-TRATTAMENTO: Confermo di aver ricevuto istruzioni post-trattamento dettagliate verbali e scritte (protocollo di guarigione, protezione solare, ritocco) prima della procedura.",
         "de": "NACHSORGEAUFKLÄRUNG VOR DEM EINGRIFF: Ich bestätige, dass ich vor dem Eingriff ausführliche mündliche und schriftliche Nachsorgehinweise (Wundpflege, Sonnenschutz, Nachstechtermin) erhalten habe.",
-        "es": "CONSEJOS DE CUIDADOS PREVIOS: Confirmo que antes del procedimiento he recibido instrucciones completas verbales y escritas sobre cuidados (protocolo de curación, protección solar, cita de retoque).",
+        "es": "CONSEJOS DE CUIDADOS POSTERIORES: Confirmo que antes del procedimiento he recibido instrucciones completas verbales y escritas sobre cuidados (protocolo de curación, protección solar, cita de retoque).",
+        "es_before_1095": "CONSEJOS DE CUIDADOS PREVIOS: Confirmo que antes del procedimiento he recibido instrucciones completas verbales y escritas sobre cuidados (protocolo de curación, protección solar, cita de retoque).",
         "nl": "VOORAFGAAND NAZORGADVIES: Ik bevestig dat ik voorafgaand aan de behandeling uitgebreide mondelinge en schriftelijke nazorginstructies heb ontvangen (genezingsprotocol, zonvermijding, nabehandeling).",
-        "pt": "INSTRUÇÕES DE CUIDADOS PRÉVIOS: Confirmo que, antes do procedimento, recebi instruções detalhadas verbais e escritas sobre cuidados (protocolo de cicatrização, proteção solar, cronograma de retoque).",
+        "pt": "INSTRUÇÕES DE CUIDADOS POSTERIORES: Confirmo que, antes do procedimento, recebi instruções detalhadas verbais e escritas sobre cuidados (protocolo de cicatrização, proteção solar, cronograma de retoque).",
+        "pt_before_1095": "INSTRUÇÕES DE CUIDADOS PRÉVIOS: Confirmo que, antes do procedimento, recebi instruções detalhadas verbais e escritas sobre cuidados (protocolo de cicatrização, proteção solar, cronograma de retoque).",
         "th": "คำแนะนำในการดูแลหลังสักเบื้องต้น: ข้าพเจ้ายืนยันว่าได้รับคำแนะนำในการดูแลหลังสักทั้งด้วยวาจาและเป็นลายลักษณ์อักษรอย่างครบถ้วน (ขั้นตอนการดูแลแบบแห้ง/เปียก, การหลีกเลี่ยงแสงแดด, กำหนดการเติมสี) ก่อนเริ่มดำเนินการ"
     },
     "Blank Custom Form": {

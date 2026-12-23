@@ -437,6 +437,17 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.95
+
+**Mistakes in the translated consent forms corrected (7 languages).**
+- **Wording** in `public/tools/form-builder/js/form-translator.js` and the medical questions in its `i18n.json`: words missing
+  or wrong in a declaration (Spanish "not under the influence", Dutch "medicines" for "narcotics", German legal custody and
+  allergies), "may" translated as "must", "to the best of my knowledge", typing mistakes. The English is unchanged.
+- **Forms a studio saved in its own language** hold the old sentence, so each corrected entry keeps it (`es_before_1095`):
+  `translateText` looks a text up in every value of an entry, and `loadForm` translates on opening. Without it, a saved form
+  would keep the mistake and could no longer change language. Signed forms are printed as signed, never translated again.
+- Not yet read by native speakers. Test: `tests/form-wording-1095.test.js`.
+
 ### 1.0.94
 
 **Lot numbers typed on a stock item can be chosen on a visit; no follow-up needed; cancellations on the profile (Henry, 2026-12-22).**

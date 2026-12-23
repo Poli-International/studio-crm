@@ -7214,7 +7214,7 @@
       "notice_desc": "Por favor, responda a todas las declaraciones de salud con precisión. Es posible que los clientes con afecciones de alto riesgo deban presentar una autorización médica antes del procedimiento.",
       "validation_error": "Por favor responda: {label}",
       "allergies": {
-        "label": "Alergias (marca todas las que correspondan)",
+        "label": "Alergias (marque todas las que correspondan)",
         "options": [
           "Ninguna",
           "Látex",
@@ -11746,7 +11746,7 @@
         "options": [
           "ไม่มี",
           "โรคเบาหวาน",
-          "โรคฮีโมฟีเลีย / โรคเลือดออก ณ์หยุดยาก",
+          "โรคฮีโมฟีเลีย / โรคเลือดออกหยุดยาก",
           "โรคหัวใจ",
           "โรคลมชัก / ภาวะชัก",
           "โรคผิวหนัง (กลาก, สะเก็ดเงิน)",
@@ -11762,7 +11762,7 @@
         "placeholder": "ระบุรายการยาตามใบสั่งแพทย์และยาที่ซื้อทานเองทั้งหมด"
       },
       "blood_thinners": {
-        "label": "กำลังใช้ยาละลายละลายลิ่มเลือดหรือแอสไพรินหรือไม่?",
+        "label": "กำลังใช้ยาละลายลิ่มเลือดหรือแอสไพรินหรือไม่?",
         "options": [
           "ใช่",
           "ไม่ใช่"

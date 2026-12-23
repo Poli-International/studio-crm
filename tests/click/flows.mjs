@@ -3826,7 +3826,8 @@ await flow('Duration Report: Quick Export opens in front of the report, can be c
   await b.evaluate(`(openSessionDurationReportModal(), true)`);
   await b.clickText('Quick Export (Alt+E)', '#session-duration-report-modal-overlay');
   await eventually(async () => shown('quick-table-export-modal-overlay'), 'the export window did not open');
-  check(await b.evaluate(`[...document.querySelectorAll('#quick-table-export-modal-overlay button')].every((x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`), 'the export window is behind the report');
+  // waited for: the window grows into place while it opens
+  await eventually(async () => b.evaluate(`[...document.querySelectorAll('#quick-table-export-modal-overlay button')].every((x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`), 'the export window is behind the report');
   check((await b.evaluate(`document.getElementById('quick-export-target-select').value`)) === 'session-duration-breakdown-table', 'the report is not the list chosen');
   await b.evaluate(`(closeQuickTableExportModal(), forceHideModal('session-duration-report-modal-overlay'), true)`);
 });

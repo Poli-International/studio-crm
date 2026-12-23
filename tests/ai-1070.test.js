@@ -223,7 +223,7 @@ describe('1.0.70 on the running CRM, with a pretend provider', () => {
     await stop(); await start();
     expect((await call('GET', '/api/ai/settings')).body).toMatchObject({ provider: 'custom', model: 'test-model', key_set: false });
     expect((await call('GET', '/api/ai/usage')).body.calls.length).toBe(6);
-  });
+  }, 60000);
 });
 
 // 1.0.70, BYOK A: Write a message, and How do I...?

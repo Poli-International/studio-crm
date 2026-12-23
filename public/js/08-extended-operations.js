@@ -82,8 +82,7 @@ window.closeAutoSchedulerModal = closeAutoSchedulerModal;
 
 // 4. Quick Table Export Functions
 function openQuickTableExportModal(targetTableId) {
-    const el = document.getElementById("quick-table-export-modal-overlay");
-    if (el) el.style.display = "flex";
+    forceShowModal("quick-table-export-modal-overlay"); // in front of the Duration Report, which also opens it
     if (targetTableId) {
         const select = document.getElementById("quick-export-target-select");
         if (select) select.value = targetTableId;

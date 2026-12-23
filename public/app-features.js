@@ -2835,10 +2835,6 @@ async function saveQuickPayment(event) {
 window.openQuickRecordPaymentModal = openQuickRecordPaymentModal;
 
 
-function openQuickTableExportModal(targetTableId) {
-    forceShowModal('quick-table-export-modal-overlay');
-}
-window.openQuickTableExportModal = openQuickTableExportModal;
 
 
 function openSanitizationChecklistModal() {

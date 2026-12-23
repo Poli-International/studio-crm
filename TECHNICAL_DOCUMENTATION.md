@@ -453,6 +453,8 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
   Signed forms are printed as signed, never translated again.
 - **Aftercare sheets already saved**: `CORRECTED` replaces only our own four wrong sentences.
 - Not yet read by native speakers. Test: `tests/form-wording-1095.test.js`.
+- **Quick Export from the Duration Report** opened behind the report and could not be clicked: `openQuickTableExportModal`
+  now uses `forceShowModal`, and its unused double in `app-features.js` is gone. Click flow "Duration Report: Quick Export".
 
 ### 1.0.94
 

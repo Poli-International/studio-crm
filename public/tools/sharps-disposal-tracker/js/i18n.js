@@ -1488,7 +1488,7 @@ window.I18N_STRINGS = {
       "select_placeholder": "Escolha o volume…",
       "size_0_7": "0,7 L (bancada / compacto)",
       "size_1_0": "1,0 L (tamanho padrão)",
-      "size_2_0": "2,0 L (posto de trabalho)",
+      "size_2_0": "2,0 L (estação de trabalho)",
       "size_3_0": "3,0 L (gabinete)",
       "size_5_0": "5,0 L (intermediário)",
       "size_7_0": "7,0 L (amplo)",

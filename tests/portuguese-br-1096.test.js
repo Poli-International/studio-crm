@@ -64,4 +64,23 @@ describe('tool texts are not half English (1.0.96)', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  it('no text is written without its accents', () => {
+    const plain = {
+      pt: /(?<![\p{L}/.-])(nao|configuracao|informacao|relatorio|tambem|codigo|possivel|obrigatorio)(?![\p{L}/.:-])/giu,
+      es: /(?<![\p{L}/.-])(configuracion|informacion|tambien|proteccion|sesion|codigo|segun|obligacion)(?![\p{L}/.:-])/giu,
+      de: /(?<![\p{L}/.-])(fuer|ueber|koennen|pruefen|loeschen|bestaetigen)(?![\p{L}/.:-])/giu,
+    };
+    const found = [];
+    const look = (name, lang, s) => found.push(...(s.match(plain[lang]) || []).map((w) => `${name}: ${w}`));
+    const values = (s) => s.replace(/^\s*["'\w.\\-]+\s*:/gm, '');
+    for (const lang of ['pt', 'es', 'de']) {
+      look('menus', lang, Object.values(JSON.parse(read(`public/i18n/${lang}.json`))).join('\n'));
+      look('ink decoder', lang, read('public/tools/ink-ingredient-decoder/assets/index-CLxceSbv.js').replace(/[\w$]+:/g, ''));
+      for (const dir of fs.readdirSync(new URL('public/tools/', root))) for (const f of [`js/i18n/${lang}.js`, `js/locales/${lang}.js`]) {
+        if (fs.existsSync(new URL(`public/tools/${dir}/${f}`, root))) look(`${dir}/${f}`, lang, values(read(`public/tools/${dir}/${f}`)));
+      }
+    }
+    expect(found).toEqual([]);
+  });
 });

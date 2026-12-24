@@ -1,5 +1,5 @@
-/* Deutsch. "steriles Kochsalz" fuer sterile saline, "Wundsekret" fuer die
-   Lymphe, "Reizknoten" fuer den bump, "Stab kuerzen" fuer downsizing, was
+/* Deutsch. "steriles Kochsalz" für sterile saline, "Wundsekret" für die
+   Lymphe, "Reizknoten" für den bump, "Stab kürzen" für downsizing, was
    deutsche Piercer tatsaechlich sagen. Siezen, wie in der ganzen Dokumentation und im Studio CRM (Patrick 2026-10-20). */
 window.AftercareI18N.add('de', {
   'app.title': 'Persönlicher Heilungsplan-Generator',

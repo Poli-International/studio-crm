@@ -1110,7 +1110,7 @@ window.I18N_DICTIONARY.pt = {
     "styles": {
       "black_and_grey": {
         "name": "Black & Grey",
-        "description": "Altamente duradouro, envelhece excecionalmente bem"
+        "description": "Altamente duradouro, envelhece excepcionalmente bem"
       },
       "traditional_color": {
         "name": "Tradicional / American Traditional",

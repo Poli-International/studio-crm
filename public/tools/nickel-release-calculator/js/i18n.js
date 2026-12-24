@@ -3183,7 +3183,7 @@
     "data.mat.platinum.name": "Platina (Pt 950)",
     "data.mat.platinum.standard": "ISO 9202 (Pt 950)",
     "data.mat.platinum.composition": "Platina com 95% de pureza ligada com ruténio, irídio ou cobalto. Contém 0% de níquel.",
-    "data.mat.platinum.behavior": "Metal nobre com excecional resistência à corrosão em suor artificial e fluidos biológicos.",
+    "data.mat.platinum.behavior": "Metal nobre com excepcional resistência à corrosão em suor artificial e fluidos biológicos.",
     "data.mat.platinum.document": "Marca de contraste oficial ou certificado de ensaio da liga atestando os elementos de liga.",
     "data.mat.implant_steel_f138.name": "Aço inoxidável de grau de implante (ASTM F138 / ISO 5832-1, 316LVM)",
     "data.mat.implant_steel_f138.standard": "ASTM F138, ISO 5832-1",

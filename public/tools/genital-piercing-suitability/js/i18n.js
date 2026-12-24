@@ -1884,7 +1884,7 @@ const DICTIONARY_PT = {
   'piercing.inner_labia.anatomy_req': 'Existência de uma prega de pequenos lábios com pelo menos 4–6 mm de largura para sustentar a peça sem perigo de rasgão.',
   'piercing.inner_labia.in_person_eval': 'Verificação da elasticidade, tônus e espessura da margem livre a diferentes alturas para eleger o ponto de menor tensão mecânica.',
   'piercing.inner_labia.why_refused': 'Pequenos lábios muito curtos, atrofiados ou recolhidos, desprovidos de rebordo seguro para fixação do canal.',
-  'piercing.inner_labia.healing_text': '4–8 semanas (vascularização excecional que permite rápida recuperação)',
+  'piercing.inner_labia.healing_text': '4–8 semanas (vascularização excepcional que permite rápida recuperação)',
   'piercing.inner_labia.jewellery_text': 'Argola cativa ou ferradura circular em titânio ASTM F-136 ou BioFlex® de 1,6 mm (14G)',
   'piercing.inner_labia.q1': 'A espessura do meu pequeno lábio assegura um canal firme afastado da borda periférica?',
   'piercing.inner_labia.q2': 'A joia causará atrito ou incômodo com absorventes externos ou internos durante a fase cicatricial?',

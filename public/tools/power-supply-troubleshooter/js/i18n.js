@@ -2818,7 +2818,7 @@ const I18N = {
     "result.wb_rf_range.sub": "Bancadas metálicas, mesas em aço inoxidável ou pilha do pedal fraca diminuem o raio de ação",
     "result.wb_rf_range.a1": "Troque a pilha de botão (CR2032) ou pilhas AAA no pedal: voltagens baixas reduzem a emissão antes do corte definitivo",
     "result.wb_rf_range.a2": "Reajuste a disposição da bancada: superfícies em aço inox criam planos de massa que refletem as ondas de 2,4 GHz",
-    "result.wb_rf_range.a3": "Afaste os routers Wi-Fi e emissores de som sem fio a pelo menos 2 metros do seu posto de tatuagem",
+    "result.wb_rf_range.a3": "Afaste os routers Wi-Fi e emissores de som sem fio a pelo menos 2 metros da sua estação de tatuagem",
     "result.wb_rf_range.a4": "Verifique a programação do pedal (modo contínuo versus momentâneo) e ajuste à sua preferência de trabalho",
     "result.wb_rf_pairing.verdict": "Perda de emparelhamento sem fio ou microinterruptor travado",
     "result.wb_rf_pairing.sub": "O receptor e o pedal carecem de nova sincronização ou o botão mecânico está preso",

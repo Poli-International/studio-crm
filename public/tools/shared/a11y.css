@@ -41,6 +41,10 @@ button, .btn, [role="button"], .tab-btn {
   min-width: 44px;
 }
 
+/* 44px alone let a row squash its buttons until their texts overlapped: never narrower than the text (1.0.96) */
+button[class*="tab"], .share-bar-btn, .header-print-btn, .header-share-btn, [role="tab"][role], .overflow-x-auto > button { min-width: min-content; }
+.share-intake-bar { flex-wrap: wrap; }
+
 /* --- Ensure readable line-height --- */
 body {
   line-height: 1.6;

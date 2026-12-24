@@ -56,7 +56,9 @@ describe('tool texts are not half English (1.0.96)', () => {
         for (const line of read(`public/tools/${f}`).split('\n')) {
           const v = line.replace(/^\s*"(?:[^"\\]|\\.)*"\s*:/, '');
           if (/^\s*(\/\/|\*|\/\*)/.test(line) || /"(full_name|organization)"/.test(line) || /<iframe|https?:/.test(v)) continue;
-          if (new Set((v.match(english) || []).map((w) => w.toLowerCase())).size > 1) bad.push(`${f}: ${v.trim().slice(0, 120)}`);
+          // in the healing timelines one English word is enough: "Can change bijou at 6+ weeks", "Less gonflement"
+          const one = f.endsWith('-timeline.js') && /(?<!\p{L})(can|less|heavy|decreas\w*|ensure|occasional|weeks?|months?|holes|swelling|jewelry|spray(?=[^"]*(into|outside|carefully)))(?!\p{L})/iu.test(v) && !/Week \d/.test(v);
+          if (one || new Set((v.match(english) || []).map((w) => w.toLowerCase())).size > 1) bad.push(`${f}: ${v.trim().slice(0, 120)}`);
         }
       }
     }

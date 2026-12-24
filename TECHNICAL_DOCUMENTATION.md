@@ -437,6 +437,22 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.96
+
+**Portuguese is Brazilian Portuguese, and texts that stayed in English are translated.**
+- **Portuguese**: the menus (`public/i18n/pt.json`), the sign-in and tablet pages, the emails, the aftercare sheets, the user
+  guide and the screens of every tool. The language is shown as "Português (Brasil)"; its code is still `pt`, so nothing saved
+  changes. The consent forms already were Brazilian. The tools' long help pages (`documentation-pt.html`) are still European.
+- **Aftercare sheets already saved**: `CORRECTED` (`src/aftercare-texts.js`) now also covers titles and descriptions, and
+  replaces only our own old European sentences. A sentence the studio wrote stays.
+- **Messages**: 76 phrases that had no translation, in 7 languages. `i18n-phrases.js` translates "Prefix: value" messages by
+  their prefix, so a name or a file name in the message no longer keeps the whole message in English.
+- **Tools**: the healing timelines, autoclave, angle guide and material checker mixed English words into their translations.
+- **Dates**: the skin assessment, the scan file names and the healing PDF name use the studio's day (`studioDay()`), not the
+  UTC day, which was yesterday or tomorrow for part of the day.
+- **Packages**: `npm audit` reports 0 known vulnerabilities; `package-lock.json` only.
+- Test: `tests/portuguese-br-1096.test.js`.
+
 ### 1.0.95
 
 **Consent forms: two English sentences changed, and mistakes in the 7 translations corrected.**

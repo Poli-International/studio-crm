@@ -49,7 +49,7 @@ const RISK_I18N = {
     es: { label: "Estrés cardíaco", explain: "Los estimulantes aumentan la actividad simpática y elevan la tensión arterial y la frecuencia cardíaca: aguantar quieto una sesión larga y dolorosa resulta mucho más arriesgado." },
     de: { label: "Belastung des Herzens", explain: "Stimulanzien erhöhen die sympathische Aktivität und damit Blutdruck und Herzfrequenz: eine lange, schmerzhafte Sitzung stillzuhalten wird deutlich riskanter." },
     nl: { label: "Belasting van het hart", explain: "Stimulerende middelen verhogen de sympathische activiteit en daarmee bloeddruk en hartslag: een lange, pijnlijke sessie stilzitten wordt een stuk riskanter." },
-    pt: { label: "Stress cardíaco", explain: "Os estimulantes aumentam a atividade simpática, elevando a tensão arterial e o ritmo cardíaco: aguentar imóvel uma sessão longa e dolorosa torna-se bastante mais arriscado." },
+    pt: { label: "Stress cardíaco", explain: "Os estimulantes aumentam a atividade simpática, elevando a pressão arterial e o ritmo cardíaco: aguentar imóvel uma sessão longa e dolorosa torna-se bastante mais arriscado." },
     th: { label: "ความเครียดต่อหัวใจ", explain: "ยากระตุ้นเพิ่มกิจกรรมของระบบประสาทซิมพาเทติก ทำให้ความดันโลหิตและอัตราการเต้นของหัวใจสูงขึ้น ทำให้การนั่งนิ่งผ่านการทำที่ยาวนานและเจ็บปวดมีความเสี่ยงมากขึ้นมาก" }
 
   },
@@ -93,7 +93,7 @@ const RISK_I18N = {
     es: { label: "Riesgo de desmayo", explain: "El síncope vasovagal aparece cuando el dolor, el estrés o un medicamento desencadenan una caída refleja y repentina de la frecuencia cardíaca y la tensión arterial." },
     de: { label: "Ohnmachtsrisiko", explain: "Eine vasovagale Synkope entsteht, wenn Schmerz, Stress oder ein Medikament einen plötzlichen Reflexabfall von Herzfrequenz und Blutdruck auslösen." },
     nl: { label: "Risico op flauwvallen", explain: "Een vasovagale collaps ontstaat wanneer pijn, stress of een medicijn een plotselinge reflexmatige daling van hartslag en bloeddruk uitlokt." },
-    pt: { label: "Risco de desmaio", explain: "A síncope vasovagal surge quando a dor, o stress ou um medicamento desencadeiam uma queda reflexa e súbita do ritmo cardíaco e da tensão arterial." },
+    pt: { label: "Risco de desmaio", explain: "A síncope vasovagal surge quando a dor, o stress ou um medicamento desencadeiam uma queda reflexa e súbita do ritmo cardíaco e da pressão arterial." },
     th: { label: "ความเสี่ยงเป็นลม", explain: "ภาวะ vasovagal syncope เกิดขึ้นเมื่อความเจ็บปวด ความเครียด หรือยาทำให้อัตราการเต้นของหัวใจและความดันโลหิตตกฉับพลันจากปฏิกิริยาสะท้อน" }
 
   },
@@ -104,7 +104,7 @@ const RISK_I18N = {
     es: { label: "Piel frágil", explain: "Las capas de la dermis están adelgazadas: la piel se desgarra con facilidad por el roce o al retirar un apósito adhesivo." },
     de: { label: "Empfindliche Haut", explain: "Die Hautschichten sind ausgedünnt: die Haut reißt leicht durch Reibung oder beim Abziehen eines Pflasters." },
     nl: { label: "Kwetsbare huid", explain: "De huidlagen zijn dunner geworden: de huid scheurt gemakkelijk door wrijving of bij het verwijderen van een pleister." },
-    pt: { label: "Pele frágil", explain: "As camadas da derme estão mais finas: a pele rasga-se facilmente com o atrito ou ao retirar um penso adesivo." },
+    pt: { label: "Pele frágil", explain: "As camadas da derme estão mais finas: a pele rasga-se facilmente com o atrito ou ao retirar um curativo adesivo." },
     th: { label: "ผิวบอบบาง", explain: "ชั้นหนังแท้บางลง ทำให้ผิวฉีกขาดได้ง่ายจากแรงเสียดสีหรือการลอกพลาสเตอร์แผลแบบแปะ" }
 
   },
@@ -137,7 +137,7 @@ const RISK_I18N = {
     es: { label: "Sensibilidad aumentada", explain: "El THC altera la percepción del dolor de forma impredecible: la perforación puede notarse más intensa de lo previsto y la ansiedad puede aumentar en plena sesión." },
     de: { label: "Erhöhte Empfindlichkeit", explain: "THC verändert die Schmerzwahrnehmung unvorhersehbar: der Stich kann sich stärker anfühlen als erwartet und die Angst kann mitten in der Sitzung zunehmen." },
     nl: { label: "Verhoogde gevoeligheid", explain: "THC verandert de pijnbeleving onvoorspelbaar: het prikken kan heftiger aanvoelen dan verwacht en de angst kan halverwege de sessie oplopen." },
-    pt: { label: "Sensibilidade acrescida", explain: "O THC altera a perceção da dor de forma imprevisível: a perfuração pode parecer mais intensa do que o esperado e a ansiedade pode subir a meio da sessão." },
+    pt: { label: "Sensibilidade acrescida", explain: "O THC altera a percepção da dor de forma imprevisível: a perfuração pode parecer mais intensa do que o esperado e a ansiedade pode subir a meio da sessão." },
     th: { label: "ความไวที่เพิ่มขึ้น", explain: "THC เปลี่ยนการรับรู้ความเจ็บปวดอย่างคาดเดาไม่ได้ ทำให้การเจาะผิวอาจรู้สึกแหลมคมกว่าที่คาด และความวิตกกังวลอาจเพิ่มขึ้นระหว่างการทำ" }
 
   },
@@ -159,7 +159,7 @@ const RISK_I18N = {
     es: { label: "Riesgo de infección alto", explain: "Los inmunosupresores reducen notablemente las defensas frente a las bacterias: unos cuidados estériles se vuelven imprescindibles." },
     de: { label: "Hohes Infektionsrisiko", explain: "Immunsuppressiva schwächen die Abwehr gegen Bakterien deutlich, sodass eine sterile Nachsorge unverzichtbar wird." },
     nl: { label: "Hoog infectierisico", explain: "Afweeronderdrukkende medicijnen verzwakken de verdediging tegen bacteriën aanzienlijk, waardoor steriele nazorg onmisbaar wordt." },
-    pt: { label: "Risco de infeção elevado", explain: "Os imunossupressores reduzem bastante as defesas contra as bactérias, tornando indispensáveis cuidados estéreis." },
+    pt: { label: "Risco de infecção elevado", explain: "Os imunossupressores reduzem bastante as defesas contra as bactérias, tornando indispensáveis cuidados estéreis." },
     th: { label: "ความเสี่ยงติดเชื้อสูง", explain: "ยากดภูมิคุ้มกันทำให้การป้องกันแบคทีเรียลดลงอย่างมีนัยสำคัญ ทำให้การดูแลหลังทำที่ปลอดเชื้อมีความสำคัญอย่างยิ่ง" }
 
   },
@@ -181,7 +181,7 @@ const RISK_I18N = {
     es: { label: "Riesgo de infección", explain: "Una respuesta inmunitaria disminuida reduce la actividad de los glóbulos blancos y aumenta la vulnerabilidad a las infecciones cutáneas bacterianas." },
     de: { label: "Infektionsrisiko", explain: "Eine gedämpfte Immunantwort verringert die Aktivität der weißen Blutkörperchen und erhöht die Anfälligkeit für bakterielle Hautinfektionen." },
     nl: { label: "Infectierisico", explain: "Een onderdrukte afweerreactie verlaagt de activiteit van de witte bloedcellen en vergroot de kans op een bacteriële huidinfectie." },
-    pt: { label: "Risco de infeção", explain: "Uma resposta imunitária diminuída reduz a atividade dos glóbulos brancos e aumenta a vulnerabilidade a infeções cutâneas bacterianas." },
+    pt: { label: "Risco de infecção", explain: "Uma resposta imunitária diminuída reduz a atividade dos glóbulos brancos e aumenta a vulnerabilidade a infecções cutâneas bacterianas." },
     th: { label: "ความเสี่ยงการติดเชื้อ", explain: "การตอบสนองของภูมิคุ้มกันที่ถูกกดลดกิจกรรมของเม็ดเลือดขาว เพิ่มความเปราะบางต่อการติดเชื้อแบคทีเรียที่ผิวหนัง" }
 
   },
@@ -192,7 +192,7 @@ const RISK_I18N = {
     es: { label: "Riesgo de alteración de la tinta", explain: "La minociclina puede depositarse en el tejido cutáneo y provocar, en raras ocasiones, una pigmentación gris azulada que altera el aspecto de la tinta ya curada." },
     de: { label: "Risiko einer Farbveränderung", explain: "Minocyclin kann sich im Hautgewebe ablagern und in seltenen Fällen eine blaugraue Pigmentierung erzeugen, die den Farbeindruck des abgeheilten Tattoos verändert." },
     nl: { label: "Risico op inktverkleuring", explain: "Minocycline kan zich in het huidweefsel afzetten en zelden een blauwgrijze pigmentatie geven, waardoor de genezen inkt er anders uitziet." },
-    pt: { label: "Risco de alteração da tinta", explain: "A minociclina pode depositar-se no tecido cutâneo e provocar, raramente, uma pigmentação cinzento-azulada que altera o aspeto da tinta já cicatrizada." },
+    pt: { label: "Risco de alteração da tinta", explain: "A minociclina pode depositar-se no tecido cutâneo e provocar, raramente, uma pigmentação cinza-azulada que altera o aspecto da tinta já cicatrizada." },
     th: { label: "ความเสี่ยงหมึกเปลี่ยนสี", explain: "มิโนไซคลินสะสมในเนื้อเยื่อผิวหนังและนาน ๆ ครั้งอาจทำให้เกิดสีเทาอมฟ้า ทำให้รอยสักที่หายแล้วดูต่างไป" }
 
   },
@@ -203,7 +203,7 @@ const RISK_I18N = {
     es: { label: "Tensión arterial baja", explain: "Los sedantes y ansiolíticos bajan el tono vascular, lo que aumenta el riesgo de desmayo al ponerse de pie o ante el estímulo doloroso." },
     de: { label: "Niedriger Blutdruck", explain: "Beruhigungs- und Angstmittel senken den Gefäßtonus und erhöhen damit das Ohnmachtsrisiko beim Aufstehen oder bei Schmerzreizen." },
     nl: { label: "Lage bloeddruk", explain: "Kalmerings- en angstremmende middelen verlagen de vaatspanning, wat de kans op flauwvallen bij opstaan of bij pijnprikkels vergroot." },
-    pt: { label: "Tensão arterial baixa", explain: "Os sedativos e ansiolíticos baixam o tónus vascular, aumentando o risco de desmaio ao levantar ou perante o estímulo doloroso." },
+    pt: { label: "Pressão arterial baixa", explain: "Os sedativos e ansiolíticos baixam o tônus vascular, aumentando o risco de desmaio ao levantar ou perante o estímulo doloroso." },
     th: { label: "ความดันโลหิตต่ำ", explain: "ยากล่อมประสาทและยาคลายกังวลลดโทนของหลอดเลือด ทำให้เสี่ยงเป็นลมเพิ่มขึ้นเมื่อลุกขึ้นยืนหรือเมื่อถูกกระตุ้นด้วยความเจ็บปวด" }
 
   },
@@ -291,7 +291,7 @@ const RISK_I18N = {
     es: { label: "Choque de rebote", explain: "Cuando el anestésico tópico deja de actuar a mitad de sesión, los receptores del dolor inundan el cerebro de golpe, sin adaptación gradual, con un choque doloroso intenso." },
     de: { label: "Rebound-Schock", explain: "Lässt die örtliche Betäubung mitten in der Sitzung nach, überfluten die Schmerzrezeptoren das Gehirn schlagartig, ohne allmähliche Gewöhnung, und lösen einen heftigen Schmerzschock aus." },
     nl: { label: "Rebound-schok", explain: "Als de plaatselijke verdoving halverwege uitwerkt, overspoelen de pijnreceptoren de hersenen in één keer, zonder geleidelijke gewenning, met een heftige pijnschok tot gevolg." },
-    pt: { label: "Choque de rebound", explain: "Quando o anestésico tópico deixa de atuar a meio da sessão, os recetores da dor inundam o cérebro de uma só vez, sem adaptação gradual, provocando um choque doloroso intenso." },
+    pt: { label: "Choque de rebound", explain: "Quando o anestésico tópico deixa de atuar a meio da sessão, os receptores da dor inundam o cérebro de uma só vez, sem adaptação gradual, provocando um choque doloroso intenso." },
     th: { label: "อาการช็อกกลับมา", explain: "เมื่อยาชาเฉพาะที่หมดฤทธิ์ระหว่างการทำ ตัวรับความเจ็บปวดจะส่งสัญญาณเข้าสมองพร้อมกันโดยไม่มีการปรับตัวค่อยเป็นค่อยไป ทำให้เกิดอาการช็อกจากความเจ็บปวดรุนแรง" }
 
   },
@@ -302,7 +302,7 @@ const RISK_I18N = {
     es: { label: "Analgésico seguro", explain: "El paracetamol (acetaminofén) actúa sobre los receptores del dolor del sistema nervioso central sin inhibir la agregación plaquetaria." },
     de: { label: "Unbedenkliches Schmerzmittel", explain: "Paracetamol (Acetaminophen) wirkt auf die Schmerzrezeptoren des zentralen Nervensystems, ohne die Blutplättchenaggregation zu hemmen." },
     nl: { label: "Veilige pijnstiller", explain: "Paracetamol (acetaminofen) werkt op de pijnreceptoren van het centraal zenuwstelsel zonder de klontering van bloedplaatjes te remmen." },
-    pt: { label: "Analgésico seguro", explain: "O paracetamol (acetaminofeno) atua sobre os recetores da dor do sistema nervoso central sem inibir a agregação plaquetária." },
+    pt: { label: "Analgésico seguro", explain: "O paracetamol (acetaminofeno) atua sobre os receptores da dor do sistema nervoso central sem inibir a agregação plaquetária." },
     th: { label: "ยาแก้ปวดที่ปลอดภัย", explain: "อะเซตามิโนเฟน/พาราเซตามอลออกฤทธิ์กับตัวรับความเจ็บปวดในระบบประสาทส่วนกลางโดยไม่ยับยั้งการรวมตัวของเกล็ดเลือด" }
 
   },
@@ -313,7 +313,7 @@ const RISK_I18N = {
     es: { label: "Riesgo de sedación", explain: "Los depresores del sistema nervioso central reducen el estado de alerta, bajan la tensión arterial y aumentan el riesgo de mareo o náuseas." },
     de: { label: "Sedierungsrisiko", explain: "Dämpfende Mittel für das zentrale Nervensystem verringern die Wachheit, senken den Blutdruck und erhöhen das Risiko von Schwindel oder Übelkeit." },
     nl: { label: "Risico op sufheid", explain: "Middelen die het centraal zenuwstelsel dempen verlagen de alertheid en de bloeddruk en vergroten de kans op licht worden in het hoofd of misselijkheid." },
-    pt: { label: "Risco de sedação", explain: "Os depressores do sistema nervoso central reduzem o estado de alerta, baixam a tensão arterial e aumentam o risco de tonturas ou náuseas." },
+    pt: { label: "Risco de sedação", explain: "Os depressores do sistema nervoso central reduzem o estado de alerta, baixam a pressão arterial e aumentam o risco de tonturas ou náuseas." },
     th: { label: "ความเสี่ยงการกดประสาท", explain: "ยากดระบบประสาทส่วนกลางลดความตื่นตัว ลดความดันโลหิต และเพิ่มความเสี่ยงต่อการเวียนศีรษะหรือคลื่นไส้" }
 
   },
@@ -357,7 +357,7 @@ const RISK_I18N = {
     es: { label: "Fragilidad cutánea en la zona", explain: "Los corticoides tópicos adelgazan las fibras de colágeno de la dermis en el punto donde se aplican." },
     de: { label: "Empfindliche Haut an der Stelle", explain: "Örtlich aufgetragene Kortikoide dünnen die Kollagenfasern der Lederhaut genau dort aus, wo sie aufgetragen werden." },
     nl: { label: "Kwetsbare huid op de plek", explain: "Corticosteroïdzalf maakt de collageenvezels van de lederhuid dunner op precies de plek waar hij wordt aangebracht." },
-    pt: { label: "Fragilidade cutânea na zona", explain: "Os corticoides tópicos afinam as fibras de colagénio da derme no ponto exato onde são aplicados." },
+    pt: { label: "Fragilidade cutânea na zona", explain: "Os corticoides tópicos afinam as fibras de colagênio da derme no ponto exato onde são aplicados." },
     th: { label: "ผิวบอบบางบริเวณนั้น", explain: "สเตียรอยด์ชนิดทาทำให้เส้นใยคอลลาเจนในชั้นหนังแท้บริเวณที่ทาบางลง" }
 
   },

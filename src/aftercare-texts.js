@@ -39,13 +39,13 @@ export const AFTERCARE_TRANSLATIONS = {
       'Breng de eerste 3 dagen 2 tot 3 keer per dag een flinterdunne laag van de aanbevolen tattoocrème aan.',
       'Dompel de tattoo minstens 2 weken niet onder in water (zwembad, bubbelbad, bad, zee).',
       'Vermijd zon en uv-licht. Krab, pulk of trek tijdens de genezing nooit aan korstjes.'] },
-    pt: { title: 'Cuidados com a tatuagem: cicatrização e limpeza', description: 'Instruções de cicatrização de 14 dias para tatuagens a preto e cinzento e a cores.', steps: [
-      'Mantenha a película ou o penso de proteção 2 a 4 horas depois da sessão.',
-      'Lave com cuidado com água morna e sabão antibacteriano sem perfume, com as mãos limpas.',
-      'Seque com toques de papel de cozinha limpo: NÃO esfregue nem use toalhas de tecido.',
-      'Aplique uma camada muito fina do creme para tatuagens recomendado 2 a 3 vezes por dia nos primeiros 3 dias.',
-      'Não mergulhe a tatuagem em água (piscina, jacuzzi, banheira, mar) durante pelo menos 2 semanas.',
-      'Evite o sol e os raios UV. Nunca coce, arranque nem levante as crostas durante a cicatrização.'] },
+    pt: { title: 'Cuidados com a tatuagem: cicatrização e limpeza', description: 'Instruções de cicatrização de 14 dias para tatuagens em preto e cinza e coloridas.', steps: [
+      'Mantenha o filme ou o curativo de proteção por 2 a 4 horas depois da sessão.',
+      'Lave com cuidado com água morna e sabonete antibacteriano sem perfume, com as mãos limpas.',
+      'Seque com leves batidinhas de papel-toalha limpo: NÃO esfregue nem use toalhas de tecido.',
+      'Aplique uma camada bem fina da pomada para tatuagem recomendada 2 a 3 vezes por dia nos primeiros 3 dias.',
+      'Não mergulhe a tatuagem na água (piscina, hidromassagem, banheira, mar) por pelo menos 2 semanas.',
+      'Evite o sol e os raios UV. Nunca coce, arranque nem levante as casquinhas durante a cicatrização.'] },
     th: { title: 'การดูแลรอยสัก: การสมานแผลและการทำความสะอาด', description: 'คำแนะนำการสมานแผล 14 วันสำหรับรอยสักขาวดำและรอยสักสี', steps: [
       'ปิดฟิล์มหรือผ้าพันแผลไว้ 2 ถึง 4 ชั่วโมงหลังสัก',
       'ล้างเบา ๆ ด้วยน้ำอุ่นและสบู่ต้านแบคทีเรียที่ไม่มีน้ำหอม โดยล้างมือให้สะอาดก่อน',
@@ -85,12 +85,12 @@ export const AFTERCARE_TRANSLATIONS = {
       'Draai, roteer of forceer het sieraad niet tijdens de genezing.',
       'Slaap niet op een verse oorpiercing: gebruik zo nodig een reiskussen.',
       'Controleer eens per week voorzichtig, met schone handen, de sluitingen van het sieraad.'] },
-    pt: { title: 'Piercing: rotina de lavagem com soro fisiológico', description: 'Rotina de lavagem com soro fisiológico para piercings no lóbulo, na cartilagem, no nariz e no corpo.', steps: [
-      'Borrife o piercing 2 vezes por dia com solução salina estéril a 0,9%.',
-      'Lave bem as mãos com água e sabão antes de tocar ou limpar o piercing.',
-      'Não gire, não rode nem force a joia durante a cicatrização.',
-      'Evite dormir sobre um piercing de orelha recente: use uma almofada de viagem se for preciso.',
-      'Verifique com cuidado, com as mãos limpas, os fechos da joia uma vez por semana.'] },
+    pt: { title: 'Piercing: rotina de limpeza com soro fisiológico', description: 'Rotina de limpeza com soro fisiológico para piercings no lóbulo, na cartilagem, no nariz e no corpo.', steps: [
+      'Borrife o piercing 2 vezes por dia com soro fisiológico estéril 0,9%.',
+      'Lave bem as mãos com água e sabonete antes de tocar ou limpar o piercing.',
+      'Não gire, não torça nem force a joia durante a cicatrização.',
+      'Evite dormir em cima de um piercing de orelha recente: use um travesseiro de viagem se precisar.',
+      'Uma vez por semana, com as mãos limpas, verifique com cuidado se a joia está bem fechada.'] },
     th: { title: 'การดูแลรอยเจาะ: ล้างด้วยน้ำเกลือ', description: 'วิธีล้างด้วยน้ำเกลือสำหรับรอยเจาะติ่งหู กระดูกอ่อน จมูก และร่างกาย', steps: [
       'ฉีดน้ำเกลือปลอดเชื้อ 0.9% ที่รอยเจาะวันละ 2 ครั้ง',
       'ล้างมือให้สะอาดด้วยน้ำและสบู่ก่อนจับหรือทำความสะอาดรอยเจาะ',
@@ -129,12 +129,12 @@ export const AFTERCARE_TRANSLATIONS = {
       'Gebruik spaarzaam een zeer lichte, ongeparfumeerde lotion: fijne lijnen hebben weinig crème nodig.',
       'Vermijd strakke synthetische kleding die over de fijne lijnen schuurt.',
       'Gebruik na volledige genezing zonnebrand SPF 50+ om de lijnen scherp te houden.'] },
-    pt: { title: 'Cuidados com tatuagens de traço fino e micro-realismo', description: 'Guia de cuidados para manter nítidos os traços finos.', steps: [
-      'Mantenha a película protetora 24 a 48 horas, salvo se acumular muito líquido.',
-      'Retire a película debaixo de água morna, puxando com cuidado, paralela à pele.',
-      'Use pouca loção muito leve sem perfume: os traços finos precisam de pouco creme.',
-      'Evite roupa sintética apertada que roce nos traços finos.',
-      'Depois de cicatrizar, aplique protetor solar FPS 50+ para manter os traços nítidos.'] },
+    pt: { title: 'Cuidados com tatuagens de traço fino e microrrealismo', description: 'Guia de cuidados para manter os traços finos bem definidos.', steps: [
+      'Mantenha o filme protetor por 24 a 48 horas, a não ser que acumule muito líquido.',
+      'Retire o filme debaixo da água morna, puxando com cuidado, paralelo à pele.',
+      'Use pouca loção, bem leve e sem perfume: os traços finos precisam de pouco creme.',
+      'Evite roupas sintéticas apertadas que raspem nos traços finos.',
+      'Depois de cicatrizar, aplique protetor solar FPS 50+ para manter os traços bem definidos.'] },
     th: { title: 'การดูแลรอยสักลายเส้นบางและไมโครเรียลลิสม์', description: 'คู่มือการดูแลเพื่อให้ลายเส้นบางคมชัด', steps: [
       'ปิดฟิล์มป้องกันไว้ 24 ถึง 48 ชั่วโมง เว้นแต่มีน้ำเหลืองสะสมมาก',
       'ลอกฟิล์มออกใต้น้ำอุ่น โดยค่อย ๆ ดึงขนานกับผิว',
@@ -173,12 +173,12 @@ export const AFTERCARE_TRANSLATIONS = {
       'Breng 2 keer per dag een rijstkorrelgrote hoeveelheid van de meegegeven balsem aan met een schoon wattenstaafje.',
       'Geen make-up, serums of AHA/BHA-peelings bij het gebied gedurende 10 dagen.',
       'Licht vervellen en verbleken in de eerste week is normaal: de kleur komt terug in week 2 tot 4.'] },
-    pt: { title: 'Cuidados após maquilhagem permanente: sobrancelhas e lábios', description: 'Orientações para manter o pigmento após microblading, sobrancelhas efeito pó e lip blush.', steps: [
-      'Seque com toques o excesso de líquido com um lenço limpo e esterilizado de hora a hora nas primeiras 6 horas.',
-      'Mantenha a zona seca (água, suor, vapor) durante 7 dias.',
+    pt: { title: 'Cuidados após a maquiagem permanente: sobrancelhas e lábios', description: 'Orientações para manter o pigmento após microblading, sobrancelhas powder brows e lip blush.', steps: [
+      'Seque com leves batidinhas o excesso de líquido com um lenço limpo e estéril a cada hora nas primeiras 6 horas.',
+      'Mantenha a região seca (água, suor, vapor) por 7 dias.',
       'Aplique 2 vezes por dia uma quantidade do tamanho de um grão de arroz do bálsamo fornecido, com um cotonete limpo.',
-      'Sem maquilhagem, séruns nem esfoliantes AHA/BHA perto da zona durante 10 dias.',
-      'Uma ligeira descamação e um clareamento na primeira semana são normais: a cor volta entre a 2.ª e a 4.ª semana.'] },
+      'Nada de maquiagem, séruns ou esfoliantes AHA/BHA perto da região por 10 dias.',
+      'Uma leve descamação e um clareamento na primeira semana são normais: a cor volta entre a 2ª e a 4ª semana.'] },
     th: { title: 'การดูแลหลังสักคิ้วและสักปากแบบถาวร', description: 'แนวทางให้สีติดทนหลังไมโครเบลดดิ้ง คิ้วฝุ่น และสักปาก', steps: [
       'ซับน้ำเหลืองส่วนเกินเบา ๆ ด้วยทิชชูสะอาดปลอดเชื้อทุกชั่วโมงในช่วง 6 ชั่วโมงแรก',
       'อย่าให้บริเวณที่ทำโดนน้ำ เหงื่อ หรือไอน้ำเป็นเวลา 7 วัน',
@@ -192,10 +192,38 @@ export const AFTERCARE_LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
 
 // 1.0.95: sentences of ours that were wrong, already copied into a studio's sheets. Only these exact texts are replaced.
 const CORRECTED = {
+  // European Portuguese until 1.0.95, Brazilian from 1.0.96
+  'Instruções de cicatrização de 14 dias para tatuagens a preto e cinzento e a cores.': 'Instruções de cicatrização de 14 dias para tatuagens em preto e cinza e coloridas.',
+  'Mantenha a película ou o penso de proteção 2 a 4 horas depois da sessão.': 'Mantenha o filme ou o curativo de proteção por 2 a 4 horas depois da sessão.',
+  'Lave com cuidado com água morna e sabão antibacteriano sem perfume, com as mãos limpas.': 'Lave com cuidado com água morna e sabonete antibacteriano sem perfume, com as mãos limpas.',
+  'Seque com toques de papel de cozinha limpo: NÃO esfregue nem use toalhas de tecido.': 'Seque com leves batidinhas de papel-toalha limpo: NÃO esfregue nem use toalhas de tecido.',
+  'Aplique uma camada muito fina do creme para tatuagens recomendado 2 a 3 vezes por dia nos primeiros 3 dias.': 'Aplique uma camada bem fina da pomada para tatuagem recomendada 2 a 3 vezes por dia nos primeiros 3 dias.',
+  'Não mergulhe a tatuagem em água (piscina, jacuzzi, banheira, mar) durante pelo menos 2 semanas.': 'Não mergulhe a tatuagem na água (piscina, hidromassagem, banheira, mar) por pelo menos 2 semanas.',
+  'Evite o sol e os raios UV. Nunca coce, arranque nem levante as crostas durante a cicatrização.': 'Evite o sol e os raios UV. Nunca coce, arranque nem levante as casquinhas durante a cicatrização.',
+  'Rotina de lavagem com soro fisiológico para piercings no lóbulo, na cartilagem, no nariz e no corpo.': 'Rotina de limpeza com soro fisiológico para piercings no lóbulo, na cartilagem, no nariz e no corpo.',
+  'Borrife o piercing 2 vezes por dia com solução salina estéril a 0,9%.': 'Borrife o piercing 2 vezes por dia com soro fisiológico estéril 0,9%.',
+  'Lave bem as mãos com água e sabão antes de tocar ou limpar o piercing.': 'Lave bem as mãos com água e sabonete antes de tocar ou limpar o piercing.',
+  'Não gire, não rode nem force a joia durante a cicatrização.': 'Não gire, não torça nem force a joia durante a cicatrização.',
+  'Evite dormir sobre um piercing de orelha recente: use uma almofada de viagem se for preciso.': 'Evite dormir em cima de um piercing de orelha recente: use um travesseiro de viagem se precisar.',
+  'Verifique com cuidado, com as mãos limpas, os fechos da joia uma vez por semana.': 'Uma vez por semana, com as mãos limpas, verifique com cuidado se a joia está bem fechada.',
+  'Guia de cuidados para manter nítidos os traços finos.': 'Guia de cuidados para manter os traços finos bem definidos.',
+  'Mantenha a película protetora 24 a 48 horas, salvo se acumular muito líquido.': 'Mantenha o filme protetor por 24 a 48 horas, a não ser que acumule muito líquido.',
+  'Retire a película debaixo de água morna, puxando com cuidado, paralela à pele.': 'Retire o filme debaixo da água morna, puxando com cuidado, paralelo à pele.',
+  'Use pouca loção muito leve sem perfume: os traços finos precisam de pouco creme.': 'Use pouca loção, bem leve e sem perfume: os traços finos precisam de pouco creme.',
+  'Evite roupa sintética apertada que roce nos traços finos.': 'Evite roupas sintéticas apertadas que raspem nos traços finos.',
+  'Depois de cicatrizar, aplique protetor solar FPS 50+ para manter os traços nítidos.': 'Depois de cicatrizar, aplique protetor solar FPS 50+ para manter os traços bem definidos.',
+  'Orientações para manter o pigmento após microblading, sobrancelhas efeito pó e lip blush.': 'Orientações para manter o pigmento após microblading, sobrancelhas powder brows e lip blush.',
+  'Seque com toques o excesso de líquido com um lenço limpo e esterilizado de hora a hora nas primeiras 6 horas.': 'Seque com leves batidinhas o excesso de líquido com um lenço limpo e estéril a cada hora nas primeiras 6 horas.',
+  'Mantenha a zona seca (água, suor, vapor) durante 7 dias.': 'Mantenha a região seca (água, suor, vapor) por 7 dias.',
+  'Sem maquilhagem, séruns nem esfoliantes AHA/BHA perto da zona durante 10 dias.': 'Nada de maquiagem, séruns ou esfoliantes AHA/BHA perto da região por 10 dias.',
+  'Uma ligeira descamação e um clareamento na primeira semana são normais: a cor volta entre a 2.ª e a 4.ª semana.': 'Uma leve descamação e um clareamento na primeira semana são normais: a cor volta entre a 2ª e a 4ª semana.',
+  'Piercing: rotina de lavagem com soro fisiológico': 'Piercing: rotina de limpeza com soro fisiológico',
+  'Cuidados com tatuagens de traço fino e micro-realismo': 'Cuidados com tatuagens de traço fino e microrrealismo',
+  'Cuidados após maquilhagem permanente: sobrancelhas e lábios': 'Cuidados após a maquiagem permanente: sobrancelhas e lábios',
   'Indicazioni per mantenere il pigmento dopo microblading, sopracciglia polverose e lip blush.': 'Indicazioni per mantenere il pigmento dopo microblading, powder brows e lip blush.',
   'Pautas para conservar el pigmento tras microblading, cejas empolvadas y lip blush.': 'Pautas para conservar el pigmento tras microblading, cejas efecto polvo y lip blush.',
   'Una ligera descamación y aclarado en la primera semana es normal: el color vuelve entre la 2.ª y la 4.ª semana.': 'Una ligera descamación y aclarado en la primera semana son normales: el color vuelve entre la 2.ª y la 4.ª semana.',
-  'Orientações para manter o pigmento após microblading, sobrancelhas em pó e lip blush.': 'Orientações para manter o pigmento após microblading, sobrancelhas efeito pó e lip blush.',
+  'Orientações para manter o pigmento após microblading, sobrancelhas em pó e lip blush.': 'Orientações para manter o pigmento após microblading, sobrancelhas powder brows e lip blush.',
 };
 
 // Fills each built-in sheet's missing languages; a language the sheet has keeps the studio's wording.
@@ -208,6 +236,7 @@ export function addAftercareTranslations(templates) {
     for (const [lang, text] of Object.entries(seed)) {
       if (!t.translations[lang]) { t.translations[lang] = JSON.parse(JSON.stringify(text)); changed++; }
       const mine = t.translations[lang];
+      if (CORRECTED[mine.title]) { mine.title = CORRECTED[mine.title]; changed++; }
       if (CORRECTED[mine.description]) { mine.description = CORRECTED[mine.description]; changed++; }
       (mine.steps || []).forEach((step, i) => { if (CORRECTED[step]) { mine.steps[i] = CORRECTED[step]; changed++; } });
     }

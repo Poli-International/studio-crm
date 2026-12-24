@@ -21,7 +21,7 @@ A new install opens with demo clients, appointments, stock and staff, so you can
 
 ## Language
 
-Choose English, French, Italian, German, Spanish, Dutch, Portuguese or Thai from the language menu at the top. The Poli tools inside the CRM open in the same language where they offer it (tools without Thai open in English).
+Choose English, French, Italian, German, Spanish, Dutch, Portuguese (Brazil) or Thai from the language menu at the top. The Poli tools inside the CRM open in the same language where they offer it (tools without Thai open in English).
 
 ## Studio settings
 

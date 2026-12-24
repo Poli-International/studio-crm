@@ -23,7 +23,7 @@
         'de': { code: 'de', name: 'Deutsch', flag: '', label: 'Deutsch' },
         'es': { code: 'es', name: 'Español', flag: '', label: 'Español' },
         'nl': { code: 'nl', name: 'Nederlands', flag: '', label: 'Nederlands' },
-        'pt': { code: 'pt', name: 'Português', flag: '', label: 'Português' },
+        'pt': { code: 'pt', name: 'Português (Brasil)', flag: '', label: 'Português (Brasil)' },
         'th': { code: 'th', name: 'ไทย', flag: '', label: 'ไทย' }
     };
 

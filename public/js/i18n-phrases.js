@@ -33,6 +33,9 @@
     var i = 0;
     var tpl = nums ? k.replace(NUM, function () { return '{' + (i++) + '}'; }) : k;
     if (!nums || !Object.prototype.hasOwnProperty.call(dict, tpl)) {
+      // "Payment recorded: 50", "Could not import: <reason>": the words before the colon, then what follows
+      var c = k.indexOf(': ');
+      if (c > 0 && Object.prototype.hasOwnProperty.call(dict, k.slice(0, c + 1))) return dict[k.slice(0, c + 1)] + ' ' + (lookup(k.slice(c + 2)) || k.slice(c + 2));
       if (window.__phraseMisses) window.__phraseMisses.add(tpl); // set by the phrase crawler
       return null;
     }
@@ -171,7 +174,7 @@
     };
   });
 
-  window.i18nPhrases = { translate: lookup, refresh: translateAll, setLanguage: setLang };
+  window.i18nPhrases = { translate: function (s) { var t = lookup(s); return t == null ? t : keepSpace(s, t); }, refresh: translateAll, setLanguage: setLang };
 
   window.addEventListener('studioLanguageChanged', function (e) { setLang(e.detail && e.detail.language); });
 

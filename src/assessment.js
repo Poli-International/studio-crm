@@ -4,6 +4,8 @@
 // (candidates.hepb_vaccine_offered_on; Patrick 2026-11-03), because even "accepted/declined" is health data.
 // The candidate record stays linked to the team member (staff_id) after the trial, so the date stays too.
 
+import { studioDay } from './studio-day.js';
+
 export const ASSESSMENT_TABLES = [
   // A person being assessed; a team member (staff_id) once the trial starts.
   `CREATE TABLE IF NOT EXISTS candidates (
@@ -256,7 +258,7 @@ export function installAssessment(app, sqlite, opts = {}) {
     const passed = b.passed === true || b.passed === 1 ? 1 : b.passed === false || b.passed === 0 ? 0 : null;
     const score = def.kind === 'score' ? intIn(b.score, 1, 4) : null;
     const waived = def.kind === 'must' ? str(b.waived_note, 500) : '';
-    const on = dateOrNull(b.on_date) || new Date().toISOString().slice(0, 10);
+    const on = dateOrNull(b.on_date) || studioDay();
     const last = sqlite.prepare('SELECT * FROM assessment_items WHERE candidate_id = ? AND item = ? AND step = ? ORDER BY id DESC LIMIT 1').get(c.id, def.item, step);
     const same = last && last.on_date === on && last.score === score && last.passed === (def.kind === 'score' ? null : passed) && (last.waived_note || '') === waived;
     if (same) {

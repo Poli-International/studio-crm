@@ -324,7 +324,7 @@ export function installAi(app, sqlite, deps) {
 
   // A short call that shows the provider, the key, the model and the language all work.
   app.post('/api/ai/test', async (req, res) => {
-    const langs = { en: 'English', fr: 'French', it: 'Italian', de: 'German', es: 'Spanish', nl: 'Dutch', pt: 'Portuguese', th: 'Thai' };
+    const langs = { en: 'English', fr: 'French', it: 'Italian', de: 'German', es: 'Spanish', nl: 'Dutch', pt: 'Brazilian Portuguese', th: 'Thai' };
     const lang = langs[(req.body || {}).lang] || 'English';
     try {
       const p = promptOf('test');

@@ -1311,7 +1311,7 @@ function aftercareTemplateFor(service, list) {
 }
 
 // The CRM's languages, by their own names, for the language a sheet is printed in
-const AFTERCARE_LANGUAGES = { en: "English", fr: "Français", it: "Italiano", de: "Deutsch", es: "Español", nl: "Nederlands", pt: "Português", th: "ไทย" };
+const AFTERCARE_LANGUAGES = { en: "English", fr: "Français", it: "Italiano", de: "Deutsch", es: "Español", nl: "Nederlands", pt: "Português (Brasil)", th: "ไทย" };
 const uiLanguage = () => (window.i18n && window.i18n.getLanguage && window.i18n.getLanguage()) || "en";
 const languageOptions = (chosen) => Object.entries(AFTERCARE_LANGUAGES).map(([code, name]) => `<option value="${code}" ${code === chosen ? "selected" : ""}>${escapeHtml(name)}</option>`).join("");
 // a sheet's text in a language: that language's version, or the English (as src/aftercare-texts.js)
@@ -2510,7 +2510,7 @@ function downloadPipelinePdf() {
         }
         y += 4;
     }
-    doc.save('healing-pipeline-' + new Date().toISOString().slice(0, 10) + '.pdf');
+    doc.save('healing-pipeline-' + new Date().toLocaleDateString('sv') + '.pdf');
 }
 window.downloadPipelinePdf = downloadPipelinePdf;
 window.openAftercarePipelineModal = openAftercarePipelineModal;
@@ -4422,7 +4422,7 @@ async function shareToPlatform(platform) {
         return;
     }
     if (urls[platform]) { window.open(urls[platform], "_blank", "noopener"); return; }
-    try { await navigator.clipboard.writeText(text); showStudioToast("Message copied: paste it into " + platform); }
+    try { await navigator.clipboard.writeText(text); showStudioToast("Message copied. Paste it into: " + platform); }
     catch (e) { showStudioToast("Select the message and copy it"); }
 }
 window.shareToPlatform = shareToPlatform;
@@ -6183,7 +6183,7 @@ async function handleSaveNewAppointment(event) {
     if (window.bookingEnquiryId && !editedId && typeof window.loadEnquiries === "function") window.loadEnquiries();
 
     if (typeof showStudioToast === "function") {
-        showStudioToast(`Appointment booked for ${newAppt.client_name} (${newAppt.date})`);
+        showStudioToast(`Appointment booked: ${newAppt.client_name} (${newAppt.date})`);
     }
     closeNewAppointmentModal();
     if (event && event.target && typeof event.target.reset === "function") {

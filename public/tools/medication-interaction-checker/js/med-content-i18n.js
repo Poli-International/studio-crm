@@ -67,7 +67,7 @@ const MED_CONTENT_I18N = {
       wait: "Kom niet naar een afspraak onder acute invloed van verdovende pijnstillers. Bij langdurig voorgeschreven pijnmedicatie vraagt u toestemming aan uw behandelend arts.",
     },
     pt: {
-      tattoo: "Alteram a perceção da dor e a resposta do sistema nervoso central. Provocam sedação, descida da tensão arterial, náuseas e um risco acrescido de síncope vasovagal (desmaio). A maioria dos estúdios profissionais recusa um cliente sob efeito ativo de estupefacientes.",
+      tattoo: "Alteram a percepção da dor e a resposta do sistema nervoso central. Provocam sedação, descida da pressão arterial, náuseas e um risco acrescido de síncope vasovagal (desmaio). A maioria dos estúdios profissionais recusa um cliente sob efeito ativo de estupefacientes.",
       piercing: "Risco elevado de tonturas, náuseas e desmaio durante ou após o procedimento. Problemas de consentimento informado em caso de consumo agudo de estupefacientes em dose alta.",
       wait: "Não compareça a uma sessão sob efeito agudo de analgésicos estupefacientes. Se faz tratamento analgésico prescrito de longa duração, peça a concordância do seu médico assistente.",
     },
@@ -105,7 +105,7 @@ const MED_CONTENT_I18N = {
     },
     pt: {
       tattoo: "A epinefrina provoca uma forte vasoconstrição (estreitamento dos vasos) que reduz a hemorragia. Quando o efeito passa, surge uma hiperemia reativa grave: dilatação vascular rápida, hemorragia intensa e exsudado plasmático abundante no momento exato em que a tinta fresca deveria fixar-se.",
-      piercing: "Embranquece a pele durante a marcação, dificultando um alinhamento preciso. Após o procedimento surgem hemorragia de rebote e latejamento intenso.",
+      piercing: "Embranquece a pele durante o agendamento, dificultando um alinhamento preciso. Após o procedimento surgem hemorragia de rebote e latejamento intenso.",
       wait: "Evite anestésicos vasoconstritores, salvo se administrados diretamente por um profissional de saúde ou aprovados pelo seu body piercer.",
     },
     th: {
@@ -326,8 +326,8 @@ const MED_CONTENT_I18N = {
       wait: "Bespreek het met uw reumatoloog of dermatoloog voordat u boekt. Onderbreek de behandeling niet zonder medisch advies.",
     },
     pt: {
-      tattoo: "A imunossupressão acentuada torna imprevisível a cicatrização de uma tatuagem: risco infecioso aumentado, fase inflamatória alterada e possibilidade de infeção cutânea oportunista. Aval médico indispensável.",
-      piercing: "Risco infecioso elevado. Os piercings não urgentes durante um tratamento com metotrexato são fortemente desaconselhados sem o aval do especialista.",
+      tattoo: "A imunossupressão acentuada torna imprevisível a cicatrização de uma tatuagem: risco infeccioso aumentado, fase inflamatória alterada e possibilidade de infecção cutânea oportunista. Aval médico indispensável.",
+      piercing: "Risco infeccioso elevado. Os piercings não urgentes durante um tratamento com metotrexato são fortemente desaconselhados sem o aval do especialista.",
       wait: "Fale com o seu reumatologista ou dermatologista antes de marcar. Não interrompa o tratamento sem parecer médico.",
     },
     th: {
@@ -363,9 +363,9 @@ const MED_CONTENT_I18N = {
       wait: "De behandeling niet onderbreken. Plan de sessies op het injectieschema na overleg met een specialist.",
     },
     pt: {
-      tattoo: "Os agentes biológicos inibem determinadas vias imunitárias (TNF-alfa, IL-17/23). Risco significativamente acrescido de infeções cutâneas bacterianas e de cicatrização retardada.",
-      piercing: "Risco elevado de infeção. Os piercings não urgentes devem ser discutidos com o seu médico assistente.",
-      wait: "Não interromper o tratamento. Planear as sessões em função dos ciclos de injeção após consulta com um especialista.",
+      tattoo: "Os agentes biológicos inibem determinadas vias imunitárias (TNF-alfa, IL-17/23). Risco significativamente acrescido de infecções cutâneas bacterianas e de cicatrização retardada.",
+      piercing: "Risco elevado de infecção. Os piercings não urgentes devem ser discutidos com o seu médico assistente.",
+      wait: "Não interromper o tratamento. Planejar as sessões em função dos ciclos de injeção após consulta com um especialista.",
     },
     th: {
       tattoo: "ยาชีววัตถุ (biologics) กดวิถีภูมิคุ้มกันเฉพาะ (TNF-alpha, IL-17/23) ความเสี่ยงติดเชื้อแบคทีเรียที่ผิวและการปิดแผลที่ล่าช้าสูงขึ้นอย่างมีนัยสำคัญ",
@@ -400,9 +400,9 @@ const MED_CONTENT_I18N = {
       wait: "Vraag toestemming aan het transplantatieteam of aan uw specialist.",
     },
     pt: {
-      tattoo: "Imunossupressores sistémicos usados em transplantação e em doenças autoimunes graves. Enfraquecer o sistema imunitário aumenta o risco infecioso em geral, e é essa a razão da prudência. O efeito na cicatrização de uma tatuagem não foi estudado: considere esta ficha uma precaução e não um dado medido.",
-      piercing: "É preferível adiar qualquer piercing não urgente durante um tratamento ativo, até ao parecer do seu especialista. Trata-se de uma precaução, não de um risco medido.",
-      wait: "Obtenha o aval da equipa de transplantação ou do seu especialista.",
+      tattoo: "Imunossupressores sistêmicos usados em transplantação e em doenças autoimunes graves. Enfraquecer o sistema imunitário aumenta o risco infeccioso em geral, e é essa a razão da prudência. O efeito na cicatrização de uma tatuagem não foi estudado: considere esta ficha uma precaução e não um dado medido.",
+      piercing: "É preferível adiar qualquer piercing não urgente durante um tratamento ativo, até o parecer do seu especialista. Trata-se de uma precaução, não de um risco medido.",
+      wait: "Obtenha o aval da equipe de transplantação ou do seu especialista.",
     },
     th: {
       tattoo: "ยากดภูมิคุ้มกันชนิดทั่วร่างกายที่ใช้ในการปลูกถ่ายอวัยวะและโรคภูมิต้านตนเองรุนแรง การกดระบบภูมิคุ้มกันโดยทั่วไปเพิ่มความเสี่ยงติดเชื้อ และนั่นคือเหตุผลที่ต้องระวังในที่นี้ ผลต่อการหายของรอยสักโดยเฉพาะยังไม่มีการศึกษา จึงควรถือรายการนี้เป็นข้อควรระวังเชิงป้องกัน ไม่ใช่หลักฐานที่ได้จากการวัดผล",
@@ -474,8 +474,8 @@ const MED_CONTENT_I18N = {
       wait: "Onderga geen enkele lichaamsmodificatie met actieve recreatieve stimulantia in uw lichaam.",
     },
     pt: {
-      tattoo: "Os estimulantes aumentam a atividade simpática: tensão arterial elevada, taquicardia e tremores estão bem documentados. Isso dificulta ficar imóvel durante uma sessão e aumenta o que está em jogo se algo correr mal. Não se sabe se os estimulantes alteram o resultado de uma tatuagem: aqui a prudência diz respeito ao seu estado cardiovascular durante o procedimento, não à tinta.",
-      piercing: "Os body piercers recusam normalmente trabalhar numa pessoa sob efeito. Ficar imóvel e dar um consentimento informado contam ambos, e nenhum deles é fiável nesse estado.",
+      tattoo: "Os estimulantes aumentam a atividade simpática: pressão arterial elevada, taquicardia e tremores estão bem documentados. Isso dificulta ficar imóvel durante uma sessão e aumenta o que está em jogo se algo correr mal. Não se sabe se os estimulantes alteram o resultado de uma tatuagem: aqui a prudência diz respeito ao seu estado cardiovascular durante o procedimento, não à tinta.",
+      piercing: "Os body piercers recusam normalmente trabalhar numa pessoa sob efeito. Ficar imóvel e dar um consentimento informado contam ambos, e nenhum deles é confiável nesse estado.",
       wait: "Não se submeta a qualquer modificação corporal com estimulantes recreativos ativos no organismo.",
     },
     th: {
@@ -696,7 +696,7 @@ const MED_CONTENT_I18N = {
       wait: "Stop lokale tretinoïne op de betreffende plek 2 tot 4 weken vóór het tatoeëren.",
     },
     pt: {
-      tattoo: "Os retinoides tópicos aplicados na zona a tatuar adelgaçam as camadas superiores da pele e aumentam a sensibilidade. Suspenda a aplicação na zona 2 a 4 semanas antes. A absorção sistémica por via cutânea é mínima.",
+      tattoo: "Os retinoides tópicos aplicados na zona a tatuar adelgaçam as camadas superiores da pele e aumentam a sensibilidade. Suspenda a aplicação na zona 2 a 4 semanas antes. A absorção sistêmica por via cutânea é mínima.",
       piercing: "Evite aplicar retinoides tópicos sobre um piercing recente ou perto dele durante a cicatrização, para prevenir irritação química.",
       wait: "Suspenda a tretinoína tópica na zona específica 2 a 4 semanas antes da tatuagem.",
     },
@@ -770,7 +770,7 @@ const MED_CONTENT_I18N = {
       wait: "Vermijd zon- of UV-blootstelling van de betreffende plek tijdens gebruik van tetracyclines.",
     },
     pt: {
-      tattoo: "Provocam uma fotossensibilidade importante: a exposição aos UV de uma tatuagem recente durante o tratamento pode desencadear reações alérgicas dolorosas e desvanecimento da tinta. A minociclina pode, raramente, causar uma pigmentação cutânea cinzento-azulada.",
+      tattoo: "Provocam uma fotossensibilidade importante: a exposição aos UV de uma tatuagem recente durante o tratamento pode desencadear reações alérgicas dolorosas e desvanecimento da tinta. A minociclina pode, raramente, causar uma pigmentação cutânea cinza-azulada.",
       piercing: "Nenhuma interação direta com a cicatrização, mas proteja do sol o piercing recente.",
       wait: "Evite a exposição ao sol ou aos UV na zona enquanto tomar tetraciclinas.",
     },
@@ -807,7 +807,7 @@ const MED_CONTENT_I18N = {
       wait: "Begin het preventieve antivirale middel 2 dagen vóór een liptatoeage of mondpiercing, volgens voorschrift van uw arts.",
     },
     pt: {
-      tattoo: "ESSENCIAL PARA TATUAGENS DOS LÁBIOS E MAQUILHAGEM PERMANENTE: a maquilhagem permanente dos lábios pode desencadear surtos fortes de HSV-1 (herpes labial). Recomenda-se vivamente um antiviral preventivo antes de tatuar os lábios.",
+      tattoo: "ESSENCIAL PARA TATUAGENS DOS LÁBIOS E MAQUIAGEM PERMANENTE: a maquiagem permanente dos lábios pode desencadear surtos fortes de HSV-1 (herpes labial). Recomenda-se vivamente um antiviral preventivo antes de tatuar os lábios.",
       piercing: "Os piercings no lábio ou na boca podem desencadear surtos de herpes em pessoas portadoras do HSV. Um antiviral preventivo evita lesões herpéticas dolorosas num piercing recente.",
       wait: "Inicie o antiviral preventivo 2 dias antes de uma tatuagem nos lábios ou de um piercing oral, conforme indicação do seu médico.",
     },
@@ -844,7 +844,7 @@ const MED_CONTENT_I18N = {
       wait: "Vertel het je piercer als je het voor de afspraak tegen angst hebt ingenomen. Rijd niet zelf naar of van de afspraak als je gesedeerd bent.",
     },
     pt: {
-      tattoo: "Provoca depressão do sistema nervoso central, sonolência e descida da tensão arterial. Associado à dor ou à ansiedade, pode desencadear quedas bruscas de tensão ou desmaios. Informe o seu tatuador.",
+      tattoo: "Provoca depressão do sistema nervoso central, sonolência e descida da pressão arterial. Associado à dor ou à ansiedade, pode desencadear quedas bruscas de tensão ou desmaios. Informe o seu tatuador.",
       piercing: "Aumenta o risco de síncope vasovagal (desmaio) após o procedimento. Fique sentado ou deitado durante 15 minutos após o piercing.",
       wait: "Informe o profissional se o tomou antes da sessão por ansiedade. Não conduza para ir à consulta nem para regressar se estiver sedado.",
     },
@@ -955,8 +955,8 @@ const MED_CONTENT_I18N = {
       wait: "Geen aanpassingen nodig voor de behandeling.",
     },
     pt: {
-      tattoo: "Os contracetivos com estrogénio aumentam ligeiramente o risco de base de hiperpigmentação (melasma) se a pele for exposta ao sol durante a cicatrização. Impacto mínimo na tatuagem.",
-      piercing: "Progestativos ou estrogénios podem causar ligeira retenção de líquidos ou maior sensibilidade ao inchaço localizado.",
+      tattoo: "Os contraceptivos com estrogênio aumentam ligeiramente o risco de base de hiperpigmentação (melasma) se a pele for exposta ao sol durante a cicatrização. Impacto mínimo na tatuagem.",
+      piercing: "Progestativos ou estrogênios podem causar ligeira retenção de líquidos ou maior sensibilidade ao inchaço localizado.",
       wait: "Não é necessária qualquer alteração antes do procedimento.",
     },
     th: {
@@ -1029,7 +1029,7 @@ const MED_CONTENT_I18N = {
       wait: "Geen aanpassingen nodig voor de behandeling. Blijf goed drinken.",
     },
     pt: {
-      tattoo: "A terapia com estrogénio adelgaça ligeiramente a derme ao longo do tempo e torna a pele mais macia. A espironolactona tem um ligeiro efeito diurético e baixa um pouco a tensão: certifique-se de que está bem hidratado.",
+      tattoo: "A terapia com estrogênio adelgaça ligeiramente a derme ao longo do tempo e torna a pele mais macia. A espironolactona tem um ligeiro efeito diurético e baixa um pouco a pressão: certifique-se de que está bem hidratado.",
       piercing: "A espironolactona aumenta a diurese e desidrata ligeiramente os tecidos: beba mais líquidos antes do piercing.",
       wait: "Não é necessária qualquer alteração antes do procedimento. Mantenha-se bem hidratado.",
     },
@@ -1066,9 +1066,9 @@ const MED_CONTENT_I18N = {
       wait: "Eet een stevige maaltijd en drink veel water voor je afspraak. Vertel het je piercer of tatoeageartiest.",
     },
     pt: {
-      tattoo: "Os estimulantes aumentam a frequência cardíaca, a tensão arterial e a ativação do sistema nervoso central. Podem deixar a pessoa agitada, reduzir a tolerância à dor em sessões longas e agravar a desidratação. A glicemia desce mais depressa.",
+      tattoo: "Os estimulantes aumentam a frequência cardíaca, a pressão arterial e a ativação do sistema nervoso central. Podem deixar a pessoa agitada, reduzir a tolerância à dor em sessões longas e agravar a desidratação. A glicemia desce mais depressa.",
       piercing: "Maior tensão nervosa e rigidez muscular durante o piercing. Maior risco de tontura repentina quando a adrenalina desce.",
-      wait: "Faça uma refeição completa e beba muita água antes da marcação. Informe o seu profissional.",
+      wait: "Faça uma refeição completa e beba muita água antes do agendamento. Informe o seu profissional.",
     },
     th: {
       tattoo: "ยากระตุ้นเพิ่มอัตราการเต้นของหัวใจ ความดันโลหิต และการกระตุ้นระบบประสาทส่วนกลาง อาจทำให้ลูกค้ากระสับกระส่าย ลดความทนต่อความเจ็บปวดระหว่างการทำนาน และเพิ่มภาวะขาดน้ำ ระดับน้ำตาลในเลือดลดลงเร็วขึ้น",
@@ -1104,8 +1104,8 @@ const MED_CONTENT_I18N = {
     },
     pt: {
       tattoo: "O THC aumenta a frequência cardíaca de base, dilata os vasos sanguíneos (aumentando o exsudado de plasma) e pode intensificar bastante a ansiedade ou a paranóia durante a punção da pele. Muitos profissionais recusam clientes sob efeito agudo.",
-      piercing: "Aumenta o risco de síncope vasovagal ou de pânico repentino durante a inserção da joia. Altera a perceção da dor de forma imprevisível.",
-      wait: "Evite fumar ou consumir comestíveis com THC nas 12 a 24 horas anteriores à marcação.",
+      piercing: "Aumenta o risco de síncope vasovagal ou de pânico repentino durante a inserção da joia. Altera a percepção da dor de forma imprevisível.",
+      wait: "Evite fumar ou consumir comestíveis com THC nas 12 a 24 horas anteriores ao agendamento.",
     },
     th: {
       tattoo: "THC เพิ่มอัตราการเต้นของหัวใจขณะพัก ทำให้หลอดเลือดขยายตัว (เพิ่มการซึมของน้ำเหลือง) และอาจเพิ่มความวิตกกังวลหรือความหวาดระแวงอย่างมากระหว่างที่ผิวถูกเจาะ ศิลปินหลายคนจะปฏิเสธลูกค้าที่อยู่ภายใต้ฤทธิ์เฉียบพลัน",
@@ -1214,8 +1214,8 @@ const MED_CONTENT_I18N = {
       wait: "Zorg dat je bloedsuiker stabiel is voor de sessie. Neem druivensuiker of een tussendoortje mee.",
     },
     pt: {
-      tattoo: "A diabetes prejudica a microcirculação e a cicatrização. Uma resposta imunitária mais fraca aumenta o risco de infeção e atrasa a queda das crostas. Uma diabetes bem controlada tem risco baixo; mal controlada aumenta o risco de infeção.",
-      piercing: "Maior risco de infeção e formação mais lenta da fístula se a diabetes estiver mal controlada. Os piercings dos membros inferiores (por exemplo, nos tornozelos) cicatrizam muito lentamente em pessoas diabéticas.",
+      tattoo: "A diabetes prejudica a microcirculação e a cicatrização. Uma resposta imunitária mais fraca aumenta o risco de infecção e atrasa a queda das crostas. Uma diabetes bem controlada tem risco baixo; mal controlada aumenta o risco de infecção.",
+      piercing: "Maior risco de infecção e formação mais lenta da fístula se a diabetes estiver mal controlada. Os piercings dos membros inferiores (por exemplo, nos tornozelos) cicatrizam muito lentamente em pessoas diabéticas.",
       wait: "Certifique-se de que a glicemia está estável antes da sessão. Leve pastilhas de glicose ou um lanche.",
     },
     th: {
@@ -1251,8 +1251,8 @@ const MED_CONTENT_I18N = {
       wait: "Korte kuren (minder dan 2 weken): wacht tot de kuur klaar is. Langdurige corticotherapie: vraag toestemming aan je behandelend arts.",
     },
     pt: {
-      tattoo: "Os corticoides sistémicos suprimem a resposta imunitária necessária a uma boa cicatrização. Maior risco de infeção e fase inflamatória alterada. Em doses crónicas a pele fica frágil.",
-      piercing: "A imunossupressão aumenta bastante o risco de infeção durante a cicatrização do piercing. A formação da fístula fica atrasada.",
+      tattoo: "Os corticoides sistêmicos suprimem a resposta imunitária necessária a uma boa cicatrização. Maior risco de infecção e fase inflamatória alterada. Em doses crônicas a pele fica frágil.",
+      piercing: "A imunossupressão aumenta bastante o risco de infecção durante a cicatrização do piercing. A formação da fístula fica atrasada.",
       wait: "Ciclos curtos (menos de 2 semanas): aguarde o fim do ciclo. Corticoterapia prolongada: obtenha autorização do seu médico assistente.",
     },
     th: {
@@ -1288,7 +1288,7 @@ const MED_CONTENT_I18N = {
       wait: "Stop lokale corticosteroïden op de betreffende plek 2 weken voor de behandeling.",
     },
     pt: {
-      tattoo: "Os corticoides inalados têm impacto sistémico mínimo. Os corticoides tópicos aplicados na zona da tatuagem adelgaçam a pele e devem ser suspensos 2 semanas antes.",
+      tattoo: "Os corticoides inalados têm impacto sistêmico mínimo. Os corticoides tópicos aplicados na zona da tatuagem adelgaçam a pele e devem ser suspensos 2 semanas antes.",
       piercing: "Risco normal, salvo se for aplicado um corticoide tópico diretamente na zona do piercing.",
       wait: "Suspenda os corticoides tópicos na zona prevista 2 semanas antes do procedimento.",
     },

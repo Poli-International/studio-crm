@@ -215,7 +215,7 @@ window.i18nDictionaries['th'] = {
   "common.healed": "ลดขนาดเมื่อหายแล้ว",
   "common.inches": "นิ้ว",
   "common.initialJewelry": "เครื่องประดับเริ่มต้น",
-  "common.langTooltip": "ภาษาที่มี: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (PT), Nederlands (NL), ไทย (TH)",
+  "common.langTooltip": "ภาษาที่มี: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (Brasil), Nederlands (NL), ไทย (TH)",
   "common.language": "ภาษา",
   "common.length": "ความยาว",
   "common.loading": "กำลังโหลด...",

@@ -236,14 +236,14 @@ body.dark-mode .breadcrumb-nav strong {
                 <a href="https://poliinternational.com/contact-us/" class="site-nav__link" data-i18n="nav.contact">CONTACT</a>
             </nav>
             <div class="lang-selector-wrapper">
-                <label for="lang-select" style="font-size: 0.9rem; color: var(--text-secondary); cursor: pointer;" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (PT), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-globe></use></svg></label>
+                <label for="lang-select" style="font-size: 0.9rem; color: var(--text-secondary); cursor: pointer;" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (Brasil), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-globe></use></svg></label>
                 <select id="lang-select" class="lang-select" aria-label="Select Language" data-i18n-aria-label="common.language" onchange="if(window.i18n) window.i18n.setLocale(this.value)">
                     <option value="en" selected>English</option>
                     <option value="de">Deutsch</option>
                     <option value="fr">Français</option>
                     <option value="es">Español</option>
                     <option value="it">Italiano</option>
-                    <option value="pt">Português</option>
+                    <option value="pt">Português (Brasil)</option>
                     <option value="nl">Nederlands</option>
 <option value="th">ไทย</option>
                 </select>
@@ -297,8 +297,8 @@ body.dark-mode .breadcrumb-nav strong {
 
                 <!-- Dedicated Language Switcher -->
                 <div class="lang-switcher-container" id="tool-lang-container">
-                    <label for="tool-lang-select" class="lang-switcher-label" id="tool-lang-label" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (PT), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip">
-                        <span class="lang-switcher-icon" id="lang-switcher-icon" aria-hidden="true" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (PT), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-globe></use></svg></span>
+                    <label for="tool-lang-select" class="lang-switcher-label" id="tool-lang-label" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (Brasil), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip">
+                        <span class="lang-switcher-icon" id="lang-switcher-icon" aria-hidden="true" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (Brasil), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-globe></use></svg></span>
                         <span class="lang-label-text" data-i18n="common.language">Language</span>:
                     </label>
                     <select id="tool-lang-select" class="lang-select" aria-label="Select Language" data-i18n-aria-label="common.language">
@@ -307,7 +307,7 @@ body.dark-mode .breadcrumb-nav strong {
                         <option value="fr">Français (FR)</option>
                         <option value="es">Español (ES)</option>
                         <option value="it">Italiano (IT)</option>
-                        <option value="pt">Português (PT)</option>
+                        <option value="pt">Português (Brasil)</option>
                         <option value="nl">Nederlands (NL)</option>
 <option value="th">ไทย (TH)</option>
                     </select>
@@ -318,7 +318,7 @@ body.dark-mode .breadcrumb-nav strong {
                         <button type="button" class="lang-btn" data-lang="fr" title="Français" aria-pressed="false">FR</button>
                         <button type="button" class="lang-btn" data-lang="es" title="Español" aria-pressed="false">ES</button>
                         <button type="button" class="lang-btn" data-lang="it" title="Italiano" aria-pressed="false">IT</button>
-                        <button type="button" class="lang-btn" data-lang="pt" title="Português" aria-pressed="false">PT</button>
+                        <button type="button" class="lang-btn" data-lang="pt" title="Português (Brasil)" aria-pressed="false">PT</button>
                         <button type="button" class="lang-btn" data-lang="nl" title="Nederlands" aria-pressed="false">NL</button>
 <button type="button" class="lang-btn" data-lang="th" title="ไทย" aria-pressed="false">TH</button>
                     </div>
@@ -1543,7 +1543,7 @@ body.dark-mode .breadcrumb-nav strong {
 
 <div class="footer__bottom">
                 <div class="footer__lang">
-                    <label for="footer-lang-select" class="footer__lang-label" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (PT), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip">
+                    <label for="footer-lang-select" class="footer__lang-label" title="Available languages: English (EN), Deutsch (DE), Français (FR), Español (ES), Italiano (IT), Português (Brasil), Nederlands (NL), ไทย (TH)" data-i18n-title="common.langTooltip">
                         <span aria-hidden="true"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-globe></use></svg></span>
                         <span data-i18n="common.language">Language</span>:
                     </label>
@@ -1553,7 +1553,7 @@ body.dark-mode .breadcrumb-nav strong {
                         <option value="fr">Français</option>
                         <option value="es">Español</option>
                         <option value="it">Italiano</option>
-                        <option value="pt">Português</option>
+                        <option value="pt">Português (Brasil)</option>
                         <option value="nl">Nederlands</option>
 <option value="th">ไทย</option>
                     </select>

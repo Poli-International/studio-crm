@@ -10,7 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LANG_NAMES = { en: 'English', fr: 'French', it: 'Italian', de: 'German', es: 'Spanish', nl: 'Dutch', pt: 'Portuguese', th: 'Thai' };
+const LANG_NAMES = { en: 'English', fr: 'French', it: 'Italian', de: 'German', es: 'Spanish', nl: 'Dutch', pt: 'Brazilian Portuguese', th: 'Thai' };
 export const KINDS = {
   reply: 'A reply to the message they sent (pasted below).',
   reminder: 'A reminder of their next appointment.',

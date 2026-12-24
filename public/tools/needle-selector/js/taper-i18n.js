@@ -413,7 +413,7 @@
       "subtitle": "Conicidade e dinâmica dérmica"
     },
     "controls": {
-      "panel_aria": "Controlos de configuração",
+      "panel_aria": "Controles de configuração",
       "taper_title": "Configuração do cone",
       "taper_select_aria": "Seleção de conicidade",
       "short_taper": "Cone curto (ST)",
@@ -426,12 +426,12 @@
       "gauge_08": "nº 08 (0,25 mm) - Bugpin",
       "gauge_10": "nº 10 (0,30 mm) - Double Zero",
       "gauge_12": "n.º 12 (0,35 mm) - Padrão",
-      "depth_title": "Profundidade anatómica",
+      "depth_title": "Profundidade anatômica",
       "depth_note": "Ajusta a profundidade de penetração no diagrama",
-      "depth_slider_aria": "Profundidade anatómica de penetração"
+      "depth_slider_aria": "Profundidade anatômica de penetração"
     },
     "stage": {
-      "stage_aria": "Área de visualização no ecrã"
+      "stage_aria": "Área de visualização na tela"
     },
     "svg": {
       "diagram_aria": "Esquema de interação entre a conicidade da agulha e as camadas dérmicas",
@@ -443,24 +443,24 @@
       "trauma_title": "Tendência de trauma tecidular",
       "trauma_meter_aria": "Medidor de avaliação de trauma",
       "trauma_level_high": "Acentuado",
-      "trauma_desc_high": "Maior diâmetro de punção cónica na penetração",
+      "trauma_desc_high": "Maior diâmetro de punção cônica na penetração",
       "trauma_level_medium": "Moderado",
       "trauma_desc_medium": "Diâmetro de entrada equilibrado na punção",
       "trauma_level_low": "Reduzido",
-      "trauma_desc_low": "O perfil cónico fino produz uma área de punção mais diminuta",
-      "ink_title": "Tendência de libertação de pigmento",
-      "ink_meter_aria": "Medidor de libertação de pigmento",
+      "trauma_desc_low": "O perfil cônico fino produz uma área de punção mais diminuta",
+      "ink_title": "Tendência de liberação de pigmento",
+      "ink_meter_aria": "Medidor de liberação de pigmento",
       "ink_level_high": "Intensa",
       "ink_desc_high": "Depósito rápido de tinta por ciclo de punção",
       "ink_level_medium": "Controlada",
-      "ink_desc_medium": "Depósito de tinta consistente e homogéneo",
+      "ink_desc_medium": "Depósito de tinta consistente e homogêneo",
       "ink_level_low": "Subtil",
       "ink_desc_low": "Depósito de tinta suave e progressivo, adequado para gradações de tom",
       "tendency_title": "Tendências de aplicação",
-      "tendency_short": "Frequentemente preferido para preenchimento sólido de cor e linhas tradicionais fortes onde se pretende saturação densa.",
+      "tendency_short": "Frequentemente preferido para preenchimento sólido de cor e linhas tradicionais fortes onde se deseja saturação densa.",
       "tendency_medium": "Comumente escolhido para traçado geral, sombras versáteis e rotinas diárias no estúdio.",
-      "tendency_long": "Preferido para detalhes de linhas finas, gradientes suaves de preto e cinzento e texturas realistas.",
-      "tendency_extra": "Tipicamente utilizado para hiper-realismo, sombras suaves e camadas subtis em passagens sucessivas."
+      "tendency_long": "Preferido para detalhes de linhas finas, gradientes suaves de preto e cinza e texturas realistas.",
+      "tendency_extra": "Tipicamente utilizado para hiper-realismo, sombras suaves e camadas sutis em passagens sucessivas."
     },
     "related": {
       "title": "Ferramentas de estúdio relacionadas",

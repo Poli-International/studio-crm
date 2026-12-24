@@ -30,7 +30,7 @@
 
   var KINDS = [['reply', 'Reply to their message'], ['reminder', 'Appointment reminder'], ['deposit', 'Ask for the deposit'],
     ['aftercare', 'After the visit'], ['reschedule', 'Change the date'], ['other', 'Something else']];
-  var LANGS = [['', 'Their language'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano'], ['de', 'Deutsch'], ['es', 'Español'], ['nl', 'Nederlands'], ['pt', 'Português'], ['th', 'ไทย']];
+  var LANGS = [['', 'Their language'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano'], ['de', 'Deutsch'], ['es', 'Español'], ['nl', 'Nederlands'], ['pt', 'Português (Brasil)'], ['th', 'ไทย']];
   var who = null, logId = null;
 
   function field(label, html) { return '<label style="display:block;margin-top:8px;font-size:0.8rem;font-weight:700;color:var(--ti-text2, #D1D5DB);">' + label + html + '</label>'; }

@@ -47,7 +47,7 @@
       de: 'Deutsch',
       es: 'Español',
       nl: 'Nederlands',
-      pt: 'Português',
+      pt: 'Português (Brasil)',
       th: 'ไทย'
     };
     for (var i = 0; i < supported.length; i++) {

@@ -2554,6 +2554,11 @@ await flow('Languages: switching straight from one language to another leaves no
     await eventually(async () => (await menu()).includes('Tableau de bord'), async () => 'the menu is not in French again: ' + await menu());
     await b.evaluate(`setLanguage('nl')`);
     await eventually(async () => { const m = await menu(); return m.includes('Klanten') && m.includes('Dashboard') && !m.includes('Tableau de bord'); }, async () => 'the Dutch menu keeps French: ' + await menu());
+    // 1.0.96: dates followed the browser's language, not the CRM's
+    await b.evaluate(`setLanguage('pt')`);
+    const label = () => b.evaluate(`document.getElementById('cal-grid-label').textContent`);
+    await eventually(async () => / de \p{L}+ de 20\d\d/u.test(await label()), async () => 'the calendar date is not in Portuguese: ' + await label());
+    await eventually(async () => (await b.evaluate(`window.i18nPhrases.translate('Message copied. Paste it into: WhatsApp')`)) === 'Mensagem copiada. Cole em: WhatsApp', 'a message ending in a name is not translated');
   } finally {
     await b.evaluate(`setLanguage('en')`);
   }

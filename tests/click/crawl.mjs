@@ -98,6 +98,10 @@ for (const dest of PAGE === '/' ? NAV : []) {
   enqueue(await browser.evaluate('window.__ct.keys()'), [nk]);
 }
 
+// CRAWL_SHARD=1/3: every third button of the main screens and all it opens; the shards together click every button
+const [part, parts] = (process.env.CRAWL_SHARD || '1/1').split('/').map(Number);
+for (const q of [queue, last]) q.splice(0, q.length, ...q.filter((_, i) => i % parts === part - 1));
+
 while (queue.length || last.length) {
   const item = queue.shift() || last.shift();
   const r = { key: item.key, path: item.path };

@@ -241,6 +241,8 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) renderToday(); });
     setInterval(renderToday, 60 * 1000);
   });
+  // the dates are in the CRM's language: drawn again when it changes
+  window.addEventListener('studioLanguageChanged', function () { render(); });
   window.renderCalendarGrid = render;
   window.renderToday = renderToday;
 })();

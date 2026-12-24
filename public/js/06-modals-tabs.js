@@ -892,13 +892,7 @@
 
     function getLocalizedFormattedDate() {
         try {
-            const now = new Date();
-            const userLocale = navigator.language || (navigator.languages && navigator.languages[0]) || 'en-US';
-            return new Intl.DateTimeFormat(userLocale, {
-                year: 'numeric',
-                month: 'numeric',
-                day: 'numeric'
-            }).format(now);
+            return new Date().toLocaleDateString();
         } catch (e) {
             try {
                 return new Date().toLocaleDateString();

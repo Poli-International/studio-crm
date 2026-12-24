@@ -450,6 +450,8 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 - **Tools**: the healing timelines, autoclave, angle guide and material checker mixed English words into their translations.
 - **Dates**: the skin assessment, the scan file names and the healing PDF name use the studio's day (`studioDay()`), not the
   UTC day, which was yesterday or tomorrow for part of the day.
+- **Dates in the CRM's language**: a date written without naming a language (about 45 places) followed the browser's. `i18n.js`
+  now gives those the CRM's language, unless the browser already is in that language (so en-US and en-GB keep their own order).
 - **Packages**: `npm audit` reports 0 known vulnerabilities; `package-lock.json` only.
 - Test: `tests/portuguese-br-1096.test.js`.
 

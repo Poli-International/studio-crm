@@ -19,6 +19,19 @@
 (function(window) {
     'use strict';
 
+    // Dates written without naming a language follow the CRM's language, not the browser's (1.0.96).
+    // A browser in the same language keeps its own country's order (en-US or en-GB, pt-PT or pt-BR).
+    ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].forEach(function (name) {
+        var native = Date.prototype[name];
+        Date.prototype[name] = function (locale, options) {
+            if (locale === undefined || (Array.isArray(locale) && !locale.length)) {
+                var lang = window.currentStudioLanguage;
+                if (lang && String(navigator.language || '').slice(0, 2).toLowerCase() !== lang) locale = { en: 'en-GB', pt: 'pt-BR' }[lang] || lang;
+            }
+            return native.call(this, locale, options);
+        };
+    });
+
     const SUPPORTED_LANGUAGES = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
     const DEFAULT_LANGUAGE = 'en';
     // Shared with every Poli tool, so the iframed tools open in the CRM's language.

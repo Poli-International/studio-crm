@@ -1,7 +1,7 @@
 // Today (1.0.60): the day's appointments in time order, each with its next step.
 // The steps of a visit, in order: arrived, form signed, lots used (1.0.61), session done, paid, aftercare given,
 // follow-up booked (or not needed: `no_followup`, 1.0.94). A studio that keeps no lots has nothing to record there: that step counts as done.
-import { studioDay } from './studio-day.js';
+import { studioDay, dayOf } from './studio-day.js';
 
 export const STEPS = ['arrived', 'form', 'lots', 'done', 'paid', 'aftercare', 'followup'];
 const OFF = ['cancelled', 'no-show'];
@@ -17,12 +17,15 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
       const client = clientOf(a) || {};
       const cid = Number(a.client_id);
       const start = t(a);
+      // a form signed in the 30 days before the visit counts for it, unless a visit already done used it (1.0.97). One signed for
+      // a cancelled or deleted appointment still counts: the client did sign.
+      // ponytail: judged by the day, so two visits on one day share a form; a form linked to its visit would tell them apart
+      const lastVisit = appointments.reduce((m, b) => (b !== a && Number(b.client_id) === cid && b.status === 'completed' && dayOf(b.datetime) < day && dayOf(b.datetime) > m ? dayOf(b.datetime) : m), '');
       const price = Number(a.estimated_price || a.price || 0);
       const paidToday = financial.some((f) => Number(f.client_id) === cid && f.transaction_date === day && f.type !== 'refund' && f.status !== 'refunded' && f.source !== 'deposit');   // a deposit taken today is not the session paid
       const steps = {
         arrived: !!a.arrived_at || a.status === 'completed',
-        // ponytail: a form signed in the 30 days before the visit counts for it; a per-visit form link comes with the visit (1.0.61)
-        form: forms.some((f) => Number(f.client_id) === cid && f.signed && new Date(f.at).getTime() >= start - 30 * DAY),
+        form: forms.some((f) => Number(f.client_id) === cid && f.signed && new Date(f.at).getTime() >= start - 30 * DAY && dayOf(f.at) > lastVisit),
         lots: !lotsKept || (a.used || []).length > 0,
         done: a.status === 'completed',
         paid: paidToday || (price > 0 && Number(a.deposit_paid || 0) >= price),
@@ -37,6 +40,20 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
         steps, next: off ? null : (STEPS.find((s) => !steps[s]) || null),
       };
     });
+}
+
+// Before 1.0.97 a new appointment could take a deleted one's number, and its aftercare with it. Such a sheet names another
+// day than the appointment and was given before the appointment's day: it keeps its record, without the link.
+export function unlinkOldAftercare(clients, appointments) {
+  const byId = new Map(appointments.map((a) => [String(a.id), a]));
+  let n = 0;
+  for (const c of clients) for (const g of c.aftercare_given || []) {
+    const a = g.appointment_id && byId.get(String(g.appointment_id));
+    if (!a) continue;
+    const day = dayOf(a.datetime || a.date), named = (/\d{4}-\d\d-\d\d$/.exec(g.procedure || '') || [])[0];
+    if (Number(a.client_id) !== Number(c.id) || (named && named !== day && dayOf(g.given_at) < day)) { g.appointment_id = null; n++; }
+  }
+  return n;
 }
 
 export function installToday(app, { appointments, clientOf, forms, financial, lotsKept, log, save }) {

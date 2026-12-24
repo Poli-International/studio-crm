@@ -410,7 +410,7 @@
       copyBtn.addEventListener('click', () => {
         const textSummary = `
 MATERIAL CERTIFICATION CHECKER - PHRASING ANALYSIS
-Date: ${new Date().toISOString().split('T')[0]}
+Date: ${new Date().toLocaleDateString('sv')}
 Analyzed Phrasing: "${analysis.rawText}"
 Evidence Tier: ${analysis.tierTitle}
 
@@ -527,7 +527,7 @@ ${analysis.requiredProof}
 
     const mat = config.materials[matKey] || config.materials.astm_f136;
     const use = config.uses[useKey] || config.uses.initial_piercing;
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = new Date().toLocaleDateString('sv');
 
     const localizedMatName = safeT(`supplier_questions.mat_${matKey}_name`, mat.name);
     const localizedUseName = safeT(`supplier_questions.use_${useKey}_name`, use.name);
@@ -604,7 +604,7 @@ ${analysis.requiredProof}
 
     const mat = config.materials[matKey] || config.materials.astm_f136;
     const use = config.uses[useKey] || config.uses.initial_piercing;
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = new Date().toLocaleDateString('sv');
 
     const badgeText = safeT('supplier_questions.sheet_badge', '[STUDIO COMPLIANCE INQUIRY]');
     const sheetTitle = safeT('supplier_questions.sheet_title', 'Technical Material Verification Sheet');
@@ -1066,7 +1066,7 @@ ${analysis.requiredProof}
 
   function generateRecordId() {
     const d = new Date();
-    const datePart = d.toISOString().split('T')[0].replace(/-/g, '');
+    const datePart = d.toLocaleDateString('sv').replace(/-/g, '');
     const rand = Math.floor(1000 + Math.random() * 9000);
     return `REC-${datePart}-${rand}`;
   }
@@ -1074,7 +1074,7 @@ ${analysis.requiredProof}
   function createStudioRecordFromAnalysis(analysis) {
     const record = {
       id: generateRecordId(),
-      date: new Date().toISOString().split('T')[0],
+      date: new Date().toLocaleDateString('sv'),
       timestamp: new Date().toLocaleTimeString(),
       studioName: 'Professional Body Art Studio',
       assessorName: 'Quality Lead / Piercer',

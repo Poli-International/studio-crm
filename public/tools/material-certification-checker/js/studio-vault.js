@@ -146,7 +146,7 @@ Poli International
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(records, null, 2));
       const a = document.createElement('a');
       a.setAttribute('href', dataStr);
-      a.setAttribute('download', `studio-vault-export-${new Date().toISOString().split('T')[0]}.json`);
+      a.setAttribute('download', `studio-vault-export-${new Date().toLocaleDateString('sv')}.json`);
       document.body.appendChild(a);
       a.click();
       a.remove();

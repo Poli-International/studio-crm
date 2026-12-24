@@ -20,6 +20,11 @@ const studioMoney = (n) => (window.StudioSettings ? window.StudioSettings.format
 const isRefund = (p) => p.type === "refund";
 const signedPayment = (p) => (isRefund(p) ? -1 : 1) * Math.abs(Number(p.amount) || 0);
 
+// A stored time on the clock of this computer: the day (YYYY-MM-DD), or the date and time. A bare day stays as it is.
+const localDay = (v) => { const s = String(v || ""), d = new Date(s); return /^\d{4}-\d\d-\d\d$/.test(s) || isNaN(d) ? s.slice(0, 10) : d.toLocaleDateString("sv"); };
+const localTime = (v) => { const s = String(v || ""), d = new Date(s); return /^\d{4}-\d\d-\d\d$/.test(s) || isNaN(d) ? s : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
+window.localDay = localDay;
+
 // A save button outside a form (forms are guarded in js/01-boot.js): while one save is running, another tap does nothing.
 window.oneAtATime = function (fn) {
   var busy = false;
@@ -686,7 +691,7 @@ function switchClientProfileTab(tabName) {
                 <div class="cp-consent-form-row" style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
                     <div>
                         <div style="font-weight:700;font-size:0.95rem;color:var(--ti-text, #F9FAFB);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> ${escapeHtml(f.name || 'Consent form')}</div>
-                        <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">Saved ${escapeHtml(String(f.saved_at || ''))} &bull; ${f.signed ? 'signed' : 'not signed'}</div>
+                        <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">${escapeHtml(pdfLabel('Saved {0}').replace('{0}', localTime(f.saved_at)))} &bull; ${escapeHtml(pdfLabel(f.signed ? 'signed' : 'not signed'))}</div>
                         ${f.minor_without_guardian ? `<div class="cp-minor-flag" style="font-size:0.78rem;color:var(--ti-alert-ink, #FCA5A5);font-weight:800;margin-top:4px;">${escapeHtml(pdfLabel('Signed by a client under 18 without a parent or guardian signature'))}</div>` : ''}
                     </div>
                     <span style="display:flex;gap:8px;"><button type="button" onclick="viewClientConsentForm(${Number(f.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View answers</button>
@@ -719,7 +724,7 @@ function switchClientProfileTab(tabName) {
                         <div>
                             <div style="font-weight:700;font-size:0.95rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(w.title || 'Digital Liability & Health Waiver')}</div>
                             <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
-                                Signed on <strong>${escapeHtml(w.date_signed || w.signed_at || 'date not recorded')}</strong> &bull; IP: <code style="color:var(--ti-green-ink, #A7F3D0);">${escapeHtml(w.ip_address || 'not recorded')}</code>
+                                ${escapeHtml(pdfLabel('Signed on {0}').replace('{0}', localTime(w.date_signed || w.signed_at) || pdfLabel('date not recorded')))} &bull; IP: <code style="color:var(--ti-green-ink, #A7F3D0);">${escapeHtml(w.ip_address || 'not recorded')}</code>
                             </div>
                         </div>
                     </div>
@@ -801,7 +806,7 @@ function switchClientProfileTab(tabName) {
                         <div style="padding:0.75rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
                             <div>
                                 <div style="font-weight:700;font-size:0.85rem;color:var(--ti-text, #F9FAFB);margin-bottom:2px;">${escapeHtml(w.title)}</div>
-                                <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> ${escapeHtml(w.date || (w.created_at ? String(w.created_at).slice(0, 10) : ''))}</div>
+                                <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> ${escapeHtml(w.date || localDay(w.created_at))}</div>
                                 <div style="font-size:0.75rem;color:var(--ti-text2, #D1D5DB);line-height:1.3;">${escapeHtml(w.notes || '')}</div>
                             </div>
                             <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
@@ -832,7 +837,7 @@ function switchClientProfileTab(tabName) {
                         <div style="font-weight:700;font-size:0.85rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(s.label)}</div>
                         <div>Page ${Number(s.page)}</div>
                         <div style="color:var(--ti-text2, #D1D5DB);">${escapeHtml(s.form_name || '')}</div>
-                        <div>${escapeHtml(String(s.saved_at || '').slice(0, 10))}</div>
+                        <div>${escapeHtml(localDay(s.saved_at))}</div>
                         <div style="font-family:monospace;color:var(--ti-text2, #D1D5DB);">${escapeHtml(s.doc_id)}</div>
                         <div style="margin-top:6px;"><a href="${escapeHtml(s.url)}" download="${escapeHtml(s.file_name)}" style="color:var(--ti-blue-ink, #60A5FA);font-weight:700;">Download</a></div>
                     </div>
@@ -911,7 +916,7 @@ async function viewClientConsentForm(formId) {
     const restTitle = medical ? (medical.title || 'Medical History') : 'Other answers';
     if (rest.length) html += `<div style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:12px;padding:1rem;"><h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(restTitle)}</h4>${rest.map((k) => line(k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), responses[k])).join('')}</div>`;
     bodyEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
-            <div><div style="font-weight:800;font-size:1.05rem;color:var(--ti-text, #F9FAFB);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> ${escapeHtml(form.name || 'Consent form')}</div><div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">Saved ${escapeHtml(String(form.saved_at || ''))}</div></div>
+            <div><div style="font-weight:800;font-size:1.05rem;color:var(--ti-text, #F9FAFB);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> ${escapeHtml(form.name || 'Consent form')}</div><div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">${escapeHtml(pdfLabel('Saved {0}').replace('{0}', localTime(form.saved_at)))}</div></div>
             <span style="display:flex;gap:8px;"><button type="button" onclick="downloadConsentFormPDF(${Number(form.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> PDF</button>
             <button type="button" onclick="switchClientProfileTab('waivers')" style="padding:0.4rem 0.75rem;background:var(--ti-line, #374151);color:var(--ti-text, #F3F4F6);border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">← Back to waivers</button></span>
         </div>` + html + (Object.keys(responses).length ? '' : '<div style="color:var(--ti-muted, #9CA3AF);">This form was saved with no answers.</div>');
@@ -1377,7 +1382,7 @@ async function renderClientAftercareCard(container, client, appointments) {
     const when = (iso) => new Date(iso).toLocaleDateString();
     const apptLine = (a) => {
         const g = given.find((x) => String(x.appointment_id) === String(a.id));
-        const label = [a.service_type || a.service || "", String(a.datetime || a.date || "").slice(0, 10)].filter(Boolean).join(", ");
+        const label = [a.service_type || a.service || "", localDay(a.datetime || a.date)].filter(Boolean).join(", ");
         return `<div class="cp-aftercare-appt" style="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--ti-line, #374151);padding:5px 0;font-size:0.82rem;">
             <span style="color:var(--ti-text, #E5E7EB);">${escapeHtml(label)}</span>
             ${g ? `<span style="color:var(--ti-green-ink, #6EE7B7);font-weight:700;">${escapeHtml(pdfLabel("Aftercare given {0}").replace("{0}", when(g.given_at)))}</span>`
@@ -1399,7 +1404,7 @@ async function renderClientAftercareCard(container, client, appointments) {
             </select>
             <select id="cp-aftercare-appointment" aria-label="${escapeHtml(pdfLabel("For the appointment"))}" style="padding:7px 10px;background:var(--ti-panel, #111827);border:1px solid var(--ti-line2, #475569);border-radius:6px;color:var(--ti-text, #F8FAFC);">
                 <option value="">${escapeHtml(pdfLabel("No appointment"))}</option>
-                ${appts.map((a) => `<option value="${escapeHtml(String(a.id))}">${escapeHtml([a.service_type || a.service || "", String(a.datetime || a.date || "").slice(0, 10)].filter(Boolean).join(", "))}</option>`).join("")}
+                ${appts.map((a) => `<option value="${escapeHtml(String(a.id))}">${escapeHtml([a.service_type || a.service || "", localDay(a.datetime || a.date)].filter(Boolean).join(", "))}</option>`).join("")}
             </select>
             <button type="submit" style="padding:0.45rem 0.85rem;background:var(--ti-blue-deep, #0D9488);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> ${escapeHtml(pdfLabel("Print and record aftercare"))}</button>
         </form>
@@ -2795,7 +2800,7 @@ window.clearBalance = clearBalance;
 async function refreshBalances() {
     balancesCache = await fetch('/api/balances').then((r) => (r.ok ? r.json() : [])).catch(() => []);
     const rows = document.getElementById('still-owed-rows');
-    if (rows) rows.innerHTML = balancesCache.length ? balancesCache.map((b) => `<tr style="border-top:1px solid var(--ti-line, #374151);"><td style="padding:6px 8px;font-weight:700;">${escapeHtml(b.client_name)}</td><td style="padding:6px 8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(String(b.date).slice(0, 10))} ${escapeHtml(b.service)}</td><td style="padding:6px 8px;">${escapeHtml(b.due ? pdfLabel('due') + ' ' + b.due : '')}</td><td style="padding:6px 8px;text-align:right;font-weight:800;color:var(--ti-alert, #EF4444);">${escapeHtml(studioMoney(b.owed))}</td><td style="padding:6px 8px;text-align:right;white-space:nowrap;"><button type="button" data-balance="${Number(b.appointment_id)}" onclick="payBalance(this.dataset.balance)" style="padding:3px 10px;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel('Take payment'))}</button> <button type="button" data-balance="${Number(b.appointment_id)}" onclick="clearBalance(this.dataset.balance)" style="padding:3px 10px;background:transparent;color:var(--ti-muted, #94A3B8);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;cursor:pointer;">${escapeHtml(pdfLabel('Cancel the debt'))}</button></td></tr>`).join('')
+    if (rows) rows.innerHTML = balancesCache.length ? balancesCache.map((b) => `<tr style="border-top:1px solid var(--ti-line, #374151);"><td style="padding:6px 8px;font-weight:700;">${escapeHtml(b.client_name)}</td><td style="padding:6px 8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(localDay(b.date))} ${escapeHtml(b.service)}</td><td style="padding:6px 8px;">${escapeHtml(b.due ? pdfLabel('due') + ' ' + b.due : '')}</td><td style="padding:6px 8px;text-align:right;font-weight:800;color:var(--ti-alert, #EF4444);">${escapeHtml(studioMoney(b.owed))}</td><td style="padding:6px 8px;text-align:right;white-space:nowrap;"><button type="button" data-balance="${Number(b.appointment_id)}" onclick="payBalance(this.dataset.balance)" style="padding:3px 10px;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">${escapeHtml(pdfLabel('Take payment'))}</button> <button type="button" data-balance="${Number(b.appointment_id)}" onclick="clearBalance(this.dataset.balance)" style="padding:3px 10px;background:transparent;color:var(--ti-muted, #94A3B8);border:1px solid var(--ti-line2, #475569);border-radius:6px;font-size:0.78rem;cursor:pointer;">${escapeHtml(pdfLabel('Cancel the debt'))}</button></td></tr>`).join('')
         : `<tr><td style="padding:6px 8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('Nobody owes anything.'))}</td></tr>`;
     const open = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
     if (open && open.id && document.getElementById('client-profile-balance')) showClientBalance(open.id);
@@ -4149,7 +4154,7 @@ async function downloadWaiverPdf(waiverId) {
     const disclosures = doc.splitTextToSize(pdfLabel("Medical disclosures") + ": " + String(w.medical_disclosures || "-"), 180);
     doc.text(disclosures, 15, y); y += disclosures.length * 6 + 8;
     if (typeof w.signature === "string" && w.signature.startsWith("data:image/png")) { doc.text(pdfLabel("Signature") + ":", 15, y); try { doc.addImage(w.signature, "PNG", 15, y + 3, 90, 24); } catch (e) {} }
-    doc.save("waiver-" + String(w.client_name || "client").replace(/[^a-z0-9]+/gi, "-") + "-" + String(w.signed_at || "").slice(0, 10) + ".pdf");
+    doc.save("waiver-" + String(w.client_name || "client").replace(/[^a-z0-9]+/gi, "-") + "-" + localDay(w.signed_at) + ".pdf");
 }
 window.downloadWaiverPdf = downloadWaiverPdf;
 window.openWaiverModal = openWaiverModal;
@@ -4848,7 +4853,7 @@ function exportFlashCsv() {
         const b = Array.isArray(f.bookings) ? f.bookings : [];
         const last = b[b.length - 1] || {};
         rows.push([f.title, sheetName(f.sheet_id), f.category, f.artist_name, f.size, f.price, f.deposit, f.est_duration_hours, f.status,
-            b.length, last.date || "", last.client_name || "", f.likes_count || 0, String(f.created_at || "").slice(0, 10)]);
+            b.length, last.date || "", last.client_name || "", f.likes_count || 0, localDay(f.created_at)]);
     });
     const blob = new Blob(["﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

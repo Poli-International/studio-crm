@@ -3377,5 +3377,9 @@
  "Remove {0} from the team? Their past appointments and notes are kept.": "{0} uit het team verwijderen? Eerdere afspraken en notities blijven bewaard.",
  "Staff member removed:": "Teamlid verwijderd:",
  "Remove the studio password? Anyone on the studio network can then open the CRM.": "Studiowachtwoord verwijderen? Iedereen op het studionetwerk kan het CRM dan openen.",
- "Grids reset to the sample figures. Nothing is stored until you press Save.": "Tabellen teruggezet naar de voorbeeldcijfers. Er wordt niets opgeslagen tot u op Opslaan klikt."
+ "Grids reset to the sample figures. Nothing is stored until you press Save.": "Tabellen teruggezet naar de voorbeeldcijfers. Er wordt niets opgeslagen tot u op Opslaan klikt.",
+ "Saved {0}": "Opgeslagen op {0}",
+ "Signed on {0}": "Ondertekend op {0}",
+ "signed": "ondertekend",
+ "not signed": "niet ondertekend"
 }

@@ -3377,5 +3377,9 @@
  "Remove {0} from the team? Their past appointments and notes are kept.": "Rimuovere {0} dallo staff? Gli appuntamenti passati e le note restano.",
  "Staff member removed:": "Membro dello staff rimosso:",
  "Remove the studio password? Anyone on the studio network can then open the CRM.": "Rimuovere la password dello studio? Chiunque sulla rete dello studio potrà aprire il CRM.",
- "Grids reset to the sample figures. Nothing is stored until you press Save.": "Griglie riportate ai valori di esempio. Niente viene salvato finché non premete Salva."
+ "Grids reset to the sample figures. Nothing is stored until you press Save.": "Griglie riportate ai valori di esempio. Niente viene salvato finché non premete Salva.",
+ "Saved {0}": "Salvato il {0}",
+ "Signed on {0}": "Firmato il {0}",
+ "signed": "firmato",
+ "not signed": "non firmato"
 }

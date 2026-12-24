@@ -362,7 +362,7 @@ const PDFGenerator = {
             cycleRowsHtml = `<tr><td colspan="8" style="text-align:center; padding: 14px; color: var(--text-secondary);">${T("No sterilization cycles recorded in the last 30 days.")}</td></tr>`;
         } else {
             cycles.forEach(c => {
-                const cDate = c.date || (c.timestamp ? new Date(c.timestamp).toISOString().split('T')[0] : 'N/A');
+                const cDate = c.date || (c.timestamp ? new Date(c.timestamp).toLocaleDateString('sv') : 'N/A');
                 const batch = c.batchNumber || c.batchId || `CYC-${cDate.replace(/-/g,'')}-${Math.floor(100+Math.random()*900)}`;
                 const autoClass = (c.autoclaveType || 'Pre-Vacuum (Class B)').toUpperCase();
                 const load = (c.loadType || 'Wrapped').toUpperCase() + (c.loadSize ? ` [${c.loadSize.toUpperCase()}]` : '');
@@ -850,7 +850,7 @@ const PDFGenerator = {
         const {
             studioName = 'POLI STUDIO',
             batchId = 'BATCH-RUN',
-            date = new Date().toISOString().split('T')[0],
+            date = new Date().toLocaleDateString('sv'),
             contents = __tx('Piercing Clamps & Forceps'),
             expiryText = __tx('Event-Related'),
             operator = __tx('Studio Technician'),
@@ -1587,8 +1587,8 @@ const PDFGenerator = {
      */
     printThermalPackagingLabel: function(pkgData) {
         const studio = this.getStudioProfile();
-        const lot = pkgData?.lotNumber || 'LOT-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-01';
-        const sterilDate = pkgData?.sterilDate || new Date().toISOString().slice(0,10);
+        const lot = pkgData?.lotNumber || 'LOT-' + new Date().toLocaleDateString('sv').replace(/-/g,'') + '-01';
+        const sterilDate = pkgData?.sterilDate || new Date().toLocaleDateString('sv');
         const contents = pkgData?.contents || __tx('Piercing Clamps & Tapers');
         const expiry = pkgData?.expiry || __tx('Event-Related (ST79)');
 
@@ -1643,7 +1643,7 @@ const PDFGenerator = {
             }
 
             const zip = new JSZip();
-            const timestamp = new Date().toISOString().slice(0, 10);
+            const timestamp = new Date().toLocaleDateString('sv');
             const folderName = `Autoclave_Compliance_Dossier_${timestamp}`;
             const folder = zip.folder(folderName);
 
@@ -1746,7 +1746,7 @@ const PDFGenerator = {
         const dayMap = {};
         for (let i = 0; i < 7; i++) {
             const d = new Date(startMs + i * 86400000);
-            const key = d.toISOString().split('T')[0];
+            const key = d.toLocaleDateString('sv');
             dayMap[key] = {
                 dateFormatted: d.toLocaleDateString(__loc(), { weekday: 'short', month: 'numeric', day: 'numeric' }),
                 count: 0,
@@ -1757,7 +1757,7 @@ const PDFGenerator = {
         }
 
         logs.forEach(l => {
-            const dStr = new Date(l.timestamp || l.date || 0).toISOString().split('T')[0];
+            const dStr = l.timestamp ? new Date(l.timestamp).toLocaleDateString('sv') : String(l.date || '').slice(0, 10);
             if (dayMap[dStr]) {
                 dayMap[dStr].count++;
                 dayMap[dStr].pouches += (parseInt(l.pouchCount || 4, 10) || 4);

@@ -111,7 +111,7 @@ const FormulaLibrary = {
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'ink-formulas-' + new Date().toISOString().split('T')[0] + '.json';
+    link.download = 'ink-formulas-' + new Date().toLocaleDateString('sv') + '.json';
     link.click();
     URL.revokeObjectURL(url);
   },
@@ -230,7 +230,7 @@ const FormulaLibrary = {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `ink_formulas_library_${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `ink_formulas_library_${new Date().toLocaleDateString('sv')}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

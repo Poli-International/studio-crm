@@ -9,3 +9,6 @@ export const dayOf = (v) => {
   const d = new Date(s);
   return Number.isNaN(d.getTime()) ? s.slice(0, 10) : studioDay(d);
 };
+
+// SQLite writes its own times in UTC without saying so ("2026-12-24 07:34:10"): said here, so a screen can show the studio's time.
+export const utcTime = (v) => (/^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d(\.\d+)?)?$/.test(v || '') ? v.replace(' ', 'T') + 'Z' : v);

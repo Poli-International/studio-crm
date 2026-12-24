@@ -521,7 +521,7 @@ const PDFGenerator = {
 
         // Trigger Download
         const cleanName = (formData.name || 'consultation_form').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-        const filename = `${cleanName}_${new Date().toISOString().slice(0, 10)}.pdf`;
+        const filename = `${cleanName}_${new Date().toLocaleDateString('sv')}.pdf`;
         doc.save(filename);
     },
 

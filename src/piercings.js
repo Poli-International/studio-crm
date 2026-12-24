@@ -2,6 +2,7 @@
 // placement, the jewellery (material, gauge, length or diameter, threading), the lot it came from (1.0.61), the
 // downsize date (its reminder is a message kind, src/email.js) and the check-up date. The client's record lists
 // them all, newest first.
+import { dayOf } from './studio-day.js';
 const text = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
 const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
 export const THREADING = ['internal', 'external', 'threadless', 'none'];
@@ -27,7 +28,7 @@ export function piercingsOf(clientId, appointments, staffName = () => '') {
   return appointments
     .filter((a) => Number(a.client_id) === Number(clientId) && (a.piercings || []).length)
     .sort((x, y) => String(y.datetime || '').localeCompare(String(x.datetime || '')))
-    .flatMap((a) => a.piercings.map((p, n) => ({ ...p, n, appointment_id: a.id, date: String(a.datetime || '').slice(0, 10), artist: staffName(a.staff_id) || a.staff_name || '' })));
+    .flatMap((a) => a.piercings.map((p, n) => ({ ...p, n, appointment_id: a.id, date: dayOf(a.datetime), artist: staffName(a.staff_id) || a.staff_name || '' })));
 }
 
 // deps: { appointments, lots, staffName, log }

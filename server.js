@@ -8,7 +8,7 @@ import { formatMoney } from './src/money.js';
 import { STATUSES, toTimestamp, findClash, blocksTime, toPay } from './src/bookings.js';
 import { creditOn, useCredit, settleDeposit, takeOffDeposit } from './src/deposits.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
-import { studioDay, dayOf } from './src/studio-day.js';
+import { studioDay, dayOf, utcTime } from './src/studio-day.js';
 import { sqlite } from './src/db/index.js';
 import { startHttps, studioAddress } from './src/https.js';
 import { installAccess } from './src/access.js';
@@ -31,7 +31,7 @@ import { installSales } from './src/sales.js';
 import { installRent } from './src/rent.js';
 import { installAi } from './src/ai.js';
 import { installAiFeatures } from './src/ai-features.js';
-import { installToday } from './src/today.js';
+import { installToday, unlinkOldAftercare } from './src/today.js';
 import { installLots, keepItemLot, lotsFromItems, nextItemId } from './src/lots.js';
 import { installCompliance, removeInvented } from './src/compliance.js';
 import { installPiercings, piercingsOf } from './src/piercings.js';
@@ -1475,8 +1475,8 @@ function clientScans(clientId) {
         try { content = JSON.parse(row.content) || {}; } catch (e) {}
         const docId = docIdFor(row.id, row.uploaded_at);
         return scanPagesOf(content.schema, content.responses).map((p, n) => ({
-          form_id: row.id, form_name: row.description, saved_at: row.uploaded_at, doc_id: docId, label: p.label, page: p.page,
-          url: `/api/consent-forms/${row.id}/scans/${n}`, file_name: scanFileName(String(row.uploaded_at || '').replace(' ', 'T') + 'Z', name, docId, p) }));
+          form_id: row.id, form_name: row.description, saved_at: utcTime(row.uploaded_at), doc_id: docId, label: p.label, page: p.page,
+          url: `/api/consent-forms/${row.id}/scans/${n}`, file_name: scanFileName(utcTime(row.uploaded_at), name, docId, p) }));
       });
   } catch (e) { return []; }
 }
@@ -1500,7 +1500,7 @@ function clientConsentForms(clientId) {
         let content = {};
         try { content = JSON.parse(row.content) || {}; } catch (e) {}
         const responses = content.responses || {};
-        return { id: row.id, name: row.description, saved_at: row.uploaded_at,
+        return { id: row.id, name: row.description, saved_at: utcTime(row.uploaded_at),
           signed: Object.values(responses).some((v) => typeof v === 'string' && v.startsWith('data:image')),
           minor_without_guardian: !!content.minorWithoutGuardian };
       });
@@ -1515,7 +1515,7 @@ app.get('/api/consent-forms', (req, res) => {
   res.json(rows.map((row) => {
     let responses = {};
     try { responses = JSON.parse(row.content).responses || {}; } catch (e) {}
-    return { id: row.id, client_id: row.entity_id, at: row.uploaded_at, signed: Object.values(responses).some((v) => typeof v === 'string' && v.startsWith('data:image')) };
+    return { id: row.id, client_id: row.entity_id, at: utcTime(row.uploaded_at), signed: Object.values(responses).some((v) => typeof v === 'string' && v.startsWith('data:image')) };
   }));
 });
 
@@ -1525,7 +1525,7 @@ app.get('/api/consent-forms/:id', (req, res) => {
   if (!row) return res.status(404).json({ error: 'Consent form not found' });
   let content = {};
   try { content = JSON.parse(row.content); } catch (e) {}
-  res.json({ id: row.id, docId: docIdFor(row.id, row.uploaded_at), client_id: row.entity_id, name: row.description, saved_at: row.uploaded_at, ...content });
+  res.json({ id: row.id, docId: docIdFor(row.id, row.uploaded_at), client_id: row.entity_id, name: row.description, saved_at: utcTime(row.uploaded_at), ...content });
 });
 
 // A record is a client's by their number, or by their exact name on records that carry no number. A name that
@@ -1781,6 +1781,10 @@ app.post('/api/appointments/propose-slots', (req, res) => {
 // The answer when a booking is in the way of another: the screen asks, and sends the booking again with force: true.
 const clashAnswer = (clash) => ({ error: clash.same === 'artist' ? 'That artist already has an appointment at that time' : 'That station is already booked at that time', conflict: clash });
 
+// A number once given is never given again (1.0.97, Henry 2026-12-24): the next appointment took the number of the deleted
+// newest one, and with it the aftercare, payments and lots recorded for it; a new artist did the same with a removed one's visits.
+let lastIds = {};
+const newId = (name, list) => (lastIds[name] = Math.max(lastIds[name] || 0, ...list.map((x) => Number(x.id) || 0)) + 1);
 app.post('/api/appointments', (req, res) => {
   const when = toTimestamp(req.body.datetime);
   if (!when) return res.status(400).json({ error: 'Choose a date and time for the appointment' });
@@ -1801,7 +1805,7 @@ app.post('/api/appointments', (req, res) => {
   if (!sName) sName = 'Unassigned Professional';
 
   const newApp = {
-    id: appointments.length ? Math.max(...appointments.map(a => a.id)) + 1 : 1,
+    id: newId('appointments', appointments),
     client_id: req.body.client_id ? parseInt(req.body.client_id) : null,
     staff_id: req.body.staff_id ? parseInt(req.body.staff_id) : null,
     service_type: req.body.service_type || 'Tattoo / Piercing Session',
@@ -2391,7 +2395,7 @@ app.get('/api/staff', (req, res) => {
 app.post('/api/staff', (req, res) => {
   if (!req.body.name || !String(req.body.name).trim()) return res.status(400).json({ error: 'A name is required' });
   const newStaff = {
-    id: staff.length ? Math.max(...staff.map(s => s.id)) + 1 : 1, // length + 1 repeated an id after a removal
+    id: newId('staff', staff),
     name: String(req.body.name).trim(),
     email: req.body.email || '',
     role: req.body.role || 'artist',
@@ -5507,7 +5511,7 @@ installCompliance(app, {
 function consentFormsSigned() {
   try { return sqlite.prepare("SELECT entity_id, content, uploaded_at FROM documents WHERE entity_type = 'client' AND type = 'consent_form'").all().map((r) => {
     let responses = {}; try { responses = JSON.parse(r.content).responses || {}; } catch (e) { /* unreadable: not signed */ }
-    return { client_id: r.entity_id, at: String(r.uploaded_at || '').replace(' ', 'T') + (/Z$|[+-]\d\d:?\d\d$/.test(r.uploaded_at || '') ? '' : 'Z'),
+    return { client_id: r.entity_id, at: utcTime(r.uploaded_at),
       signed: Object.values(responses).some((v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('/api/photos/'))) };
   }); } catch (e) { return []; }
 }
@@ -5575,6 +5579,7 @@ const PERSISTED = {
   backupConfig: [() => backupConfig, (v) => { backupConfig = { ...backupConfig, ...v }; }],
   syncConfig: [() => ({ enabled: syncState.enabled, intervalMinutes: syncState.intervalMinutes, clientsUrl: syncState.clientsUrl, inventoryUrl: syncState.inventoryUrl }),
     (v) => { Object.assign(syncState, v); }],
+  lastIds: [() => lastIds, (v) => { lastIds = v; }],
   nextActivityId: [() => nextActivityId, (v) => { nextActivityId = v; }],
   nextMessageId: [() => nextMessageId, (v) => { nextMessageId = v; }],
   lastDatabaseSnapshotTimestamp: [() => lastDatabaseSnapshotTimestamp, (v) => { lastDatabaseSnapshotTimestamp = v; }],
@@ -5703,6 +5708,16 @@ recordsToTables(restoreState() > 0);
 { const n = removeInvented(appData); if (n) { console.log(`[compliance] ${n} invented sterilisation record(s) removed`); scheduleStateSave(); } }
 // the lot each stock item names is one of its lots (at each start since 1.0.94: a lot typed on an item was missing)
 { const made = lotsFromItems(inventory, stockLots); if (made) console.log(`[lots] ${made} lot(s) made from the stock items`); }
+// 1.0.97: numbers of appointments and artists deleted before the CRM remembered them, found in what still names them
+{
+  const top = (name, ids) => { lastIds[name] = Math.max(lastIds[name] || 0, ...ids.map((n) => Number(n) || 0)); };
+  let booked = [];
+  try { booked = sqlite.prepare('SELECT appointment_id FROM enquiries').all(); } catch (e) { /* no table yet */ }
+  top('appointments', [...financial, ...procedureConsumptions, ...booked, ...clients.flatMap((c) => c.aftercare_given || []), ...appointments.flatMap((a) => a.deposit_from || [])].map((x) => x.appointment_id));
+  top('staff', [...appointments, ...financial].map((x) => x.staff_id));
+  const n = unlinkOldAftercare(clients, appointments);
+  if (n) console.log(`[aftercare] ${n} sheet(s) of a deleted appointment taken off the one that got its number`);
+}
 // the old reminder job marked appointments and wrote activity lines though nothing was ever sent: take them out of saved studios
 appointments.forEach((a) => { delete a.reminder_sent; delete a.reminder_sent_at; });
 for (let i = activityLogs.length - 1; i >= 0; i--) if (activityLogs[i].action === 'REMINDER_SENT') activityLogs.splice(i, 1);

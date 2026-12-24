@@ -1968,7 +1968,7 @@ const BiologicalIncubatorManager = {
                 lotInput.value = this.vialLot;
             }
             if (dateInput) {
-                dateInput.value = new Date().toISOString().split('T')[0];
+                dateInput.value = new Date().toLocaleDateString('sv');
             }
             if (notesInput && !notesInput.value) {
                 notesInput.value = `Biological indicator incubated @ 56.5°C for ${this.durationHours}h. Negative / purple medium verified. Class 5 chemical integrator concordant.`;
@@ -2459,20 +2459,20 @@ function initializeApp() {
     // Set today's date as max for spore test date picker
     const lastTestDateInput = document.getElementById('last-test-date');
     if (lastTestDateInput) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Date().toLocaleDateString('sv');
         lastTestDateInput.setAttribute('max', today);
     }
 
     const logTestDateInput = document.getElementById('log-test-date');
     if (logTestDateInput) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Date().toLocaleDateString('sv');
         logTestDateInput.value = today;
         logTestDateInput.setAttribute('max', today);
     }
 
     const settingCalibDateInput = document.getElementById('setting-calib-date');
     if (settingCalibDateInput) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Date().toLocaleDateString('sv');
         settingCalibDateInput.setAttribute('max', today);
     }
 
@@ -2896,8 +2896,8 @@ function attachEventListeners() {
 
             const startInput = document.getElementById('preview-start-date');
             const endInput = document.getElementById('preview-end-date');
-            if (startInput) startInput.value = start.toISOString().split('T')[0];
-            if (endInput) endInput.value = end.toISOString().split('T')[0];
+            if (startInput) startInput.value = start.toLocaleDateString('sv');
+            if (endInput) endInput.value = end.toLocaleDateString('sv');
             updatePrintPreviewSheet();
         });
     });
@@ -4666,7 +4666,7 @@ function downloadLogTemplate() {
     // Create a CSV template for spore test logging
     const csvContent = [
         'Date,Test Type,Autoclave ID,Biological Indicator Lot#,Test Result,Operator Initials,Notes',
-        `${new Date().toISOString().split('T')[0]},Weekly Spore Test,,,,,`,
+        `${new Date().toLocaleDateString('sv')},Weekly Spore Test,,,,,`,
         ',,,,,',
         ',,,,,',
         ',,,,,',
@@ -4680,7 +4680,7 @@ function downloadLogTemplate() {
     const url = URL.createObjectURL(blob);
 
     link.setAttribute('href', url);
-    link.setAttribute('download', `Spore_Test_Log_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `Spore_Test_Log_${new Date().toLocaleDateString('sv')}.csv`);
     link.style.visibility = 'hidden';
 
     document.body.appendChild(link);
@@ -4709,7 +4709,7 @@ function printCycleLog() {
     const now = new Date();
     const dateFormatted = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
     const timeFormatted = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-    const dateIso = now.toISOString().split('T')[0];
+    const dateIso = now.toLocaleDateString('sv');
 
     const batchInput = document.getElementById('batch-number');
     const batchNumber = (batchInput && batchInput.value.trim())
@@ -4791,7 +4791,7 @@ function saveToRecords() {
     const calc = AppState.lastCalculation;
     const params = calc.parameters;
     const now = new Date();
-    const date = now.toISOString().split('T')[0];
+    const date = now.toLocaleDateString('sv');
     const timeFormatted = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
     const batchInput = document.getElementById('batch-number');
@@ -4904,7 +4904,7 @@ function exportPresetsAndHistory() {
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
 
-        const dateStr = new Date().toISOString().split('T')[0];
+        const dateStr = new Date().toLocaleDateString('sv');
         link.setAttribute('href', url);
         link.setAttribute('download', `Autoclave_Config_Backup_${dateStr}.json`);
         link.style.visibility = 'hidden';
@@ -5292,8 +5292,8 @@ function switchPrintPreviewTab(tabName) {
         const now = new Date();
         const start = new Date();
         start.setDate(now.getDate() - 30);
-        startInput.value = start.toISOString().split('T')[0];
-        endInput.value = now.toISOString().split('T')[0];
+        startInput.value = start.toLocaleDateString('sv');
+        endInput.value = now.toLocaleDateString('sv');
     }
 
     updatePrintPreviewSheet();
@@ -6382,7 +6382,7 @@ const SporeHistoryManager = {
                 const d = new Date(now.getTime() - accDays * 24 * 60 * 60 * 1000);
                 sampleHistory.push({
                     id: 'spore_' + (Date.now() - accDays * 100000),
-                    date: d.toISOString().split('T')[0],
+                    date: d.toLocaleDateString('sv'),
                     result: 'pass',
                     lotNumber: 'BI-LOT-2024-' + (100 + i),
                     operator: 'Lead Sterilization Tech',
@@ -6857,7 +6857,7 @@ const SporeHistoryManager = {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Spore_Test_History_${filteredOnly ? 'Filtered_' : ''}${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `Spore_Test_History_${filteredOnly ? 'Filtered_' : ''}${new Date().toLocaleDateString('sv')}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -7012,7 +7012,7 @@ const SporeHistoryManager = {
             document.body.style.overflow = 'hidden';
             const dateInput = document.getElementById('log-test-date') || document.getElementById('log-date');
             if (dateInput && !dateInput.value) {
-                dateInput.value = new Date().toISOString().split('T')[0];
+                dateInput.value = new Date().toLocaleDateString('sv');
             }
             const opInput = document.getElementById('log-operator-name') || document.getElementById('log-operator');
             const savedOp = localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME);
@@ -7243,7 +7243,7 @@ const DailyGoalManager = {
 
     getTodayCompletedCycles: function() {
         if (typeof SterilizationLogManager === 'undefined') return 0;
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         const logs = SterilizationLogManager.getLogs();
         return logs.filter(l => l.date === todayStr).length;
     },
@@ -7444,7 +7444,7 @@ const WeeklyDigestManager = {
         for (let i = 0; i < 7; i++) {
             const dayCheck = new Date(weekAgo);
             dayCheck.setDate(weekAgo.getDate() + i);
-            const dayStr = dayCheck.toISOString().split('T')[0];
+            const dayStr = dayCheck.toLocaleDateString('sv');
             const dayCycles = allLogs.filter(l => l.date === dayStr).length;
             if (dayCycles > 0) daysWithCycles++;
             if (dayCycles >= goal) daysGoalMet++;
@@ -8399,7 +8399,7 @@ const SterilizationLogManager = {
         for (let i = 28; i >= 1; i--) {
             const logDate = new Date(today);
             logDate.setDate(today.getDate() - i);
-            const dateStr = logDate.toISOString().split('T')[0];
+            const dateStr = logDate.toLocaleDateString('sv');
             const dateClean = dateStr.replace(/-/g, '');
             
             const runs = (i % 3 === 0) ? 2 : 1;
@@ -8530,7 +8530,7 @@ const SterilizationLogManager = {
     addLog: function(logEntry) {
         const logs = this.getLogs();
         if (!logEntry.id) logEntry.id = 'log_' + Date.now();
-        if (!logEntry.date) logEntry.date = new Date().toISOString().split('T')[0];
+        if (!logEntry.date) logEntry.date = new Date().toLocaleDateString('sv');
         if (!logEntry.time) logEntry.time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
         
         // Auto-quarantine if parameters deviate significantly or integrator failed
@@ -8569,7 +8569,7 @@ const SterilizationLogManager = {
     },
 
     hasLogForToday: function() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         const logs = this.getLogs();
         return logs.some(l => l.date === todayStr);
     },
@@ -8704,7 +8704,7 @@ const SterilizationLogManager = {
 
         // Auto-generate fresh batch identifier
         if (batchInput) {
-            const todayClean = new Date().toISOString().split('T')[0].replace(/-/g, '');
+            const todayClean = new Date().toLocaleDateString('sv').replace(/-/g, '');
             const randSuffix = String(Math.floor(Math.random() * 900) + 100);
             const prevBatch = log.batchNumber || log.batchId || 'RUN';
             batchInput.value = `BATCH-${todayClean}-${randSuffix} (Duplicated from ${prevBatch.slice(0, 12)})`;
@@ -8943,7 +8943,7 @@ const SterilizationLogManager = {
         // 1. Date range preset & custom timeframe filter
         if (this.dateFilterPreset && this.dateFilterPreset !== 'all') {
             const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
+            const todayStr = now.toLocaleDateString('sv');
 
             if (this.dateFilterPreset === 'today') {
                 logs = logs.filter(l => (l.date || '').startsWith(todayStr));
@@ -9349,7 +9349,7 @@ const SterilizationLogManager = {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Sterilization_Cycle_Logs_${filteredOnly ? 'Filtered_' : ''}${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `Sterilization_Cycle_Logs_${filteredOnly ? 'Filtered_' : ''}${new Date().toLocaleDateString('sv')}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -10334,7 +10334,7 @@ const PouchLabelManager = {
         const modal = document.getElementById('pouch-label-modal');
         if (!modal) return;
 
-        const batchId = this.currentRecord.batchNumber || this.currentRecord.batchId || `LOT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-01`;
+        const batchId = this.currentRecord.batchNumber || this.currentRecord.batchId || `LOT-${new Date().toLocaleDateString('sv').replace(/-/g, '')}-01`;
 
         // Prepopulate form fields
         const batchEl = document.getElementById('pouch-batch-id-display');
@@ -10367,7 +10367,7 @@ const PouchLabelManager = {
 
     getExpiryText: function() {
         const policy = document.getElementById('pouch-expiry-policy')?.value || 'event';
-        const dateStr = this.currentRecord?.date || new Date().toISOString().split('T')[0];
+        const dateStr = this.currentRecord?.date || new Date().toLocaleDateString('sv');
         const baseDate = new Date(dateStr);
 
         if (policy === 'event') {
@@ -10403,7 +10403,7 @@ const PouchLabelManager = {
         const record = this.currentRecord || {};
         const studioName = localStorage.getItem(STORAGE_KEYS.STUDIO_NAME) || 'POLI STUDIO';
         const batchId = document.getElementById('pouch-batch-id-display')?.value || record.batchNumber || record.batchId || 'BATCH-RUN';
-        const date = record.date || new Date().toISOString().split('T')[0];
+        const date = record.date || new Date().toLocaleDateString('sv');
         const contents = document.getElementById('pouch-item-contents')?.value || 'Sterilized Instruments';
         const expiryText = this.getExpiryText();
         const operator = record.operator || localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || 'Studio Technician';
@@ -10901,7 +10901,7 @@ const SafetyBackupManager = {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const dateTag = new Date().toISOString().split('T')[0];
+        const dateTag = new Date().toLocaleDateString('sv');
         a.download = `Poli_Autoclave_Safety_Backup_${dateTag}.json`;
         document.body.appendChild(a);
         a.click();
@@ -11701,7 +11701,7 @@ const ComplianceStatusManager = {
     },
 
     updateStatus: function() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         const indicator = document.getElementById('compliance-status-indicator');
         const statusText = document.getElementById('compliance-status-text');
 
@@ -11901,7 +11901,7 @@ const ComplianceStatusManager = {
                 const form = document.getElementById('calculator-form');
                 if (form) {
                     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+                    const today = new Date().toLocaleDateString('sv').replace(/-/g, '');
                     const batchInput = document.getElementById('batch-number');
                     if (batchInput && !batchInput.value) {
                         batchInput.value = `BATCH-${today}-01`;
@@ -11971,7 +11971,7 @@ const SporeDailyAlertManager = {
         }
 
         // Check if user snoozed the alert today
-        const todayStr = now.toISOString().split('T')[0];
+        const todayStr = now.toLocaleDateString('sv');
         const snoozedDate = localStorage.getItem('autoclave_spore_alert_snooze');
 
         // Condition: <= 24 hours remaining (which includes overdue, due today, or due in < 24 hours)
@@ -12032,7 +12032,7 @@ const SporeDailyAlertManager = {
     },
 
     snoozeAlert: function() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         localStorage.setItem('autoclave_spore_alert_snooze', todayStr);
         const banner = document.getElementById('spore-daily-alert-banner');
         if (banner) banner.style.display = 'none';
@@ -12076,7 +12076,7 @@ const DailyChecklistAlertManager = {
     },
 
     checkAndShowAlert: function() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         const dismissedDate = localStorage.getItem(STORAGE_KEYS.DAILY_ALERT_DISMISSED);
 
         // Check if sterilization log exists for today
@@ -12124,14 +12124,14 @@ const DailyChecklistAlertManager = {
     },
 
     dismissForToday: function() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         localStorage.setItem(STORAGE_KEYS.DAILY_ALERT_DISMISSED, todayStr);
         this.closeModal();
         showToast('Daily alert dismissed. You can log cycles anytime today.', 'info', 2500);
     },
 
     logMorningBaseline: function() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toLocaleDateString('sv');
         const dateClean = todayStr.replace(/-/g, '');
         const savedOp = localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || 'Studio Technician';
         const savedSn = localStorage.getItem(STORAGE_KEYS.SERIAL_NUMBER) || 'TUTT-EZ10-98442';
@@ -12168,7 +12168,7 @@ const DailyChecklistAlertManager = {
         const form = document.getElementById('calculator-form');
         if (form) {
             form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+            const today = new Date().toLocaleDateString('sv').replace(/-/g, '');
             const batchInput = document.getElementById('batch-number');
             if (batchInput && !batchInput.value) {
                 batchInput.value = `BATCH-${today}-01`;
@@ -12819,7 +12819,7 @@ const EquipmentMaintenanceManager = {
         if (certCode) certCode.textContent = `#${tagId}`;
         if (unitEl) unitEl.textContent = record.unit || 'Autoclave Unit';
         if (taskEl) taskEl.textContent = record.task || 'Routine Service';
-        if (dateEl) dateEl.textContent = record.date || new Date().toISOString().split('T')[0];
+        if (dateEl) dateEl.textContent = record.date || new Date().toLocaleDateString('sv');
         if (hoursEl) hoursEl.textContent = record.hours ? `${record.hours} hrs` : '140.0 hrs';
         if (techEl) techEl.textContent = record.tech || 'Certified BioMed / Tech';
         if (notesEl) notesEl.textContent = record.notes || 'Routine manufacturer scheduled maintenance and seal validation.';
@@ -12968,7 +12968,7 @@ const EquipmentMaintenanceManager = {
     quickLogTask: function(taskType) {
         const selHeader = document.getElementById('maintenance-unit-select');
         const unitName = selHeader ? selHeader.value : 'Unit 1: Midmark M11 UltraClave (#MM-8472)';
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Date().toLocaleDateString('sv');
         const savedOp = localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || 'Studio Technician';
 
         let taskTitle = 'Equipment Service';
@@ -13008,7 +13008,7 @@ const EquipmentMaintenanceManager = {
         const modal = document.getElementById('log-maintenance-modal');
         if (modal) {
             const dateInput = document.getElementById('maint-input-date');
-            if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+            if (dateInput) dateInput.value = new Date().toLocaleDateString('sv');
             const techInput = document.getElementById('maint-input-tech');
             if (techInput && !techInput.value) {
                 techInput.value = localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || '';
@@ -13059,7 +13059,7 @@ const EquipmentMaintenanceManager = {
                 e.preventDefault();
                 const unit = document.getElementById('maint-input-unit')?.value || 'Unit 1';
                 const task = document.getElementById('maint-input-task')?.value || 'Service';
-                const date = document.getElementById('maint-input-date')?.value || new Date().toISOString().split('T')[0];
+                const date = document.getElementById('maint-input-date')?.value || new Date().toLocaleDateString('sv');
                 const tech = document.getElementById('maint-input-tech')?.value || 'Technician';
                 const hours = parseFloat(document.getElementById('maint-input-hours')?.value) || 143.0;
                 const notes = document.getElementById('maint-input-notes')?.value || '';
@@ -13096,7 +13096,7 @@ const EquipmentMaintenanceManager = {
                         name: unitName.trim(),
                         serial: 'SN-' + Date.now().toString().slice(-4),
                         baseHours: 0.0,
-                        certDate: new Date().toISOString().split('T')[0],
+                        certDate: new Date().toLocaleDateString('sv'),
                         certTech: 'In-House Registered'
                     });
                     localStorage.setItem(STORAGE_KEYS.EQUIPMENT_UNITS, JSON.stringify(units));
@@ -13153,7 +13153,7 @@ const EquipmentMaintenanceManager = {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `Autoclave_Equipment_Maintenance_Ledger_${new Date().toISOString().split('T')[0]}.csv`;
+                a.download = `Autoclave_Equipment_Maintenance_Ledger_${new Date().toLocaleDateString('sv')}.csv`;
                 document.body.appendChild(a);
                 a.click();
                 URL.revokeObjectURL(url);
@@ -13310,7 +13310,7 @@ const EquipmentMaintenanceManager = {
                             <div><strong>Unit:</strong> ${unit.name}</div>
                             <div><strong>Hours:</strong> ${unit.hours || '142.6'} hrs</div>
                             <div><strong>Service:</strong> ${lastRecord ? lastRecord.task : 'Gasket & Chamber Maintenance'}</div>
-                            <div><strong>Date:</strong> ${lastRecord ? lastRecord.date : new Date().toISOString().split('T')[0]}</div>
+                            <div><strong>Date:</strong> ${lastRecord ? lastRecord.date : new Date().toLocaleDateString('sv')}</div>
                         </div>
                         <div class="st-qr">${qrSvg}</div>
                     </div>
@@ -13430,7 +13430,7 @@ const PackagingShelfLifeManager = {
     init: function() {
         const dateInput = document.getElementById('pkg-sterilization-date');
         if (dateInput) {
-            dateInput.value = new Date().toISOString().split('T')[0];
+            dateInput.value = new Date().toLocaleDateString('sv');
         }
         this.computeShelfLife();
         this.attachListeners();
@@ -13439,7 +13439,7 @@ const PackagingShelfLifeManager = {
     computeShelfLife: function() {
         const material = document.getElementById('pkg-material-type')?.value || 'pouch_self_seal';
         const environment = document.getElementById('pkg-storage-environment')?.value || 'closed_cabinet';
-        const dateStr = document.getElementById('pkg-sterilization-date')?.value || new Date().toISOString().split('T')[0];
+        const dateStr = document.getElementById('pkg-sterilization-date')?.value || new Date().toLocaleDateString('sv');
         const sterilDate = new Date(dateStr + 'T00:00:00');
 
         // Material baseline shelf lives in days
@@ -14316,9 +14316,9 @@ const CycleAbortManager = {
 
         const abortedLog = {
             id: 'LOG-' + Date.now(),
-            date: new Date().toISOString().split('T')[0],
+            date: new Date().toLocaleDateString('sv'),
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            batchNumber: `ABORT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(Math.random() * 899 + 100)}`,
+            batchNumber: `ABORT-${new Date().toLocaleDateString('sv').replace(/-/g, '')}-${Math.floor(Math.random() * 899 + 100)}`,
             autoclaveType: 'prevacuum',
             autoclaveName: 'Chamber Abort Run',
             loadType: 'Quarantined Load',
@@ -14388,21 +14388,21 @@ const WaterQualityManager = {
         const defaults = [
             {
                 id: 'W-' + (Date.now() - 86400000 * 2),
-                date: new Date(today.getTime() - 86400000 * 2).toISOString().split('T')[0],
+                date: new Date(today.getTime() - 86400000 * 2).toLocaleDateString('sv'),
                 tds: 2,
                 source: 'Steam Distilled Water (≤2 PPM)',
                 technician: 'Lead Tech'
             },
             {
                 id: 'W-' + (Date.now() - 86400000 * 9),
-                date: new Date(today.getTime() - 86400000 * 9).toISOString().split('T')[0],
+                date: new Date(today.getTime() - 86400000 * 9).toLocaleDateString('sv'),
                 tds: 3,
                 source: 'Steam Distilled Water (≤2 PPM)',
                 technician: 'Sterilization Tech'
             },
             {
                 id: 'W-' + (Date.now() - 86400000 * 16),
-                date: new Date(today.getTime() - 86400000 * 16).toISOString().split('T')[0],
+                date: new Date(today.getTime() - 86400000 * 16).toLocaleDateString('sv'),
                 tds: 1,
                 source: 'RO / Deionized Filter System',
                 technician: 'Lead Tech'
@@ -14430,7 +14430,7 @@ const WaterQualityManager = {
         const modal = document.getElementById('water-quality-modal');
         if (!modal) return;
         const dateInput = document.getElementById('water-log-date');
-        if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+        if (dateInput) dateInput.value = new Date().toLocaleDateString('sv');
         const techInput = document.getElementById('water-log-tech');
         if (techInput) techInput.value = localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || '';
         
@@ -14448,7 +14448,7 @@ const WaterQualityManager = {
     },
 
     addReading: function() {
-        const date = document.getElementById('water-log-date')?.value || new Date().toISOString().split('T')[0];
+        const date = document.getElementById('water-log-date')?.value || new Date().toLocaleDateString('sv');
         const tds = parseInt(document.getElementById('water-log-tds')?.value || '2', 10);
         const sourceSelect = document.getElementById('water-log-source');
         const sourceText = sourceSelect ? sourceSelect.options[sourceSelect.selectedIndex].text : 'Steam Distilled';
@@ -14561,7 +14561,7 @@ const WaterQualityManager = {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Autoclave_Water_TDS_Log_${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `Autoclave_Water_TDS_Log_${new Date().toLocaleDateString('sv')}.csv`;
         a.click();
         URL.revokeObjectURL(url);
     },
@@ -14738,7 +14738,7 @@ const QuickStatsStripManager = {
         // 2. Today's Cycles
         const cyclesPill = document.getElementById('strip-today-cycles-text') || document.getElementById('strip-cycles-today');
         if (cyclesPill && typeof SterilizationLogManager !== 'undefined') {
-            const today = new Date().toISOString().split('T')[0];
+            const today = new Date().toLocaleDateString('sv');
             const logs = SterilizationLogManager.getLogs();
             const todayLogs = logs.filter(l => l.date === today);
             cyclesPill.textContent = `Today: ${todayLogs.length} Cycles`;

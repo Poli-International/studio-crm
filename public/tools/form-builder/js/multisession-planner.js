@@ -359,7 +359,7 @@ const MultiSessionPlanner = {
         const jsonStr = JSON.stringify(target.formData, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const cleanName = (target.versionName || 'session_form').toLowerCase().replace(/[^a-z0-9]/gi, '_');
-        const filename = `${cleanName}_${new Date().toISOString().slice(0, 10)}.json`;
+        const filename = `${cleanName}_${new Date().toLocaleDateString('sv')}.json`;
 
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);

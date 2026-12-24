@@ -256,7 +256,7 @@
       exportJsonBtn.onclick = function () {
         const studioData = collectStudioData();
         const json = JSON.stringify(studioData, null, 2);
-        const dateStr = new Date().toISOString().split('T')[0];
+        const dateStr = new Date().toLocaleDateString('sv');
         downloadBlob(json, `tattoo_studio_backup_${dateStr}.json`, 'application/json');
         if (typeof window.showNotification === 'function') {
           window.showNotification(_t('studioVault.jsonDownloaded'), 'success');
@@ -279,7 +279,7 @@
           const studioData = collectStudioData();
           const encryptedVault = await encryptVaultPayload(studioData, pass);
           const json = JSON.stringify(encryptedVault, null, 2);
-          const dateStr = new Date().toISOString().split('T')[0];
+          const dateStr = new Date().toLocaleDateString('sv');
           downloadBlob(json, `tattoo_studio_vault_${dateStr}.vault`, 'application/json');
           if (typeof window.showNotification === 'function') {
             window.showNotification(_t('studioVault.vaultExportSuccess'), 'success');

@@ -20,6 +20,64 @@ function TP(key, fallback) {
  * Poli International - Studio Consultation Form Builder
  */
 
+// A date of birth field, by its id or its label in any of the tool's languages.
+const BIRTH_FIELD = /birth|dob|naissance|nascita|geburt|nacimiento|nascimento|geboorte|เกิด/;
+
+// A date of birth is chosen from three lists: day, month, year (1.0.97, Henry: a tablet's own calendar made clients go
+// back month by month for 40 years). The date box stays, out of sight, and holds the answer: everything that reads or
+// fills it works as before. The names of the lists and the months come from the browser, in the form's language.
+function birthDateLists(input) {
+    if (input.dataset.lists) return;
+    input.dataset.lists = '1';
+    const lang = (window.i18n && window.i18n.currentLanguage) || 'en';
+    const locale = lang === 'en' && /^en/i.test(navigator.language || '') ? navigator.language : lang;
+    const pad = (n) => String(n).padStart(2, '0');
+    const title = (part) => { try { const s = new Intl.DisplayNames(locale, { type: 'dateTimeField' }).of(part); return s.charAt(0).toUpperCase() + s.slice(1); } catch (e) { return { day: 'DD', month: 'MM', year: 'YYYY' }[part]; } };
+    const thisYear = new Date().getFullYear();
+    const options = {
+        day: Array.from({ length: 31 }, (_, i) => [pad(i + 1), String(i + 1)]),
+        month: Array.from({ length: 12 }, (_, i) => [pad(i + 1), new Date(2000, i, 1).toLocaleDateString(locale, { month: 'long' })]),
+        // a Thai client knows the Buddhist year
+        year: Array.from({ length: 111 }, (_, i) => { const y = thisYear - i; return [String(y), lang === 'th' ? `${y + 543} (${y})` : String(y)]; }),
+    };
+    const lists = {};
+    const row = document.createElement('div');
+    row.className = 'birth-date-lists';
+    const order = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(new Date()).map((p) => p.type).filter((t) => options[t]);
+    for (const part of order) {
+        const list = lists[part] = document.createElement('select');
+        list.className = 'preview-select';
+        list.setAttribute('aria-label', title(part));
+        list.append(new Option(title(part), ''), ...options[part].map(([v, text]) => new Option(text, v)));
+        row.append(list);
+    }
+    const box = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const show = () => {
+        const [y, m, d] = box.get.call(input).split('-');
+        lists.year.value = y || ''; lists.month.value = m || ''; lists.day.value = d || '';
+    };
+    // the form fills, restores and clears the box itself: the lists follow
+    Object.defineProperty(input, 'value', { configurable: true, get() { return box.get.call(this); }, set(v) { box.set.call(this, v); show(); } });
+    row.addEventListener('input', (e) => e.stopPropagation());   // the lists are no answers of their own
+    row.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const { year, month, day } = lists;
+        const last = month.value ? new Date(Number(year.value) || 2000, Number(month.value), 0).getDate() : 31;
+        if (Number(day.value) > last) day.value = '';   // no 31 April
+        for (const o of day.options) o.disabled = Number(o.value) > last;
+        const picked = year.value && month.value && day.value ? `${year.value}-${month.value}-${day.value}` : '';
+        if (picked === box.get.call(input)) return;
+        box.set.call(input, picked);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    input.classList.add('birth-date-box');
+    input.tabIndex = -1;
+    input.setAttribute('aria-hidden', 'true');
+    input.addEventListener('focus', () => (order.map((p) => lists[p]).find((l) => !l.value) || lists[order[0]]).focus());   // its label, or "Go to field"
+    input.after(row);
+    show();
+}
+
 // What a studio field of a form gets from the studio's details: its name in a name field, its
 // address and contact (or its permit) in the others. The CRM server fills a form sent to a kiosk
 // tablet the same way (fillStudioFields in server.js), since the tablet cannot read the settings.
@@ -580,6 +638,8 @@ class FormPreview {
             const wrapper = input.closest('.preview-field-group');
             const labelEl = wrapper ? wrapper.querySelector('.field-label') : null;
             const label = labelEl ? labelEl.textContent.trim() : '';
+
+            if (BIRTH_FIELD.test((fieldId + ' ' + ((wrapper && wrapper.querySelector('.preview-field-label')) || {}).textContent).toLowerCase())) birthDateLists(input);
 
             // Run initial check if date pre-filled
             if (input.value) {
@@ -1952,7 +2012,7 @@ class FormPreview {
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const cleanName = (this.formData.name || 'consultation_responses').toLowerCase().replace(/[^a-z0-9]/gi, '_');
-        const filename = `${cleanName}_data_${new Date().toISOString().slice(0, 10)}.csv`;
+        const filename = `${cleanName}_data_${new Date().toLocaleDateString('sv')}.csv`;
 
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
@@ -2006,7 +2066,7 @@ class FormPreview {
     }
 
     fillSampleData() {
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Date().toLocaleDateString('sv');
         const sampleValues = {
             // the studio fields keep the studio's own details (Settings), filled when the form opened
             practitioner_name: 'Alex "Ink" Vance (Licensed Practitioner #TX-9482)',
@@ -2472,7 +2532,7 @@ class FormPreview {
             const d = new Date(now);
             d.setDate(d.getDate() - i);
             d.setHours(0, 0, 0, 0);
-            const dateStr = d.toISOString().slice(0, 10);
+            const dateStr = d.toLocaleDateString('sv');
             
             const existingEntry = history.find(h => h.dateStr === dateStr);
             if (existingEntry) {
@@ -2509,7 +2569,7 @@ class FormPreview {
 
     recordFormSubmission() {
         const STORAGE_KEY = 'poli_studio_submissions_30d';
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = new Date().toLocaleDateString('sv');
         let history = [];
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -2773,7 +2833,7 @@ class FormPreview {
     autoPopulateStudioDefaults(force = false, root = null) {
         const rootEl = root || (this.isKioskMode ? document.getElementById('tablet-kiosk-modal') : this.container) || document;
         const settings = this.getStudioSettings();
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = new Date().toLocaleDateString('sv');
         let populatedCount = 0;
 
         const allInputs = rootEl.querySelectorAll('.form-preview-interactive');
@@ -2785,7 +2845,7 @@ class FormPreview {
             const idLower = fieldId.toLowerCase();
 
             // Date population
-            const isBirthDate = /birth|dob/.test(idLower + ' ' + labelText);
+            const isBirthDate = BIRTH_FIELD.test(idLower + ' ' + labelText);
             // only a date box, or a field named as one: a text box whose label merely mentions a date
             // ("Physician Name, Clinic & Clearance Date") is the client's to fill (Henry, 2026-10-17)
             if (!isBirthDate && (inp.type === 'date' || /(^|_)date($|_)/.test(idLower))) {
@@ -2863,7 +2923,7 @@ class FormPreview {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         const safeName = (this.formData.name || 'Studio_Intake').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const dateStamp = new Date().toISOString().slice(0, 10);
+        const dateStamp = new Date().toLocaleDateString('sv');
         a.href = url;
         a.download = `${safeName}_Filtered_Responses_${dateStamp}.json`;
         document.body.appendChild(a);

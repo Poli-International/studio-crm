@@ -22,7 +22,7 @@
         + '<p style="margin:6px 0 0;font-size:0.88rem;"><strong>What happened</strong>: <span>' + esc(i.what_happened) + '</span></p>'
         + '<p style="margin:4px 0 0;font-size:0.88rem;"><strong>What was done</strong>: <span>' + esc(i.action_taken) + '</span></p>'
         + (i.follow_up ? '<p style="margin:4px 0 0;font-size:0.88rem;"><strong>Follow-up</strong>: <span>' + esc(i.follow_up) + '</span></p>' : '')
-        + (i.notes || []).map(function (n) { return '<p style="margin:4px 0 0;font-size:0.85rem;border-left:2px solid var(--ti-line, #374151);padding-left:8px;"><strong>' + esc(String(n.at).slice(0, 10)) + (n.by ? ' · ' + esc(n.by) : '') + '</strong>: <span>' + esc(n.text) + '</span></p>'; }).join('')
+        + (i.notes || []).map(function (n) { return '<p style="margin:4px 0 0;font-size:0.85rem;border-left:2px solid var(--ti-line, #374151);padding-left:8px;"><strong>' + esc(window.localDay(n.at)) + (n.by ? ' · ' + esc(n.by) : '') + '</strong>: <span>' + esc(n.text) + '</span></p>'; }).join('')
         + '<form onsubmit="return addIncidentNote(event, ' + i.id + ')" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><input name="note" placeholder="' + esc(tr('Add a follow-up note')) + '" aria-label="' + esc(tr('Add a follow-up note')) + '" style="flex:1;min-width:180px;padding:7px 9px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:inherit;"><button type="submit" style="padding:7px 12px;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:8px;font-weight:800;">' + esc(tr('Add note')) + '</button></form>'
         + '</div>';
     }).join('');
@@ -71,7 +71,7 @@
     return false;
   };
   var HEAD = ['Date and time', 'Kind', 'Client', 'Staff member', 'What happened', 'What was done', 'Follow-up', 'Follow-up notes'];
-  var rows = function () { return list.map(function (i) { return [String(i.occurred_at).replace('T', ' '), tr(KINDS[i.kind] || i.kind), i.client_name || '', i.staff_name || '', i.what_happened, i.action_taken, i.follow_up || '', (i.notes || []).map(function (n) { return String(n.at).slice(0, 10) + ': ' + n.text; }).join(' | ')]; }); };
+  var rows = function () { return list.map(function (i) { return [String(i.occurred_at).replace('T', ' '), tr(KINDS[i.kind] || i.kind), i.client_name || '', i.staff_name || '', i.what_happened, i.action_taken, i.follow_up || '', (i.notes || []).map(function (n) { return window.localDay(n.at) + ': ' + n.text; }).join(' | ')]; }); };
   window.exportIncidents = function (format) {
     if (format === 'pdf') downloadPdfTable('incident_log.pdf', 'Incident log', HEAD, rows());
     else downloadCsv('incident_log.csv', HEAD.map(tr), rows());

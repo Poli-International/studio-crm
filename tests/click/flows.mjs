@@ -1460,8 +1460,13 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   await f.clickText('Next Step', '#tablet-kiosk-modal');
   await f.type('#tablet-kiosk-modal [name="full_name"]', 'Kiosk Flow');
   await f.type('#tablet-kiosk-modal [name="email"]', 'kiosk.flow@example.com');
-  await f.type('#tablet-kiosk-modal [name="dob"]', '');
-  await f.evaluate(`(() => { const d = document.querySelector('#tablet-kiosk-modal [name="dob"]'); d.value = '1990-05-04'; d.dispatchEvent(new Event('input', { bubbles: true })); d.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  // 1.0.97: day, month and year from three lists; the date box behind them holds the answer
+  const pick = (type, v) => f.evaluate(`(() => { const s = [...document.querySelectorAll('#tablet-kiosk-modal .birth-date-lists select')].find((x) => x.options.length === ${{ day: 32, month: 13, year: 112 }[type]}); s.value = '${v}'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  const dob = () => f.evaluate(`[document.querySelector('#tablet-kiosk-modal [name="dob"]').value, window.ActiveFormPreview.responses.dob || ''].join()`);
+  await pick('year', '1990'); await pick('month', '04'); await pick('day', '31');
+  check(await dob() === ',', '31 April was taken: ' + await dob());
+  await pick('month', '05'); await pick('day', '04');
+  check(await dob() === '1990-05-04,1990-05-04', 'the date of birth lists do not fill the answer: ' + await dob());
   let noneChecked = false;
   for (let i = 0; i < 5; i++) {
     if (await f.evaluate(`!!document.querySelector('#tablet-kiosk-modal input[name="allergies[]"]')`)) {
@@ -1489,6 +1494,8 @@ await flow('Tablet kiosk: fill, sign, complete; the client and the signed form a
   check(client.dob === '1990-05-04', 'the date of birth was replaced: ' + client.dob);
   const forms = (await api(`/api/clients/${client.id}/profile`)).consent_forms;
   check(forms.length === 1 && forms[0].signed, 'the signed form is not in the client profile');
+  // 1.0.97: its time is the studio's, not UTC (Henry, 2026-12-24)
+  check(Math.abs(Date.now() - new Date(forms[0].saved_at)) < 10 * 60000, 'the time the form was saved is not now: ' + forms[0].saved_at);
   await b.clickText('Close', '#form-builder-modal button');
   // Henry: the client list still said "0 signed" after a form was signed on the tablet
   await eventually(async () => (await b.evaluate(`[...document.querySelectorAll('.client-directory-row')].find(r => r.innerText.includes('Kiosk Flow'))?.innerText || ''`)).includes('1 Signed'),
@@ -2296,7 +2303,7 @@ const CLIENT_FILLS_PAGE = `(async () => { const m = document.getElementById('tab
       const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
       const dt = new DataTransfer(); dt.items.add(new File([blob], 'arm.png', { type: 'image/png' })); el.files = dt.files; ev(el); continue;
     }
-    if (!el.offsetParent) continue;
+    if (!el.offsetParent || el.closest('.birth-date-lists')) continue;   // the date box behind the lists gets 1990: the first year in the list is a baby
     if (el.type === 'checkbox') { if (!el.checked) el.click(); }
     else if (el.type === 'radio') { if (!m.querySelector('input[type=radio][name="' + el.name + '"]:checked')) el.click(); }
     else if (el.tagName === 'SELECT') { if (el.options.length > 1) { el.selectedIndex = 1; ev(el); } }

@@ -3377,5 +3377,9 @@
  "Remove {0} from the team? Their past appointments and notes are kept.": "นำ {0} ออกจากทีมหรือไม่ นัดหมายที่ผ่านมาและโน้ตจะยังคงอยู่",
  "Staff member removed:": "นำพนักงานออกแล้ว:",
  "Remove the studio password? Anyone on the studio network can then open the CRM.": "นำรหัสผ่านของสตูดิโอออกหรือไม่ ทุกคนในเครือข่ายของสตูดิโอจะเปิด CRM ได้",
- "Grids reset to the sample figures. Nothing is stored until you press Save.": "คืนค่าตารางเป็นตัวเลขตัวอย่างแล้ว จะยังไม่บันทึกจนกว่าคุณจะกดบันทึก"
+ "Grids reset to the sample figures. Nothing is stored until you press Save.": "คืนค่าตารางเป็นตัวเลขตัวอย่างแล้ว จะยังไม่บันทึกจนกว่าคุณจะกดบันทึก",
+ "Saved {0}": "บันทึกเมื่อ {0}",
+ "Signed on {0}": "ลงนามเมื่อ {0}",
+ "signed": "ลงนามแล้ว",
+ "not signed": "ยังไม่ได้ลงนาม"
 }

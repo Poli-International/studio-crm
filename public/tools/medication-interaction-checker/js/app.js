@@ -577,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (procDateInput) {
     const nextWeek = new Date();
     nextWeek.setDate(nextWeek.getDate() + 7);
-    procDateInput.value = nextWeek.toISOString().split('T')[0];
+    procDateInput.value = nextWeek.toLocaleDateString('sv');
   }
 
   renderMedList();
@@ -4715,7 +4715,7 @@ function generateBriefPDF() {
   const footerMsg = 'Disclaimer: Educational reference compiled by client for studio disclosure. Not a substitute for formal medical clearance.';
   doc.text(footerMsg, 14, y);
 
-  doc.save(`Tattoo_Piercing_Medication_Brief_${new Date().toISOString().split('T')[0]}.pdf`);
+  doc.save(`Tattoo_Piercing_Medication_Brief_${new Date().toLocaleDateString('sv')}.pdf`);
 }
 
 // Doctor Consultation Modal Logic
@@ -5227,7 +5227,7 @@ function exportBriefAsJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `studio_medication_brief_${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `studio_medication_brief_${new Date().toLocaleDateString('sv')}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -5278,7 +5278,7 @@ function exportBriefAsTxt() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `studio_medication_brief_${new Date().toISOString().split('T')[0]}.txt`;
+  a.download = `studio_medication_brief_${new Date().toLocaleDateString('sv')}.txt`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

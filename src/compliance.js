@@ -1,10 +1,9 @@
 // Compliance records (1.0.62): the records the compliance tools keep on the CRM computer since 1.0.58 (sterilisation
 // cycles and spore tests from the Autoclave tool, sharps containers, staff training, machine services), read together
 // with the CRM's own (its autoclave log, lots, incidents): what falls due, and the inspector pack for a date range.
-import { studioDay } from './studio-day.js';
+import { studioDay, dayOf as day } from './studio-day.js';
 
 const list = (appData, key) => { try { const v = JSON.parse(appData[key] || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-const day = (v) => String(v || '').slice(0, 10);
 const inRange = (d, from, to) => !!d && (!from || d >= from) && (!to || d <= to);
 const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return studioDay(x); };
 export const SPORE_EVERY_DAYS = 7;   // a biological indicator once a week, the usual rule; the tool's own alert says the same
@@ -223,9 +222,8 @@ export function pack(r, { from, to, names = false, aftercare = false, incidents 
     incidents: incidents.filter((i) => inRange(day(i.occurred_at), from, to)).map((i) => ({
       when: String(i.occurred_at || '').replace('T', ' '), kind: i.kind, client: names ? i.client_name || '' : (i.client_name ? 'Client' : ''), staff: i.staff_name || '',
       what: nameless(i.what_happened, i.client_name), done: nameless(i.action_taken, i.client_name), follow: nameless(i.follow_up, i.client_name),
-      notes: (i.notes || []).map((n) => String(n.at).slice(0, 10) + ': ' + nameless(n.text, i.client_name)).join(' | ') })),
+      notes: (i.notes || []).map((n) => day(n.at) + ': ' + nameless(n.text, i.client_name)).join(' | ') })),
     // the aftercare sheets given (1.0.81, Henry): only when ticked; a client's name only with names
-    // ponytail: the day of given_at is its UTC day, as the other ISO dates here
     aftercare: !aftercare ? [] : clients.flatMap((c) => (c.aftercare_given || []).filter((e) => inRange(day(e.given_at), from, to)).map((e) => ({
       date: day(e.given_at), sheet: e.title || '', procedure: e.procedure || '', by: e.given_by || '', client: names ? c.name || '' : '' })))
       .sort((a, b) => a.date.localeCompare(b.date)),

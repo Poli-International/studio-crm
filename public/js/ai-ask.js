@@ -16,7 +16,7 @@
   };
   var low = function (s) { return String(s || '').toLowerCase(); };
   var word = function (s) { s = String(s || ''); return tr(s.charAt(0).toUpperCase() + s.slice(1)); };   // a status or stage, as the screens name it
-  var day = function (d) { return String(d || '').slice(0, 10); };
+  var day = function (d) { return window.localDay(d); };
   var addDays = function (d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   var between = function (d, from, to) { d = day(d); return !!d && (!from || d >= from) && (!to || d <= to); };
   var client = function (id, name) {

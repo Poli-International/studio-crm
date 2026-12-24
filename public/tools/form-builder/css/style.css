@@ -1604,6 +1604,11 @@ body.dark-mode .preview-select {
   color: var(--text-dark);
 }
 
+.birth-date-lists { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.birth-date-lists .preview-select { flex: 1 1 6.5rem; min-height: 44px; }
+.preview-date-control-wrap { position: relative; }
+.preview-input.birth-date-box { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+
 .preview-input:focus, .preview-textarea:focus, .preview-select:focus {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);

@@ -437,6 +437,23 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.97
+
+**Numbers are never given twice, times are the studio's, a date of birth is quick to fill in** (Henry, 2026-12-24).
+- **Numbers**: a new appointment or artist got the highest number plus one, so after a deletion it took the deleted one's
+  number, and with it the aftercare, payments and lots recorded for it. `newId()` in `server.js` remembers the last number given
+  (`lastIds`, saved with the rest); at the start it also reads the numbers that payments, lots and aftercare still name.
+- **Aftercare already inherited** is unlinked at the start (`unlinkOldAftercare`, `src/today.js`): a sheet that names another
+  day than its appointment and was given before it. The record is kept. Payments cannot be told apart and are left alone.
+- **Times**: SQLite writes UTC without saying so; `utcTime` (`src/studio-day.js`) says it, and the client profile shows the
+  time of signed forms on the clock of the computer. The inspector pack, lots, piercings, balances and the profile use the
+  studio's day of a visit (`dayOf`), not its UTC day. The tools fill in today's date by the local clock.
+- **The form step on Today**: a form no longer counts for a later visit once a completed visit has used it. A form signed for
+  a cancelled or deleted appointment still counts for the new one.
+- **Date of birth on forms**: three lists (day, month, year) in the form's language, `birthDateLists` in `form-preview.js`. The
+  date box stays behind them and holds the answer. A birth date field named in another language is no longer filled with today.
+- Test: `tests/numbers-times-1097.test.js` (its server runs on New York time) and the kiosk flow in `tests/click/flows.mjs`.
+
 ### 1.0.96
 
 **Portuguese is Brazilian Portuguese, and texts that stayed in English are translated.**

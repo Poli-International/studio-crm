@@ -2,6 +2,7 @@
 // appointment) records the lots used on it, which takes them out of stock; a recall lists every visit a lot was
 // used on. The item keeps the newest lot's number and expiry, so the expiry warnings read it as before.
 // ponytail: the quantity in stock is per item, not per lot; per-lot stock counts when a studio asks for them.
+import { dayOf } from './studio-day.js';
 
 const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
@@ -134,7 +135,7 @@ export function installLots(app, { inventory, lots, appointments, consumptions, 
     const c = clientOf(a) || {};
     const entry = { item_id: item.id, item_name: item.name, lot_id: lot ? lot.id : null, lot_number: lot ? lot.lot_number : '', qty, at: new Date().toISOString() };
     const use = { id: nextId(consumptions()), appointment_id: a.id, client_name: c.name || a.client_name || '', artist_name: staffName(a), procedure_type: a.service_type || '',
-      date: String(a.datetime || '').slice(0, 10), items: [{ id: item.id, name: item.name, qty, lot_number: entry.lot_number }] };
+      date: dayOf(a.datetime), items: [{ id: item.id, name: item.name, qty, lot_number: entry.lot_number }] };
     entry.consumption_id = use.id;
     // what really left the stock: a later delete gives back only that (security audit 2026-12-20: it gave back the full qty)
     entry.taken = Math.min(qty, Math.max(0, Number(item.quantity) || 0));

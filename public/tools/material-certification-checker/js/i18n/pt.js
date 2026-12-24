@@ -657,7 +657,7 @@
         "piercings sarados"
       ],
       "not_suitable_for": [
-        "jewellery sold as \"implant grade\" when you require ASTM F136"
+        "Joias vendidas como “implant grade” quando você exige ASTM F136"
       ],
       "color_options": [
         "Cinzento natural"
@@ -668,9 +668,9 @@
         "Sem níquel"
       ],
       "cons": [
-        "Higher oxygen content (0.20% vs 0.13%)",
-        "Often misrepresented as \"implant grade\"",
-        "Not the grade most piercing guidance names (ASTM F136)"
+        "Maior teor de oxigênio (0,20% contra 0,13%)",
+        "Muitas vezes apresentado de forma errada como “implant grade”",
+        "Não é o grau citado pela maioria das orientações de piercing (ASTM F136)"
       ],
       "red_flags": [
         "Grau 5 comercializado como 'grau implante'",

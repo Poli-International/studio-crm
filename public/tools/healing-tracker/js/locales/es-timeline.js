@@ -80,8 +80,8 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Continuar con solución salina 2 veces al día",
-          "If irritation bumps develop, ensure discos de cicatrización are in place",
-          "Ensure joya isn't too long",
+          "Si aparecen bultos de irritación, compruebe que los discos de cicatrización estén en su sitio",
+          "Compruebe que la joya no sea demasiado larga",
           "Limpiar alrededor de la joya y los discos con suero fisiológico estéril"
         ]
       },
@@ -94,7 +94,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "care": [
           "Continuar con cuidados suaves",
           "Can change joya carefully at 3+ months",
-          "Continue using discos de cicatrización until fully healed"
+          "Siga usando los discos de cicatrización hasta la curación completa"
         ]
       }
     ],
@@ -109,10 +109,10 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant hinchazón both holes",
+          "Hinchazón importante en los dos orificios",
           "Dolor moderado",
           "Heavy costras",
-          "Very sensible"
+          "Muy sensible"
         ],
         "care": [
           "Pulverizar solución salina 3 veces al día en ambos orificios",
@@ -160,15 +160,15 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Moderate to significant hinchazón",
+          "Hinchazón de moderada a importante",
           "Dolor profundo en el cartílago",
-          "costras hard to reach",
+          "Costras difíciles de alcanzar",
           "sensible"
         ],
         "care": [
           "Saline spray carefully into fold 2-3 veces al día",
           "No dormir encima",
-          "Use discos de cicatrización to protect this vulnerable cartilage",
+          "Use discos de cicatrización para proteger este cartílago delicado",
           "Sin auriculares ni cascos",
           "Evitar golpes"
         ]
@@ -184,7 +184,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
           "Continuar con solución salina 2 veces al día",
           "Limpiar alrededor de la joya y los discos con suero fisiológico estéril",
           "Se pueden volver a usar auriculares con cuidado tras 4-5 meses",
-          "No joya changes until fully healed"
+          "No cambie la joya hasta la curación completa"
         ]
       }
     ],
@@ -199,15 +199,15 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant hinchazón in fold",
+          "Hinchazón importante en el pliegue",
           "Dolor moderado",
           "Costras (linfa normal)",
-          "Very sensible to touch"
+          "Muy sensible al tacto"
         ],
         "care": [
           "Saline spray into fold 2-3 veces al día",
           "No dormir encima bajo ningún concepto",
-          "Use discos de cicatrización on both ends of curved barbell",
+          "Use discos de cicatrización en los dos extremos de la barra curva",
           "No tocar",
           "Hace falta barra curva"
         ]
@@ -240,13 +240,13 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
           "Hinchazón moderada",
-          "sensible especially with headphones",
+          "Sensible, sobre todo con auriculares",
           "Costras (linfa normal)",
           "Ligeras pulsaciones"
         ],
         "care": [
           "Saline spray 2-3 veces al día",
-          "Use discos de cicatrización to buffer pressure from phones",
+          "Use discos de cicatrización para amortiguar la presión del teléfono",
           "Sin auriculares durante 2-3 meses",
           "Cuidado con el teléfono",
           "No dormir encima"
@@ -261,7 +261,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Continuar con solución salina 2 veces al día",
-          "discos de cicatrización allow earlier return to headphone use",
+          "Los discos de cicatrización permiten volver antes a los auriculares",
           "downsize (reducir medida) at 6-8 weeks",
           "Can change joya at 4+ months"
         ]
@@ -278,7 +278,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant hinchazón",
+          "Hinchazón importante",
           "Bastante doloroso",
           "Costras (linfa normal)",
           "Sensible a la presión"
@@ -339,9 +339,9 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Continuar con solución salina 2 veces al día",
-          "discos de cicatrización especially helpful when switching to ring",
+          "Los discos de cicatrización ayudan sobre todo al pasar a un aro",
           "downsize (reducir medida) at 8-12 weeks",
-          "Be patient for joya changes"
+          "Tenga paciencia antes de cambiar la joya"
         ]
       }
     ],
@@ -356,10 +356,10 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-4: Cicatrización inicial",
         "symptoms": [
-          "Very significant hinchazón",
+          "Hinchazón muy importante",
           "Bastante doloroso",
           "Heavy costras",
-          "Very sensible"
+          "Muy sensible"
         ],
         "care": [
           "Pulverizar solución salina 3 veces al día",
@@ -403,7 +403,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Saline spray 2-3 veces al día",
-          "Use discos de cicatrización to protect from glasses and hair",
+          "Use discos de cicatrización para proteger de las gafas y el pelo",
           "No dormir encima",
           "Cuidado con el pelo que se engancha",
           "Cuidado con las gafas"
@@ -437,13 +437,13 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "symptoms": [
           "Ambos orificios hinchados",
           "Dolor moderado",
-          "costras on both holes",
+          "Costras en los dos orificios",
           "El aro puede notarse apretado"
         ],
         "care": [
-          "Saline spray both holes 2-3 veces al día",
+          "Pulverice solución salina en los dos orificios 2-3 veces al día",
           "No dormir encima",
-          "Use discos de cicatrización on both holes",
+          "Use discos de cicatrización en los dos orificios",
           "Al principio puede hacer falta un aro más grande",
           "No girar el aro"
         ]
@@ -456,7 +456,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Continuar con solución salina 2 veces al día",
-          "discos de cicatrización help both holes heal at similar rates",
+          "Los discos de cicatrización ayudan a que los dos orificios curen al mismo ritmo",
           "Can downsize (reducir medida) ring at 2-3 months",
           "Ambos orificios deben estar cicatrizados antes de cambiar"
         ]
@@ -474,11 +474,11 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "stage": "Mes 1: Cicatrización inicial",
         "symptoms": [
           "Moderate enrojecimiento",
-          "Mild hinchazón",
-          "costras inside and outside nose"
+          "Hinchazón leve",
+          "Costras por dentro y por fuera de la nariz"
         ],
         "care": [
-          "Pulverizar solución salina 2-3 veces al día including inside nostril",
+          "Pulverice solución salina 2-3 veces al día, también por dentro de la nariz",
           "Usar discos de cicatrización para reducir la presión y la fricción",
           "Sonarse con suavidad",
           "Mantener el maquillaje alejado",
@@ -510,8 +510,8 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-4: Cicatrización inicial",
         "symptoms": [
-          "Mild enrojecimiento inside nose",
-          "Boogers stick to joya",
+          "Enrojecimiento leve dentro de la nariz",
+          "La mucosidad se pega a la joya",
           "sensible when moving joya"
         ],
         "care": [
@@ -542,7 +542,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Moderate hinchazón on bridge",
+          "Hinchazón moderada en el puente de la nariz",
           "sensible",
           "Costras (linfa normal)",
           "Puede molestar con las gafas"
@@ -577,7 +577,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón higher on nose",
+          "Hinchazón más arriba en la nariz",
           "sensible",
           "Costras (linfa normal)",
           "Cicatrización más larga que una fosa nasal estándar"
@@ -597,7 +597,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Continuar con solución salina 2 veces al día",
-          "No joya changes until fully healed",
+          "No cambie la joya hasta la curación completa",
           "Evitar la irritación"
         ]
       }
@@ -612,7 +612,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-4: Cicatrización inicial",
         "symptoms": [
-          "hinchazón around eyebrow",
+          "Hinchazón alrededor de la ceja",
           "Posibles moretones",
           "sensible",
           "Costras (linfa normal)"
@@ -647,7 +647,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón on cheekbone",
+          "Hinchazón en el pómulo",
           "sensible",
           "Costras (linfa normal)",
           "Riesgo de rechazo alto"
@@ -681,14 +681,14 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant facial hinchazón",
+          "Hinchazón facial importante",
           "Bastante doloroso",
           "Heavy secreción",
           "Dificultad para comer"
         ],
         "care": [
           "Saline spray outside 2-3 veces al día",
-          "Alcohol-free mouthwash inside 2 veces al día",
+          "Enjuague bucal sin alcohol por dentro 2 veces al día",
           "Al principio hace falta un labret largo",
           "Comida blanda"
         ]
@@ -717,7 +717,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-4: Cicatrización inicial",
         "symptoms": [
-          "hinchazón of upper lip",
+          "Hinchazón del labio superior",
           "sensible",
           "costras outside",
           "Posible ceceo leve"
@@ -753,7 +753,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-4: Cicatrización inicial",
         "symptoms": [
-          "hinchazón of upper lip area",
+          "Hinchazón en la zona del labio superior",
           "sensible",
           "Costras (linfa normal)",
           "Ligera molestia al sonreír"
@@ -789,7 +789,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón of lower lip",
+          "Hinchazón del labio inferior",
           "sensible",
           "costras outside",
           "Ligeros cambios en el habla"
@@ -825,13 +825,13 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-3: Cicatrización inicial",
         "symptoms": [
-          "Lip hinchazón both exit points",
+          "Hinchazón del labio en los dos puntos de salida",
           "sensible",
           "Barra curva visible arriba y abajo",
           "Comer con cuidado"
         ],
         "care": [
-          "Saline spray 2-3 veces al día both holes",
+          "Solución salina en espray 2-3 veces al día en los dos orificios",
           "Enjuagarse la boca después de comer",
           "Sin contacto oral",
           "Hace falta barra curva"
@@ -860,15 +860,15 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón both sides of lower lip",
-          "sensible both holes",
+          "Hinchazón a ambos lados del labio inferior",
+          "Los dos orificios sensibles",
           "Costras (linfa normal)",
           "Habla ligeramente afectada"
         ],
         "care": [
           "Saline spray outside 2-3 veces al día",
           "Enjuague bucal sin alcohol por dentro con frecuencia",
-          "Long joya both sides",
+          "Joya larga en ambos lados",
           "La colocación simétrica es importante"
         ]
       },
@@ -880,7 +880,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Seguir cuidando ambos piercings",
-          "downsize (reducir medida) both at same time",
+          "Cambie las dos a una joya más corta (downsize) a la vez",
           "Vigilar el desgaste de las encías en ambos lados"
         ]
       }
@@ -895,7 +895,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-4: Cicatrización inicial",
         "symptoms": [
-          "Upper lip hinchazón both sides",
+          "Hinchazón del labio superior en ambos lados",
           "sensible",
           "Un Monroe a cada lado",
           "Comer con cuidado"
@@ -915,7 +915,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Seguir con los cuidados",
-          "downsize (reducir medida) both at 4-6 weeks",
+          "Cambie las dos a una joya más corta (downsize) a las 4-6 semanas",
           "La simetría es importante"
         ]
       }
@@ -998,7 +998,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-2: Cicatrización inicial",
         "symptoms": [
-          "Significant tongue hinchazón",
+          "Hinchazón importante de la lengua",
           "Dificultad para hablar",
           "Dificultad para comer",
           "Capa blanca en la lengua normal"
@@ -1008,7 +1008,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
           "Hace falta una barra larga",
           "Las comidas y bebidas frías ayudan",
           "Sin contacto oral",
-          "Ibuprofen for hinchazón"
+          "Si hace falta, algo para la hinchazón (p. ej. ibuprofeno)"
         ]
       },
       {
@@ -1021,7 +1021,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "care": [
           "Seguir con el enjuague bucal",
           "MUST downsize (reducir medida) at 2 weeks",
-          "Avoid playing with joya",
+          "Evite jugar con la joya",
           "Vigilar daños en dientes y encías"
         ]
       }
@@ -1070,7 +1070,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-2: Cicatrización inicial",
         "symptoms": [
-          "Very significant tongue hinchazón",
+          "Hinchazón muy importante de la lengua",
           "Más dificultad para hablar que con uno solo",
           "Comer es muy difícil",
           "Dos barras visibles"
@@ -1080,7 +1080,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
           "Barras largas en ambos lados",
           "Comida fría imprescindible",
           "Ibuprofeno",
-          "May have more hinchazón than single tongue"
+          "Puede hincharse más que un solo piercing de lengua"
         ]
       },
       {
@@ -1091,7 +1091,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Seguir con el enjuague bucal",
-          "downsize (reducir medida) both at 2 weeks",
+          "Cambie las dos a una joya más corta (downsize) a las 2 semanas",
           "Vigilar ambos por daños dentales",
           "Más exigente que un solo piercing de lengua"
         ]
@@ -1107,14 +1107,14 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-2: Cicatrización inicial",
         "symptoms": [
-          "Significant hinchazón of uvula",
+          "Hinchazón importante de la úvula",
           "Problemas con el reflejo nauseoso",
           "Dificultad para tragar",
           "Habla muy afectada"
         ],
         "care": [
           "Enjuague bucal con frecuencia",
-          "Very small joya",
+          "Joya muy pequeña",
           "Riesgo alto de rechazo o migración",
           "Puede que haya que quitarlo pronto"
         ]
@@ -1145,11 +1145,11 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "symptoms": [
           "Moderate enrojecimiento",
           "Costras (linfa normal)",
-          "sensible with movement"
+          "Sensible al movimiento"
         ],
         "care": [
           "Saline spray 2 veces al día",
-          "Use discos de cicatrización on BOTH top and bottom balls immediately",
+          "Use discos de cicatrización de inmediato en la bola de arriba Y en la de abajo",
           "Ropa holgada",
           "Los discos amortiguan la presión de la cinturilla",
           "Evitar ejercicios abdominales",
@@ -1193,14 +1193,14 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant hinchazón",
-          "Very sensible",
+          "Hinchazón importante",
+          "Muy sensible",
           "Costras (linfa normal)",
           "Cambios de sensibilidad"
         ],
         "care": [
           "Saline spray 2 veces al día",
-          "Use discos de cicatrización on both ends of barbell",
+          "Use discos de cicatrización en los dos extremos de la barra",
           "Sujetador suave y con sujeción",
           "Los discos reducen el contacto con el metal y la fricción del sujetador",
           "NADA de contacto oral durante al menos 6 meses",
@@ -1235,13 +1235,13 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "symptoms": [
           "Hinchazón moderada",
           "sensible",
-          "costras both holes",
+          "Costras en los dos orificios",
           "Riesgo de rechazo alto"
         ],
         "care": [
           "Saline spray 2-3 veces al día",
           "Solo barra de superficie",
-          "Use discos de cicatrización on BOTH ends immediately",
+          "Use discos de cicatrización de inmediato en LOS DOS extremos",
           "Los discos reducen la presión y los micromovimientos contra la piel",
           "Evitar cualquier presión o movimiento",
           "Vigilar la migración"
@@ -1274,7 +1274,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón around anchor",
+          "Hinchazón alrededor del anclaje",
           "sensible",
           "Costras (linfa normal)",
           "Anclaje visible"
@@ -1295,7 +1295,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Seguir con los cuidados",
-          "disco de cicatrización protects from clothing snags",
+          "El disco de cicatrización evita enganches con la ropa",
           "Se puede cambiar la parte superior con cuidado",
           "Vigilar el rechazo",
           "Puede durar años o rechazarse",
@@ -1314,7 +1314,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón back of neck",
+          "Hinchazón en la nuca",
           "sensible",
           "Costras (linfa normal)",
           "Los cuellos de la ropa lo irritan"
@@ -1355,7 +1355,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón on chest",
+          "Hinchazón en el pecho",
           "sensible",
           "El movimiento le afecta",
           "La ropa irrita"
@@ -1363,7 +1363,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         "care": [
           "Saline spray 2-3 veces al día",
           "Barra de superficie imprescindible",
-          "Use discos de cicatrización on both ends immediately",
+          "Use discos de cicatrización de inmediato en los dos extremos",
           "Los discos amortiguan el movimiento del pecho",
           "Ropa holgada",
           "Riesgo de rechazo alto"
@@ -1394,8 +1394,8 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón on front neck",
-          "Very sensible",
+          "Hinchazón en la parte delantera del cuello",
+          "Muy sensible",
           "Costras (linfa normal)",
           "El movimiento le afecta"
         ],
@@ -1441,7 +1441,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Saline soaks 2 veces al día",
-          "Use discos de cicatrización to protect sensitive tissue from metal",
+          "Use discos de cicatrización para proteger el tejido sensible del metal",
           "Enjuagar después de orinar",
           "Limpiar alrededor de la joya y los discos con suero fisiológico estéril",
           "Sin relaciones sexuales durante al menos 4-6 semanas",
@@ -1458,7 +1458,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Seguir con los baños a diario",
-          "discos de cicatrización reduce friction from underwear/movement",
+          "Los discos de cicatrización reducen el roce de la ropa interior y del movimiento",
           "Relaciones sexuales posibles tras 6-8 semanas con cuidado",
           "Al principio se recomienda preservativo",
           "Se puede dilatar más adelante si se desea"
@@ -1512,9 +1512,9 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant pain and hinchazón",
+          "Dolor e hinchazón importantes",
           "Sangrado",
-          "Very sensible",
+          "Muy sensible",
           "Micción afectada"
         ],
         "care": [
@@ -1549,9 +1549,9 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "Significant pain and hinchazón",
+          "Dolor e hinchazón importantes",
           "Sangrado",
-          "Very sensible",
+          "Muy sensible",
           "Se orina a través del piercing"
         ],
         "care": [
@@ -1618,7 +1618,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón at base of scrotum",
+          "Hinchazón en la base del escroto",
           "sensible",
           "Costras (linfa normal)"
         ],
@@ -1651,7 +1651,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón on scrotum",
+          "Hinchazón en el escroto",
           "sensible",
           "Se pueden hacer varios"
         ],
@@ -1684,7 +1684,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón on rim of glans",
+          "Hinchazón en el borde del glande",
           "Bastante doloroso",
           "sensible",
           "Suele hacerse por parejas"
@@ -1718,8 +1718,8 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón in perineum",
-          "sensible especially sitting",
+          "Hinchazón en el perineo",
+          "Sensible, sobre todo al sentarse",
           "Costras (linfa normal)"
         ],
         "care": [
@@ -1751,7 +1751,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón of foreskin",
+          "Hinchazón del prepucio",
           "sensible",
           "Suele cicatrizar rápido"
         ],
@@ -1792,7 +1792,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
         ],
         "care": [
           "Saline soaks 2 veces al día",
-          "Use discos de cicatrización on both balls for comfort and protection",
+          "Use discos de cicatrización en las dos bolas para mayor comodidad y protección",
           "Enjuagar después de orinar",
           "Limpiar alrededor de la joya y los discos con suero fisiológico estéril",
           "Sin relaciones sexuales durante 4-6 semanas",
@@ -1861,7 +1861,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Semanas 1-4: Cicatrización inicial",
         "symptoms": [
-          "hinchazón of inner labia",
+          "Hinchazón de los labios menores",
           "sensible",
           "Se pueden hacer varios"
         ],
@@ -1895,7 +1895,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón of outer labia",
+          "Hinchazón de los labios mayores",
           "sensible",
           "Cicatrización más larga que los labios menores"
         ],
@@ -1966,7 +1966,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-3: Cicatrización inicial",
         "symptoms": [
-          "hinchazón on pubic mound",
+          "Hinchazón en el monte de Venus",
           "sensible",
           "Piercing de superficie",
           "Riesgo de rechazo alto"
@@ -2002,7 +2002,7 @@ window.I18N_DICTIONARY.es.piercingTimeline = {
       {
         "stage": "Meses 1-2: Cicatrización inicial",
         "symptoms": [
-          "hinchazón at bottom of vaginal opening",
+          "Hinchazón en la parte inferior de la entrada vaginal",
           "sensible",
           "Le afecta el movimiento"
         ],

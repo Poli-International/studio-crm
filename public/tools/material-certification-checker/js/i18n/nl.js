@@ -657,7 +657,7 @@
         "genezen piercings"
       ],
       "not_suitable_for": [
-        "jewellery sold as \"implant grade\" when you require ASTM F136"
+        "Sieraden verkocht als \"implant grade\" terwijl u ASTM F136 eist"
       ],
       "color_options": [
         "Natuurlijk grijs"
@@ -668,9 +668,9 @@
         "Nikkelvrij"
       ],
       "cons": [
-        "Higher oxygen content (0.20% vs 0.13%)",
-        "Often misrepresented as \"implant grade\"",
-        "Not the grade most piercing guidance names (ASTM F136)"
+        "Hoger zuurstofgehalte (0,20% tegenover 0,13%)",
+        "Vaak ten onrechte \"implant grade\" genoemd",
+        "Niet de graad die de meeste piercingrichtlijnen noemen (ASTM F136)"
       ],
       "red_flags": [
         "Graad 5 verkocht als 'implantaatgraad'",

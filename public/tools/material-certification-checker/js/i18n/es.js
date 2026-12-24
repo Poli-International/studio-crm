@@ -657,7 +657,7 @@
         "perforaciones cicatrizadas"
       ],
       "not_suitable_for": [
-        "jewellery sold as \"implant grade\" when you require ASTM F136"
+        "Joyas vendidas como «implant grade» cuando usted exige ASTM F136"
       ],
       "color_options": [
         "Gris natural"
@@ -668,9 +668,9 @@
         "Sin níquel"
       ],
       "cons": [
-        "Higher oxygen content (0.20% vs 0.13%)",
-        "Often misrepresented as \"implant grade\"",
-        "Not the grade most piercing guidance names (ASTM F136)"
+        "Mayor contenido de oxígeno (0,20 % frente a 0,13 %)",
+        "A menudo presentado por error como «implant grade»",
+        "No es el grado que citan la mayoría de las guías de piercing (ASTM F136)"
       ],
       "red_flags": [
         "Grado 5 comercializado como 'grado implante'",

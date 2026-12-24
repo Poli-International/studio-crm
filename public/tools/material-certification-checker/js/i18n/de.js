@@ -427,9 +427,9 @@
       "important_notes": "Alternative to Ti-6Al-4V for those concerned about vanadium. Rarely used in body jewelry due to cost.",
       "verification_method": "Mill certification required",
       "common_uses": [
-        "Surgical implants",
-        "Body jewelry (rare)",
-        "Medical devices"
+        "Chirurgische Implantate",
+        "Piercingschmuck (selten)",
+        "Medizinprodukte"
       ]
     },
     "ASTM_F2229": {
@@ -471,8 +471,8 @@
       "important_notes": "International equivalent of ASTM F138. Contains nickel.",
       "verification_method": "Mill certification or ISO compliance documentation",
       "common_uses": [
-        "Surgical implants",
-        "Body jewelry"
+        "Chirurgische Implantate",
+        "Piercingschmuck"
       ]
     },
     "ISO_5832-3": {
@@ -486,7 +486,7 @@
       "important_notes": "Grade 5 (ISO 5832-3, ASTM F1472) is not the same specification as Grade 23 (ASTM F136, ELI): its oxygen limit is 0.20% against 0.13%. Both are implant specifications. The common problem is Grade 5 or industrial titanium sold as \"implant grade\" with no certificate at all, so ask which specification the mill certificate names.",
       "verification_method": "Check the certificate names a specification and a heat number. If you require ASTM F136, an ISO 5832-3 certificate does not show it.",
       "common_uses": [
-        "Orthopaedic and dental implants"
+        "Orthopädische und zahnärztliche Implantate"
       ]
     },
     "ISO_5832-11": {
@@ -500,7 +500,7 @@
       "important_notes": "Alternative to Ti-6Al-4V without vanadium. Rarely used in body jewelry.",
       "verification_method": "Mill certification",
       "common_uses": [
-        "Surgical implants"
+        "Chirurgische Implantate"
       ]
     },
     "ISO_10993": {
@@ -569,8 +569,8 @@
       "important_notes": "REACH compliance is mandatory for selling body jewelry in the EU. Ensures no toxic chemicals, restricted substances, or excessive heavy metals.",
       "verification_method": "REACH compliance certificate, SVHC (Substance of Very High Concern) declaration",
       "common_uses": [
-        "EU regulatory compliance",
-        "Product safety"
+        "Einhaltung der EU-Vorschriften",
+        "Produktsicherheit"
       ]
     },
     "ASTM_B392": {
@@ -655,7 +655,7 @@
         "verheilte Piercings"
       ],
       "not_suitable_for": [
-        "jewellery sold as \"implant grade\" when you require ASTM F136"
+        "Schmuck, der als „Implant Grade“ verkauft wird, wenn Sie ASTM F136 verlangen"
       ],
       "color_options": [
         "Natur-Grau"
@@ -666,9 +666,9 @@
         "Nickelfrei"
       ],
       "cons": [
-        "Higher oxygen content (0.20% vs 0.13%)",
-        "Often misrepresented as \"implant grade\"",
-        "Not the grade most piercing guidance names (ASTM F136)"
+        "Höherer Sauerstoffgehalt (0,20 % statt 0,13 %)",
+        "Oft fälschlich als „Implant Grade“ bezeichnet",
+        "Nicht der in den meisten Piercing-Empfehlungen genannte Grade (ASTM F136)"
       ],
       "red_flags": [
         "Grad 5 als 'Implantat-Güte' vermarktet",

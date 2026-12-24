@@ -52,7 +52,7 @@ window.I18N_DICTIONARY.es = {
       "it": "Italiano",
       "es": "Español",
       "nl": "Nederlands",
-      "pt": "Português"
+      "pt": "Português (Brasil)"
     },
     "brandTools": "POLI INTL / HERRAMIENTAS",
     "poweredByPoli": "DESARROLLADO POR POLI INTERNATIONAL",

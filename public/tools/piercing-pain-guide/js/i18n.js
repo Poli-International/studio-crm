@@ -13,7 +13,7 @@
     fr: 'Français',
     it: 'Italiano',
     nl: 'Nederlands',
-    pt: 'Português',
+    pt: 'Português (Brasil)',
     th: 'ไทย'
   };
 

@@ -64,7 +64,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Behoorlijk gevoelig"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Slaap er NIET op",
           "Niet aanraken",
           "Gebruik healing discs om druk en wrijving te verminderen",
@@ -74,14 +74,14 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 2-4: Weefselvorming",
         "symptoms": [
-          "Less zwelling",
+          "Minder zwelling",
           "Irritatiebultjes mogelijk",
-          "Occasional gevoeligheid"
+          "Af en toe gevoelig"
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
-          "If irritation bumps develop, ensure genezingsdiscs are in place",
-          "Ensure sieraad isn't too long",
+          "Controleer bij irritatiebultjes of de healing discs goed zitten",
+          "Controleer dat het sieraad niet te lang is",
           "Reinig rond het sieraad en de discs met steriele zoutoplossing"
         ]
       },
@@ -93,8 +93,8 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         ],
         "care": [
           "Zachte verzorging voortzetten",
-          "Can change sieraad carefully at 3+ months",
-          "Continue using genezingsdiscs until fully healed"
+          "Sieraad voorzichtig wisselen kan na 3+ maanden",
+          "Blijf healing discs gebruiken tot alles volledig genezen is"
         ]
       }
     ],
@@ -109,10 +109,10 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant zwelling both holes",
+          "Flinke zwelling bij beide gaatjes",
           "Matige pijn",
-          "Heavy korstjes",
-          "Very gevoelig"
+          "Veel korstjes",
+          "Zeer gevoelig"
         ],
         "care": [
           "Zoutoplossing 3x daags op beide gaatjes vernevelen",
@@ -132,7 +132,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "care": [
           "Ga door met zoutoplossing 2x daags",
           "Gebruik healing discs om druk en wrijving te verminderen",
-          "downsize bar at 2-3 months",
+          "Kortere staaf (downsize) na 2-3 maanden",
           "Heb veel geduld",
           "Voorkom dat haar erachter blijft haken"
         ]
@@ -143,7 +143,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Beide gaatjes moeten er genezen uitzien"
         ],
         "care": [
-          "Can change sieraad carefully",
+          "Sieraad voorzichtig wisselen mogelijk",
           "Gebruik discs tot volledige genezing",
           "Let op irritatie"
         ]
@@ -160,15 +160,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Moderate to significant zwelling",
+          "Matige tot flinke zwelling",
           "Diepe kraakbeenpijn",
-          "korstjes hard to reach",
-          "gevoelig"
+          "Korstjes moeilijk bereikbaar",
+          "Gevoelig"
         ],
         "care": [
-          "Saline spray carefully into fold 2-3x daags",
+          "Zoutoplossing 2-3x daags voorzichtig in de plooi vernevelen",
           "Niet erop slapen",
-          "Use genezingsdiscs to protect this vulnerable cartilage",
+          "Gebruik healing discs om dit kwetsbare kraakbeen te beschermen",
           "Geen oordopjes of koptelefoon",
           "Stoten vermijden"
         ]
@@ -176,15 +176,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 3-9: Rijping",
         "symptoms": [
-          "Decreasing zwelling",
+          "Afnemende zwelling",
           "Minder gevoelig",
-          "korstjes reduce"
+          "Korstjes nemen af"
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
           "Reinig rond het sieraad en de discs met steriele zoutoplossing",
           "Oordopjes voorzichtig weer mogelijk na 4-5 maanden",
-          "No sieraad changes until fully healed"
+          "Sieraad niet wisselen tot alles volledig genezen is"
         ]
       }
     ],
@@ -199,15 +199,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant zwelling in fold",
+          "Flinke zwelling in de plooi",
           "Matige pijn",
           "Korstjes (normale lymfe)",
-          "Very gevoelig to touch"
+          "Zeer gevoelig bij aanraking"
         ],
         "care": [
-          "Saline spray into fold 2-3x daags",
+          "Zoutoplossing 2-3x daags in de plooi vernevelen",
           "Absoluut niet erop slapen",
-          "Use genezingsdiscs on both ends of curved barbell",
+          "Gebruik healing discs aan beide uiteinden van de gebogen staaf",
           "Niet aanraken",
           "Gebogen staaf nodig"
         ]
@@ -217,13 +217,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "symptoms": [
           "Langzame verbetering",
           "Af en toe bultjes komt vaak voor",
-          "korstjes decrease"
+          "Korstjes nemen af"
         ],
         "care": [
           "Heb veel geduld",
           "Laat de healing discs zitten om druk en wrijving te verminderen",
           "Ga door met zoutoplossing 2x daags",
-          "downsize at 2-3 months",
+          "Korter sieraad (downsize) na 2-3 maanden",
           "Irritatie vermijden"
         ]
       }
@@ -240,13 +240,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
           "Matige zwelling",
-          "gevoelig especially with headphones",
+          "Gevoelig, vooral met een koptelefoon",
           "Korstjes (normale lymfe)",
           "Licht kloppend gevoel"
         ],
         "care": [
-          "Saline spray 2-3x daags",
-          "Use genezingsdiscs to buffer pressure from phones",
+          "Zoutoplossing 2-3x daags vernevelen",
+          "Gebruik healing discs om de druk van de telefoon op te vangen",
           "2-3 maanden geen oordopjes",
           "Voorzichtig met bellen",
           "Niet erop slapen"
@@ -255,15 +255,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 2-8: Rijping",
         "symptoms": [
-          "Decreasing zwelling",
+          "Afnemende zwelling",
           "Verdraagt lichte druk",
-          "Less korstjes"
+          "Minder korstjes"
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
-          "genezingsdiscs allow earlier return to headphone use",
-          "downsize at 6-8 weeks",
-          "Can change sieraad at 4+ months"
+          "Met healing discs kunt u eerder weer een koptelefoon dragen",
+          "Korter sieraad (downsize) na 6-8 weken",
+          "Sieraad wisselen kan na 4+ maanden"
         ]
       }
     ],
@@ -278,13 +278,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant zwelling",
+          "Flinke zwelling",
           "Behoorlijk pijnlijk",
           "Korstjes (normale lymfe)",
           "Drukgevoelig"
         ],
         "care": [
-          "Saline spray 2-3x daags carefully",
+          "Zoutoplossing 2-3x daags voorzichtig vernevelen",
           "Gebruik healing discs om druk en wrijving te verminderen",
           "Geen oordopjes",
           "Niet erop slapen",
@@ -302,7 +302,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Veel geduld nodig",
           "Laat de healing discs zitten om druk en wrijving te verminderen",
           "Ga door met zoutoplossing 2x daags",
-          "downsize at 2-3 months"
+          "Korter sieraad (downsize) na 2-3 maanden"
         ]
       }
     ],
@@ -318,12 +318,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
           "Matige zwelling",
-          "gevoelig",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Kloppend gevoel mogelijk"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Niet erop slapen",
           "Gebruik healing discs om druk en wrijving te verminderen",
           "In het begin een knopje aanbevolen",
@@ -339,9 +339,9 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
-          "genezingsdiscs especially helpful when switching to ring",
-          "downsize at 8-12 weeks",
-          "Be patient for sieraad changes"
+          "Healing discs helpen vooral bij de overstap naar een ring",
+          "Korter sieraad (downsize) na 8-12 weken",
+          "Heb geduld met het wisselen van het sieraad"
         ]
       }
     ],
@@ -356,10 +356,10 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-4: Initiële genezing",
         "symptoms": [
-          "Very significant zwelling",
+          "Zeer sterke zwelling",
           "Behoorlijk pijnlijk",
-          "Heavy korstjes",
-          "Very gevoelig"
+          "Veel korstjes",
+          "Zeer gevoelig"
         ],
         "care": [
           "Zoutoplossing 3x daags vernevelen",
@@ -397,13 +397,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
           "Matige zwelling",
-          "gevoelig",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Gevoelig bij aanraking"
         ],
         "care": [
-          "Saline spray 2-3x daags",
-          "Use genezingsdiscs to protect from glasses and hair",
+          "Zoutoplossing 2-3x daags vernevelen",
+          "Gebruik healing discs als bescherming tegen bril en haar",
           "Niet erop slapen",
           "Let op haar dat blijft haken",
           "Voorzichtig met een bril"
@@ -419,8 +419,8 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "care": [
           "Ga door met zoutoplossing 2x daags",
           "Laat de healing discs zitten om druk en wrijving te verminderen",
-          "downsize at 6-8 weeks",
-          "Can change sieraad at 3-4 months"
+          "Korter sieraad (downsize) na 6-8 weken",
+          "Sieraad wisselen kan na 3-4 maanden"
         ]
       }
     ],
@@ -437,13 +437,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "symptoms": [
           "Beide gaatjes gezwollen",
           "Matige pijn",
-          "korstjes on both holes",
+          "Korstjes bij beide gaatjes",
           "De ring kan strak aanvoelen"
         ],
         "care": [
-          "Saline spray both holes 2-3x daags",
+          "Zoutoplossing 2-3x daags op beide gaatjes vernevelen",
           "Niet erop slapen",
-          "Use genezingsdiscs on both holes",
+          "Gebruik healing discs bij beide gaatjes",
           "In het begin is misschien een grotere ring nodig",
           "Ring niet draaien"
         ]
@@ -456,7 +456,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
-          "genezingsdiscs help both holes heal at similar rates",
+          "Healing discs helpen beide gaatjes even snel te genezen",
           "Ring verkleinen kan na 2-3 maanden",
           "Beide gaatjes moeten genezen zijn voor het wisselen"
         ]
@@ -473,12 +473,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maand 1: Eerste genezing",
         "symptoms": [
-          "Moderate roodheid",
-          "Mild zwelling",
-          "korstjes inside and outside nose"
+          "Matige roodheid",
+          "Lichte zwelling",
+          "Korstjes in en op de neus"
         ],
         "care": [
-          "Zoutoplossing vernevelen 2-3x daags including inside nostril",
+          "Zoutoplossing 2-3x daags vernevelen, ook in het neusgat",
           "Gebruik healing discs om druk en wrijving te verminderen",
           "Voorzichtig snuiten",
           "Houd make-up uit de buurt",
@@ -489,11 +489,11 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 2-4: Weefsel wordt sterker",
         "symptoms": [
           "Afnemende roodheid",
-          "Less afscheiding"
+          "Minder afscheiding"
         ],
         "care": [
-          "Continue saline 1-2x daags",
-          "If bump develops, ensure genezingsdisc is properly positioned",
+          "Ga door met zoutoplossing 1-2x daags",
+          "Controleer bij een bultje of de healing disc goed zit",
           "Ring kan na 2-3 maanden",
           "Blijf de disc gebruiken tot volledige genezing"
         ]
@@ -510,12 +510,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
-          "Mild roodheid inside nose",
-          "Boogers stick to sieraad",
-          "gevoelig when moving sieraad"
+          "Lichte roodheid in de neus",
+          "Neusvuil blijft aan het sieraad plakken",
+          "Gevoelig bij beweging van het sieraad"
         ],
         "care": [
-          "Saline spray 2-3x daags up into nose",
+          "Zoutoplossing 2-3x daags omhoog in de neus vernevelen",
           "Maximaal één keer per dag omhoog of omlaag klappen",
           "Voorzichtig snuiten"
         ]
@@ -527,7 +527,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Ziet er genezen uit"
         ],
         "care": [
-          "Can change sieraad at 6-8+ weeks",
+          "Sieraad wisselen kan na 6-8+ weken",
           "Schoon houden"
         ]
       }
@@ -542,13 +542,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Moderate zwelling on bridge",
-          "gevoelig",
+          "Matige zwelling op de neusbrug",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Kan hinderen bij het dragen van een bril"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Zo mogelijk geen bril",
           "Let op migratie",
           "Alleen rechte staaf"
@@ -577,15 +577,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "zwelling higher on nose",
-          "gevoelig",
+          "Zwelling hoger op de neus",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Langere genezing dan een gewone neuspiercing"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Geen make-up bij de piercing",
-          "Straight sieraad recommended",
+          "Recht sieraad aanbevolen",
           "Heb veel geduld"
         ]
       },
@@ -593,11 +593,11 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 3-9: Lange genezing",
         "symptoms": [
           "Geleidelijke verbetering",
-          "korstjes decrease"
+          "Korstjes nemen af"
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
-          "No sieraad changes until fully healed",
+          "Sieraad niet wisselen tot alles volledig genezen is",
           "Irritatie vermijden"
         ]
       }
@@ -612,13 +612,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
-          "zwelling around eyebrow",
+          "Zwelling rond de wenkbrauw",
           "Blauwe plekken mogelijk",
-          "gevoelig",
+          "Gevoelig",
           "Korstjes (normale lymfe)"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Geen make-up op de piercing",
           "Let op afstoting",
           "Gebogen staaf nodig"
@@ -627,13 +627,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 4-8: Rijping",
         "symptoms": [
-          "zwelling decreases",
+          "Zwelling neemt af",
           "Ziet er genezen uit"
         ],
         "care": [
           "Ga door met zoutoplossing 2x daags",
           "Let op migratie",
-          "Can change sieraad at 6+ weeks"
+          "Sieraad wisselen kan na 6+ weken"
         ]
       }
     ]
@@ -647,13 +647,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "zwelling on cheekbone",
-          "gevoelig",
+          "Zwelling op het jukbeen",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Hoog afstotingsrisico"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Let op migratie",
           "Surfacestaaf nodig",
           "Moet mogelijk vroeg weg"
@@ -681,14 +681,14 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant facial zwelling",
+          "Flinke zwelling van het gezicht",
           "Behoorlijk pijnlijk",
-          "Heavy afscheiding",
+          "Veel afscheiding",
           "Eten is lastig"
         ],
         "care": [
-          "Saline spray outside 2-3x daags",
-          "Alcohol-free mouthwash inside 2x daags",
+          "Zoutoplossing 2-3x daags aan de buitenkant vernevelen",
+          "Alcoholvrij mondwater aan de binnenkant 2x daags",
           "In het begin lange labret nodig",
           "Zacht voedsel"
         ]
@@ -702,7 +702,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         ],
         "care": [
           "Ga door met verzorging binnen en buiten",
-          "downsize at 2-3 months",
+          "Korter sieraad (downsize) na 2-3 maanden",
           "Volledige genezing duurt lang"
         ]
       }
@@ -717,13 +717,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
-          "zwelling of upper lip",
-          "gevoelig",
-          "korstjes outside",
+          "Zwelling van de bovenlip",
+          "Gevoelig",
+          "Korstjes aan de buitenkant",
           "Licht slissen mogelijk"
         ],
         "care": [
-          "Saline spray outside 2-3x daags",
+          "Zoutoplossing 2-3x daags aan de buitenkant vernevelen",
           "Alcoholvrij mondwater aan de binnenkant na het eten",
           "In het begin lange labret",
           "Vermijd pittig of zuur voedsel"
@@ -732,13 +732,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 4-12: Rijping",
         "symptoms": [
-          "zwelling decreases",
+          "Zwelling neemt af",
           "Spraak wordt weer normaal",
           "Ziet er genezen uit"
         ],
         "care": [
           "Ga door met verzorging",
-          "downsize at 4-6 weeks",
+          "Korter sieraad (downsize) na 4-6 weken",
           "Let op tandvleesschade"
         ]
       }
@@ -753,13 +753,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
-          "zwelling of upper lip area",
-          "gevoelig",
+          "Zwelling rond de bovenlip",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Licht ongemak bij glimlachen"
         ],
         "care": [
-          "Saline spray outside 2-3x daags",
+          "Zoutoplossing 2-3x daags aan de buitenkant vernevelen",
           "Alcoholvrij mondwater aan de binnenkant",
           "Lange labret nodig",
           "Geen make-up erop"
@@ -768,14 +768,14 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 4-12: Rijping",
         "symptoms": [
-          "zwelling goes down",
+          "Zwelling neemt af",
           "Ziet er goed uit",
           "Geen ongemak"
         ],
         "care": [
           "Ga door met verzorging",
-          "downsize at 4-6 weeks",
-          "Can wear flat disc sieraad"
+          "Korter sieraad (downsize) na 4-6 weken",
+          "Een plat schijfsieraad dragen mag"
         ]
       }
     ]
@@ -789,28 +789,28 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-3: Eerste genezing",
         "symptoms": [
-          "zwelling of lower lip",
-          "gevoelig",
-          "korstjes outside",
+          "Zwelling van de onderlip",
+          "Gevoelig",
+          "Korstjes aan de buitenkant",
           "Lichte veranderingen in spraak"
         ],
         "care": [
-          "Saline spray outside 2-3x daags",
+          "Zoutoplossing 2-3x daags aan de buitenkant vernevelen",
           "Alcoholvrij mondwater aan de binnenkant na eten of drinken",
           "In het begin lange labret",
-          "Cold foods help zwelling"
+          "Koud eten helpt tegen de zwelling"
         ]
       },
       {
         "stage": "Weken 3-8: Rijping",
         "symptoms": [
-          "zwelling decreases",
+          "Zwelling neemt af",
           "Spraak normaal",
           "Ziet er genezen uit"
         ],
         "care": [
           "Ga door met verzorging",
-          "downsize at 3-4 weeks",
+          "Korter sieraad (downsize) na 3-4 weken",
           "Let op tandvleesschade"
         ]
       }
@@ -825,13 +825,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-3: Eerste genezing",
         "symptoms": [
-          "Lip zwelling both exit points",
-          "gevoelig",
+          "Zwelling van de lip bij beide uitgangen",
+          "Gevoelig",
           "Gebogen staaf boven en onder zichtbaar",
           "Voorzichtig eten"
         ],
         "care": [
-          "Saline spray 2-3x daags both holes",
+          "Zoutoplossing 2-3x daags op beide gaatjes vernevelen",
           "Mond spoelen na het eten",
           "Geen oraal contact",
           "Gebogen staaf nodig"
@@ -840,12 +840,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 3-8: Rijping",
         "symptoms": [
-          "zwelling decreases",
+          "Zwelling neemt af",
           "Beide gaatjes zien er goed uit"
         ],
         "care": [
           "Ga door met verzorging",
-          "downsize at 3-4 weeks",
+          "Korter sieraad (downsize) na 3-4 weken",
           "Geneest sneller dan een gewone labret (geen gaatje aan de binnenkant)"
         ]
       }
@@ -860,15 +860,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-3: Eerste genezing",
         "symptoms": [
-          "zwelling both sides of lower lip",
-          "gevoelig both holes",
+          "Zwelling aan beide kanten van de onderlip",
+          "Beide gaatjes gevoelig",
           "Korstjes (normale lymfe)",
           "Spraak licht beïnvloed"
         ],
         "care": [
-          "Saline spray outside 2-3x daags",
+          "Zoutoplossing 2-3x daags aan de buitenkant vernevelen",
           "Vaak alcoholvrij mondwater aan de binnenkant",
-          "Long sieraad both sides",
+          "Lang sieraad aan beide kanten",
           "Symmetrische plaatsing belangrijk"
         ]
       },
@@ -876,11 +876,11 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Weken 3-8: Rijping",
         "symptoms": [
           "Idealiter genezen ze in hetzelfde tempo",
-          "zwelling decreases"
+          "Zwelling neemt af"
         ],
         "care": [
           "Ga door met verzorging van beide piercings",
-          "downsize both at same time",
+          "Beide sieraden tegelijk korter (downsize)",
           "Let aan beide kanten op tandvleesschade"
         ]
       }
@@ -895,13 +895,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
-          "Upper lip zwelling both sides",
-          "gevoelig",
+          "Zwelling van de bovenlip aan beide kanten",
+          "Gevoelig",
           "Aan elke kant een Monroe",
           "Voorzichtig eten"
         ],
         "care": [
-          "Saline spray outside 2-3x daags",
+          "Zoutoplossing 2-3x daags aan de buitenkant vernevelen",
           "Vaak mondwater aan de binnenkant",
           "Lange labrets aan beide kanten",
           "Vermijd pittig eten"
@@ -911,11 +911,11 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Weken 4-12: Rijping",
         "symptoms": [
           "Beide kanten genezen",
-          "zwelling decreases"
+          "Zwelling neemt af"
         ],
         "care": [
           "Ga door met verzorging",
-          "downsize both at 4-6 weeks",
+          "Beide sieraden korter (downsize) na 4-6 weken",
           "Symmetrie belangrijk"
         ]
       }
@@ -930,12 +930,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-2: Eerste genezing",
         "symptoms": [
-          "gevoelig frenulum",
+          "Gevoelig frenulum",
           "Licht ongemak bij glimlachen",
           "Zichtbaar bij glimlachen"
         ],
         "care": [
-          "Alcohol-free mouthwash 2-3x daags",
+          "Alcoholvrij mondwater 2-3x daags",
           "Voorzichtig tandenpoetsen",
           "Controleer of het lipbandje niet scheurt",
           "Circular barbell of gebogen staaf"
@@ -964,12 +964,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-2: Eerste genezing",
         "symptoms": [
-          "gevoelig lower frenulum",
+          "Gevoelig onderlipbandje",
           "Zichtbaar als de lip omlaag wordt getrokken",
           "Licht ongemak"
         ],
         "care": [
-          "Alcohol-free mouthwash 2-3x daags",
+          "Alcoholvrij mondwater 2-3x daags",
           "Controleer op scheurtjes",
           "Kleine circular barbell",
           "Wordt eerder afgestoten dan een smiley"
@@ -998,7 +998,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-2: Eerste genezing",
         "symptoms": [
-          "Significant tongue zwelling",
+          "Flinke zwelling van de tong",
           "Moeite met praten",
           "Moeite met eten",
           "Witte aanslag op de tong is normaal"
@@ -1008,20 +1008,20 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Lange staaf nodig",
           "Koud eten en drinken helpt",
           "Geen oraal contact",
-          "Ibuprofen for zwelling"
+          "Ibuprofen tegen de zwelling"
         ]
       },
       {
         "stage": "Weken 2-6: Rijping",
         "symptoms": [
-          "zwelling decreases rapidly",
+          "Zwelling neemt snel af",
           "Spraak wordt weer normaal",
           "Eten gaat makkelijker"
         ],
         "care": [
           "Ga door met mondwater",
           "MOET na 2 weken worden ingekort",
-          "Avoid playing with sieraad",
+          "Niet met het sieraad spelen",
           "Let op schade aan tanden en tandvlees"
         ]
       }
@@ -1036,13 +1036,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-2: Eerste genezing",
         "symptoms": [
-          "gevoelig under tongue",
+          "Gevoelig onder de tong",
           "Lichte veranderingen in spraak",
-          "Minimal zwelling"
+          "Minimale zwelling"
         ],
         "care": [
           "Vaak alcoholvrij mondwater",
-          "Small sieraad needed",
+          "Klein sieraad nodig",
           "Geneest meestal makkelijk",
           "Controleer op scheurtjes"
         ]
@@ -1070,7 +1070,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-2: Eerste genezing",
         "symptoms": [
-          "Very significant tongue zwelling",
+          "Zeer sterke zwelling van de tong",
           "Meer moeite met praten dan bij één piercing",
           "Eten is heel moeilijk",
           "Twee staafjes zichtbaar"
@@ -1080,18 +1080,18 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Lange staven aan beide kanten",
           "Koud eten onmisbaar",
           "Ibuprofen",
-          "May have more zwelling than single tongue"
+          "Kan meer zwellen dan één tongpiercing"
         ]
       },
       {
         "stage": "Weken 2-6: Rijping",
         "symptoms": [
           "Beide kanten genezen",
-          "zwelling decreases"
+          "Zwelling neemt af"
         ],
         "care": [
           "Ga door met mondwater",
-          "downsize both at 2 weeks",
+          "Beide sieraden korter (downsize) na 2 weken",
           "Beide controleren op tandschade",
           "Uitdagender dan één tongpiercing"
         ]
@@ -1107,14 +1107,14 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-2: Eerste genezing",
         "symptoms": [
-          "Significant zwelling of uvula",
+          "Flinke zwelling van de huig",
           "Problemen met de kokhalsreflex",
           "Moeite met slikken",
           "Spraak sterk beïnvloed"
         ],
         "care": [
           "Vaak mondwater",
-          "Very small sieraad",
+          "Zeer klein sieraad",
           "Hoog risico op afstoting of migratie",
           "Moet mogelijk vroeg weg"
         ]
@@ -1143,13 +1143,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Moderate roodheid",
+          "Matige roodheid",
           "Korstjes (normale lymfe)",
-          "gevoelig with movement"
+          "Gevoelig bij beweging"
         ],
         "care": [
-          "Saline spray 2x daags",
-          "Use genezingsdiscs on BOTH top and bottom balls immediately",
+          "Zoutoplossing 2x daags vernevelen",
+          "Gebruik meteen healing discs bij ZOWEL het bovenste als het onderste balletje",
           "Losse kleding",
           "Discs dempen de druk van de broeksband",
           "Buikspieroefeningen vermijden",
@@ -1175,7 +1175,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
           "Lijkt van buiten genezen"
         ],
         "care": [
-          "Can change sieraad at 6+ months",
+          "Sieraad wisselen kan na 6+ maanden",
           "Blijf discs gebruiken tot 100% genezen",
           "Let op afstoting",
           "Laat de healing discs zitten om druk en wrijving te verminderen"
@@ -1193,14 +1193,14 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant zwelling",
-          "Very gevoelig",
+          "Flinke zwelling",
+          "Zeer gevoelig",
           "Korstjes (normale lymfe)",
           "Veranderd gevoel"
         ],
         "care": [
-          "Saline spray 2x daags",
-          "Use genezingsdiscs on both ends of barbell",
+          "Zoutoplossing 2x daags vernevelen",
+          "Gebruik healing discs aan beide uiteinden van de staaf",
           "Zachte, ondersteunende beha",
           "Discs verminderen metaalcontact en wrijving van de bh",
           "GEEN oraal contact gedurende minstens 6 maanden",
@@ -1211,12 +1211,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 3-12: Langdurige genezing",
         "symptoms": [
           "Geleidelijke verbetering",
-          "Decreasing gevoeligheid"
+          "Afnemende gevoeligheid"
         ],
         "care": [
           "Ga door met dagelijkse verzorging",
           "Healing discs verminderen contact van metaal met de huid",
-          "downsize at 2-3 months",
+          "Korter sieraad (downsize) na 2-3 maanden",
           "Geduld: dit duurt lang",
           "Reinig rond het sieraad en de discs met steriele zoutoplossing"
         ]
@@ -1234,14 +1234,14 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
           "Matige zwelling",
-          "gevoelig",
-          "korstjes both holes",
+          "Gevoelig",
+          "Korstjes bij beide gaatjes",
           "Hoog afstotingsrisico"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Alleen surfacestaaf",
-          "Use genezingsdiscs on BOTH ends immediately",
+          "Gebruik meteen healing discs aan BEIDE uiteinden",
           "Discs verminderen druk en kleine bewegingen tegen de huid",
           "Elke druk en beweging vermijden",
           "Let op migratie"
@@ -1274,13 +1274,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling around anchor",
-          "gevoelig",
+          "Zwelling rond het anker",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Anker zichtbaar"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Gebruik een healing disc bovenop om haken op te vangen",
           "Niet aan het topje zitten of ermee spelen",
           "Druk vermijden",
@@ -1295,7 +1295,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         ],
         "care": [
           "Ga door met verzorging",
-          "genezingsdisc protects from clothing snags",
+          "De healing disc voorkomt dat kleding blijft haken",
           "Topjes voorzichtig wisselen kan",
           "Let op afstoting",
           "Kan jaren meegaan of worden afgestoten",
@@ -1314,13 +1314,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "zwelling back of neck",
-          "gevoelig",
+          "Zwelling in de nek",
+          "Gevoelig",
           "Korstjes (normale lymfe)",
           "Kragen irriteren het"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Surfacestaaf nodig",
           "Gebruik vanaf het begin healing discs aan beide uiteinden",
           "Discs vangen nekbewegingen en kraagdruk op",
@@ -1355,15 +1355,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "zwelling on chest",
-          "gevoelig",
+          "Zwelling op de borst",
+          "Gevoelig",
           "Beweging heeft invloed",
           "Kleding irriteert"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Surfacestaaf onmisbaar",
-          "Use genezingsdiscs on both ends immediately",
+          "Gebruik meteen healing discs aan beide uiteinden",
           "Discs vangen bewegingen van de borstkas op",
           "Losse kleding",
           "Hoog afstotingsrisico"
@@ -1394,13 +1394,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "zwelling on front neck",
-          "Very gevoelig",
+          "Zwelling aan de voorkant van de hals",
+          "Zeer gevoelig",
           "Korstjes (normale lymfe)",
           "Beweging heeft invloed"
         ],
         "care": [
-          "Saline spray 2-3x daags",
+          "Zoutoplossing 2-3x daags vernevelen",
           "Surfacestaaf",
           "Gebruik vanaf het begin healing discs aan beide uiteinden",
           "Discs vangen bewegingen bij slikken en praten op",
@@ -1435,13 +1435,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
           "Bloeden de eerste dagen is normaal",
-          "zwelling",
-          "gevoelig",
+          "Zwelling",
+          "Gevoelig",
           "De urinestraal kan in het begin afbuigen"
         ],
         "care": [
-          "Saline soaks 2x daags",
-          "Use genezingsdiscs to protect sensitive tissue from metal",
+          "Zoutbaden 2x daags",
+          "Gebruik healing discs om gevoelig weefsel tegen metaal te beschermen",
           "Spoelen na het plassen",
           "Reinig rond het sieraad en de discs met steriele zoutoplossing",
           "Minstens 4-6 weken geen seksueel contact",
@@ -1458,7 +1458,7 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         ],
         "care": [
           "Ga dagelijks door met baden",
-          "genezingsdiscs reduce friction from underwear/movement",
+          "Healing discs verminderen wrijving van ondergoed en beweging",
           "Seksueel contact na 6-8 weken met voorzichtigheid",
           "In het begin condooms aanbevolen",
           "Later eventueel op te rekken"
@@ -1478,11 +1478,11 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "symptoms": [
           "Pijnlijker dan een gewone PA",
           "Bloeden",
-          "zwelling",
-          "gevoelig"
+          "Zwelling",
+          "Gevoelig"
         ],
         "care": [
-          "Saline soaks 2-3x daags",
+          "Zoutbaden 2-3x daags",
           "Spoelen na het plassen",
           "6-8 weken geen seksueel contact",
           "Gebogen staaf nodig",
@@ -1512,13 +1512,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant pain and zwelling",
+          "Flinke pijn en zwelling",
           "Bloeden",
-          "Very gevoelig",
+          "Zeer gevoelig",
           "Plassen verloopt anders"
         ],
         "care": [
-          "Saline soaks 2-3x daags",
+          "Zoutbaden 2-3x daags",
           "Altijd spoelen na het plassen",
           "Minstens 3 maanden GEEN seksueel contact",
           "Rechte staaf",
@@ -1549,13 +1549,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "Significant pain and zwelling",
+          "Flinke pijn en zwelling",
           "Bloeden",
-          "Very gevoelig",
+          "Zeer gevoelig",
           "Plassen door de piercing"
         ],
         "care": [
-          "Saline soaks 2-3x daags",
+          "Zoutbaden 2-3x daags",
           "Spoelen na het plassen",
           "Minstens 3 maanden GEEN seksueel contact",
           "Rechte staaf door de urinebuis",
@@ -1586,11 +1586,11 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
           "Matige zwelling",
-          "gevoelig",
+          "Gevoelig",
           "In het begin licht bloeden"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Spoelen na het plassen",
           "4-6 weken geen seksueel contact",
           "Gebogen staaf of ring"
@@ -1618,12 +1618,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling at base of scrotum",
-          "gevoelig",
+          "Zwelling onderaan het scrotum",
+          "Gevoelig",
           "Korstjes (normale lymfe)"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Draag ondersteunend ondergoed",
           "4-6 weken geen seksueel contact",
           "Gebogen staaf"
@@ -1651,12 +1651,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling on scrotum",
-          "gevoelig",
+          "Zwelling van het scrotum",
+          "Gevoelig",
           "Meerdere mogelijk"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Ondersteunend ondergoed",
           "4-6 weken geen seksueel contact",
           "Ring of gebogen staaf"
@@ -1684,13 +1684,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling on rim of glans",
+          "Zwelling op de rand van de eikel",
           "Behoorlijk pijnlijk",
-          "gevoelig",
+          "Gevoelig",
           "Meestal in paren gezet"
         ],
         "care": [
-          "Saline soaks 2-3x daags",
+          "Zoutbaden 2-3x daags",
           "6-8 weken geen seksueel contact",
           "Gebogen staaf",
           "Meestal alleen bij besneden mannen"
@@ -1718,12 +1718,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling in perineum",
-          "gevoelig especially sitting",
+          "Zwelling van het perineum",
+          "Gevoelig, vooral bij zitten",
           "Korstjes (normale lymfe)"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Voorzichtig zitten",
           "4-6 weken geen seksueel contact",
           "Gebogen staaf of ring"
@@ -1751,15 +1751,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling of foreskin",
-          "gevoelig",
+          "Zwelling van de voorhuid",
+          "Gevoelig",
           "Geneest meestal snel"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Schoon houden",
           "4 weken geen seksueel contact",
-          "Ring sieraad",
+          "Ring",
           "Alleen bij onbesneden mannen"
         ]
       },
@@ -1786,13 +1786,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
           "Matige zwelling",
-          "gevoelig",
+          "Gevoelig",
           "In het begin wat bloeden",
           "Veranderd gevoel"
         ],
         "care": [
-          "Saline soaks 2x daags",
-          "Use genezingsdiscs on both balls for comfort and protection",
+          "Zoutbaden 2x daags",
+          "Gebruik healing discs bij beide balletjes voor comfort en bescherming",
           "Spoelen na het plassen",
           "Reinig rond het sieraad en de discs met steriele zoutoplossing",
           "4-6 weken geen seksueel contact",
@@ -1827,12 +1827,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-6: Eerste genezing",
         "symptoms": [
-          "zwelling",
-          "gevoelig",
+          "Zwelling",
+          "Gevoelig",
           "Iets langere genezing dan VCH"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Spoelen na het plassen",
           "6-8 weken geen seksueel contact",
           "Circular barbell",
@@ -1861,12 +1861,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Weken 1-4: Eerste genezing",
         "symptoms": [
-          "zwelling of inner labia",
-          "gevoelig",
+          "Zwelling van de binnenste schaamlippen",
+          "Gevoelig",
           "Meerdere mogelijk"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Spoelen na het plassen",
           "4-6 weken geen seksueel contact",
           "Ring of gebogen staaf",
@@ -1895,15 +1895,15 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling of outer labia",
-          "gevoelig",
+          "Zwelling van de buitenste schaamlippen",
+          "Gevoelig",
           "Langere genezing dan binnenste"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Spoelen na het plassen",
           "6-8 weken geen seksueel contact",
-          "Ring sieraad",
+          "Ring",
           "Katoenen ondergoed"
         ]
       },
@@ -1930,13 +1930,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling",
-          "gevoelig",
+          "Zwelling",
+          "Gevoelig",
           "Loopt onder de clitoris",
           "Afhankelijk van de anatomie: niet iedereen kan dit laten zetten"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Spoelen na het plassen",
           "6-8 weken geen seksueel contact",
           "Circular barbell",
@@ -1966,13 +1966,13 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-3: Initiële genezing",
         "symptoms": [
-          "zwelling on pubic mound",
-          "gevoelig",
+          "Zwelling op de venusheuvel",
+          "Gevoelig",
           "Surfacepiercing",
           "Hoog afstotingsrisico"
         ],
         "care": [
-          "Saline soaks 2-3x daags",
+          "Zoutbaden 2-3x daags",
           "Surfacestaaf nodig",
           "8-12 weken geen seksueel contact",
           "Let op migratie",
@@ -2002,12 +2002,12 @@ window.I18N_DICTIONARY.nl.piercingTimeline = {
       {
         "stage": "Maanden 1-2: Initiële genezing",
         "symptoms": [
-          "zwelling at bottom of vaginal opening",
-          "gevoelig",
+          "Zwelling onderaan de vaginale opening",
+          "Gevoelig",
           "Beweging heeft invloed"
         ],
         "care": [
-          "Saline soaks 2x daags",
+          "Zoutbaden 2x daags",
           "Spoelen na het plassen",
           "8 weken geen seksueel contact",
           "Gebogen staaf",

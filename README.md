@@ -156,7 +156,7 @@ terms. The CRM sends only what each switch describes. With Ollama, nothing leave
 
 ### 8 languages
 
-English, French, Italian, German, Spanish, Dutch, Portuguese and Thai: the screens, the user guide, the consent forms and the PDFs. Each person picks their own language.
+English, French, Italian, German, Spanish, Dutch, Portuguese (Brazil) and Thai: the screens, the user guide, the consent forms and the PDFs. Each person picks their own language.
 
 ![The dashboard in Thai](docs/screenshots/thai.webp)
 

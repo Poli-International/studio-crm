@@ -660,7 +660,7 @@
       "de": "German (DE)",
       "es": "Spanish (ES)",
       "nl": "Dutch (NL)",
-      "pt": "Portuguese (PT)"
+      "pt": "Portuguese (Brazil)"
     }
   },
   "fr": {
@@ -3280,7 +3280,7 @@
       "de": "Alemán (DE)",
       "es": "Español (ES)",
       "nl": "Holandés (NL)",
-      "pt": "Portugués (PT)"
+      "pt": "Português (Brasil)"
     }
   },
   "nl": {
@@ -3955,7 +3955,7 @@
     },
     "nav": {
       "selector": "Seletor Rápido",
-      "decoder": "Descodificador de Agulhas",
+      "decoder": "Decodificador de Agulhas",
       "comparator": "Comparador de Agulhas",
       "reference": "Referência Técnica",
       "ariaLabel": "Navegação principal"
@@ -4061,7 +4061,7 @@
       "tabM1": "Magnums Trançados (M1)",
       "tabCM": "Magnums Curvados (CM)",
       "tabF": "Planos (F)",
-      "decoderDiagramAria": "Diagrama da configuração descodificada",
+      "decoderDiagramAria": "Diagrama da configuração decodificada",
       "compareDiagramAria": "Diagrama comparativo da configuração",
       "hideChart": "Ocultar Tabela",
       "showChart": "Exibir Tabela"
@@ -4069,7 +4069,7 @@
     "embedModal": {
       "title": "Incorpore o Seletor de Agulhas no Site do seu Estúdio",
       "subtitle": "Adicione esta ferramenta técnica gratuita diretamente ao seu site para a equipe e aprendizes do estúdio.",
-      "codeLabel": "Código HTML de Incorporação (Iframe Responsivo e Autónomo)",
+      "codeLabel": "Código HTML de Incorporação (Iframe Responsivo e Autônomo)",
       "copyBtn": "Copiar Código de Incorporação",
       "copied": "Código copiado para a área de transferência!",
       "closeBtn": "Fechar",
@@ -4344,7 +4344,7 @@
         "uses": [
           "sombreamento leve",
           "fusão de cores",
-          "degradês leves e subtis",
+          "degradês leves e sutis",
           "peças de retrato"
         ],
         "pros": [
@@ -4586,11 +4586,11 @@
     "languages": {
       "en": "Inglês (EN)",
       "fr": "Francês (FR)",
-      "it": "Língua Italiana (IT)",
+      "it": "Idioma italiano (IT)",
       "de": "Alemão (DE)",
       "es": "Espanhol (ES)",
       "nl": "Holandês (NL)",
-      "pt": "Português (PT)"
+      "pt": "Português (Brasil)"
     }
   },
   "th": {

@@ -1760,7 +1760,7 @@ window.i18n.translations["en"] = {
   "common.lang_fr": "Français (FR)",
   "common.lang_de": "Deutsch (DE)",
   "common.lang_it": "Italiano (IT)",
-  "common.lang_pt": "Português (PT)",
+  "common.lang_pt": "Português (Brasil)",
   "common.lang_ru": "Русский (RU)",
   "common.lang_nl": "Nederlands (NL)",
   "common.lang_th": "ไทย (TH)",

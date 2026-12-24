@@ -420,16 +420,16 @@
       "code": "ASTM F1295",
       "full_name": "Standard Specification for Wrought Titanium-6Aluminum-7Niobium Alloy for Surgical Implant Applications",
       "organization": "ASTM International",
-      "material_type": "Titanium Alloy (Ti-6Al-7Nb)",
-      "body_piercing_use": "Good - Less common than F136 but acceptable",
-      "biocompatibility": "Excellent - Vanadium-free alternative",
-      "sterilization": "Autoclave safe",
-      "important_notes": "Alternative to Ti-6Al-4V for those concerned about vanadium. Rarely used in body jewelry due to cost.",
-      "verification_method": "Mill certification required",
+      "material_type": "Titanlegierung (Ti-6Al-7Nb)",
+      "body_piercing_use": "Gut: seltener als F136, aber akzeptabel",
+      "biocompatibility": "Ausgezeichnet: vanadiumfreie Alternative",
+      "sterilization": "Autoklavierbar",
+      "important_notes": "Alternative zu Ti-6Al-4V für alle, die Vanadium vermeiden möchten. Wegen des Preises selten für Piercingschmuck verwendet.",
+      "verification_method": "Werkszeugnis erforderlich",
       "common_uses": [
-        "Surgical implants",
-        "Body jewelry (rare)",
-        "Medical devices"
+        "Chirurgische Implantate",
+        "Piercingschmuck (selten)",
+        "Medizinprodukte"
       ]
     },
     "ASTM_F2229": {
@@ -453,9 +453,9 @@
       "material_type": "Stickstoffangereicherter Edelstahl, ca. 10 % Nickel (kein Niob)",
       "body_piercing_use": "Selten in Körperschmuck; enthält Nickel",
       "biocompatibility": "Spezifikation für chirurgische Implantate; enthält Nickel",
-      "sterilization": "Autoclave safe",
+      "sterilization": "Autoklavierbar",
       "important_notes": "Ein Edelstahl, der Nickel enthält, keine Niob-Legierung. Ein Niob-Zertifikat, das ASTM F1586 nennt, benennt die falsche Spezifikation.",
-      "verification_method": "Mill certification required",
+      "verification_method": "Werkszeugnis erforderlich",
       "common_uses": [
         "Chirurgische Implantate"
       ]
@@ -464,15 +464,15 @@
       "code": "ISO 5832-1",
       "full_name": "Implants for surgery - Metallic materials - Part 1: Wrought stainless steel",
       "organization": "International Organization for Standardization",
-      "material_type": "Surgical Stainless Steel (similar to 316LVM)",
-      "body_piercing_use": "Good for healed piercings",
-      "biocompatibility": "Good - Contains nickel",
-      "sterilization": "Autoclave safe",
-      "important_notes": "International equivalent of ASTM F138. Contains nickel.",
-      "verification_method": "Mill certification or ISO compliance documentation",
+      "material_type": "Chirurgischer Edelstahl (ähnlich 316LVM)",
+      "body_piercing_use": "Gut für abgeheilte Piercings",
+      "biocompatibility": "Gut: enthält Nickel",
+      "sterilization": "Autoklavierbar",
+      "important_notes": "Internationales Gegenstück zu ASTM F138. Enthält Nickel.",
+      "verification_method": "Werkszeugnis oder ISO-Konformitätsnachweis",
       "common_uses": [
-        "Surgical implants",
-        "Body jewelry"
+        "Chirurgische Implantate",
+        "Piercingschmuck"
       ]
     },
     "ISO_5832-3": {
@@ -480,27 +480,27 @@
       "full_name": "Implants for surgery - Metallic materials - Part 3: Wrought titanium 6-aluminum 4-vanadium alloy",
       "organization": "International Organization for Standardization",
       "material_type": "Titanium Grade 5 (Ti-6Al-4V)",
-      "body_piercing_use": "Surgical implant specification for Ti-6Al-4V. Most piercing guidance names ASTM F136 (ELI), which has a lower oxygen limit.",
-      "biocompatibility": "Specified for surgical implants",
-      "sterilization": "Autoclave safe",
-      "important_notes": "Grade 5 (ISO 5832-3, ASTM F1472) is not the same specification as Grade 23 (ASTM F136, ELI): its oxygen limit is 0.20% against 0.13%. Both are implant specifications. The common problem is Grade 5 or industrial titanium sold as \"implant grade\" with no certificate at all, so ask which specification the mill certificate names.",
-      "verification_method": "Check the certificate names a specification and a heat number. If you require ASTM F136, an ISO 5832-3 certificate does not show it.",
+      "body_piercing_use": "Spezifikation für chirurgische Implantate aus Ti-6Al-4V. Die meisten Piercing-Empfehlungen nennen ASTM F136 (ELI) mit niedrigerem Sauerstoffgrenzwert.",
+      "biocompatibility": "Für chirurgische Implantate spezifiziert",
+      "sterilization": "Autoklavierbar",
+      "important_notes": "Grade 5 (ISO 5832-3, ASTM F1472) ist nicht dieselbe Spezifikation wie Grade 23 (ASTM F136, ELI): Der Sauerstoffgrenzwert liegt bei 0,20 % statt 0,13 %. Beides sind Implantatspezifikationen. Häufiges Problem: Grade 5 oder Industrietitan wird ohne jedes Zertifikat als „Implant Grade“ verkauft. Fragen Sie daher, welche Spezifikation das Werkszeugnis nennt.",
+      "verification_method": "Prüfen Sie, ob das Zertifikat eine Spezifikation und eine Schmelznummer nennt. Wenn Sie ASTM F136 verlangen, belegt ein ISO-5832-3-Zertifikat das nicht.",
       "common_uses": [
-        "Orthopaedic and dental implants"
+        "Orthopädische und zahnärztliche Implantate"
       ]
     },
     "ISO_5832-11": {
       "code": "ISO 5832-11",
       "full_name": "Implants for surgery - Metallic materials - Part 11: Wrought titanium 6-aluminum 7-niobium alloy",
       "organization": "International Organization for Standardization",
-      "material_type": "Titanium Alloy (Ti-6Al-7Nb)",
-      "body_piercing_use": "Acceptable but uncommon",
+      "material_type": "Titanlegierung (Ti-6Al-7Nb)",
+      "body_piercing_use": "Akzeptabel, aber selten",
       "biocompatibility": "Excellent - Vanadium-free",
-      "sterilization": "Autoclave safe",
-      "important_notes": "Alternative to Ti-6Al-4V without vanadium. Rarely used in body jewelry.",
-      "verification_method": "Mill certification",
+      "sterilization": "Autoklavierbar",
+      "important_notes": "Vanadiumfreie Alternative zu Ti-6Al-4V. Selten für Piercingschmuck verwendet.",
+      "verification_method": "Werkszeugnis",
       "common_uses": [
-        "Surgical implants"
+        "Chirurgische Implantate"
       ]
     },
     "ISO_10993": {
@@ -563,14 +563,14 @@
       "full_name": "Registration, Evaluation, Authorisation and Restriction of Chemicals",
       "organization": "European Chemicals Agency",
       "material_type": "Chemikaliensicherheitsvorschrift",
-      "body_piercing_use": "Mandatory compliance for EU market",
-      "biocompatibility": "Ensures materials are free of hazardous chemicals",
+      "body_piercing_use": "Für den EU-Markt vorgeschrieben",
+      "biocompatibility": "Soll gefährliche Chemikalien ausschließen",
       "sterilization": "N/A",
-      "important_notes": "REACH compliance is mandatory for selling body jewelry in the EU. Ensures no toxic chemicals, restricted substances, or excessive heavy metals.",
-      "verification_method": "REACH compliance certificate, SVHC (Substance of Very High Concern) declaration",
+      "important_notes": "Die REACH-Konformität ist für den Verkauf von Piercingschmuck in der EU vorgeschrieben. Sie betrifft giftige Chemikalien, beschränkte Stoffe und zu hohe Schwermetallgehalte.",
+      "verification_method": "REACH-Konformitätsnachweis, SVHC-Erklärung (besonders besorgniserregende Stoffe)",
       "common_uses": [
-        "EU regulatory compliance",
-        "Product safety"
+        "Einhaltung der EU-Vorschriften",
+        "Produktsicherheit"
       ]
     },
     "ASTM_B392": {
@@ -642,10 +642,10 @@
     },
     "titanium_grade_5": {
       "name": "Titan Grad 5 (Ti-6Al-4V)",
-      "biocompatibility": "Specified for surgical implants; most piercing guidance names its extra-low-interstitial version, ASTM F136 (Grade 23)",
+      "biocompatibility": "Für chirurgische Implantate spezifiziert; die meisten Piercing-Empfehlungen nennen die ELI-Version, ASTM F136 (Grade 23)",
       "composition": "Titanlegierung: Ti-6Al-4V (höherer Sauerstoffgehalt als Grad 23)",
       "verification_tips": "Fragen Sie, welche Spezifikation im Werkszeugnis genannt wird. ISO 5832-3 steht auf der APP-Liste für Erstschmuck, ebenso wie ASTM F136 (Grad 23, ELI), das den niedrigeren Sauerstoffgrenzwert aufweist. ASTM F1472 ist ebenfalls eine Spezifikation für chirurgische Implantate. ASTM B348 ist eine industrielle Stangenspezifikation ohne Implantatanforderungen. „Implantatqualität“ ohne genannte Spezifikation beweist gar nichts.",
-      "maintenance": "Same care as other titanium jewellery: mild soap and water",
+      "maintenance": "Pflege wie bei anderem Titanschmuck: milde Seife und Wasser",
       "common_names": [
         "Grade 5",
         "Ti-6Al-4V"
@@ -655,7 +655,7 @@
         "verheilte Piercings"
       ],
       "not_suitable_for": [
-        "jewellery sold as \"implant grade\" when you require ASTM F136"
+        "Schmuck, der als „Implant Grade“ verkauft wird, wenn Sie ASTM F136 verlangen"
       ],
       "color_options": [
         "Natur-Grau"
@@ -666,9 +666,9 @@
         "Nickelfrei"
       ],
       "cons": [
-        "Higher oxygen content (0.20% vs 0.13%)",
-        "Often misrepresented as \"implant grade\"",
-        "Not the grade most piercing guidance names (ASTM F136)"
+        "Höherer Sauerstoffgehalt (0,20 % statt 0,13 %)",
+        "Oft fälschlich als „Implant Grade“ bezeichnet",
+        "Nicht der in den meisten Piercing-Empfehlungen genannte Grade (ASTM F136)"
       ],
       "red_flags": [
         "Grad 5 als 'Implantat-Güte' vermarktet",

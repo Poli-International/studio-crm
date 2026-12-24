@@ -2752,7 +2752,7 @@ app.post('/api/staff/assign-shift', (req, res) => {
     category: 'staff',
     action: 'SHIFT_ASSIGNED',
     title: `📅 Artist Shift Assigned: ${newShift.staff_name}`,
-    details: `${newShift.staff_name} assigned shift on ${newShift.date} (${newShift.start_time} - ${newShift.end_time}) at ${newShift.station}. Status: ${newShift.status}`,
+    details: `${newShift.staff_name} assigned shift on ${newShift.date} (${newShift.start_time} - ${newShift.end_time})${newShift.station ? ` at ${newShift.station}` : ''}. Status: ${newShift.status}`,
     user: 'Admin Manager',
     badgeColor: 'blue'
   });

@@ -1,23 +1,23 @@
-/* Portugues (europeu). "soro fisiologico esteril" para a saline, "linfa" para o
+/* Portugues do Brasil (desde 1.0.96). "soro fisiologico esteril" para a saline, "linfa" para o
    liquido claro, "quisto de irritacao" evita-se em favor de "bolinha de
    irritacao", que e o termo corrente, e "encurtar a barra" para downsizing. */
 window.AftercareI18N.add('pt', {
   'app.title': 'Gerador de calendário de cicatrização personalizado',
-  'app.subtitle': 'Indique a data do seu piercing para obter um plano adaptado a cada fase, com datas reais para imprimir, guardar ou adicionar ao calendário.',
+  'app.subtitle': 'Indique a data do seu piercing para obter um plano adaptado a cada fase, com datas reais para imprimir, salvar ou adicionar ao calendário.',
   'app.badge': 'Calendário de cuidados',
 
   'label.type': 'Tipo de piercing',
   'label.date': 'Data do piercing',
   'label.condition': 'Estado atual',
   'label.studio': 'Nome do estúdio (opcional)',
-  'label.studioContact': 'Linha de contacto (opcional)',
+  'label.studioContact': 'Linha de contato (opcional)',
   'label.language': 'Idioma',
-  'hint.date': 'Escolha o dia em que foi feito. Uma data futura serve, se já tiver marcação.',
+  'hint.date': 'Escolha o dia em que foi feito. Uma data futura serve, se já tiver agendamento.',
   'hint.studio': 'Aparece na folha impressa. Não é enviado nada para lado nenhum.',
 
   'opt.select': 'Selecionar...',
   'btn.generate': 'Gerar o meu calendário de cuidados',
-  'btn.print': 'Imprimir / Guardar como PDF',
+  'btn.print': 'Imprimir / Salvar como PDF',
   'btn.ics': 'Adicionar ao calendário',
 
   'err.selectType': 'Escolha primeiro um tipo de piercing.',
@@ -49,7 +49,7 @@ window.AftercareI18N.add('pt', {
   'day.n': 'Dia {n}',
   'progress.of': 'da cicatrização prevista',
   'meta.pierced': 'Furado a {date}',
-  'time.remaining': 'Cerca de {weeks} semanas até à cicatrização completa prevista, por volta de {date}',
+  'time.remaining': 'Cerca de {weeks} semanas até a cicatrização completa prevista, por volta de {date}',
   'time.done': 'Cicatrização prevista concluída',
   'time.notYet': 'O seu piercing está marcado para {date}. Este é o plano desde o primeiro dia.',
 
@@ -66,13 +66,13 @@ window.AftercareI18N.add('pt', {
   'steps.p1.s1': 'Lave com soro fisiológico estéril (cloreto de sódio a 0,9%, sem aditivos), {freq}',
   'steps.p1.s2': 'Pulverize diretamente à frente e atrás do piercing. Não use algodão, que se prende',
   'steps.p1.s3': 'Deixe secar ao ar, ou seque com toques suaves com papel limpo, nunca esfregue',
-  'steps.p1.s4': 'Deixe a joia completamente quieta. Não a rode nem a mexa',
+  'steps.p1.s4': 'Deixe a joia completamente quieta. Não a gire nem a mexa',
   'steps.p1.s5': 'Nunca toque no piercing com as mãos por lavar, por motivo nenhum',
   'steps.p1.s6': 'Conte com inchaço, sensibilidade e um líquido claro ou esbranquiçado (linfa). É normal',
   'steps.oral.p1': 'Bocheche com solução salina sem álcool ou água salgada diluída depois de comer e beber',
 
   'steps.p2.s1': 'Continue as lavagens uma a duas vezes por dia. O tecido em cicatrização ainda beneficia de limpeza regular',
-  'steps.p2.s2': 'O canal está a formar-se mas ainda não é estável, por isso evite trocar de joia',
+  'steps.p2.s2': 'O canal está formando-se mas ainda não é estável, por isso evite trocar de joia',
   'steps.p2.s3': 'As crostas visíveis podem diminuir. Não arranque a linfa seca',
   'steps.p2.s4': 'A vermelhidão e o inchaço já devem estar em grande parte resolvidos. Sintomas persistentes merecem verificação',
   'steps.p2.s5': 'Evite mergulhar em piscinas, jacuzzis ou águas abertas',
@@ -80,19 +80,19 @@ window.AftercareI18N.add('pt', {
   'steps.oral.p2': 'Os bochechos podem passar a uma vez por dia assim que a dor desaparecer',
 
   'steps.p3.s1': 'Uma lavagem uma a duas vezes por semana chega para manter a higiene',
-  'steps.p3.s2': 'O canal está maduro mas o tecido continua a ganhar resistência',
+  'steps.p3.s2': 'O canal está maduro mas o tecido continua ganhando resistência',
   'steps.p3.s3': 'Continue atento a qualquer reação quando mudar para uma joia nova',
-  'steps.p3.s4': 'A partir daqui basta a lavagem normal no duche',
-  'steps.oral.p3': 'Já não é precisa uma rotina oral específica além da higiene habitual',
+  'steps.p3.s4': 'A partir daqui basta a lavagem normal no chuveiro',
+  'steps.oral.p3': 'Não é mais precisa uma rotina oral específica além da higiene habitual',
 
-  'avoids.p1.a1': 'Rodar ou mexer a joia, o que perturba a formação do canal e provoca microtraumatismos',
+  'avoids.p1.a1': 'Girar ou mexer a joia, o que perturba a formação do canal e provoca microtraumatismos',
   'avoids.p1.a2': 'Sabão, spray antisséptico, água oxigenada, óleo de tea tree ou álcool sobre o piercing',
   'avoids.p1.a3': 'Piscinas, jacuzzis, lagos e mar',
   'avoids.p1.a4': 'Cosméticos, produtos capilares e sprays perto do local',
   'avoids.p1.a5': 'Roupa apertada sobre piercings de umbigo, de superfície ou genitais',
   'avoids.p1.a6': 'Tocar no piercing com as mãos por lavar',
 
-  'avoids.p2.a1': 'Trocar de joia. O canal parece cicatrizado por fora enquanto por dentro ainda se está a formar',
+  'avoids.p2.a1': 'Trocar de joia. O canal parece cicatrizado por fora enquanto por dentro ainda se está formando',
   'avoids.p2.a2': 'Imersão prolongada em água',
   'avoids.p2.a3': 'Dormir diretamente sobre um piercing de orelha ou cartilagem sem almofada de viagem',
   'avoids.p2.a4': 'Prender, puxar e pancadas',
@@ -102,19 +102,19 @@ window.AftercareI18N.add('pt', {
 
   'downsize.on': 'Marque o encurtamento da barra por volta de {date}.',
   'downsize.due': 'O encurtamento da barra já é devido. Se ainda não foi feito, marque agora.',
-  'downsize.why': 'A sua primeira barra foi colocada propositadamente longa, para dar espaço ao inchaço. Quando o inchaço baixa, esse comprimento a mais deixa a joia mexer-se, prender-se na roupa e puxar o canal em cicatrização, o que é uma causa frequente de bolinhas de irritação e de migração do piercing. Encurtá-la é uma marcação rápida, e é o passo que mais vezes se esquece.',
+  'downsize.why': 'A sua primeira barra foi colocada propositadamente longa, para dar espaço ao inchaço. Quando o inchaço baixa, esse comprimento a mais deixa a joia mexer-se, prender-se na roupa e puxar o canal em cicatrização, o que é uma causa frequente de bolinhas de irritação e de migração do piercing. Encurtá-la é um agendamento rápido, e é o passo que mais vezes se esquece.',
 
   'redflags.normalTitle': 'Normal:',
-  'redflags.normal': 'Inchaço, sensibilidade, vermelhidão ligeira junto à joia e um líquido claro ou esbranquiçado que seca em crosta. É linfa, não é pus, e é sinal de que o piercing está a cicatrizar.',
+  'redflags.normal': 'Inchaço, sensibilidade, vermelhidão ligeira junto à joia e um líquido claro ou esbranquiçado que seca em crosta. É linfa, não é pus, e é sinal de que o piercing está cicatrizando.',
   'redflags.urgentTitle': 'Procure um piercer ou um médico:',
-  'redflags.urgent': 'Vermelhidão que alastra a partir do local, calor, dor latejante, secreção espessa amarela ou verde, mau cheiro, febre, ou um risco vermelho que se afasta do piercing. Não tire a joia primeiro. Retirá-la pode fechar a superfície e prender uma infeção por baixo. Mande ver.',
+  'redflags.urgent': 'Vermelhidão que alastra a partir do local, calor, dor latejante, secreção espessa amarela ou verde, mau cheiro, febre, ou um risco vermelho que se afasta do piercing. Não tire a joia primeiro. Retirá-la pode fechar a superfície e prender uma infecção por baixo. Mande ver.',
 
   'cond.bump.title': 'Bolinha ou tecido elevado',
-  'cond.bump.text': 'As bolinhas de irritação são frequentes durante a cicatrização e resultam normalmente de pressão, de a joia se prender, ou de uma joia mal ajustada. Não use óleo de tea tree, água oxigenada nem sabões agressivos, e não retire a joia. Aumente as lavagens para três vezes por dia e aplique uma compressa salina morna durante cinco minutos, duas vezes ao dia. Se a bolinha não tiver diminuído em duas a três semanas, mande avaliar o comprimento e a espessura da barra, porque uma barra demasiado curta é uma das causas principais.',
+  'cond.bump.text': 'As bolinhas de irritação são frequentes durante a cicatrização e resultam normalmente de pressão, de a joia se prender, ou de uma joia mal ajustada. Não use óleo de tea tree, água oxigenada nem sabões agressivos, e não retire a joia. Aumente as lavagens para três vezes por dia e aplique uma compressa salina morna durante cinco minutos, duas vezes ao dia. Se a bolinha não tiver diminuído em duas a três semanas, mande avaliar o comprimento e a espessura da barra, porque uma barra curta demais é uma das causas principais.',
   'cond.irritation.title': 'Vermelhidão ou irritação',
-  'cond.irritation.text': 'Vermelhidão e sensibilidade ligeiras durante a fase aguda são normais. Se aparecerem mais tarde, indicam normalmente um traumatismo recente, um produto novo usado perto do local, ou a joia ter-se prendido. Volte apenas ao soro fisiológico. Se a vermelhidão alastrar, ficar quente, ou vier com secreção amarela ou verde, já não é irritação e precisa de uma opinião profissional.',
+  'cond.irritation.text': 'Vermelhidão e sensibilidade ligeiras durante a fase aguda são normais. Se aparecerem mais tarde, indicam normalmente um traumatismo recente, um produto novo usado perto do local, ou a joia ter-se prendido. Volte apenas ao soro fisiológico. Se a vermelhidão alastrar, ficar quente, ou vier com secreção amarela ou verde, não é mais irritação e precisa de uma opinião profissional.',
   'cond.discharge.title': 'Secreção invulgar',
-  'cond.discharge.text': 'Um líquido claro ou branco, que seca em crosta, é normal durante toda a cicatrização e não é infeção. Secreção amarela, verde ou com mau cheiro não é. Suspenda qualquer sabão, spray ou pomada no local e volte apenas ao soro fisiológico estéril. Se a secreção tiver cor ou cheiro, consulte um médico, e não retire a joia sem indicação.',
+  'cond.discharge.text': 'Um líquido claro ou branco, que seca em crosta, é normal durante toda a cicatrização e não é infecção. Secreção amarela, verde ou com mau cheiro não é. Suspenda qualquer sabão, spray ou pomada no local e volte apenas ao soro fisiológico estéril. Se a secreção tiver cor ou cheiro, consulte um médico, e não retire a joia sem indicação.',
 
   'jewellery.materials': 'O titânio de grau implante (ASTM F136) e o BioFlex® body jewelry são ambos adequados durante toda a cicatrização.',
   'jewellery.bioflex': 'O BioFlex® é particularmente útil onde o piercing está em movimento constante, como umbigo, língua, genital e superfície, porque flete em vez de fazer alavanca sobre o canal.',
@@ -124,16 +124,16 @@ window.AftercareI18N.add('pt', {
 
   'ics.calname': 'Cuidados: {piercing}',
   'ics.clean.summary': 'Limpe o seu piercing de {piercing}',
-  'ics.clean.desc': 'Lavagem com soro fisiológico estéril, {freq}. Pulverize à frente e atrás, deixe secar ao ar, não rode a joia.',
+  'ics.clean.desc': 'Lavagem com soro fisiológico estéril, {freq}. Pulverize à frente e atrás, deixe secar ao ar, não gire a joia.',
   'ics.downsize.summary': 'Encurte a barra',
   'ics.downsize.desc': 'O inchaço já deve ter baixado. Marque para encurtar a barra, o que evita que se prenda e que o piercing migre.',
   'ics.phase2.summary': 'Início da fase 2 de cicatrização',
   'ics.phase2.desc': 'A fase de reconstrução. As lavagens podem passar a uma ou duas vezes por dia. Continue sem trocar a joia.',
   'ics.phase3.summary': 'Início da fase 3 de cicatrização',
-  'ics.phase3.desc': 'A fase de maturação. Uma lavagem semanal chega. O canal está maduro mas continua a ganhar resistência.',
+  'ics.phase3.desc': 'A fase de maturação. Uma lavagem semanal chega. O canal está maduro mas continua ganhando resistência.',
   'ics.healed.summary': 'O seu piercing de {piercing} deve estar totalmente cicatrizado',
   'ics.healed.desc': 'Cicatrização completa prevista. Se algo ainda doer, verter líquido ou estiver endurecido, mande ver em vez de dar por concluído.',
 
-  'disclaimer': 'Esta ferramenta dá orientações gerais de cuidados e não é um diagnóstico. A cicatrização varia de pessoa para pessoa. Perante sinais de infeção, como vermelhidão que alastra, febre, pus ou inchaço acentuado, consulte um médico rapidamente, e retire a joia apenas por indicação profissional.',
-  'privacy': 'Tudo é calculado no seu navegador. Nada do que introduz é enviado para lado nenhum, e nada é guardado.',
+  'disclaimer': 'Esta ferramenta dá orientações gerais de cuidados e não é um diagnóstico. A cicatrização varia de pessoa para pessoa. Perante sinais de infecção, como vermelhidão que alastra, febre, pus ou inchaço acentuado, consulte um médico rapidamente, e retire a joia apenas por indicação profissional.',
+  'privacy': 'Tudo é calculado no seu navegador. Nada do que introduz é enviado para lado nenhum, e nada é salvo.',
 });

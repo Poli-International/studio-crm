@@ -794,7 +794,7 @@ if (typeof window !== "undefined" && window.registerLanguage) {
     "de": "Deutsch (DE)",
     "es": "Español (ES)",
     "nl": "Nederlands (NL)",
-    "pt": "Português (PT)",
+    "pt": "Português (Brasil)",
     "th": "ไทย (TH)"
   },
   "printCard": {

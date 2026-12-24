@@ -27,7 +27,7 @@ window.I18N_DICTIONARY.pt = {
     "touchupTimeline": "Cronograma de retoques",
     "documentation": "Documentação",
     "embedCode": "Código de incorporação",
-    "installApp": "Instalar aplicação",
+    "installApp": "Instalar aplicativo",
     "offlineMode": "Modo offline (armazenado localmente)",
     "language": "Idioma",
     "selectLanguage": "Selecionar idioma",
@@ -150,7 +150,7 @@ window.I18N_DICTIONARY.pt = {
     "scanner": {
       "title": "Scanner de ingredientes de cuidados",
       "subtitle": "Cole ou liste os ingredientes da sua loção, pomada, limpador ou sabonete. O scanner os compara com uma lista de alérgenos de contato, álcoois ressecantes, oclusivos e ingredientes citotóxicos conhecidos. Ele aponta o que conhece; não pode provar que um produto é seguro.",
-      "samplePresetsLabel": "Exemplos predefinidos:",
+      "samplePresetsLabel": "Exemplos padrão:",
       "presetSaline": "Soro fisiológico estéril em spray",
       "presetLotion": "Loção corporal perfumada",
       "presetOintment": "Pomada à base de petrolato",
@@ -220,13 +220,13 @@ window.I18N_DICTIONARY.pt = {
       "recordedOn": "Registrada em {date}"
     },
     "setup": {
-      "title": "1. Registar nova tatuagem ou piercing",
-      "subtitle": "Registe um novo procedimento para iniciar o seu acompanhamento diário de cicatrização, registos de marcos e curvas de sintomas.",
+      "title": "1. Registrar nova tatuagem ou piercing",
+      "subtitle": "Registre um novo procedimento para iniciar o seu acompanhamento diário de cicatrização, registros de marcos e curvas de sintomas.",
       "procedureType": "Tipo de procedimento",
       "selectType": "Selecionar tipo...",
       "piercing": "Piercing",
       "tattoo": "Tatuagem",
-      "piercingLocation": "Localização anatómica do piercing",
+      "piercingLocation": "Localização anatômica do piercing",
       "selectLocation": "Selecionar localização...",
       "tattooSize": "Tamanho da tatuagem",
       "selectSize": "Selecionar tamanho...",
@@ -237,12 +237,12 @@ window.I18N_DICTIONARY.pt = {
       "pieceName": "Nome / Descrição da peça (Opcional)",
       "pieceNamePlaceholder": "ex.: Hélice esquerda, Rosa no antebraço",
       "baselinePhotoPrompt": "Fotografia inicial de referência (Dia 0)",
-      "baselinePhotoHelp": "Tirar ou carregar uma fotografia de referência inicial do Dia 0. Permite comparações lado a lado precisas do progresso com controlos deslizantes.",
+      "baselinePhotoHelp": "Tirar ou carregar uma fotografia de referência inicial do Dia 0. Permite comparações lado a lado precisas do progresso com controles deslizantes.",
       "uploadPhoto": "Carregar fotografia",
       "changePhoto": "Substituir fotografia",
       "startTracking": "Iniciar acompanhamento",
-      "savePiece": "Guardar registo do procedimento",
-      "tattooLocation": "Localização anatómica da tatuagem",
+      "savePiece": "Salvar registro do procedimento",
+      "tattooLocation": "Localização anatômica da tatuagem",
       "selectTattooLocation": "Selecionar localização da tatuagem..."
     },
     "map": {
@@ -253,7 +253,7 @@ window.I18N_DICTIONARY.pt = {
       "switchToBack": "Mudar para vista posterior",
       "switchToFront": "Mudar para vista frontal",
       "chooseSpecific": "Selecionar posicionamento específico:",
-      "keyboardHelp": "Navegue com Tab pelas regiões corporais. Prima Enter ou Espaço para escolher uma zona.",
+      "keyboardHelp": "Navegue com Tab pelas regiões corporais. Pressione Enter ou Espaço para escolher uma zona.",
       "dropdownOnlyNotice": "Selecionado via menu suspenso (não no mapa interativo)",
       "zones": {
         "ear": "Piercings na orelha",
@@ -268,7 +268,7 @@ window.I18N_DICTIONARY.pt = {
         "oral": "Boca & Lábios",
         "neck": "Pescoço / Garganta",
         "chest": "Peito & Esterno",
-        "stomach": "Abdómen & Umbigo",
+        "stomach": "Abdômen & Umbigo",
         "shoulders": "Ombros",
         "upperArms": "Braços superiores",
         "forearms": "Antebraços",
@@ -280,13 +280,13 @@ window.I18N_DICTIONARY.pt = {
         "upperBack": "Costas superiores",
         "lowerBack": "Costas inferiores",
         "glutes": "Glúteos & Coxas posteriores",
-        "calves": "Gémeos & Panturrilhas"
+        "calves": "Gêmeos & Panturrilhas"
       },
       "tattooLocations": {
         "head_face": "Cabeça & Rosto",
         "neck": "Pescoço / Garganta",
         "chest": "Peito / Esterno",
-        "ribs_stomach": "Costelas / Abdómen",
+        "ribs_stomach": "Costelas / Abdômen",
         "shoulders": "Ombros",
         "upper_arm": "Braço superior / Bíceps",
         "forearm": "Antebraço",
@@ -298,7 +298,7 @@ window.I18N_DICTIONARY.pt = {
         "upper_back": "Costas superiores / Ombros",
         "lower_back": "Costas inferiores / Coluna",
         "tricep": "Tríceps / Parte posterior do braço",
-        "calf": "Gémeo / Parte posterior da perna"
+        "calf": "Gêmeo / Parte posterior da perna"
       },
       "sunRiskToggle": "Risco de exposição solar",
       "sunRiskLayer": "Camada de risco de exposição solar",
@@ -384,9 +384,9 @@ window.I18N_DICTIONARY.pt = {
     },
     "log": {
       "title": "2. Diário de cicatrização diário",
-      "subtitle": "Registe os sintomas de hoje e tire uma fotografia de acompanhamento para monitorizar as trajetórias de recuperação.",
-      "addNewEntry": "Registar entrada de hoje",
-      "entryDate": "Data do registo",
+      "subtitle": "Registre os sintomas de hoje e tire uma fotografia de acompanhamento para monitorar as trajetórias de recuperação.",
+      "addNewEntry": "Registrar entrada de hoje",
+      "entryDate": "Data do registro",
       "photoUpload": "Fotografia de hoje (Opcional)",
       "symptomRatings": "Avaliação da intensidade dos sintomas (0-3)",
       "redness": "Vermelhidão",
@@ -404,18 +404,18 @@ window.I18N_DICTIONARY.pt = {
       "discharge3": "3: Excessiva / Alterada de cor",
       "notes": "Notas e observações",
       "notesPlaceholder": "ex.: O inchaço diminuiu após a aplicação de soro fisiológico; sensação confortável.",
-      "saveEntry": "Guardar entrada no diário",
+      "saveEntry": "Salvar entrada no diário",
       "cancel": "Cancelar",
-      "noEntries": "Ainda não existem registos diários. Clique em \"Registar entrada de hoje\" para guardar o seu primeiro marco.",
+      "noEntries": "Ainda não existem registros diários. Clique em \"Registrar entrada de hoje\" para salvar o seu primeiro marco.",
       "dayNumber": "Dia {day}",
-      "recordedOn": "Registado em {date}",
+      "recordedOn": "Registrado em {date}",
       "deleteEntry": "Eliminar",
-      "confirmDelete": "Tem a certeza de que deseja eliminar este registo diário?"
+      "confirmDelete": "Tem certeza de que deseja excluir este registro diário?"
     },
     "whatChanged": {
       "title": "O que mudou desde a última entrada?",
-      "prompt": "Os seus sintomas indicam uma irritação superior em comparação com o registo anterior. Ocorreu alguma das seguintes situações recentemente?",
-      "help": "Registar a causa provável ajuda o utilizador e o seu piercer ou tatuador profissional a identificar gatilhos de irritação mecânica ou ambiental. Registamos a causa; não fazemos diagnósticos.",
+      "prompt": "Os seus sintomas indicam uma irritação superior em comparação com o registro anterior. Ocorreu alguma das seguintes situações recentemente?",
+      "help": "Registrar a causa provável ajuda o usuário e o seu piercer ou tatuador profissional a identificar gatilhos de irritação mecânica ou ambiental. Registamos a causa; não fazemos diagnósticos.",
       "knocked_it": "Pancada / preso na roupa ou no cabelo",
       "slept_on_it": "Dormiu sobre a zona / pressão prolongada",
       "new_jewellery": "Mudou ou inseriu uma nova joia",
@@ -423,13 +423,13 @@ window.I18N_DICTIONARY.pt = {
       "swimming": "Submersão em água (piscina, banheira, jacuzzi, mar)",
       "gym": "Treino no ginásio, transpiração intensa ou atrito com equipamento",
       "new_piercing_nearby": "Fez outro piercing ou tatuagem próximo da zona",
-      "other": "Outra irritação física ou contacto acidental",
-      "causeRecorded": "Gatilho provável registado: {causes}"
+      "other": "Outra irritação física ou contato acidental",
+      "causeRecorded": "Gatilho provável registrado: {causes}"
     },
     "trends": {
       "title": "Tendências de sintomas ao longo do tempo",
-      "subtitle": "Visualização gráfica da trajetória de vermelhidão, inchaço, sensibilidade e secreções nas suas entradas registadas.",
-      "noData": "Registe pelo menos 2 entradas para visualizar as curvas de progressão e a análise de trajetória.",
+      "subtitle": "Visualização gráfica da trajetória de vermelhidão, inchaço, sensibilidade e secreções nas suas entradas registradas.",
+      "noData": "Registre pelo menos 2 entradas para visualizar as curvas de progressão e a análise de trajetória.",
       "rednessLabel": "Vermelhidão",
       "swellingLabel": "Inchaço",
       "tendernessLabel": "Sensibilidade",
@@ -441,9 +441,9 @@ window.I18N_DICTIONARY.pt = {
       "sentenceResolved": "{symptom} resolveu-se completamente para zero."
     },
     "reversal": {
-      "title": "Inversão contínua da trajetória detetada",
-      "message": "A série de sintomas estava a melhorar do Dia {startDay} ao Dia {peakDay}, mas agora aumentou ao longo de {count} entradas consecutivas (Dias {days}).",
-      "recommendation": "Como isto representa uma inversão de vários dias e não apenas uma flutuação pontual diária, contacte o seu piercer ou tatuador profissional para uma avaliação presencial no estúdio.",
+      "title": "Inversão contínua da trajetória detectada",
+      "message": "A série de sintomas estava melhorando do Dia {startDay} ao Dia {peakDay}, mas agora aumentou ao longo de {count} entradas consecutivas (Dias {days}).",
+      "recommendation": "Como isto representa uma inversão de vários dias e não apenas uma flutuação pontual diária, contate o seu piercer ou tatuador profissional para uma avaliação presencial no estúdio.",
       "ruleJustification": "Nota: Um episódio isolado de irritação pode ocorrer por fricção momentânea, mas um aumento contínuo em 3 entradas consecutivas justifica uma revisão profissional no estúdio."
     },
     "photoComparison": {
@@ -459,13 +459,13 @@ window.I18N_DICTIONARY.pt = {
     },
     "severityComparison": {
       "title": "Comparação da gravidade dos sintomas",
-      "subtitle": "Selecione dois registos do histórico para visualizar a diferença nos níveis de gravidade num gráfico de barras.",
-      "selectEntryA": "Selecionar registo anterior (linha de base)",
-      "selectEntryB": "Selecionar registo posterior para comparar",
-      "noEntries": "São necessários pelo menos dois registos para comparar os níveis de gravidade ao longo do tempo.",
+      "subtitle": "Selecione dois registros do histórico para visualizar a diferença nos níveis de gravidade num gráfico de barras.",
+      "selectEntryA": "Selecionar registro anterior (linha de base)",
+      "selectEntryB": "Selecionar registro posterior para comparar",
+      "noEntries": "São necessários pelo menos dois registros para comparar os níveis de gravidade ao longo do tempo.",
       "overallDelta": "Variação geral da gravidade",
-      "entryALabel": "Registo 1: Dia {day} ({date})",
-      "entryBLabel": "Registo 2: Dia {day} ({date})",
+      "entryALabel": "Registro 1: Dia {day} ({date})",
+      "entryBLabel": "Registro 2: Dia {day} ({date})",
       "symptomRedness": "Vermelhidão",
       "symptomSwelling": "Inchaço",
       "symptomTenderness": "Sensibilidade",
@@ -490,61 +490,61 @@ window.I18N_DICTIONARY.pt = {
       "maturationStage": "Fase de maturação / final"
     },
     "backup": {
-      "title": "Cópia de segurança e restauro de dados",
-      "subtitle": "Os seus registos de cicatrização e fotografias são guardados exclusivamente no seu navegador local. Exporte um ficheiro de cópia de segurança para transferir entre telemóvel e computador ou proteger os seus dados.",
-      "exportBtn": "Exportar cópia de segurança JSON completa",
-      "importBtn": "Restaurar a partir de cópia de segurança JSON",
-      "exportHelp": "Gera um ficheiro JSON autónomo e completo contendo todos os seus registos, entradas diárias e fotografias de marcos em alta resolução.",
-      "importHelp": "Selecione um ficheiro de cópia de segurança JSON previamente exportado para restaurar os seus procedimentos e o histórico.",
-      "exportSuccess": "Cópia de segurança exportada com sucesso ({count} procedimentos, {entries} entradas).",
+      "title": "Backup e restauro de dados",
+      "subtitle": "Os seus registros de cicatrização e fotografias são salvos exclusivamente no seu navegador local. Exporte um arquivo de backup para transferir entre celular e computador ou proteger os seus dados.",
+      "exportBtn": "Exportar backup JSON completa",
+      "importBtn": "Restaurar a partir de backup JSON",
+      "exportHelp": "Gera um arquivo JSON autônomo e completo contendo todos os seus registros, entradas diárias e fotografias de marcos em alta resolução.",
+      "importHelp": "Selecione um arquivo de backup JSON previamente exportado para restaurar os seus procedimentos e o histórico.",
+      "exportSuccess": "Backup exportado com sucesso ({count} procedimentos, {entries} entradas).",
       "importSuccess": "Restaurados com sucesso {count} procedimentos e {entries} entradas.",
-      "importError": "Formato de ficheiro de cópia de segurança inválido. Certifique-se de que seleciona um ficheiro JSON válido exportado a partir desta ferramenta.",
-      "replaceNotice": "Opções de importação: Pode escolher Substituição Completa (substitui os registos atuais) ou Fusão (mantém os existentes e acrescenta os novos).",
-      "confirmReplace": "Restaurar esta cópia de segurança substituirá completamente todos os procedimentos e entradas diárias existentes neste navegador. Quaisquer dados não guardados serão substituídos.\n\nDeseja continuar?",
-      "validationFailed": "Falha na validação da cópia de segurança: {reason}\n\nNenhuma alteração foi efetuada nos seus registos.",
+      "importError": "Formato de arquivo de backup inválido. Certifique-se de que seleciona um arquivo JSON válido exportado a partir desta ferramenta.",
+      "replaceNotice": "Opções de importação: Pode escolher Substituição Completa (substitui os registros atuais) ou Fusão (mantém os existentes e acrescenta os novos).",
+      "confirmReplace": "Restaurar este backup substituirá completamente todos os procedimentos e entradas diárias existentes neste navegador. Quaisquer dados não salvos serão substituídos.\n\nDeseja continuar?",
+      "validationFailed": "Falha na validação do backup: {reason}\n\nNenhuma alteração foi efetuada nos seus registros.",
       "chooseModeTitle": "Escolher método de importação",
-      "chooseModeDesc": "A cópia de segurança contém {count} procedimento(s) e {entries} entrada(s) de diário. Escolha como proceder:",
+      "chooseModeDesc": "O backup contém {count} procedimento(s) e {entries} entrada(s) de diário. Escolha como proceder:",
       "replaceOptionTitle": "Opção A: Substituição Completa (Sobrescrever)",
-      "replaceOptionDesc": "Descarta completamente o seu diário atual e substitui todos os registos e entradas por esta cópia de segurança. Quaisquer dados atualmente neste navegador serão substituídos.",
+      "replaceOptionDesc": "Descarta completamente o seu diário atual e substitui todos os registros e entradas por este backup. Quaisquer dados atualmente neste navegador serão substituídos.",
       "replaceBtn": "Substituir diário atual",
-      "mergeOptionTitle": "Opção B: Fusão de Registos",
-      "mergeOptionDesc": "Mantém os registos existentes e importa os procedimentos e entradas da cópia de segurança. Os duplicados são identificados pela correspondência do identificador/localização e da data da entrada (entradas duplicadas serão ignoradas para evitar repetições).",
+      "mergeOptionTitle": "Opção B: Fusão de Registros",
+      "mergeOptionDesc": "Mantém os registros existentes e importa os procedimentos e entradas do backup. Os duplicados são identificados pela correspondência do identificador/localização e da data da entrada (entradas duplicadas serão ignoradas para evitar repetições).",
       "mergeBtn": "Fundir com o diário atual",
-      "mergeSuccess": "Cópia de segurança fundida com sucesso: {addedPieces} novo(s) procedimento(s) adicionado(s), {addedEntries} nova(s) entrada(s) adicionada(s) ({skippedEntries} entradas duplicadas ignoradas).",
-      "unsupportedVersion": "Versão de cópia de segurança não reconhecida ou mais recente \"{version}\". Apenas a versão 1 é suportada por este software. Para prevenir corrupção de dados, versões mais recentes ou não reconhecidas não podem ser importadas."
+      "mergeSuccess": "Backup fundida com sucesso: {addedPieces} novo(s) procedimento(s) adicionado(s), {addedEntries} nova(s) entrada(s) adicionada(s) ({skippedEntries} entradas duplicadas ignoradas).",
+      "unsupportedVersion": "Versão de backup não reconhecida ou mais recente \"{version}\". Apenas a versão 1 é suportada por este software. Para prevenir corrupção de dados, versões mais recentes ou não reconhecidas não podem ser importadas."
     },
     "storage": {
       "status": "Armazenamento: {used} utilizado / {remaining} disponível (~cabem mais {fits} fotografias com tamanho médio de {avg})",
-      "lowWarning": "O espaço de armazenamento está a esgotar-se ({remaining} disponível).",
-      "dropOldestPrompt": "Liberte espaço eliminando as fotografias mais antigas, mantendo 100% intactos todos os registos clínicos, avaliações de sintomas e curvas de tendências.",
-      "dropOldestBtn": "Eliminar fotografias mais antigas",
-      "backupValid": "Ficheiro de cópia de segurança válido: {pieces} peça(s) e {entries} entrada(s).",
-      "iosInstall": "Para instalar no Safari do iOS: toque em Partilhar -> Adicionar ao ecrã principal.",
-      "noPhotosToDrop": "Não existem fotografias guardadas para eliminar. Todo o seu espaço de armazenamento está a ser utilizado por registos de texto.",
-      "confirmDropPrompt": "Eliminar a(s) {count} fotografia(s) mais antiga(s) para libertar ~{freed} de espaço de armazenamento?\n\nIMPORTANTE: Todos os registos clínicos, avaliações de sintomas (vermelhidão, inchaço, etc.), notas e curvas de tendências serão 100% PRESERVADOS. Apenas os dados de imagem são removidos.",
-      "droppedSuccess": "Eliminada(s) com sucesso a(s) {count} fotografia(s) mais antiga(s), libertando ~{freed}. Todas as avaliações de sintomas e entradas de diário foram preservadas.",
-      "exceedsStorage": "Não é possível guardar: Esta fotografia ({size}) excede o espaço restante no navegador ({remaining}).\n\nPor favor, elimine fotografias mais antigas primeiro para libertar espaço antes de guardar."
+      "lowWarning": "O espaço de armazenamento está esgotando-se ({remaining} disponível).",
+      "dropOldestPrompt": "Libere espaço excluindo as fotografias mais antigas, mantendo 100% intactos todos os registros clínicos, avaliações de sintomas e curvas de tendências.",
+      "dropOldestBtn": "Excluir fotografias mais antigas",
+      "backupValid": "Arquivo de backup válido: {pieces} peça(s) e {entries} entrada(s).",
+      "iosInstall": "Para instalar no Safari do iOS: toque em Compartilhar -> Adicionar à tela principal.",
+      "noPhotosToDrop": "Não existem fotografias salvas para excluir. Todo o seu espaço de armazenamento está sendo utilizado por registros de texto.",
+      "confirmDropPrompt": "Excluir a(s) {count} fotografia(s) mais antiga(s) para liberar ~{freed} de espaço de armazenamento?\n\nIMPORTANTE: Todos os registros clínicos, avaliações de sintomas (vermelhidão, inchaço, etc.), notas e curvas de tendências serão 100% PRESERVADOS. Apenas os dados de imagem são removidos.",
+      "droppedSuccess": "Excluída(s) com sucesso a(s) {count} fotografia(s) mais antiga(s), liberando ~{freed}. Todas as avaliações de sintomas e entradas de diário foram preservadas.",
+      "exceedsStorage": "Não é possível salvar: Esta fotografia ({size}) excede o espaço restante no navegador ({remaining}).\n\nPor favor, exclua fotografias mais antigas primeiro para liberar espaço antes de salvar."
     },
     "photo": {
       "compressionInfo": "Fotografia comprimida: {orig} → {comp} (redução de {reduction}%). Metadados EXIF e localização GPS removidos.",
-      "exceedsStorageWarning": "Aviso de armazenamento: Esta fotografia ({size}) excede o espaço disponível ({remaining}). Por favor, elimine fotografias mais antigas antes de guardar."
+      "exceedsStorageWarning": "Aviso de armazenamento: Esta fotografia ({size}) excede o espaço disponível ({remaining}). Por favor, exclua fotografias mais antigas antes de salvar."
     },
     "faq": {
       "sectionTitle": "3. Perguntas frequentes e esclarecimentos clínicos",
       "sectionSubtitle": "Esclarecimentos clínicos baseados em evidência científica sobre materiais, exsudado linfático e biocompatibilidade a longo prazo.",
       "q1Title": "P: O titânio é o único material seguro para a joia de um piercing inicial?",
-      "q1Answer": "Facto: Não. Embora o titânio de grau implante (como ASTM F-136 ou ISO 5832-3) seja um material extraordinário, altamente inerte e amplamente recomendado para piercings recentes, não é de modo algum a única opção segura. Outros materiais comprovados e biocompatíveis adequados para a cicatrização inicial incluem o aço cirúrgico de grau implante (como ASTM F-138), o nióbio biocompatível (ASTM B392), o ouro maciço de 14k ou 18k sem níquel e as joias corporais BioFlex®, um copolímero aleatório de PP-R cuja resina atende à USP Classe VI. A segurança da joia inicial depende de biocompatibilidade documentada, ausência de toxicidade e conformidade com normas rigorosas de libertação de níquel, e não da restrição exclusiva a um único material.",
+      "q1Answer": "Fato: Não. Embora o titânio de grau implante (como ASTM F-136 ou ISO 5832-3) seja um material extraordinário, altamente inerte e amplamente recomendado para piercings recentes, não é de modo algum a única opção segura. Outros materiais comprovados e biocompatíveis adequados para a cicatrização inicial incluem o aço cirúrgico de grau implante (como ASTM F-138), o nióbio biocompatível (ASTM B392), o ouro maciço de 14k ou 18k sem níquel e as joias corporais BioFlex®, um copolímero aleatório de PP-R cuja resina atende à USP Classe VI. A segurança da joia inicial depende de biocompatibilidade documentada, ausência de toxicidade e conformidade com normas rigorosas de liberação de níquel, e não da restrição exclusiva a um único material.",
       "q2Title": "P: As joias corporais BioFlex® foram concebidas apenas para uso temporário ou a curto prazo?",
-      "q2Answer": "Facto: Não. As joias corporais BioFlex® são feitas de PP-R (copolímero aleatório de polipropileno). A resina atende à USP Classe VI e à Ph. Eur. 3.2.2, e o material é certificado como aprovado nos testes biológicos da ISO 10993. É adequado ao uso contínuo de longa duração, bem como para piercings iniciais, pode ser esterilizado a vapor em autoclave, e a sua flexibilidade reduz a pressão sobre o tecido.\n\nNota de diferenciação de materiais: o BioFlex® não é PTFE (politetrafluoroetileno). O PTFE é um fluoropolímero usinado a partir de barra, com propriedades mecânicas e de rosca distintas; o BioFlex® body jewelry é um copolímero de PP-R feito em uma única peça, sem emendas nem partes coladas. Nenhum dos dois materiais está limitado ao uso a curto prazo quando utilizado corretamente.",
+      "q2Answer": "Fato: Não. As joias corporais BioFlex® são feitas de PP-R (copolímero aleatório de polipropileno). A resina atende à USP Classe VI e à Ph. Eur. 3.2.2, e o material é certificado como aprovado nos testes biológicos da ISO 10993. É adequado ao uso contínuo de longa duração, bem como para piercings iniciais, pode ser esterilizado a vapor em autoclave, e a sua flexibilidade reduz a pressão sobre o tecido.\n\nNota de diferenciação de materiais: o BioFlex® não é PTFE (politetrafluoroetileno). O PTFE é um fluoropolímero usinado a partir de barra, com propriedades mecânicas e de rosca distintas; o BioFlex® body jewelry é um copolímero de PP-R feito em uma única peça, sem emendas nem partes coladas. Nenhum dos dois materiais está limitado ao uso a curto prazo quando utilizado corretamente.",
       "q3Title": "P: O meu piercing produz um líquido claro ou esbranquiçado que seca formando crostas. Significa que está infetado?",
-      "q3Answer": "Facto: Não. O fluido claro, esbranquiçado pálido ou de tom âmbar claro que seca formando crostas é exsudado linfático (linfa) misturado com resíduos celulares. A produção de linfa é uma resposta completamente normal, saudável e inerente ao processo fisiológico de cicatrização em todas as fases de um piercing. Não é pus e não é um sinal de infeção.\n\nOs sinais de uma verdadeira infeção são visivelmente distintos: pus espesso e opaco de cor amarela ou verde escura, calor intenso e irradiado, vermelhidão escura em expansão, dor latejante contínua ou febre."
+      "q3Answer": "Fato: Não. O fluido claro, esbranquiçado pálido ou de tom âmbar claro que seca formando crostas é exsudado linfático (linfa) misturado com resíduos celulares. A produção de linfa é uma resposta completamente normal, saudável e inerente ao processo fisiológico de cicatrização em todas as fases de um piercing. Não é pus e não é um sinal de infecção.\n\nOs sinais de uma verdadeira infecção são visivelmente distintos: pus espesso e opaco de cor amarela ou verde escura, calor intenso e irradiado, vermelhidão escura em expansão, dor latejante contínua ou febre."
     },
     "timeline": {
       "title": "Cronograma de cicatrização"
     },
     "symptoms": {
       "title": "Avalie os seus sintomas atuais",
-      "subtitle": "Selecione quaisquer sintomas que esteja a experienciar neste momento:",
+      "subtitle": "Selecione quaisquer sintomas que esteja experienciando neste momento:",
       "mildRedness": "Vermelhidão ligeira",
       "slightSwelling": "Inchaço ligeiro",
       "clearDischarge": "Linfa / secreção clara",
@@ -563,14 +563,14 @@ window.I18N_DICTIONARY.pt = {
       "assessBtn": "Avaliar os meus sintomas",
       "normalTitle": "Fase de cicatrização normal",
       "normalMsg": "Estes sintomas são típicos e normais durante a recuperação. Mantenha a rotina de cuidados recomendada pelo seu estúdio profissional.",
-      "monitorTitle": "Monitorizar atentamente",
-      "monitorMsg": "Estes sintomas devem ser monitorizados com atenção. Se piorarem ou não apresentarem melhorias dentro de 24-48 horas, contacte o seu estúdio profissional.",
+      "monitorTitle": "Monitorar atentamente",
+      "monitorMsg": "Estes sintomas devem ser monitorados com atenção. Se piorarem ou não apresentarem melhorias dentro de 24-48 horas, contate o seu estúdio profissional.",
       "concerningTitle": "Sintomas preocupantes",
-      "concerningMsg": "Estes sintomas requerem atenção médica profissional. Contacte de imediato o seu piercer/tatuador ou um profissional de saúde."
+      "concerningMsg": "Estes sintomas requerem atenção médica profissional. Contate de imediato o seu piercer/tatuador ou um profissional de saúde."
     },
     "checklist": {
       "title": "Lista de verificação diária de cuidados posteriores",
-      "resetBtn": "Repor lista de verificação",
+      "resetBtn": "Redefinir lista de verificação",
       "label": "LISTA DE CHECAGEM",
       "dailyRoutineTitle": "Rotina Diária",
       "salineSoak": "[ ] Limpeza / Soro fisiológico",
@@ -591,12 +591,12 @@ window.I18N_DICTIONARY.pt = {
     "emergency": {
       "title": "Quando procurar assistência médica imediata",
       "item1": "Febre superior a 38,3 °C (101 °F)",
-      "item2": "Dor intensa que continua a aumentar",
-      "item3": "Linhas ou estrias vermelhas a irradiar a partir da zona",
+      "item2": "Dor intensa que continua aumentando",
+      "item3": "Linhas ou estrias vermelhas irradiando a partir da região",
       "item4": "Dificuldade respiratória ou aperto no peito",
       "item5": "Reação alérgica grave (urticária, inchaço no rosto/garganta)",
-      "item6": "Sinais de infeção grave (pus esverdeado, inchaço extremo)",
-      "note": "Se experienciar algum destes sintomas de emergência, contacte imediatamente o seu médico ou dirija-se a um serviço de urgência hospitalar.",
+      "item6": "Sinais de infecção grave (pus esverdeado, inchaço extremo)",
+      "note": "Se experienciar algum destes sintomas de emergência, contate imediatamente o seu médico ou dirija-se a um serviço de urgência hospitalar.",
       "medicalDisclaimer": "A triagem baseia-se na prática profissional estabelecida. Consulte um médico qualificado ou o seu tatuador/body piercer para sintomas graves.",
       "protocolFever": "→ Febre alta (>38,3 °C / 101 °F)",
       "protocolStreaks": "→ Linhas vermelhas que se espalham a partir da ferida",
@@ -611,7 +611,7 @@ window.I18N_DICTIONARY.pt = {
     },
     "allergyScreener": {
       "title": "Triagem de Alergias e Sensibilidade a Produtos",
-      "subtitle": "Avalie loções, pomadas, produtos de limpeza e películas para prevenir dermatite de contacto e reações alérgicas antes da aplicação.",
+      "subtitle": "Avalie loções, pomadas, produtos de limpeza e películas para prevenir dermatite de contato e reações alérgicas antes da aplicação.",
       "productTypeLabel": "Categoria de Produto",
       "productTypes": {
         "balm": "Pomada / Bálsamo para Tatuagem",
@@ -634,12 +634,12 @@ window.I18N_DICTIONARY.pt = {
       "riskHigh": "Alto Risco Alérgico / Dermatite",
       "lowDesc": "Os ingredientes e o seu perfil mostram boa tolerância. Aplique em camadas finas conforme as instruções.",
       "moderateDesc": "Identificados potenciais sensibilizantes ligeiros. Realize um teste de contato em pele íntegra durante 24 a 48 horas.",
-      "highDesc": "Risco elevado de dermatite de contacto alérgica. Alérgenos conhecidos detetados. Substitua por alternativa hipoalergénica.",
+      "highDesc": "Risco elevado de dermatite de contato alérgica. Alérgenos conhecidos detectados. Substitua por alternativa hipoalergênica.",
       "patchTestTitle": "Protocolo Estabelecido de Teste de Contato",
       "patchTestStep1": "Aplique uma pequena quantidade na pele íntegra do antebraço interior.",
-      "patchTestStep2": "Cubra com um penso respirável comum e deixe atuar durante 24 a 48 horas.",
+      "patchTestStep2": "Cubra com um curativo respirável comum e deixe atuar durante 24 a 48 horas.",
       "patchTestStep3": "Remova e inspecione: havendo vermelhidão, prurido ou ardor, NÃO aplique no piercing ou na tatuagem.",
-      "clinicalNote": "A dermatite de contacto frequentemente assemelha-se a infeção (rubor, edema, comichão), mas não tem exsudado purulento nem febre. Interrompa o produto de imediato.",
+      "clinicalNote": "A dermatite de contato frequentemente assemelha-se a infecção (rubor, edema, comichão), mas não tem exsudado purulento nem febre. Interrompa o produto de imediato.",
       "guidanceBalm": "Pomadas e bálsamos: evite vaselina espessa, que abafa as feridas do piercing. Prefira bases vegetais respiráveis, não comedogênicas e sem fragrância sintética.",
       "guidanceCleanser": "Limpadores para piercing: o soro fisiológico estéril a 0,9% (cloreto de sódio isotônico) é o padrão internacional. Evite álcool, clorexidina e água oxigenada.",
       "guidanceFilm": "Películas protetoras: filmes de poliuretano com adesivo médico. Se você reage a esparadrapo ou curativos, essas películas podem causar bolhas fortes.",
@@ -658,13 +658,13 @@ window.I18N_DICTIONARY.pt = {
       "prevMonth": "Mês Anterior",
       "nextMonth": "Mês Seguinte",
       "today": "Mês Atual",
-      "dayRecorded": "{count} registo efetuado",
-      "daysRecorded": "{count} registos efetuados",
-      "noEntriesMonth": "Nenhum sintoma registado neste mês.",
+      "dayRecorded": "{count} registro efetuado",
+      "daysRecorded": "{count} registros efetuados",
+      "noEntriesMonth": "Nenhum sintoma registrado neste mês.",
       "peakDayLabel": "Dia de Maior Desconforto",
-      "loggedDaysLabel": "Total de Dias Registados",
+      "loggedDaysLabel": "Total de Dias Registrados",
       "streakLabel": "Dias Consecutivos",
-      "dayDetailsTitle": "Detalhes do Registo Diário",
+      "dayDetailsTitle": "Detalhes do Registro Diário",
       "dayOfHealing": "Dia {day} de Recuperação",
       "noEntrySelected": "Clique numa data assinalada para rever o histórico de sintomas, fotos e anotações.",
       "severityLevelNormal": "Calmo / Linha de Base",
@@ -674,25 +674,25 @@ window.I18N_DICTIONARY.pt = {
     },
     "healthReport": {
       "title": "Relatório de Saúde e Cicatrização",
-      "subtitle": "Gere um resumo clínico estruturado para partilhar com o seu body piercer ou tatuador profissional.",
+      "subtitle": "Gere um resumo clínico estruturado para compartilhar com o seu body piercer ou tatuador profissional.",
       "btnGenerate": "Gerar Relatório de Saúde",
-      "btnPrint": "Imprimir / Guardar em PDF",
+      "btnPrint": "Imprimir / Salvar em PDF",
       "btnCopy": "Copiar Resumo em Texto",
-      "btnDownload": "Descarregar Relatório (.txt)",
+      "btnDownload": "Baixar Relatório (.txt)",
       "copiedToast": "Relatório copiado para a área de transferência!",
       "reportHeader": "POLI INTERNATIONAL - RELATÓRIO DE CICATRIZAÇÃO",
       "clientSection": "Resumo do Procedimento e Localização",
       "procedureLabel": "Tipo de Procedimento",
-      "placementLabel": "Localização Anatómica",
+      "placementLabel": "Localização Anatômica",
       "dateLabel": "Data do Procedimento",
       "recoveryDaysLabel": "Dias Decorridos",
       "statusSection": "Última Avaliação e Estado Clínico",
       "trajectorySection": "Trajetória dos Sintomas e Tendências",
-      "milestonesSection": "Marcos e Registos Efetuados",
+      "milestonesSection": "Marcos e Registros Efetuados",
       "studioNotesSection": "Revisão no Estúdio e Notas Profissionais",
-      "studioNotesPlaceholder": "Espaço reservado para observações do piercer, tatuador ou profissional de saúde no controlo...",
-      "privacyDisclaimer": "Privacidade: Os dados permanecem guardados exclusivamente no navegador local.",
-      "emptyState": "Efetue pelo menos um registo para gerar um relatório de saúde.",
+      "studioNotesPlaceholder": "Espaço reservado para observações do piercer, tatuador ou profissional de saúde no controle...",
+      "privacyDisclaimer": "Privacidade: Os dados permanecem salvos exclusivamente no navegador local.",
+      "emptyState": "Efetue pelo menos um registro para gerar um relatório de saúde.",
       "generateBtn": "Gerar relatório de recuperação",
       "printBtn": "Imprimir / Salvar em PDF",
       "copyTextBtn": "Copiar resumo de texto",
@@ -707,20 +707,20 @@ window.I18N_DICTIONARY.pt = {
       "rep_trajImproving": "Favorável (desconforto em diminuição)",
       "rep_trajEscalating": "Desconforto elevado (recomenda-se acompanhamento próximo)",
       "rep_trajStable": "Curso de recuperação estável",
-      "traj_improving": "A melhorar",
-      "traj_escalating": "A agravar",
+      "traj_improving": "Melhorando",
+      "traj_escalating": "Agravando",
       "traj_stable": "Estável",
-      "rep_highestSeverity": "Gravidade máxima registada",
+      "rep_highestSeverity": "Gravidade máxima registrada",
       "rep_thSymptom": "Indicador do sintoma",
       "rep_thPeak": "Classificação máxima",
       "rep_thCurrent": "Classificação atual",
       "rep_rowRedness": "Vermelhidão / Eritema",
       "rep_rowSwelling": "Inchaço / Edema",
       "rep_rowPain": "Dor / Sensibilidade",
-      "rep_allergySection": "Rastreio de alergia a produtos e sensibilidade de contacto",
+      "rep_allergySection": "Rastreio de alergia a produtos e sensibilidade de contato",
       "rep_screenedProduct": "Produto avaliado",
       "rep_riskLevel": "Nível de risco avaliado",
-      "rep_riskNote": "Fatores de risco identificados: {count}. Siga o protocolo recomendado de teste de contacto de 24-48 h em pele intacta antes de aplicar produtos perfumados ou emolientes numa barreira epidérmica lesada.",
+      "rep_riskNote": "Fatores de risco identificados: {count}. Siga o protocolo recomendado de teste de contato de 24-48 h em pele intacta antes de aplicar produtos perfumados ou emolientes numa barreira epidérmica lesada.",
       "rep_totalN": "{n} no total",
       "rep_dayN": "Dia {n}",
       "rep_noNotes": "Sem notas",
@@ -816,12 +816,12 @@ window.I18N_DICTIONARY.pt = {
     "errorSelectTattooSize": "Por favor, selecione o tamanho da tatuagem",
     "errorSelectOneSymptom": "Por favor, selecione pelo menos um sintoma",
     "severityConcerning": "Preocupante",
-    "severityMonitor": "Monitorizar de perto",
+    "severityMonitor": "Monitorar de perto",
     "severityNormal": "Normal",
-    "msgConcerning": "Estes sintomas exigem atenção profissional. Contacte imediatamente o seu piercer/tatuador ou um profissional de saúde.",
+    "msgConcerning": "Estes sintomas exigem atenção profissional. Contate imediatamente o seu piercer/tatuador ou um profissional de saúde.",
     "solutionConcerningTitle": "Recomendação profissional:",
     "solutionConcerningBody": "Enquanto procura atendimento médico, você pode perguntar ao seu piercer sobre os discos de cicatrização da Poli International: eles ficam entre a joia e a pele para reduzir a pressão, o atrito e o contato com o metal.",
-    "msgMonitor": "Estes sintomas devem ser monitorizados de perto. Se piorarem ou não melhorarem dentro de 24-48 horas, consulte o seu profissional.",
+    "msgMonitor": "Estes sintomas devem ser monitorados de perto. Se piorarem ou não melhorarem dentro de 24-48 horas, consulte o seu profissional.",
     "solutionMonitorTitle": "Solução:",
     "solutionMonitorIntro": "Pressão, atrito e contato com o metal podem manter um piercing irritado. Os discos de cicatrização da Poli International podem ajudar:",
     "solutionMonitorBenefit1": "reduzindo o contato do metal com a pele",
@@ -845,9 +845,9 @@ window.I18N_DICTIONARY.pt = {
       "piercing1": "Limpar com soro fisiológico estéril em spray 2 vezes ao dia",
       "piercing2": "Lavar sempre muito bem as mãos antes de tocar no piercing",
       "piercing3": "Usar os discos de cicatrização Poli para reduzir a pressão e o contato com o metal",
-      "piercing4": "NÃO rodar nem girar a joia",
+      "piercing4": "NÃO girar nem girar a joia",
       "piercing5": "Evitar dormir sobre o piercing tanto quanto possível",
-      "piercing6": "Verificar sinais de infeção (vermelhidão, calor, pus)",
+      "piercing6": "Verificar sinais de infecção (vermelhidão, calor, pus)",
       "piercing7": "Manter produtos capilares e cosméticos afastados do piercing",
       "piercing8": "Garantir que os discos de cicatrização estão corretamente posicionados em ambas as extremidades",
       "tattoo1": "Lavar suavemente com sabão neutro sem perfume",
@@ -865,14 +865,14 @@ window.I18N_DICTIONARY.pt = {
       "lastTouchUpHelp": "Data da sessão de retoque mais recente",
       "neverTouchedUp": "Nunca retocado (Apenas tinta original)",
       "title": "Calcule o seu cronograma de retoques",
-      "subtitle": "Introduza o estilo da tatuagem, pigmentos, localização e hábitos de cuidados para prever quando um retoque será recomendado.",
+      "subtitle": "Digite o estilo da tatuagem, pigmentos, localização e hábitos de cuidados para prever quando um retoque será recomendado.",
       "ageLabel": "Idade da tatuagem",
       "ageHelp": "Quantos anos se passaram desde que a tatuagem foi feita?",
       "styleLabel": "Estilo da tatuagem",
       "styleHelp": "O estilo e a densidade dos traços influenciam a longevidade",
       "selectStyle": "Selecionar estilo...",
       "locationLabel": "Localização no corpo",
-      "locationHelp": "A fricção e a exposição solar variam de acordo com a zona anatómica",
+      "locationHelp": "A fricção e a exposição solar variam de acordo com a zona anatômica",
       "colorsLabel": "Pigmentos presentes",
       "colorsHelp": "Selecione todas as cores de tinta presentes na tatuagem",
       "sunLabel": "Nível de exposição solar",
@@ -940,7 +940,7 @@ window.I18N_DICTIONARY.pt = {
     },
     "warnings": {
       "specialPigmentsTitle": "Aviso de consulta sobre pigmentos especiais",
-      "specialPigmentsText": "Selecionou pigmentos especializados (como pigmentos reativos a UV ou formulações antigas de tintas orgânicas). Estes materiais apresentam padrões de degradação distintos sob luz solar, fotólise e eliminação dérmica natural em comparação com o negro de fumo padrão ou pigmentos minerais modernos. Consulte diretamente o seu tatuador profissional para avaliar o comportamento específico de desvanecimento, a resistência à luz e o protocolo de manutenção personalizado para estas formulações únicas."
+      "specialPigmentsText": "Selecionou pigmentos especializados (como pigmentos reativos a UV ou formulações antigas de tintas orgânicas). Estes materiais apresentam padrões de degradação distintos sob luz solar, fotólise e eliminação dérmica natural em comparação com o negro de fumaça padrão ou pigmentos minerais modernos. Consulte diretamente o seu tatuador profissional para avaliar o comportamento específico de desvanecimento, a resistência à luz e o protocolo de manutenção personalizado para estas formulações únicas."
     },
     "sun": {
       "low": "Baixa: maioritariamente coberta por roupas",
@@ -948,7 +948,7 @@ window.I18N_DICTIONARY.pt = {
       "high": "Alta: sol frequente e atividades exteriores"
     },
     "care": {
-      "excellent": "Excelente: hidratação diária e SPF 50+ de largo espetro",
+      "excellent": "Excelente: hidratação diária e SPF 50+ de largo espectro",
       "good": "Boa: hidratação regular e SPF quando exposta ao sol",
       "fair": "Razoável: hidratação ocasional, SPF infrequente",
       "poor": "Insuficiente: hidratação mínima, raramente usa SPF"
@@ -973,7 +973,7 @@ window.I18N_DICTIONARY.pt = {
       "subtitle": "Protocolos essenciais para proteger a vivacidade dos pigmentos e prevenir a dispersão prematura da tinta.",
       "dailyTitle": "Protocolo diário",
       "daily1": "Hidratar com um creme hidratante à base de água e sem perfume.",
-      "daily2": "Aplicar SPF 50+ de largo espetro na pele tatuada 15 minutos antes da exposição exterior.",
+      "daily2": "Aplicar SPF 50+ de largo espectro na pele tatuada 15 minutos antes da exposição exterior.",
       "daily3": "Evitar esfregar com esponjas abrasivas ou luvas de crina sobre a pele tatuada.",
       "weeklyTitle": "Rotina semanal",
       "weekly1": "Esfoliação muito suave ao redor (não com força sobre) dos limites cicatrizados para remover células mortas.",
@@ -999,7 +999,7 @@ window.I18N_DICTIONARY.pt = {
       "longevityReduction": "Redução estimada da longevidade"
     },
     "cost": {
-      "title": "Planeador de custos de manutenção ao longo da vida",
+      "title": "Planejador de custos de manutenção ao longo da vida",
       "subtitle": "Estime os investimentos a longo prazo em retoques e veja quanto uma rotina disciplinada de cuidados poupa ao longo de 30 anos.",
       "initialCostLabel": "Investimento inicial na tatuagem",
       "frequencyLabel": "Intervalo estimado entre retoques",
@@ -1024,8 +1024,8 @@ window.I18N_DICTIONARY.pt = {
       "subtitle": "Avalie o contraste atual, a densidade do pigmento, a expansão dos traços e a preservação dos detalhes da sua tatuagem.",
       "fadingLevelLabel": "Nível de desvanecimento dos pigmentos",
       "fadingSlight": "Ligeiro: perda quase impercetível de nitidez",
-      "fadingModerate": "Moderado: perda percetível de saturação",
-      "fadingSignificant": "Significativo: bastante desvanecida, aspeto desbotado",
+      "fadingModerate": "Moderado: perda perceptível de saturação",
+      "fadingSignificant": "Significativo: bastante desvanecida, aspecto desbotado",
       "colorLossLabel": "Quais as cores que apresentam perda evidente de intensidade?",
       "colorLight": "Cores claras (amarelo, rosa, branco)",
       "colorReds": "Tons de vermelho e laranja",
@@ -1034,11 +1034,11 @@ window.I18N_DICTIONARY.pt = {
       "colorBlacks": "Preto e sombras escuras",
       "lineBlurringLabel": "Desfocagem e expansão dos traços",
       "linesNo": "Não: os contornos permanecem nítidos e bem definidos",
-      "linesSlight": "Ligeira: suavização subtil das linhas",
+      "linesSlight": "Ligeira: suavização sutil das linhas",
       "linesSignificant": "Significativa: contornos visivelmente esbatidos ou expandidos",
       "detailLossLabel": "Perda de microdetalhes e textura",
       "detailNo": "Não: os detalhes finos continuam nítidos",
-      "detailSome": "Alguma: perda subtil de pequenos detalhes",
+      "detailSome": "Alguma: perda sutil de pequenos detalhes",
       "detailMajor": "Grande: detalhes finos fundiram-se ou desapareceram",
       "submitBtn": "Avaliar prontidão para retoque",
       "resultsTitle": "Relatório de avaliação de prontidão",
@@ -1059,8 +1059,8 @@ window.I18N_DICTIONARY.pt = {
     "poorCareTouchUpsText": "{count} retoques em 30 anos",
     "savingsText": "Poupe {amount}!",
     "extraCostText": "{amount} adicionais gastos",
-    "budgetRecText": "Coloque {amount} de lado todos os meses num \"fundo de manutenção de tatuagens\" dedicado para planear os retoques com tranquilidade e manter os custos previsíveis!",
-    "noIssuesDetected": "Nenhum problema significativo detetado: a sua tatuagem está a envelhecer com excelente qualidade!",
+    "budgetRecText": "Coloque {amount} de lado todos os meses num \"fundo de manutenção de tatuagens\" dedicado para planejar os retoques com tranquilidade e manter os custos previsíveis!",
+    "noIssuesDetected": "Nenhum problema significativo detectado: a sua tatuagem está envelhecendo com excelente qualidade!",
     "calculator": {
       "yearsUnit": "anos"
     },
@@ -1093,7 +1093,7 @@ window.I18N_DICTIONARY.pt = {
       "it": "Italiano",
       "es": "Español",
       "nl": "Nederlands",
-      "pt": "Português"
+      "pt": "Português (Brasil)"
     },
     "brandTools": "POLI INTL / FERRAMENTAS",
     "poweredByPoli": "DESENVOLVIDO POR POLI INTERNATIONAL",
@@ -1110,7 +1110,7 @@ window.I18N_DICTIONARY.pt = {
     "styles": {
       "black_and_grey": {
         "name": "Black & Grey",
-        "description": "Altamente duradouro, envelhece excecionalmente bem"
+        "description": "Altamente duradouro, envelhece excepcionalmente bem"
       },
       "traditional_color": {
         "name": "Tradicional / American Traditional",
@@ -1138,7 +1138,7 @@ window.I18N_DICTIONARY.pt = {
       },
       "script_text": {
         "name": "Lettering / Escrita",
-        "description": "Depende da espessura do traço e da localização anatómica"
+        "description": "Depende da espessura do traço e da localização anatômica"
       }
     },
     "colors": {
@@ -1229,12 +1229,12 @@ window.I18N_DICTIONARY.pt = {
     },
     "urgencyLevels": {
       "no_rush": {
-        "level": "Aspeto excelente!",
+        "level": "Aspecto excelente!",
         "message": "A sua tatuagem ainda se encontra em excelente estado. Mantenha os seus excelentes hábitos de cuidado!"
       },
       "plan_ahead": {
-        "level": "Planear com antecedência",
-        "message": "Comece a planear um retoque nos próximos anos. Agende uma consulta de avaliação com o seu tatuador."
+        "level": "Planejar com antecedência",
+        "message": "Comece a planejar um retoque nos próximos anos. Agende uma consulta de avaliação com o seu tatuador."
       },
       "schedule_soon": {
         "level": "Agendar em breve",
@@ -1269,13 +1269,13 @@ window.I18N_DICTIONARY.pt = {
         {
           "stage": "Dias 4-7: Fase de descamação",
           "symptoms": [
-            "Aspeto baço ou turvo",
+            "Aspecto baço ou turvo",
             "Descamação semelhante a queimadura solar",
             "Comichão intensa",
             "Formação de crostas finas"
           ],
           "care": [
-            "Continuar a lavar suavemente",
+            "Continuar lavando suavemente",
             "Hidratar com frequência",
             "Dar pequenas palmadinhas em vez de coçar",
             "NÃO PUXAR AS PELES NEM CROSTAS"
@@ -1284,7 +1284,7 @@ window.I18N_DICTIONARY.pt = {
         {
           "stage": "Dias 8-14: Assentamento",
           "symptoms": [
-            "Aspeto visual bastante melhorado",
+            "Aspecto visual bastante melhorado",
             "Descamação quase terminada",
             "Comichão reduzida"
           ],
@@ -1304,7 +1304,7 @@ window.I18N_DICTIONARY.pt = {
           "symptoms": [
             "Cores vibrantes",
             "Vermelhidão e inchaço moderados",
-            "Libertação de fluidos",
+            "Liberação de fluidos",
             "Sensibilidade ao toque"
           ],
           "care": [
@@ -1317,13 +1317,13 @@ window.I18N_DICTIONARY.pt = {
         {
           "stage": "Dias 4-10: Fase de descamação",
           "symptoms": [
-            "Aspeto opaco e baço",
+            "Aspecto opaco e baço",
             "Descamação acentuada",
             "Comichão muito intensa",
             "Possibilidade de crostas"
           ],
           "care": [
-            "Continuar a lavar",
+            "Continuar lavando",
             "Hidratar com frequência",
             "Nunca coçar nem puxar",
             "Deixar descamar naturalmente"
@@ -1365,7 +1365,7 @@ window.I18N_DICTIONARY.pt = {
         {
           "stage": "Dias 5-14: Descamação intensa",
           "symptoms": [
-            "Aspeto temporariamente baço e irregular (normal!)",
+            "Aspecto temporariamente baço e irregular (normal!)",
             "Descamação intensa",
             "Comichão extrema",
             "Possíveis crostas dispersas"
@@ -1380,9 +1380,9 @@ window.I18N_DICTIONARY.pt = {
         {
           "stage": "Dias 14-28: Assentamento e regeneração",
           "symptoms": [
-            "Aspeto a melhorar notavelmente",
+            "Aspecto melhorando visivelmente",
             "Redução acentuada da descamação",
-            "Cores a clarear e a definir-se"
+            "Cores clareando e se definindo"
           ],
           "care": [
             "Manter cuidados diários regulares",

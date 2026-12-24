@@ -3,6 +3,7 @@
 // The same pages stay in the saved form in the database; these files are a copy that is easy to open.
 import fs from 'node:fs';
 import path from 'node:path';
+import { studioDay } from './studio-day.js';
 
 // The DOC ID printed on a saved form's PDF: fixed by the form's record number, so a reprint shows the same one.
 export const docIdFor = (id, savedAt) => {
@@ -40,7 +41,7 @@ export function scanPagesOf(schema, responses) {
 
 // The file name of a page in storage/scans
 export const scanFileName = (date, clientName, docId, p) =>
-  `${new Date(date).toISOString().slice(0, 10)}_${slug(clientName) || 'client'}_${docId}_${slug(p.label) || 'scan'}-${p.page}.${p.ext}`;
+  `${studioDay(new Date(date))}_${slug(clientName) || 'client'}_${docId}_${slug(p.label) || 'scan'}-${p.page}.${p.ext}`;
 
 // Writes the pages and answers the file names written. Never throws: the form is already saved.
 export function saveScanFiles(dir, { docId, clientName, schema, responses, date = new Date() }) {

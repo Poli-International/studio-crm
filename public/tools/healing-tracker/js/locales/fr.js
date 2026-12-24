@@ -1093,7 +1093,7 @@ window.I18N_DICTIONARY.fr = {
       "it": "Italiano",
       "es": "Español",
       "nl": "Nederlands",
-      "pt": "Português"
+      "pt": "Português (Brasil)"
     },
     "brandTools": "POLI INTL / OUTILS",
     "poweredByPoli": "PROPULSÉ PAR POLI INTERNATIONAL",

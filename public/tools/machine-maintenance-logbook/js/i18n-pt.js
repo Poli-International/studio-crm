@@ -5,14 +5,14 @@
 window.I18N_PT = {
   header: {
     badge: "Manutenção de máquinas",
-    lang_label: "Língua",
+    lang_label: "Idioma",
     lang_aria: "Selecionar idioma",
-    title: "Registo de Manutenção de Máquinas",
-    description: "Controlo de identificação de máquinas, horas de funcionamento, calibração de voltagem, despesas e manutenções agendadas. Guardado localmente no seu navegador."
+    title: "Registro de Manutenção de Máquinas",
+    description: "Controle de identificação de máquinas, horas de funcionamento, calibração de voltagem, despesas e manutenções agendadas. Salvo localmente no seu navegador."
   },
   nav: {
     aria_label: "Navegação principal",
-    tab_log: "Registo de intervenções",
+    tab_log: "Registro de intervenções",
     tab_machines: "Inventário de máquinas",
     tab_costs: "Peças e despesas",
     tab_backup: "Cópia e restauro"
@@ -23,12 +23,12 @@ window.I18N_PT = {
     status_overdue: "Em atraso há {days} dias",
     status_due_soon: "Prevista para daqui a {days} dias",
     status_hours_overdue: "Excesso de {hours} horas de funcionamento",
-    export_ics: "Descarregar ficheiro .ics",
+    export_ics: "Baixar arquivo .ics",
     none: "Todos os equipamentos ativos estão em conformidade.",
     serial_prefix: "N.º de série: {serial}"
   },
   machines: {
-    section_title: "Registar nova máquina",
+    section_title: "Registrar nova máquina",
     field_name: "Nome da máquina / ID",
     field_serial: "Número de série",
     field_model: "Modelo",
@@ -39,8 +39,8 @@ window.I18N_PT = {
     field_artist: "Tatuador atribuído",
     field_interval_days: "Intervalo de manutenção (dias)",
     field_interval_hours: "Intervalo de manutenção (horas)",
-    btn_save: "Guardar equipamento",
-    table_aria: "Máquinas registadas",
+    btn_save: "Salvar equipamento",
+    table_aria: "Máquinas registradas",
     th_machine: "Equipamento",
     th_serial: "Série / Modelo",
     th_supplier: "Fornecedor",
@@ -53,14 +53,14 @@ window.I18N_PT = {
     status_retired: "Desativada",
     btn_retire: "Desativar",
     btn_reactivate: "Reativar",
-    empty: "Nenhuma máquina registada. Registe a primeira no formulário acima.",
+    empty: "Nenhuma máquina registrada. Registre a primeira no formulário acima.",
     label_bought: "Adquirida a: {date}",
     label_warranty: "Garantia: {date}",
     label_station: "Bancada: {station}",
     label_artist: "Tatuador(a): {artist}"
   },
   log: {
-    section_title: "Registar intervenção técnica",
+    section_title: "Registrar intervenção técnica",
     field_machine: "Selecionar equipamento",
     opt_select_machine: "Escolha um equipamento…",
     field_date: "Data do serviço",
@@ -68,7 +68,7 @@ window.I18N_PT = {
     field_type: "Tipo de intervenção",
     opt_select_type: "Selecione o tipo de intervenção…",
     opt_type_voltage_cal: "Calibração de voltagem",
-    opt_type_clean_sanitise: "Higienização e desinfeção",
+    opt_type_clean_sanitise: "Higienização e desinfecção",
     opt_type_needle_cartridge: "Substituição do encaixe de cartuchos",
     opt_type_full_service: "Revisão geral (motor/rolamentos)",
     opt_type_cord_rca: "Verificação de cabo / ficha RCA",
@@ -80,10 +80,10 @@ window.I18N_PT = {
     field_cost: "Custo total",
     field_filing_ref: "Referência de arquivo (pasta física / fatura)",
     field_notes: "Notas de oficina",
-    btn_add: "Adicionar ao registo",
-    btn_export_csv: "Exportar ficheiro CSV",
-    empty: "Nenhum registo coincide com os filtros selecionados.",
-    table_aria: "Intervenções registadas",
+    btn_add: "Adicionar ao registro",
+    btn_export_csv: "Exportar arquivo CSV",
+    empty: "Nenhum registro coincide com os filtros selecionados.",
+    table_aria: "Intervenções registradas",
     th_date: "Data do serviço",
     th_machine: "Equipamento",
     th_type: "Natureza",
@@ -97,10 +97,10 @@ window.I18N_PT = {
     count_plural: "{count} intervenções",
     hours_since_last: "{current} h - {prev} h = {delta} h desde a última intervenção ({type})",
     hours_first_record: "{current} h (leitura inicial para {type})",
-    hours_not_recorded: "Sem registo"
+    hours_not_recorded: "Sem registro"
   },
   filter: {
-    aria_label: "Filtros do registo",
+    aria_label: "Filtros do registro",
     aria_station: "Filtrar por bancada",
     station_all: "Todas as bancadas / salas",
     aria_artist: "Filtrar por artista",
@@ -127,18 +127,18 @@ window.I18N_PT = {
     table_aria_year: "Custos por ano civil",
     th_year: "Ano civil",
     th_events: "Ocorrências",
-    empty_year: "Nenhum valor anual contabilizado até à data.",
+    empty_year: "Nenhum valor anual contabilizado até a data.",
     roi_note: "Para estudar a amortização do equipamento e retorno de investimento, consulte a",
     roi_link: "Equipment ROI Calculator",
     roi_suffix: "na Poli International.",
     unassigned: "Não atribuído"
   },
   backup: {
-    section_title: "Cópia de segurança e reposição",
-    description: "Todos os dados ficam no seu dispositivo. Descarregue um ficheiro JSON integral para salvaguardar máquinas e fichas de serviço antes de limpar a cache.",
+    section_title: "Backup e reposição",
+    description: "Todos os dados ficam no seu dispositivo. Baixe um arquivo JSON integral para salvaguardar máquinas e fichas de serviço antes de limpar a cache.",
     btn_export: "Exportar cópia JSON",
-    btn_restore: "Repor cópia JSON",
-    file_aria: "Escolher ficheiro de salvaguarda JSON",
+    btn_restore: "Restaurar cópia JSON",
+    file_aria: "Escolher arquivo de salvaguarda JSON",
     btn_clear: "Limpar todos os dados"
   },
   modal: {
@@ -147,24 +147,24 @@ window.I18N_PT = {
     btn_confirm: "Confirmar"
   },
   confirm: {
-    delete_entry: "Eliminar esta ficha de manutenção? Esta ação é definitiva.",
+    delete_entry: "Excluir esta ficha de manutenção? Esta ação é definitiva.",
     retire_machine: "Desativar esta máquina? O histórico é mantido, mas deixará de surgir nos avisos de prazos.",
     reactivate_machine: "Reativar esta máquina? Voltará a ser incluída nas verificações de manutenção.",
-    clear_all: "Eliminar permanentemente todo o inventário e fichas de serviço? Os dados locais serão removidos.",
-    restore: "Substituir registos por esta cópia de segurança? Inclui {machines} máquinas e {entries} fichas de serviço."
+    clear_all: "Excluir permanentemente todo o inventário e fichas de serviço? Os dados locais serão removidos.",
+    restore: "Substituir registros por este backup? Inclui {machines} máquinas e {entries} fichas de serviço."
   },
   toast: {
-    entry_saved: "Ficha de intervenção guardada.",
-    entry_deleted: "Intervenção eliminada.",
-    machine_saved: "Máquina registada com sucesso.",
+    entry_saved: "Ficha de intervenção salva.",
+    entry_deleted: "Intervenção excluída.",
+    machine_saved: "Máquina registrada com sucesso.",
     machine_retired: "Máquina colocada no estado desativado.",
     machine_reactivated: "Máquina reativada para serviço.",
-    all_cleared: "Base de dados local reposta a zero.",
-    backup_exported: "Ficheiro JSON descarregado.",
+    all_cleared: "Banco de dados local reposta a zero.",
+    backup_exported: "Arquivo JSON baixado.",
     restore_success: "Reposição de dados concluída.",
-    restore_invalid: "Ficheiro inválido. Estrutura de máquinas ou intervenções incorreta.",
-    csv_exported: "Ficheiro CSV gerado e descarregado.",
-    ics_exported: "Ficheiro de calendário (.ics) descarregado."
+    restore_invalid: "Arquivo inválido. Estrutura de máquinas ou intervenções incorreta.",
+    csv_exported: "Arquivo CSV gerado e baixado.",
+    ics_exported: "Arquivo de calendário (.ics) baixado."
   },
   validation: {
     date_required: "A data do serviço é obrigatória.",
@@ -172,7 +172,7 @@ window.I18N_PT = {
     maint_type_required: "O tipo de intervenção é obrigatório.",
     hours_negative: "As horas de funcionamento não podem ser negativas.",
     voltage_negative: "A voltagem não pode ser negativa.",
-    cost_negative: "O custo não pode ser um montante negativo.",
+    cost_negative: "O custo não pode ser um valor negativo.",
     machine_name_required: "O nome da máquina é obrigatório.",
     warranty_before_purchase: "A data de garantia não pode ser anterior à data de compra.",
     interval_days_positive: "O intervalo em dias deve ser um número inteiro superior a zero.",

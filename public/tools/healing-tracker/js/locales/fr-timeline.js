@@ -64,7 +64,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Sensibilité marquée"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "ÉVITER absolument de dormir dessus",
           "Ne pas toucher",
           "Utiliser des disques de cicatrisation pour réduire la pression et les frottements",
@@ -74,14 +74,14 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 2-4 : Formation tissulaire",
         "symptoms": [
-          "Less gonflement",
+          "Moins de gonflement",
           "Boules d'irritation possibles",
-          "Occasional sensibilité"
+          "Sensibilité occasionnelle"
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
-          "If irritation bumps develop, ensure disques de cicatrisation are in place",
-          "Ensure bijou isn't too long",
+          "En cas de boutons d'irritation, vérifiez que les disques de cicatrisation sont bien en place",
+          "Vérifiez que le bijou n'est pas trop long",
           "Nettoyer autour du bijou et des disques avec du sérum physiologique stérile"
         ]
       },
@@ -93,8 +93,8 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         ],
         "care": [
           "Continuer des soins doux",
-          "Can change bijou carefully at 3+ months",
-          "Continue using disques de cicatrisation until fully healed"
+          "Changement de bijou possible, avec précaution, après 3 mois et plus",
+          "Gardez les disques de cicatrisation jusqu'à la cicatrisation complète"
         ]
       }
     ],
@@ -109,10 +109,10 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant gonflement both holes",
+          "Gonflement important aux deux trous",
           "Douleur modérée",
-          "Heavy croûtes",
-          "Very sensible"
+          "Croûtes abondantes",
+          "Très sensible"
         ],
         "care": [
           "Vaporiser une solution saline 3 fois par jour sur les deux trous",
@@ -132,7 +132,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
           "Utiliser des disques de cicatrisation pour réduire la pression et les frottements",
-          "downsize (ajustement) bar at 2-3 months",
+          "Barre plus courte (downsize) à 2-3 mois",
           "Être très patient",
           "Éviter d'accrocher les cheveux"
         ]
@@ -143,7 +143,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Les deux trous doivent sembler cicatrisés"
         ],
         "care": [
-          "Can change bijou carefully",
+          "Changement de bijou possible, avec précaution",
           "Garder les disques jusqu'à cicatrisation complète",
           "Surveiller l'irritation"
         ]
@@ -160,15 +160,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Moderate to significant gonflement",
+          "Gonflement modéré à important",
           "Douleur profonde du cartilage",
-          "croûtes hard to reach",
-          "sensible"
+          "Croûtes difficiles à atteindre",
+          "Sensible"
         ],
         "care": [
-          "Saline spray carefully into fold 2-3 fois par jour",
+          "Vaporiser une solution saline avec précaution dans le pli 2-3 fois par jour",
           "Ne pas dormir dessus",
-          "Use disques de cicatrisation to protect this vulnerable cartilage",
+          "Utilisez des disques de cicatrisation pour protéger ce cartilage fragile",
           "Pas d'écouteurs ni de casque",
           "Éviter les chocs"
         ]
@@ -176,15 +176,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 3-9 : Maturation",
         "symptoms": [
-          "Decreasing gonflement",
+          "Gonflement en baisse",
           "Moins sensible",
-          "croûtes reduce"
+          "Les croûtes diminuent"
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
           "Nettoyer autour du bijou et des disques avec du sérum physiologique stérile",
           "Reprise prudente des écouteurs après 4-5 mois",
-          "No bijou changes until fully healed"
+          "Pas de changement de bijou avant la cicatrisation complète"
         ]
       }
     ],
@@ -199,15 +199,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant gonflement in fold",
+          "Gonflement important dans le pli",
           "Douleur modérée",
           "Croûtes (lymphe normale)",
-          "Very sensible to touch"
+          "Très sensible au toucher"
         ],
         "care": [
-          "Saline spray into fold 2-3 fois par jour",
+          "Vaporiser une solution saline dans le pli 2-3 fois par jour",
           "Ne surtout pas dormir dessus",
-          "Use disques de cicatrisation on both ends of curved barbell",
+          "Placez des disques de cicatrisation aux deux extrémités de la barre courbe",
           "Ne pas toucher",
           "Barre courbée nécessaire"
         ]
@@ -217,13 +217,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "symptoms": [
           "Amélioration lente et progressive",
           "Boules occasionnelles fréquentes",
-          "croûtes decrease"
+          "Les croûtes diminuent"
         ],
         "care": [
           "Être très patient",
           "Garder les disques de cicatrisation en place pour réduire la pression et les frottements",
           "Poursuivre la solution saline 2 fois par jour",
-          "downsize (ajustement) at 2-3 months",
+          "Bijou plus court (downsize) à 2-3 mois",
           "Éviter l'irritation"
         ]
       }
@@ -240,13 +240,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
           "Gonflement modéré",
-          "sensible especially with headphones",
+          "Sensible, surtout avec un casque ou des écouteurs",
           "Croûtes (lymphe normale)",
           "Légères pulsations"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
-          "Use disques de cicatrisation to buffer pressure from phones",
+          "Vaporiser une solution saline 2-3 fois par jour",
+          "Utilisez des disques de cicatrisation pour amortir la pression du téléphone",
           "Pas d'écouteurs pendant 2-3 mois",
           "Attention au téléphone",
           "Ne pas dormir dessus"
@@ -255,15 +255,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 2-8 : Maturation",
         "symptoms": [
-          "Decreasing gonflement",
+          "Gonflement en baisse",
           "Supporte une pression légère",
-          "Less croûtes"
+          "Moins de croûtes"
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
-          "disques de cicatrisation allow earlier return to headphone use",
-          "downsize (ajustement) at 6-8 weeks",
-          "Can change bijou at 4+ months"
+          "Les disques de cicatrisation permettent de reprendre le casque plus tôt",
+          "Bijou plus court (downsize) à 6-8 semaines",
+          "Changement de bijou possible après 4 mois et plus"
         ]
       }
     ],
@@ -278,13 +278,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant gonflement",
+          "Gonflement important",
           "Assez douloureux",
           "Croûtes (lymphe normale)",
           "Sensible à la pression"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour carefully",
+          "Vaporiser une solution saline avec précaution 2-3 fois par jour",
           "Utiliser des disques de cicatrisation pour réduire la pression et les frottements",
           "Pas d'écouteurs",
           "Ne pas dormir dessus",
@@ -302,7 +302,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Beaucoup de patience nécessaire",
           "Garder les disques de cicatrisation en place pour réduire la pression et les frottements",
           "Poursuivre la solution saline 2 fois par jour",
-          "downsize (ajustement) at 2-3 months"
+          "Bijou plus court (downsize) à 2-3 mois"
         ]
       }
     ],
@@ -318,12 +318,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
           "Gonflement modéré",
-          "sensible",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Pulsations possibles"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Ne pas dormir dessus",
           "Utiliser des disques de cicatrisation pour réduire la pression et les frottements",
           "Clou recommandé au début",
@@ -339,9 +339,9 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
-          "disques de cicatrisation especially helpful when switching to ring",
-          "downsize (ajustement) at 8-12 weeks",
-          "Be patient for bijou changes"
+          "Les disques de cicatrisation sont très utiles au passage à l'anneau",
+          "Bijou plus court (downsize) à 8-12 semaines",
+          "Soyez patient avant de changer de bijou"
         ]
       }
     ],
@@ -356,10 +356,10 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "Very significant gonflement",
+          "Gonflement très important",
           "Assez douloureux",
-          "Heavy croûtes",
-          "Very sensible"
+          "Croûtes abondantes",
+          "Très sensible"
         ],
         "care": [
           "Vaporiser une solution saline 3 fois par jour",
@@ -397,13 +397,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
           "Gonflement modéré",
-          "sensible",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Sensible au toucher"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
-          "Use disques de cicatrisation to protect from glasses and hair",
+          "Vaporiser une solution saline 2-3 fois par jour",
+          "Utilisez des disques de cicatrisation contre le frottement des lunettes et des cheveux",
           "Ne pas dormir dessus",
           "Attention aux cheveux qui accrochent",
           "Attention aux lunettes"
@@ -419,8 +419,8 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
           "Garder les disques de cicatrisation en place pour réduire la pression et les frottements",
-          "downsize (ajustement) at 6-8 weeks",
-          "Can change bijou at 3-4 months"
+          "Bijou plus court (downsize) à 6-8 semaines",
+          "Changement de bijou possible à 3-4 mois"
         ]
       }
     ],
@@ -437,13 +437,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "symptoms": [
           "Les deux trous sont gonflés",
           "Douleur modérée",
-          "croûtes on both holes",
+          "Croûtes aux deux trous",
           "L'anneau peut sembler serré"
         ],
         "care": [
-          "Saline spray both holes 2-3 fois par jour",
+          "Vaporisez une solution saline sur les deux trous 2-3 fois par jour",
           "Ne pas dormir dessus",
-          "Use disques de cicatrisation on both holes",
+          "Placez des disques de cicatrisation aux deux trous",
           "Un anneau plus grand peut être nécessaire au début",
           "Ne pas faire tourner l'anneau"
         ]
@@ -456,8 +456,8 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
-          "disques de cicatrisation help both holes heal at similar rates",
-          "Can downsize (ajustement) ring at 2-3 months",
+          "Les disques de cicatrisation aident les deux trous à guérir au même rythme",
+          "Anneau plus petit (downsize) possible à 2-3 mois",
           "Les deux trous doivent être cicatrisés avant tout changement"
         ]
       }
@@ -473,12 +473,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1 : Cicatrisation initiale",
         "symptoms": [
-          "Moderate rougeur",
-          "Mild gonflement",
-          "croûtes inside and outside nose"
+          "Rougeur modérée",
+          "Léger gonflement",
+          "Croûtes à l'intérieur et à l'extérieur du nez"
         ],
         "care": [
-          "Vaporiser une solution saline 2-3 fois par jour including inside nostril",
+          "Vaporisez une solution saline 2-3 fois par jour, aussi à l'intérieur de la narine",
           "Utiliser des disques de cicatrisation pour réduire la pression et les frottements",
           "Se moucher doucement",
           "Tenir le maquillage à distance",
@@ -489,11 +489,11 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 2-4 : Renforcement des tissus",
         "symptoms": [
           "Diminution de la rougeur",
-          "Less écoulement"
+          "Moins d'écoulement"
         ],
         "care": [
-          "Continue saline 1-2 fois par jour",
-          "If bump develops, ensure disque de cicatrisation is properly positioned",
+          "Poursuivre la solution saline 1-2 fois par jour",
+          "En cas de bouton, vérifiez que le disque de cicatrisation est bien placé",
           "Anneau possible à 2-3 mois",
           "Continuer le disque jusqu'à cicatrisation complète"
         ]
@@ -510,12 +510,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "Mild rougeur inside nose",
-          "Boogers stick to bijou",
-          "sensible when moving bijou"
+          "Légère rougeur à l'intérieur du nez",
+          "Les sécrétions du nez collent au bijou",
+          "Sensible quand le bijou bouge"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour up into nose",
+          "Vaporiser une solution saline vers le haut dans le nez 2-3 fois par jour",
           "Relever ou baisser au maximum une fois par jour",
           "Se moucher doucement"
         ]
@@ -527,7 +527,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Apparence guérie"
         ],
         "care": [
-          "Can change bijou at 6-8+ weeks",
+          "Changement de bijou possible après 6-8 semaines et plus",
           "Garder propre"
         ]
       }
@@ -542,13 +542,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Moderate gonflement on bridge",
-          "sensible",
+          "Gonflement modéré sur l'arête du nez",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Peut gêner le port de lunettes"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Éviter les lunettes si possible",
           "Surveiller la migration",
           "Barre droite uniquement"
@@ -577,15 +577,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement higher on nose",
-          "sensible",
+          "Gonflement plus haut sur le nez",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Cicatrisation plus longue qu'une narine classique"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Pas de maquillage près du piercing",
-          "Straight bijou recommended",
+          "Bijou droit recommandé",
           "Être très patient"
         ]
       },
@@ -593,11 +593,11 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 3-9 : Cicatrisation longue",
         "symptoms": [
           "Amélioration progressive",
-          "croûtes decrease"
+          "Les croûtes diminuent"
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
-          "No bijou changes until fully healed",
+          "Pas de changement de bijou avant la cicatrisation complète",
           "Éviter l'irritation"
         ]
       }
@@ -612,13 +612,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement around eyebrow",
+          "Gonflement autour du sourcil",
           "Ecchymose possible",
-          "sensible",
+          "Sensible",
           "Croûtes (lymphe normale)"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Pas de maquillage sur le piercing",
           "Surveiller le rejet",
           "Barre courbée nécessaire"
@@ -627,13 +627,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 4-8 : Maturation tissulaire",
         "symptoms": [
-          "gonflement decreases",
+          "Le gonflement diminue",
           "Apparence guérie"
         ],
         "care": [
           "Poursuivre la solution saline 2 fois par jour",
           "Surveiller la migration",
-          "Can change bijou at 6+ weeks"
+          "Changement de bijou possible après 6 semaines et plus"
         ]
       }
     ]
@@ -647,13 +647,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement on cheekbone",
-          "sensible",
+          "Gonflement sur la pommette",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Risque de rejet élevé"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Surveiller la migration",
           "Barre de surface nécessaire",
           "Retrait anticipé parfois nécessaire"
@@ -681,14 +681,14 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant facial gonflement",
+          "Gonflement important du visage",
           "Assez douloureux",
-          "Heavy écoulement",
+          "Écoulement abondant",
           "Difficultés à manger"
         ],
         "care": [
-          "Saline spray outside 2-3 fois par jour",
-          "Alcohol-free mouthwash inside 2 fois par jour",
+          "Vaporiser une solution saline à l'extérieur 2-3 fois par jour",
+          "Bain de bouche sans alcool à l'intérieur 2 fois par jour",
           "Labret long nécessaire au début",
           "Aliments mous"
         ]
@@ -702,7 +702,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         ],
         "care": [
           "Poursuivre les soins internes et externes",
-          "downsize (ajustement) at 2-3 months",
+          "Bijou plus court (downsize) à 2-3 mois",
           "La cicatrisation complète prend du temps"
         ]
       }
@@ -717,13 +717,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement of upper lip",
-          "sensible",
-          "croûtes outside",
+          "Gonflement de la lèvre supérieure",
+          "Sensible",
+          "Croûtes à l'extérieur",
           "Léger zézaiement possible"
         ],
         "care": [
-          "Saline spray outside 2-3 fois par jour",
+          "Vaporiser une solution saline à l'extérieur 2-3 fois par jour",
           "Bain de bouche sans alcool à l'intérieur après les repas",
           "Labret long au début",
           "Éviter les aliments épicés ou acides"
@@ -732,13 +732,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 4-12 : Maturation tissulaire",
         "symptoms": [
-          "gonflement decreases",
+          "Le gonflement diminue",
           "L'élocution redevient normale",
           "Apparence guérie"
         ],
         "care": [
           "Poursuivre les soins",
-          "downsize (ajustement) at 4-6 weeks",
+          "Bijou plus court (downsize) à 4-6 semaines",
           "Surveiller l'usure des gencives"
         ]
       }
@@ -753,13 +753,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement of upper lip area",
-          "sensible",
+          "Gonflement autour de la lèvre supérieure",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Légère gêne en souriant"
         ],
         "care": [
-          "Saline spray outside 2-3 fois par jour",
+          "Vaporiser une solution saline à l'extérieur 2-3 fois par jour",
           "Bain de bouche sans alcool à l'intérieur",
           "Labret long nécessaire",
           "Pas de maquillage dessus"
@@ -768,14 +768,14 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 4-12 : Maturation tissulaire",
         "symptoms": [
-          "gonflement goes down",
+          "Le gonflement diminue",
           "Bel aspect",
           "Aucune gêne"
         ],
         "care": [
           "Poursuivre les soins",
-          "downsize (ajustement) at 4-6 weeks",
-          "Can wear flat disc bijou"
+          "Bijou plus court (downsize) à 4-6 semaines",
+          "Un bijou à disque plat est possible"
         ]
       }
     ]
@@ -789,28 +789,28 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement of lower lip",
-          "sensible",
-          "croûtes outside",
+          "Gonflement de la lèvre inférieure",
+          "Sensible",
+          "Croûtes à l'extérieur",
           "Légère modification de l'élocution"
         ],
         "care": [
-          "Saline spray outside 2-3 fois par jour",
+          "Vaporiser une solution saline à l'extérieur 2-3 fois par jour",
           "Bain de bouche sans alcool à l'intérieur après avoir mangé ou bu",
           "Labret long au début",
-          "Cold foods help gonflement"
+          "Les aliments froids aident contre le gonflement"
         ]
       },
       {
         "stage": "Semaines 3-8 : Maturation tissulaire",
         "symptoms": [
-          "gonflement decreases",
+          "Le gonflement diminue",
           "Élocution normale",
           "Apparence guérie"
         ],
         "care": [
           "Poursuivre les soins",
-          "downsize (ajustement) at 3-4 weeks",
+          "Bijou plus court (downsize) à 3-4 semaines",
           "Surveiller l'usure des gencives"
         ]
       }
@@ -825,13 +825,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Lip gonflement both exit points",
-          "sensible",
+          "Gonflement de la lèvre aux deux points de sortie",
+          "Sensible",
           "Barre courbée visible en haut et en bas",
           "Manger avec précaution"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour both holes",
+          "Solution saline en spray 2-3 fois par jour sur les deux trous",
           "Rincer la bouche après les repas",
           "Aucun contact buccal",
           "Barre courbée nécessaire"
@@ -840,12 +840,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 3-8 : Maturation tissulaire",
         "symptoms": [
-          "gonflement decreases",
+          "Le gonflement diminue",
           "Les deux trous ont bel aspect"
         ],
         "care": [
           "Poursuivre les soins",
-          "downsize (ajustement) at 3-4 weeks",
+          "Bijou plus court (downsize) à 3-4 semaines",
           "Cicatrise plus vite qu'un labret classique (pas de trou intérieur)"
         ]
       }
@@ -860,15 +860,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement both sides of lower lip",
-          "sensible both holes",
+          "Gonflement des deux côtés de la lèvre inférieure",
+          "Les deux trous sont sensibles",
           "Croûtes (lymphe normale)",
           "Élocution légèrement gênée"
         ],
         "care": [
-          "Saline spray outside 2-3 fois par jour",
+          "Vaporiser une solution saline à l'extérieur 2-3 fois par jour",
           "Bain de bouche sans alcool à l'intérieur fréquemment",
-          "Long bijou both sides",
+          "Bijou long des deux côtés",
           "Placement symétrique important"
         ]
       },
@@ -876,11 +876,11 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Semaines 3-8 : Maturation tissulaire",
         "symptoms": [
           "Les deux cicatrisent en principe au même rythme",
-          "gonflement decreases"
+          "Le gonflement diminue"
         ],
         "care": [
           "Poursuivre les soins des deux piercings",
-          "downsize (ajustement) both at same time",
+          "Passez les deux à un bijou plus court (downsize) en même temps",
           "Surveiller l'usure des gencives des deux côtés"
         ]
       }
@@ -895,13 +895,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "Upper lip gonflement both sides",
-          "sensible",
+          "Gonflement de la lèvre supérieure des deux côtés",
+          "Sensible",
           "Un Monroe de chaque côté",
           "Manger avec précaution"
         ],
         "care": [
-          "Saline spray outside 2-3 fois par jour",
+          "Vaporiser une solution saline à l'extérieur 2-3 fois par jour",
           "Bain de bouche à l'intérieur fréquemment",
           "Labrets longs des deux côtés",
           "Éviter les aliments épicés"
@@ -911,11 +911,11 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Semaines 4-12 : Maturation tissulaire",
         "symptoms": [
           "Les deux côtés cicatrisent",
-          "gonflement decreases"
+          "Le gonflement diminue"
         ],
         "care": [
           "Poursuivre les soins",
-          "downsize (ajustement) both at 4-6 weeks",
+          "Passez les deux à un bijou plus court (downsize) à 4-6 semaines",
           "Symétrie importante"
         ]
       }
@@ -930,7 +930,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "sensible frenulum",
+          "Frein sensible",
           "Légère gêne en souriant",
           "Visible quand on sourit"
         ],
@@ -964,7 +964,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "sensible lower frenulum",
+          "Frein de la lèvre inférieure sensible",
           "Visible en abaissant la lèvre",
           "Légère gêne"
         ],
@@ -998,7 +998,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "Significant tongue gonflement",
+          "Gonflement important de la langue",
           "Difficultés d'élocution",
           "Difficultés à manger",
           "Dépôt blanc sur la langue normal"
@@ -1008,20 +1008,20 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Barre longue nécessaire",
           "Les aliments et boissons froids aident",
           "Aucun contact buccal",
-          "Ibuprofen for gonflement"
+          "Si besoin, de quoi réduire le gonflement (ex. ibuprofène)"
         ]
       },
       {
         "stage": "Semaines 2-6 : Maturation tissulaire",
         "symptoms": [
-          "gonflement decreases rapidly",
+          "Le gonflement diminue vite",
           "L'élocution redevient normale",
           "Manger devient plus facile"
         ],
         "care": [
           "Poursuivre le bain de bouche",
-          "MUST downsize (ajustement) at 2 weeks",
-          "Avoid playing with bijou",
+          "Bijou plus court (downsize) INDISPENSABLE à 2 semaines",
+          "Évitez de jouer avec le bijou",
           "Surveiller les dommages aux dents et aux gencives"
         ]
       }
@@ -1036,13 +1036,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "sensible under tongue",
+          "Sensible sous la langue",
           "Légère modification de l'élocution",
           "Minimal gonflement"
         ],
         "care": [
           "Bain de bouche sans alcool fréquemment",
-          "Small bijou needed",
+          "Petit bijou nécessaire",
           "Cicatrisation généralement facile",
           "Vérifier l'absence de déchirure"
         ]
@@ -1070,7 +1070,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "Very significant tongue gonflement",
+          "Gonflement très important de la langue",
           "Élocution plus gênée qu'avec un seul piercing",
           "Manger est très difficile",
           "Deux barres visibles"
@@ -1080,18 +1080,18 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Barres longues des deux côtés",
           "Aliments froids indispensables",
           "Ibuprofène",
-          "May have more gonflement than single tongue"
+          "Peut gonfler davantage qu'un seul piercing à la langue"
         ]
       },
       {
         "stage": "Semaines 2-6 : Maturation tissulaire",
         "symptoms": [
           "Les deux côtés cicatrisent",
-          "gonflement decreases"
+          "Le gonflement diminue"
         ],
         "care": [
           "Poursuivre le bain de bouche",
-          "downsize (ajustement) both at 2 weeks",
+          "Passez les deux à un bijou plus court (downsize) à 2 semaines",
           "Surveiller les dommages dentaires des deux côtés",
           "Plus exigeant qu'un seul piercing de langue"
         ]
@@ -1107,14 +1107,14 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "Significant gonflement of uvula",
+          "Gonflement important de la luette",
           "Troubles du réflexe nauséeux",
           "Difficultés à avaler",
           "Élocution très gênée"
         ],
         "care": [
           "Bain de bouche fréquemment",
-          "Very small bijou",
+          "Très petit bijou",
           "Risque élevé de rejet ou de migration",
           "Retrait anticipé parfois nécessaire"
         ]
@@ -1143,13 +1143,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Moderate rougeur",
+          "Rougeur modérée",
           "Croûtes (lymphe normale)",
-          "sensible with movement"
+          "Sensible au mouvement"
         ],
         "care": [
-          "Saline spray 2 fois par jour",
-          "Use disques de cicatrisation on BOTH top and bottom balls immediately",
+          "Vaporiser une solution saline 2 fois par jour",
+          "Placez tout de suite des disques de cicatrisation sous la boule du haut ET celle du bas",
           "Vêtements amples",
           "Les disques amortissent la pression de la ceinture",
           "Éviter les exercices abdominaux",
@@ -1175,7 +1175,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
           "Semble cicatrisé à l'extérieur"
         ],
         "care": [
-          "Can change bijou at 6+ months",
+          "Changement de bijou possible après 6 mois et plus",
           "Continuer les disques jusqu'à cicatrisation totale",
           "Surveiller le rejet",
           "Garder les disques de cicatrisation en place pour réduire la pression et les frottements"
@@ -1193,14 +1193,14 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant gonflement",
-          "Very sensible",
+          "Gonflement important",
+          "Très sensible",
           "Croûtes (lymphe normale)",
           "Modification de la sensibilité"
         ],
         "care": [
-          "Saline spray 2 fois par jour",
-          "Use disques de cicatrisation on both ends of barbell",
+          "Vaporiser une solution saline 2 fois par jour",
+          "Placez des disques de cicatrisation aux deux extrémités de la barre",
           "Soutien-gorge souple et maintenant",
           "Les disques réduisent le contact du métal et les frottements du soutien-gorge",
           "AUCUN contact buccal pendant 6 mois minimum",
@@ -1211,12 +1211,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 3-12 : Cicatrisation à long terme",
         "symptoms": [
           "Amélioration progressive",
-          "Decreasing sensibilité"
+          "Sensibilité en baisse"
         ],
         "care": [
           "Poursuivre les soins quotidiens",
           "Les disques de cicatrisation réduisent le contact du métal avec la peau",
-          "downsize (ajustement) at 2-3 months",
+          "Bijou plus court (downsize) à 2-3 mois",
           "Patience : cela prend du temps",
           "Nettoyer autour du bijou et des disques avec du sérum physiologique stérile"
         ]
@@ -1234,14 +1234,14 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
           "Gonflement modéré",
-          "sensible",
-          "croûtes both holes",
+          "Sensible",
+          "Croûtes aux deux trous",
           "Risque de rejet élevé"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Barre de surface uniquement",
-          "Use disques de cicatrisation on BOTH ends immediately",
+          "Placez tout de suite des disques de cicatrisation aux DEUX extrémités",
           "Les disques réduisent la pression et les micro-mouvements contre la peau",
           "Éviter toute pression et tout mouvement",
           "Surveiller la migration"
@@ -1274,13 +1274,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement around anchor",
-          "sensible",
+          "Gonflement autour de l'ancrage",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Ancre visible"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Poser un disque de cicatrisation sur le dessus pour amortir les accrochages",
           "Ne pas toucher ni jouer avec l'embout",
           "Éviter la pression",
@@ -1295,7 +1295,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         ],
         "care": [
           "Poursuivre les soins",
-          "disque de cicatrisation protects from clothing snags",
+          "Le disque de cicatrisation évite que le bijou s'accroche aux vêtements",
           "Changement d'embout possible avec précaution",
           "Surveiller le rejet",
           "Peut durer des années ou être rejeté",
@@ -1314,13 +1314,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement back of neck",
-          "sensible",
+          "Gonflement à l'arrière du cou",
+          "Sensible",
           "Croûtes (lymphe normale)",
           "Les cols l'irritent"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Barre de surface nécessaire",
           "Poser des disques de cicatrisation aux deux extrémités dès le début",
           "Les disques amortissent les mouvements du cou et la pression du col",
@@ -1355,15 +1355,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement on chest",
-          "sensible",
+          "Gonflement sur la poitrine",
+          "Sensible",
           "Les mouvements le sollicitent",
           "Les vêtements irritent"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Barre de surface indispensable",
-          "Use disques de cicatrisation on both ends immediately",
+          "Placez tout de suite des disques de cicatrisation aux deux extrémités",
           "Les disques amortissent les mouvements de la poitrine",
           "Vêtements amples",
           "Risque de rejet élevé"
@@ -1394,13 +1394,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement on front neck",
-          "Very sensible",
+          "Gonflement à l'avant du cou",
+          "Très sensible",
           "Croûtes (lymphe normale)",
           "Les mouvements le sollicitent"
         ],
         "care": [
-          "Saline spray 2-3 fois par jour",
+          "Vaporiser une solution saline 2-3 fois par jour",
           "Barre de surface",
           "Poser des disques de cicatrisation aux deux extrémités dès le début",
           "Les disques amortissent les mouvements de déglutition et de parole",
@@ -1435,13 +1435,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
           "Saignement normal les premiers jours",
-          "gonflement",
-          "sensible",
+          "Gonflement",
+          "Sensible",
           "Le jet d'urine peut être dévié au début"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
-          "Use disques de cicatrisation to protect sensitive tissue from metal",
+          "Bains de solution saline 2 fois par jour",
+          "Utilisez des disques de cicatrisation pour protéger la peau sensible du métal",
           "Rincer après avoir uriné",
           "Nettoyer autour du bijou et des disques avec du sérum physiologique stérile",
           "Aucun rapport sexuel pendant 4-6 semaines minimum",
@@ -1458,7 +1458,7 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         ],
         "care": [
           "Poursuivre les bains chaque jour",
-          "disques de cicatrisation reduce friction from underwear/movement",
+          "Les disques de cicatrisation réduisent le frottement des sous-vêtements et des mouvements",
           "Rapports sexuels possibles après 6-8 semaines avec précaution",
           "Préservatif recommandé au début",
           "Étirement possible plus tard si souhaité"
@@ -1478,11 +1478,11 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "symptoms": [
           "Plus douloureux qu'un PA classique",
           "Saignement",
-          "gonflement",
-          "sensible"
+          "Gonflement",
+          "Sensible"
         ],
         "care": [
-          "Saline soaks 2-3 fois par jour",
+          "Bains de solution saline 2-3 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 6-8 semaines",
           "Barre courbée nécessaire",
@@ -1512,13 +1512,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant pain and gonflement",
+          "Douleur et gonflement importants",
           "Saignement",
-          "Very sensible",
+          "Très sensible",
           "Miction perturbée"
         ],
         "care": [
-          "Saline soaks 2-3 fois par jour",
+          "Bains de solution saline 2-3 fois par jour",
           "Toujours rincer après avoir uriné",
           "AUCUN rapport sexuel pendant 3 mois minimum",
           "Barre droite",
@@ -1549,13 +1549,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "Significant pain and gonflement",
+          "Douleur et gonflement importants",
           "Saignement",
-          "Very sensible",
+          "Très sensible",
           "L'urine passe par le piercing"
         ],
         "care": [
-          "Saline soaks 2-3 fois par jour",
+          "Bains de solution saline 2-3 fois par jour",
           "Rincer après avoir uriné",
           "AUCUN rapport sexuel pendant 3 mois minimum",
           "Barre droite traversant l'urètre",
@@ -1586,11 +1586,11 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
           "Gonflement modéré",
-          "sensible",
+          "Sensible",
           "Léger saignement au début"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 4-6 semaines",
           "Barre courbée ou anneau"
@@ -1618,12 +1618,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement at base of scrotum",
-          "sensible",
+          "Gonflement à la base du scrotum",
+          "Sensible",
           "Croûtes (lymphe normale)"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Porter des sous-vêtements maintenants",
           "Aucun rapport sexuel pendant 4-6 semaines",
           "Barre courbée"
@@ -1651,12 +1651,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement on scrotum",
-          "sensible",
+          "Gonflement du scrotum",
+          "Sensible",
           "Plusieurs possibles"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Sous-vêtements maintenants",
           "Aucun rapport sexuel pendant 4-6 semaines",
           "Anneau ou barre courbée"
@@ -1684,13 +1684,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement on rim of glans",
+          "Gonflement au bord du gland",
           "Assez douloureux",
-          "sensible",
+          "Sensible",
           "Généralement réalisé par paires"
         ],
         "care": [
-          "Saline soaks 2-3 fois par jour",
+          "Bains de solution saline 2-3 fois par jour",
           "Aucun rapport sexuel pendant 6-8 semaines",
           "Barre courbée",
           "Généralement réservé aux personnes circoncises"
@@ -1718,12 +1718,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement in perineum",
-          "sensible especially sitting",
+          "Gonflement du périnée",
+          "Sensible, surtout en position assise",
           "Croûtes (lymphe normale)"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "S'asseoir avec précaution",
           "Aucun rapport sexuel pendant 4-6 semaines",
           "Barre courbée ou anneau"
@@ -1751,15 +1751,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement of foreskin",
-          "sensible",
+          "Gonflement du prépuce",
+          "Sensible",
           "Cicatrise généralement vite"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Garder propre",
           "Aucun rapport sexuel pendant 4 semaines",
-          "Ring bijou",
+          "Anneau",
           "Réservé aux personnes non circoncises"
         ]
       },
@@ -1786,13 +1786,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
           "Gonflement modéré",
-          "sensible",
+          "Sensible",
           "Léger saignement au début",
           "Modification des sensations"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
-          "Use disques de cicatrisation on both balls for comfort and protection",
+          "Bains de solution saline 2 fois par jour",
+          "Placez des disques de cicatrisation sous les deux boules pour le confort et la protection",
           "Rincer après avoir uriné",
           "Nettoyer autour du bijou et des disques avec du sérum physiologique stérile",
           "Aucun rapport sexuel pendant 4-6 semaines",
@@ -1827,12 +1827,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-6 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement",
-          "sensible",
+          "Gonflement",
+          "Sensible",
           "Cicatrisation un peu plus longue que le VCH"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 6-8 semaines",
           "Barre circulaire",
@@ -1861,12 +1861,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Semaines 1-4 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement of inner labia",
-          "sensible",
+          "Gonflement des petites lèvres",
+          "Sensible",
           "Plusieurs possibles"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 4-6 semaines",
           "Anneau ou barre courbée",
@@ -1895,15 +1895,15 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement of outer labia",
-          "sensible",
+          "Gonflement des grandes lèvres",
+          "Sensible",
           "Cicatrisation plus longue que les petites lèvres"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 6-8 semaines",
-          "Ring bijou",
+          "Anneau",
           "Sous-vêtements en coton"
         ]
       },
@@ -1930,13 +1930,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement",
-          "sensible",
+          "Gonflement",
+          "Sensible",
           "Passe sous le clitoris",
           "Dépend de l'anatomie : tout le monde ne peut pas le faire"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 6-8 semaines",
           "Barre circulaire",
@@ -1966,13 +1966,13 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-3 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement on pubic mound",
-          "sensible",
+          "Gonflement du mont de Vénus",
+          "Sensible",
           "Piercing de surface",
           "Risque de rejet élevé"
         ],
         "care": [
-          "Saline soaks 2-3 fois par jour",
+          "Bains de solution saline 2-3 fois par jour",
           "Barre de surface nécessaire",
           "Aucun rapport sexuel pendant 8-12 semaines",
           "Surveiller la migration",
@@ -2002,12 +2002,12 @@ window.I18N_DICTIONARY.fr.piercingTimeline = {
       {
         "stage": "Mois 1-2 : Cicatrisation initiale",
         "symptoms": [
-          "gonflement at bottom of vaginal opening",
-          "sensible",
+          "Gonflement au bas de l'entrée du vagin",
+          "Sensible",
           "Sensible aux mouvements"
         ],
         "care": [
-          "Saline soaks 2 fois par jour",
+          "Bains de solution saline 2 fois par jour",
           "Rincer après avoir uriné",
           "Aucun rapport sexuel pendant 8 semaines",
           "Barre courbée",

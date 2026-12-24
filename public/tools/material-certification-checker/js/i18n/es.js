@@ -644,10 +644,10 @@
     },
     "titanium_grade_5": {
       "name": "Titanio Grado 5 (Ti-6Al-4V)",
-      "biocompatibility": "Specified for surgical implants; most piercing guidance names its extra-low-interstitial version, ASTM F136 (Grade 23)",
+      "biocompatibility": "Especificado para implantes quirúrgicos; la mayoría de las guías de piercing citan su versión de muy bajos intersticiales, ASTM F136 (grado 23)",
       "composition": "Aleación de titanio: Ti-6Al-4V (mayor contenido de oxígeno que el Grado 23)",
       "verification_tips": "Pregunte qué especificación nombra el certificado de fábrica. La norma ISO 5832-3 está en la lista de la APP para joyería inicial, al igual que la ASTM F136 (Grado 23, ELI), que tiene el límite de oxígeno más bajo. La ASTM F1472 también es una especificación de implantes quirúrgicos. La ASTM B348 es una especificación de barras industriales sin requisitos de implantes. \"Grado de implante\" sin una especificación nombrada no demuestra nada.",
-      "maintenance": "Same care as other titanium jewellery: mild soap and water",
+      "maintenance": "El mismo cuidado que otras joyas de titanio: agua y jabón suave",
       "common_names": [
         "Grade 5",
         "Ti-6Al-4V"

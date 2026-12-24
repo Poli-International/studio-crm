@@ -644,10 +644,10 @@
     },
     "titanium_grade_5": {
       "name": "Titanium Graad 5 (Ti-6Al-4V)",
-      "biocompatibility": "Specified for surgical implants; most piercing guidance names its extra-low-interstitial version, ASTM F136 (Grade 23)",
+      "biocompatibility": "Gespecificeerd voor chirurgische implantaten; de meeste piercingrichtlijnen noemen de ELI-versie, ASTM F136 (Grade 23)",
       "composition": "Titaniumlegering: Ti-6Al-4V (hoger zuurstofgehalte dan Graad 23)",
       "verification_tips": "Vraag welke specificatie het fabriekscertificaat vermeldt. ISO 5832-3 staat op de lijst van de APP voor initiële sieraden, evenals ASTM F136 (Grade 23, ELI), welke de lagere zuurstoflimiet heeft. ASTM F1472 is tevens een specificatie voor chirurgische implantaten. ASTM B348 is een industriële staafspecificatie zonder vereisten voor implantaten. \"Implantaatkwaliteit\" zonder genoemde specificatie bewijst niets.",
-      "maintenance": "Same care as other titanium jewellery: mild soap and water",
+      "maintenance": "Zelfde verzorging als andere titanium sieraden: milde zeep en water",
       "common_names": [
         "Grade 5",
         "Ti-6Al-4V"

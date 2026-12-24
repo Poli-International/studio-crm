@@ -420,12 +420,12 @@
       "code": "ASTM F1295",
       "full_name": "Standard Specification for Wrought Titanium-6Aluminum-7Niobium Alloy for Surgical Implant Applications",
       "organization": "ASTM International",
-      "material_type": "Titanium Alloy (Ti-6Al-7Nb)",
-      "body_piercing_use": "Good - Less common than F136 but acceptable",
-      "biocompatibility": "Excellent - Vanadium-free alternative",
-      "sterilization": "Autoclave safe",
-      "important_notes": "Alternative to Ti-6Al-4V for those concerned about vanadium. Rarely used in body jewelry due to cost.",
-      "verification_method": "Mill certification required",
+      "material_type": "Alliage de titane (Ti-6Al-7Nb)",
+      "body_piercing_use": "Bon : moins courant que le F136 mais acceptable",
+      "biocompatibility": "Excellente : alternative sans vanadium",
+      "sterilization": "Compatible autoclave",
+      "important_notes": "Alternative au Ti-6Al-4V pour ceux que le vanadium inquiète. Rarement utilisé en bijouterie corporelle à cause de son prix.",
+      "verification_method": "Certificat d'usine exigé",
       "common_uses": [
         "Implants chirurgicaux",
         "Bijoux corporels (rare)",
@@ -453,9 +453,9 @@
       "material_type": "Acier inoxydable durci à l'azote, environ 10 % de nickel (pas de niobium)",
       "body_piercing_use": "Rare en bijouterie corporelle ; contient du nickel",
       "biocompatibility": "Spécification d'implant chirurgical ; contient du nickel",
-      "sterilization": "Autoclave safe",
+      "sterilization": "Compatible autoclave",
       "important_notes": "Un acier inoxydable qui contient du nickel, pas un alliage de niobium. Un certificat de niobium citant ASTM F1586 nomme la mauvaise spécification.",
-      "verification_method": "Mill certification required",
+      "verification_method": "Certificat d'usine exigé",
       "common_uses": [
         "Implants chirurgicaux"
       ]
@@ -464,12 +464,12 @@
       "code": "ISO 5832-1",
       "full_name": "Implants for surgery - Metallic materials - Part 1: Wrought stainless steel",
       "organization": "International Organization for Standardization",
-      "material_type": "Surgical Stainless Steel (similar to 316LVM)",
-      "body_piercing_use": "Good for healed piercings",
-      "biocompatibility": "Good - Contains nickel",
-      "sterilization": "Autoclave safe",
-      "important_notes": "International equivalent of ASTM F138. Contains nickel.",
-      "verification_method": "Mill certification or ISO compliance documentation",
+      "material_type": "Acier inoxydable chirurgical (proche du 316LVM)",
+      "body_piercing_use": "Convient aux piercings cicatrisés",
+      "biocompatibility": "Bonne : contient du nickel",
+      "sterilization": "Compatible autoclave",
+      "important_notes": "Équivalent international de l'ASTM F138. Contient du nickel.",
+      "verification_method": "Certificat d'usine ou document de conformité ISO",
       "common_uses": [
         "Implants chirurgicaux",
         "Bijoux corporels"
@@ -480,11 +480,11 @@
       "full_name": "Implants for surgery - Metallic materials - Part 3: Wrought titanium 6-aluminum 4-vanadium alloy",
       "organization": "International Organization for Standardization",
       "material_type": "Titanium Grade 5 (Ti-6Al-4V)",
-      "body_piercing_use": "Surgical implant specification for Ti-6Al-4V. Most piercing guidance names ASTM F136 (ELI), which has a lower oxygen limit.",
-      "biocompatibility": "Specified for surgical implants",
-      "sterilization": "Autoclave safe",
-      "important_notes": "Grade 5 (ISO 5832-3, ASTM F1472) is not the same specification as Grade 23 (ASTM F136, ELI): its oxygen limit is 0.20% against 0.13%. Both are implant specifications. The common problem is Grade 5 or industrial titanium sold as \"implant grade\" with no certificate at all, so ask which specification the mill certificate names.",
-      "verification_method": "Check the certificate names a specification and a heat number. If you require ASTM F136, an ISO 5832-3 certificate does not show it.",
+      "body_piercing_use": "Spécification d'implant chirurgical pour le Ti-6Al-4V. La plupart des recommandations de piercing citent l'ASTM F136 (ELI), dont la limite d'oxygène est plus basse.",
+      "biocompatibility": "Spécifié pour les implants chirurgicaux",
+      "sterilization": "Compatible autoclave",
+      "important_notes": "Le grade 5 (ISO 5832-3, ASTM F1472) n'est pas la même spécification que le grade 23 (ASTM F136, ELI) : sa limite d'oxygène est de 0,20 % contre 0,13 %. Les deux sont des spécifications d'implant. Le problème courant est le grade 5 ou le titane industriel vendu comme « implant grade » sans aucun certificat : demandez quelle spécification figure sur le certificat d'usine.",
+      "verification_method": "Vérifiez que le certificat cite une spécification et un numéro de coulée. Si vous exigez l'ASTM F136, un certificat ISO 5832-3 ne le prouve pas.",
       "common_uses": [
         "Implants orthopédiques et dentaires"
       ]
@@ -493,12 +493,12 @@
       "code": "ISO 5832-11",
       "full_name": "Implants for surgery - Metallic materials - Part 11: Wrought titanium 6-aluminum 7-niobium alloy",
       "organization": "International Organization for Standardization",
-      "material_type": "Titanium Alloy (Ti-6Al-7Nb)",
-      "body_piercing_use": "Acceptable but uncommon",
+      "material_type": "Alliage de titane (Ti-6Al-7Nb)",
+      "body_piercing_use": "Acceptable mais peu courant",
       "biocompatibility": "Excellent - Vanadium-free",
-      "sterilization": "Autoclave safe",
-      "important_notes": "Alternative to Ti-6Al-4V without vanadium. Rarely used in body jewelry.",
-      "verification_method": "Mill certification",
+      "sterilization": "Compatible autoclave",
+      "important_notes": "Alternative sans vanadium au Ti-6Al-4V. Rarement utilisée en bijouterie corporelle.",
+      "verification_method": "Certificat d'usine",
       "common_uses": [
         "Implants chirurgicaux"
       ]
@@ -563,11 +563,11 @@
       "full_name": "Registration, Evaluation, Authorisation and Restriction of Chemicals",
       "organization": "European Chemicals Agency",
       "material_type": "Réglementation de sécurité chimique",
-      "body_piercing_use": "Mandatory compliance for EU market",
-      "biocompatibility": "Ensures materials are free of hazardous chemicals",
+      "body_piercing_use": "Conformité obligatoire pour le marché de l'UE",
+      "biocompatibility": "Vise à exclure les substances chimiques dangereuses",
       "sterilization": "N/A",
-      "important_notes": "REACH compliance is mandatory for selling body jewelry in the EU. Ensures no toxic chemicals, restricted substances, or excessive heavy metals.",
-      "verification_method": "REACH compliance certificate, SVHC (Substance of Very High Concern) declaration",
+      "important_notes": "La conformité REACH est obligatoire pour vendre des bijoux corporels dans l'UE. Elle vise les produits toxiques, les substances soumises à restriction et l'excès de métaux lourds.",
+      "verification_method": "Certificat de conformité REACH, déclaration SVHC (substances extrêmement préoccupantes)",
       "common_uses": [
         "Conformité réglementaire dans l'UE",
         "Sécurité des produits"
@@ -642,10 +642,10 @@
     },
     "titanium_grade_5": {
       "name": "Titane Grade 5 (Ti-6Al-4V)",
-      "biocompatibility": "Specified for surgical implants; most piercing guidance names its extra-low-interstitial version, ASTM F136 (Grade 23)",
+      "biocompatibility": "Spécifié pour les implants chirurgicaux ; la plupart des recommandations de piercing citent sa version à très faibles interstitiels, ASTM F136 (grade 23)",
       "composition": "Alliage de titane : Ti-6Al-4V (teneur en oxygène plus élevée que le Grade 23)",
       "verification_tips": "Demandez quelle spécification le certificat d'usine nomme. L'ISO 5832-3 figure sur la liste de l'APP pour les bijoux initiaux, tout comme l'ASTM F136 (Grade 23, ELI), qui a la limite d'oxygène la plus basse. L'ASTM F1472 est également une spécification d'implant chirurgical. L'ASTM B348 est une spécification de barre industrielle sans exigences pour les implants. La \"qualité implantaire\" sans spécification nommée ne prouve rien.",
-      "maintenance": "Same care as other titanium jewellery: mild soap and water",
+      "maintenance": "Même entretien que les autres bijoux en titane : eau et savon doux",
       "common_names": [
         "Grade 5",
         "Ti-6Al-4V"

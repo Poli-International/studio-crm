@@ -150,6 +150,15 @@ describe('a refund is taken off the totals, not left out of them', () => {
     expect((await call('PATCH', `/api/appointments/${a.id}/status`, { status: 'completed' })).body.to_pay).toBe(0);
   });
 
+  it('a deposit given back: its payment cannot go before its refund (1.0.99)', async () => {
+    const a = (await call('POST', '/api/appointments', { client_id: client.id, datetime: '2032-05-05T10:00:00.000Z', deposit_paid: 15, force: true })).body;
+    await call('PATCH', '/api/appointments/' + a.id, { deposit_paid: 0 });
+    const [pay, back] = (await call('GET', '/api/financial')).body.filter((f) => f.appointment_id === a.id).sort((x, y) => x.id - y.id);
+    expect((await call('DELETE', '/api/financial/' + pay.id)).status).toBe(409);
+    expect((await call('DELETE', '/api/financial/' + back.id)).status).toBe(200);
+    expect((await call('DELETE', '/api/financial/' + pay.id)).status).toBe(200);
+  });
+
   it('no total anywhere drops refunds instead of subtracting them (server and screens)', () => {
     for (const f of ['server.js', 'public/app-features.js']) expect(read(f), f).not.toMatch(/type\s*!==\s*['"]refund['"]/);
   });

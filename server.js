@@ -2305,6 +2305,10 @@ app.delete('/api/financial/:id', (req, res) => {
   const idNum = parseInt(req.params.id);
   const idx = financial.findIndex(f => f.id === idNum);
   if (idx === -1) return res.status(404).json({ error: 'Transaction record not found' });
+  // a deposit already given back: without its payment the refund stood alone and Finance was too low (1.0.99)
+  const gone = financial[idx], its = financial.filter((f) => f.source === 'deposit' && f.appointment_id === gone.appointment_id);
+  if (gone.source === 'deposit' && signedAmount(gone) > 0 && its.some((f) => f.type === 'refund')
+    && its.reduce((s, f) => s + signedAmount(f), 0) - signedAmount(gone) < -0.005) return res.status(409).json({ error: 'This deposit was refunded: delete the refund first.' });
   const removed = financial.splice(idx, 1)[0];
   // its counter sale or booth rent goes with it: the sale stayed in the day's list and the rent stayed paid (1.0.98)
   sales.paymentRemoved(removed.id);

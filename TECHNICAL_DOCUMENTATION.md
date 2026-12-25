@@ -445,6 +445,7 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 - `POST /api/financial` with `owed` (what the window showed) answers 409 when the visit was paid meanwhile, and links the payment to the visit's client. `to_pay` is in /api/today and in the status answer: a payment made ahead is taken off.
 - Finance, Recent payments: `deletePayment` (DELETE /api/financial/:id, Money access) and Show more payments. A deposit's payment is refused while its refund is there.
 - An identical POST, PUT, PATCH or DELETE already on its way is sent once (01-boot.js). Removing a lot or a piercing from a visit sends `of` (the lines shown): a list that changed since loses nothing more.
+- `enquiries.ofClient(client)` also finds the enquiries never linked (same email, or same name and phone), for the export and the erasure.
 - A 404 on a save says the record was removed meanwhile. The calendar list draws the last 200 earlier appointments until Show all.
 - Accountant files: QuickBooks IIF has tabs, MM/DD/YYYY dates and the type of its two accounts; a quote in a name no longer breaks a Sage line. Commissions count completed payments only, in whole cents.
 - Client, payment and trial-artist numbers come from `newId` and are never given twice. The export of a person picks incidents by client number.

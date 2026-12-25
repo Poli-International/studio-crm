@@ -159,6 +159,15 @@ describe('a refund is taken off the totals, not left out of them', () => {
     expect((await call('DELETE', '/api/financial/' + pay.id)).status).toBe(200);
   });
 
+  it('an enquiry never booked is in the client\'s file and goes when the client is erased; a namesake\'s stays (1.0.99)', async () => {
+    const c = (await call('POST', '/api/clients', { name: 'Enq Person', phone: '081 222 3344', email: 'Enq@x.co' })).body;
+    for (const e of [{ name: 'E. Person', email: 'enq@x.co' }, { name: 'Enq Person', phone: '0812223344' }, { name: 'Enq Person', phone: '0899999999' }]) expect((await call('POST', '/api/enquiries', { wants: 'x', ...e })).status).toBeLessThan(300);
+    expect((await call('GET', `/api/clients/${c.id}/export`)).body.enquiries).toHaveLength(2);
+    await call('DELETE', '/api/clients/' + c.id);
+    expect((await call('POST', `/api/clients/${c.id}/erase`, { name: 'Enq Person', keep_forms_until: '2031-01-01' })).status).toBe(200);
+    expect((await call('GET', '/api/enquiries')).body.filter((e) => /Person/.test(e.name)).map((e) => e.phone)).toEqual(['0899999999']);
+  });
+
   it('no total anywhere drops refunds instead of subtracting them (server and screens)', () => {
     for (const f of ['server.js', 'public/app-features.js']) expect(read(f), f).not.toMatch(/type\s*!==\s*['"]refund['"]/);
   });

@@ -154,6 +154,14 @@ export function installEnquiries(app, sqlite, deps) {
     res.json({ client: c, enquiry: get(e.id) });
   });
 
+  // A client's enquiries: the linked ones, and those never booked, with their email, or their name and phone. These stayed
+  // after the client was erased, and were not in the file of what the studio holds on them (1.0.99).
+  const ofClient = (client) => {
+    const low = (v) => text(v).trim().toLowerCase(), digits = (v) => String(v || '').replace(/\D/g, '');
+    return sqlite.prepare('SELECT * FROM enquiries').all().filter((e) => (e.client_id ? Number(e.client_id) === Number(client.id)
+      : (low(e.email) && low(e.email) === low(client.email)) || (low(e.name) === low(client.name) && digits(e.phone).length >= 6 && digits(e.phone) === digits(client.phone))));
+  };
+
   // Called by POST /api/appointments when the booking came from an enquiry.
   return {
     booked(id, appt) {
@@ -161,7 +169,7 @@ export function installEnquiries(app, sqlite, deps) {
       if (!e) return;
       write(e.id, { stage: 'booked', appointment_id: appt.id, client_id: appt.client_id || e.client_id });
     },
-    ofClient: (clientId) => sqlite.prepare('SELECT * FROM enquiries WHERE client_id = ?').all(Number(clientId)),
-    eraseClient: (clientId) => sqlite.prepare('DELETE FROM enquiries WHERE client_id = ?').run(Number(clientId)),
+    ofClient,
+    eraseClient: (client) => { const del = sqlite.prepare('DELETE FROM enquiries WHERE id = ?'); ofClient(client).forEach((e) => del.run(e.id)); },
   };
 }

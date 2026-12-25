@@ -1406,7 +1406,7 @@ app.post('/api/clients/:id/erase', (req, res) => {
   for (const w of waivers.filter(theirs)) { delete w.client_id; w.keep_until = keepUntil; w.erased = true; }
   for (const [k, item] of kioskQueue) if (Number(item.clientId) === id) kioskQueue.delete(k);
   for (const m of teamMessages) if (named.has(m.text)) m.text = named.swap(m.text);
-  enquiries.eraseClient(id);
+  enquiries.eraseClient(client);
   sales.eraseClient(id);
   incidents.filter(theirs).forEach(scrubRecord);   // the entry stays (the log is kept), the client's name goes
   for (const i of incidents) {
@@ -1603,7 +1603,7 @@ app.get('/api/clients/:id/export', (req, res) => {
     client, appointments: appointments.filter(mine), piercings: piercingsOf(client.id, appointments), payments: financial.filter(mine),
     waivers: waivers.filter(mine), consent_forms: clientConsentForms(client.id), scans: clientScans(client.id),
     work: clientTattooWork.filter(mine), gallery: galleryWorks.filter(mine), incidents: incidents.filter(mine),   // by number: a namesake's were in the file (1.0.99)
-    enquiries: enquiries.ofClient(client.id), counter_sales: sales.ofClient(client.id),
+    enquiries: enquiries.ofClient(client), counter_sales: sales.ofClient(client.id),
   };
   logActivity({ category: 'client', action: 'CLIENT_DATA_EXPORTED', title: `Data exported: ${client.name}`, details: 'One file with everything held on this person', badgeColor: 'purple' });
   res.set('Content-Disposition', `attachment; filename="client-${client.id}-data.json"`).json(data);

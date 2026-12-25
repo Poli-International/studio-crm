@@ -3926,6 +3926,28 @@ await flow('Lists and tools (1.0.98): an Excel list, refused stock lines named, 
   check(!(await codes()), 'the training tracker shows a code: ' + await codes());
 });
 
+await flow('Client profile (1.0.98): every tab translated, a waiver without a signature says so, no order for minus three', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.status)`);
+  check((await post('/api/inventory/purchase-orders', { supplier: 'X', items: [{ name: 'Ink', qty: -3, price: 2 }] })) === 400, 'an order for minus three items is accepted');
+  await post('/api/waivers', { client_id: 1, client_name: 'Alex Rivera', service_type: 'Test' });
+  await b.evaluate(`(switchStudioLanguage('th'), openClientProfileModal(1), true)`);
+  await sleep(900);
+  for (const tab of ['notes', 'appointments', 'waivers', 'tattoo-work']) {
+    await b.evaluate(`(switchClientProfileTab(${JSON.stringify(tab)}), true)`);
+    await sleep(500);
+    const english = await b.evaluate(`(document.getElementById('client-profile-modal-body').innerText.match(/Staff Note|STAFF|CATEGORY|Oldest|VERIFIED|Artist:|Receipt|View waiver|not signed|Upload|Session Title|Technique|Client Gallery|Archive/g) || []).join(', ')`);
+    check(!english, 'the ' + tab + ' tab is still English in Thai: ' + english);
+    if (tab === 'waivers') check(await b.evaluate(`document.querySelectorAll('.cp-waiver-unsigned').length`) === 1, 'a waiver without a signature is shown as signed');
+  }
+  await b.evaluate(`(closeClientProfileModal(), switchStudioLanguage('en'), true)`);
+  await b.phone();
+  await b.evaluate(`(navigateToDestination('calendar'), document.querySelector('.appointment-row') || renderAppointmentsList(), true)`);
+  await sleep(500);
+  const tall = await b.evaluate(`Math.max(0, ...[...document.querySelectorAll('.appointment-row')].map((e) => e.offsetHeight))`);
+  check(tall < 170, 'a row of the appointment list is ' + tall + ' px high on a phone');
+  await b.desktop();
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

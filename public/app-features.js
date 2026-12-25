@@ -545,12 +545,7 @@ function switchClientProfileTab(tabName) {
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                                 <label style="display:block;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-weight:600;margin:0;">NOTE DETAILS</label>
                             </div>
-                            <!-- Speech API Live Recording Indicator Box -->
-                            <div id="voice-dictate-indicator-sn-note-text" style="display:none;align-items:center;gap:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);padding:0.35rem 0.65rem;border-radius:6px;font-size:0.75rem;color:var(--ti-alert-ink, #FCA5A5);margin-bottom:6px;">
-                                <span class="dictate-pulse-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ti-alert, #EF4444);"></span>
-                                <span id="voice-dictate-preview-sn-note-text">Listening... Speak procedure notes clearly.</span>
-                            </div>
-                            <textarea id="sn-note-text" placeholder="Record confidential artist feedback, skin texture notes, needle preferences, or consultation details (or use hands-free dictation)..." required rows="3" style="width:100%;padding:0.6rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.85rem;line-height:1.4;outline:none;resize:vertical;"></textarea>
+                            <textarea id="sn-note-text" placeholder="Record confidential artist feedback, skin texture notes, needle preferences, or consultation details..." required rows="3" style="width:100%;padding:0.6rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.85rem;line-height:1.4;outline:none;resize:vertical;"></textarea>
                         </div>
 
                         <div style="display:flex;justify-content:flex-end;">
@@ -564,7 +559,7 @@ function switchClientProfileTab(tabName) {
                 <!-- Chronological Notes List -->
                 <div>
                     <div style="font-size:0.85rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;">
-                        <span>Chronological Staff Notes Log (${sortedNotes.length}):</span>
+                        <span>Notes (${sortedNotes.length}):</span>
                         <span style="font-size:0.75rem;color:var(--ti-faint, #64748B);">Oldest &rarr; Most Recent</span>
                     </div>
         `;
@@ -648,7 +643,7 @@ function switchClientProfileTab(tabName) {
 
         let apptHtml = `
             <div style="display:flex;flex-direction:column;gap:0.75rem;">
-                <div style="font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Verified Procedure Appointments & Sessions:</div>
+                <div style="font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Appointments</div>
         `;
 
         appointments.forEach(a => {
@@ -658,7 +653,7 @@ function switchClientProfileTab(tabName) {
                     <div>
                         <div style="font-weight:700;font-size:0.95rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(a.service_type || a.service || 'Appointment')}</div>
                         <div style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> <strong>${escapeHtml(a.date || (a.datetime ? new Date(a.datetime).toLocaleDateString() : ''))}</strong> &bull; ${escapeHtml(a.time || (a.datetime ? new Date(a.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))} &bull; Artist: <strong style="color:var(--ti-blue-ink, #60A5FA);">${escapeHtml(a.staff_name || 'Not recorded')}</strong>
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> <strong>${escapeHtml(a.date || (a.datetime ? new Date(a.datetime).toLocaleDateString() : ''))}</strong> &bull; ${escapeHtml(a.time || (a.datetime ? new Date(a.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))} &bull; ${escapeHtml(pdfLabel('Artist'))}: <strong style="color:var(--ti-blue-ink, #60A5FA);">${escapeHtml(a.staff_name || pdfLabel('Not recorded'))}</strong>
                         </div>
                         ${Number(a.deposit_paid) > 0 ? `<div class="cp-appt-deposit" style="font-size:0.8rem;color:var(--ti-gold, #FBBF24);margin-top:4px;">${escapeHtml(pdfLabel("Deposit paid"))}: ${studioMoney(a.deposit_paid)}${a.to_pay > 0 ? ` &bull; ${escapeHtml(pdfLabel("Balance"))}: ${studioMoney(a.to_pay)}` : ""}</div>` : ''}
                         ${a.notes ? `<div class="cp-appt-note" style="font-size:0.8rem;color:var(--ti-text2, #CBD5E1);margin-top:4px;white-space:pre-wrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> ${escapeHtml(a.notes)}</div>` : ''}
@@ -669,7 +664,7 @@ function switchClientProfileTab(tabName) {
                         <span style="background:${statusColor}20;color:${statusColor};border:1px solid ${statusColor}50;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:800;">
                             ${escapeHtml(a.status || '')}
                         </span>
-                        <button type="button" data-appt="${escapeHtml(String(a.id))}" onclick="generateClientAppointmentReceiptPDF(this.dataset.appt)" style="padding:0.4rem 0.75rem;background:linear-gradient(135deg, var(--ti-blue, #3B82F6) 0%, var(--ti-blue, #1D4ED8) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(59,130,246,0.3);" title="Generate formal printable PDF receipt with Tax/VAT breakdown and artist gratuity">
+                        <button type="button" data-appt="${escapeHtml(String(a.id))}" onclick="generateClientAppointmentReceiptPDF(this.dataset.appt)" style="padding:0.4rem 0.75rem;background:linear-gradient(135deg, var(--ti-blue, #3B82F6) 0%, var(--ti-blue, #1D4ED8) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(59,130,246,0.3);" title="A PDF receipt with the tax or VAT">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> Receipt PDF
                         </button>
                     </div>
@@ -711,7 +706,7 @@ function switchClientProfileTab(tabName) {
 
         let waiverHtml = `
             <div style="display:flex;flex-direction:column;gap:0.75rem;">
-                <div style="font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Verified Legal Liability & Medical Disclosure Waivers:</div>
+                <div style="font-size:0.825rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Waivers</div>
         `;
 
         waivers.forEach(w => {
@@ -722,17 +717,15 @@ function switchClientProfileTab(tabName) {
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg>
                         </div>
                         <div>
-                            <div style="font-weight:700;font-size:0.95rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(w.title || 'Digital Liability & Health Waiver')}</div>
+                            <div style="font-weight:700;font-size:0.95rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(w.title || pdfLabel('Liability and health waiver'))}</div>
                             <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
-                                ${escapeHtml(pdfLabel('Signed on {0}').replace('{0}', localTime(w.date_signed || w.signed_at) || pdfLabel('date not recorded')))} &bull; IP: <code style="color:var(--ti-green-ink, #A7F3D0);">${escapeHtml(w.ip_address || 'not recorded')}</code>
+                                ${escapeHtml(pdfLabel('Signed on {0}').replace('{0}', localTime(w.date_signed || w.signed_at) || pdfLabel('date not recorded')))} &bull; IP: <code style="color:var(--ti-green-ink, #A7F3D0);">${escapeHtml(w.ip_address || pdfLabel('Not recorded'))}</code>
                             </div>
                         </div>
                     </div>
 
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <span style="background:rgba(16,185,129,0.2);color:var(--ti-green, #34D399);border:1px solid var(--ti-green, #10B981);padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:800;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-check></use></svg> VERIFIED & SIGNED
-                        </span>
+                        ${w.verification_status === 'UNSIGNED' ? `<span class="cp-waiver-unsigned" style="color:var(--ti-alert-ink, #FCA5A5);font-size:0.75rem;font-weight:700;">${escapeHtml(pdfLabel('not signed'))}</span>` : `<span style="background:rgba(16,185,129,0.2);color:var(--ti-green, #34D399);border:1px solid var(--ti-green, #10B981);padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:800;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-check></use></svg> ${escapeHtml(pdfLabel('Signed'))}</span>`}
                         <button type="button" onclick="viewWaiverRecord(${Number(w.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-line, #374151);color:var(--ti-text, #F3F4F6);border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View waiver</button>
                     </div>
                 </div>
@@ -763,7 +756,7 @@ function switchClientProfileTab(tabName) {
                             <select id="tw-category-input" style="width:100%;padding:0.5rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.825rem;outline:none;">
                                 <option value="Tattoo Session">Tattoo Session Work</option>
                                 <option value="Stencil Design">Stencil & Skin Prep</option>
-                                <option value="Piercing Session">Piercing Curation</option>
+                                <option value="Piercing Session">Piercing</option>
                                 <option value="Healed Result">Healed Aftercare Progress</option>
                             </select>
                         </div>
@@ -784,7 +777,7 @@ function switchClientProfileTab(tabName) {
                     </form>
                 </div>
 
-                <div style="font-size:0.85rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:0.75rem;">Session Work Archive:</div>
+                <div style="font-size:0.85rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:0.75rem;">Work and photos:</div>
         `;
 
         if (!tattoo_work || tattoo_work.length === 0) {
@@ -1121,7 +1114,7 @@ async function refreshSupplyUsageHeatmap() {
     cachedSupplyUsageHeatmapData = null;
     await renderD3SupplyUsageHeatmap();
     if (typeof showUndoToast === 'function') {
-        showUndoToast('Refreshed weekly supply usage density calculations.');
+        showUndoToast('Supply usage updated.');
     }
 }
 window.refreshSupplyUsageHeatmap = refreshSupplyUsageHeatmap;
@@ -1247,12 +1240,12 @@ async function renderD3SupplyUsageHeatmap() {
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Shift Hours: ${escapeHtml(String(d.shift_hours || 'Procedure Block'))}
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
-                            <span>Supply Units Burned:</span>
-                            <strong style="color:#FFF;">${escapeHtml(String(d.units_used))} units</strong>
+                            <span>Supplies used:</span>
+                            <strong style="color:#FFF;">${escapeHtml(String(d.units_used))}</strong>
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
-                            <span>Client Procedures:</span>
-                            <strong style="color:var(--ti-blue-ink, #60A5FA);">${d.procedures_count || 3} sessions</strong>
+                            <span>Appointments done:</span>
+                            <strong style="color:var(--ti-blue-ink, #60A5FA);">${Number(d.procedures_count) || 0}</strong>
                         </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
                             <span>Most used item:</span>
@@ -1551,7 +1544,7 @@ function renderD3ClientAppointmentTimeline(appointments) {
     const appts = appointments || [];
 
     if (!appts.length) {
-        container.innerHTML = `<div style="text-align:center;padding:1rem;color:var(--ti-muted, #9CA3AF);font-size:0.8rem;">No past or upcoming appointment nodes logged.</div>`;
+        container.innerHTML = `<div style="text-align:center;padding:1rem;color:var(--ti-muted, #9CA3AF);font-size:0.8rem;">No appointments yet.</div>`;
         return;
     }
 
@@ -3119,7 +3112,7 @@ function toggleSessionTimer() {
         clearInterval(sessionTimerInterval);
         sessionTimerInterval = null;
         if (btn) btn.textContent = '▶ Resume Session';
-        showStudioToast('Session timer paused at ' + formatTimer(sessionTimerSeconds));
+        showStudioToast('Session timer paused at: ' + formatTimer(sessionTimerSeconds));
     } else {
         sessionTimerInterval = setInterval(() => {
             sessionTimerSeconds++;
@@ -4991,7 +4984,7 @@ async function triggerRemoteCsvSync() {
     if (!st.clientsUrl && !st.inventoryUrl) { showStudioToast("CSV sync did not run: set a CSV address in Settings first"); return; }
     if (!result.success) { showStudioToast("CSV sync failed: check the CSV addresses in Settings"); return; }
     const x = result.stats || {};
-    showStudioToast("CSV sync finished: " + ((x.clientsProcessed || 0) + (x.inventoryProcessed || 0)) + " rows read");
+    showStudioToast("CSV sync finished: " + ((x.clientsProcessed || 0) + (x.inventoryProcessed || 0)));
 }
 window.triggerRemoteCsvSync = triggerRemoteCsvSync;
 

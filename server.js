@@ -2385,6 +2385,7 @@ app.get('/api/accounting/export/sage', (req, res) => {
 // Compliance & Vault API
 app.get('/api/compliance', (req, res) => res.json(compliance));
 app.post('/api/compliance', (req, res) => {
+  if (!(req.body || {}).type) return res.status(400).json({ error: 'Choose a check' });
   const newLog = { id: compliance.length + 1, ...req.body, log_date: studioDay(), status: 'pass' };
   compliance.push(newLog);
 
@@ -3700,6 +3701,9 @@ app.post('/api/inventory/purchase-orders', (req, res) => {
   let shippingMethod = body.shipping_method || 'FedEx Express Freight';
   let deliveryDate = body.delivery_date || body.expected_delivery || studioDay(new Date(Date.now() + 3*86400000));
 
+  if (Array.isArray(body.items) && body.items.some((i) => parseInt(i.order_qty || i.quantity || i.qty || i.orderQty) < 0 || parseFloat(i.unit_cost || i.price || i.unitCost || i.cost) < 0)) {
+    return res.status(400).json({ error: 'An order needs quantities and prices of 0 or more.' });
+  }
   if (Array.isArray(body.items) && body.items.length > 0) {
     itemsToReorder = body.items.map(item => {
       const orderQty = parseInt(item.order_qty || item.quantity || item.qty || item.orderQty) || 20;

@@ -459,7 +459,9 @@ Found by playing a busy sample studio (four weeks of visits, awkward names, ever
   into the client's notes. Stock prices: `priceFrom` in `server.js` ("€2,50", "1.250,00"); refused lines are named on the screen.
 - **Tools**: missing names and `{codes}` in the stencil calculator, jewellery sizes, material checker, pain guide and training tracker;
   the tracker's backup restored twice no longer doubles the staff; the coverage calculator puts its area into the ink form.
-- Tests: `tests/csv-rows-1098.test.js` and the flow "Lists and tools (1.0.98)".
+- **Client profile**: the Notes, Appointments, Waivers and Work tabs had never been in the language lists (98 texts added in 7 languages).
+  A waiver saved without a signature says "not signed". Orders refuse quantities or prices below 0. The appointment list fits a phone.
+- Tests: `tests/csv-rows-1098.test.js` and the flows "Lists and tools (1.0.98)" and "Client profile (1.0.98)".
 
 ### 1.0.97
 

@@ -1534,3 +1534,6 @@ div[id$="-modal-overlay"] > div[style*="max-height:90vh"], div[id$="-modal"] > d
     .print-hide { display: none !important; }
     .print-this, .print-this * { max-height: none !important; overflow: visible !important; }
 }
+
+/* the list of appointments on a phone: six buttons in one narrow column made each row a screen high (1.0.98) */
+@media (max-width: 640px) { #schedule-appointments-tbody .appointment-row td:last-child { min-width: 300px; text-align: left !important; } }

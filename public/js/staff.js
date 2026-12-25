@@ -187,6 +187,7 @@ function openStaffFormModal(id) {
             + '<option value="admin">Administrator</option>';
         levelEl.value = (member && accessInfo.logins && accessInfo.logins[member.id]) || '';
     }
+    staffFormWas = readStaffForm();
     forceShowModal('staff-form-modal-overlay');
 }
 window.openStaffFormModal = openStaffFormModal;
@@ -197,13 +198,18 @@ function closeStaffFormModal() {
 }
 window.closeStaffFormModal = closeStaffFormModal;
 
-async function handleSaveStaffMember(event) {
-    if (event) event.preventDefault();
+let staffFormWas = null;
+function readStaffForm() {
     const member = {};
     for (const [field, elId] of Object.entries(STAFF_FORM_FIELDS)) {
         const el = document.getElementById(elId);
         member[field] = el ? el.value.trim() : '';
     }
+    return member;
+}
+async function handleSaveStaffMember(event) {
+    if (event) event.preventDefault();
+    const member = readStaffForm();
     if (!member.name) {
         showStudioToast("Please enter the staff member's name");
         return;
@@ -214,7 +220,7 @@ async function handleSaveStaffMember(event) {
         const res = await fetch(editedId ? '/api/staff/' + editedId : '/api/staff', {
             method: editedId ? 'PATCH' : 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(member)
+            body: JSON.stringify(editedId ? changedFields(staffFormWas, member) : member)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         saved = await res.json();

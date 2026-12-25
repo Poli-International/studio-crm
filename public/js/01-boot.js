@@ -59,8 +59,42 @@ document.addEventListener('focusin', function (e) { nameUnlabelledField(e.target
 // would otherwise report "the server did not answer".
 (function () {
   var realFetch = window.fetch;
-  window.fetch = function () {
-    return realFetch.apply(this, arguments).then(function (res) {
+  // The CRM computer off or asleep: Calendar said "Nothing booked" and Finance "Nobody owes anything" (1.0.99). A bar says
+  // so until it answers again, then offers to load the page again (a button: something may be typed in a window). Asked a second time first: one lost answer is nothing.
+  var asking = 0;
+  function ask() {
+    realFetch('/api/access', { cache: 'no-store' }).then(function () {
+      asking = 0;
+      var bar = document.getElementById('crm-lost-bar');
+      if (!bar) return;
+      bar.textContent = 'The CRM answers again.';
+      bar.style.background = '#047857';
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.textContent = 'Load the page again';
+      again.style.cssText = 'margin-left:12px;padding:6px 12px;border:0;border-radius:6px;font-weight:700;cursor:pointer;';
+      again.onclick = function () { location.reload(); };
+      bar.appendChild(again);
+    }, function () {
+      var old = document.getElementById('crm-lost-bar');
+      if (!old || old.querySelector('button')) {
+        if (old) old.remove();
+        var bar = document.createElement('div');
+        bar.id = 'crm-lost-bar';
+        bar.setAttribute('role', 'alert');
+        bar.textContent = 'The CRM does not answer. What you see may be missing or old. Check that the CRM computer is on.';
+        bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483001;padding:10px 16px;background:#B91C1C;color:#fff;font-weight:700;text-align:center;';
+        document.body.appendChild(bar);
+      }
+      asking = setTimeout(ask, 4000);
+    });
+  }
+  window.fetch = function (input) {
+    var url = String((input && input.url) || input || '');
+    return realFetch.apply(this, arguments).catch(function (e) {
+      if (url.indexOf('/api/') !== -1 && e.name !== 'AbortError' && !asking) asking = setTimeout(ask, 1500);
+      throw e;
+    }).then(function (res) {
       if (res.status === 403) {
         res.clone().json().then(function (body) {
           if (body && body.level && typeof showStudioToast === 'function') showStudioToast(body.error);

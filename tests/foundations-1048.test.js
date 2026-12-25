@@ -61,14 +61,59 @@ describe('a refund is taken off the totals, not left out of them', () => {
   });
 
   it('the accounting exports book a refund the other way round', async () => {
-    const qb = (await call('GET', '/api/accounting/export/quickbooks')).text.split('\n').filter((l) => l.includes('Refund Test Client') || l.includes('Refund'));
-    expect(qb.some((l) => /^TRNS,.*,1000 - Primary Studio Operating Cash,-30\.00,/.test(l))).toBe(true);
-    expect(qb.some((l) => /^TRNS,.*,1000 - Primary Studio Operating Cash,100\.00,/.test(l))).toBe(true);
+    const qb = (await call('GET', '/api/accounting/export/quickbooks')).text.split('\r\n').filter((l) => l.includes('Refund'));
+    expect(qb.some((l) => /^TRNS\t.*\t1000 - Primary Studio Operating Cash\t-30\.00\t/.test(l))).toBe(true);
+    expect(qb.some((l) => /^TRNS\t.*\t1000 - Primary Studio Operating Cash\t100\.00\t/.test(l))).toBe(true);
     const sage = (await call('GET', '/api/accounting/export/sage')).text.split('\n').filter((l) => l.includes('Refund Test Client'));
     // a payment: cash debit 100, revenue credit 100. A refund: cash credit 30, revenue debit 30.
     expect(sage.some((l) => l.includes('"1000"') && l.includes(',0.00,30.00,'))).toBe(true);
     expect(sage.some((l) => l.includes('"4000"') && l.includes(',30.00,0.00,'))).toBe(true);
     expect(sage.some((l) => l.includes('"1000"') && l.includes(',100.00,0.00,'))).toBe(true);
+  });
+
+  it('a comma, a quote or a tab in a name keeps every column in its place; QuickBooks knows the kind of each account (1.0.99)', async () => {
+    const odd = (await call('POST', '/api/clients', { name: 'Moore, Al "Tank"\tJr' })).body;
+    await call('POST', '/api/financial', { client_id: odd.id, amount: 12.5, method: 'Cash', transaction_date: '2031-03-09' });
+    const q = '?from=2031-03-01&to=2031-03-31';
+    const qb = (await call('GET', '/api/accounting/export/quickbooks' + q)).text.trim().split('\r\n').map((l) => l.split('\t'));
+    const head = qb.find((l) => l[0] === '!TRNS'), t = qb.find((l) => l[0] === 'TRNS'), s = qb.find((l) => l[0] === 'SPL');
+    expect([t.length, s.length]).toEqual([head.length, head.length]);
+    expect(t[head.indexOf('DATE')]).toBe('03/09/2031');
+    expect(Number(t[head.indexOf('AMOUNT')]) + Number(s[head.indexOf('AMOUNT')])).toBe(0);
+    expect(qb.filter((l) => l[0] === 'ACCNT').map((l) => [l[1], l[2]])).toEqual([[t[head.indexOf('ACCNT')], 'BANK'], [s[head.indexOf('ACCNT')], 'INC']]);
+    const sage = (await call('GET', '/api/accounting/export/sage' + q)).text;
+    expect(sage).toContain('"Moore, Al ""Tank""');
+  });
+
+  it('a payment not completed earns no commission, and commissions are in whole cents (1.0.99)', async () => {
+    const of = async () => (await call('GET', '/api/staff/commissions')).body.find((r) => r.staff_id === artist.id);
+    const before = await of();
+    await call('POST', '/api/financial', { client_id: client.id, staff_id: artist.id, amount: 500, method: 'Card', status: 'pending' });
+    expect((await of()).grossRevenue).toBe(before.grossRevenue);
+    await call('POST', '/api/financial', { client_id: client.id, staff_id: artist.id, amount: 33.33, method: 'Card' });
+    for (const v of [(await of()).artistCommission, (await of()).studioShare]) expect(Math.round(v * 100) / 100).toBe(v);
+  });
+
+  it('a number given once is never given again; the file of a person holds no incident of a namesake (1.0.99)', async () => {
+    const left = (await call('POST', '/api/staff', { name: 'Leaving Artist', role: 'artist' })).body;
+    await call('DELETE', '/api/staff/' + left.id);
+    let k = (await call('POST', '/api/assessment/candidates', { name: 'Trial Tina' })).body;
+    for (const p of k.plan.filter((x) => x.kind === 'must')) await call('POST', `/api/assessment/candidates/${k.candidate.id}/items`, { item: p.item, passed: true });
+    k = (await call('POST', `/api/assessment/candidates/${k.candidate.id}/start-trial`, {})).body;
+    expect(k.candidate.staff_id).toBeGreaterThan(left.id);
+    const pay = (await call('POST', '/api/financial', { client_id: client.id, amount: 1, method: 'Cash' })).body;
+    await call('DELETE', '/api/financial/' + pay.id);
+    expect((await call('POST', '/api/financial', { client_id: client.id, amount: 1, method: 'Cash' })).body.id).toBeGreaterThan(pay.id);
+    const [a, b] = [(await call('POST', '/api/clients', { name: 'Same Name', phone: '1' })).body, (await call('POST', '/api/clients', { name: 'Same Name', phone: '2' })).body];
+    await call('POST', '/api/incidents', { client_id: a.id, kind: 'other', what_happened: 'x', action_taken: 'y', occurred_at: '2026-12-01T10:00' });
+    expect((await call('GET', `/api/clients/${a.id}/export`)).body.incidents).toHaveLength(1);
+    expect((await call('GET', `/api/clients/${b.id}/export`)).body.incidents).toHaveLength(0);
+  });
+
+  it('a booking made with the artist\'s name is theirs, and so is its deposit (1.0.99)', async () => {
+    const a = (await call('POST', '/api/appointments', { client_id: client.id, staff_name: artist.name, datetime: '2032-01-05T10:00:00.000Z', deposit_paid: 20, force: true })).body;
+    expect(a.staff_id).toBe(artist.id);
+    expect((await call('GET', '/api/financial')).body.find((f) => f.appointment_id === a.id).staff_id).toBe(artist.id);
   });
 
   it('no total anywhere drops refunds instead of subtracting them (server and screens)', () => {

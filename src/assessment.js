@@ -170,7 +170,7 @@ const CANDIDATE_FIELDS = {
   notes: (v) => str(v, 5000),
 };
 
-// opts: staff() the team list, country() the studio's country code, log(entry) the activity log.
+// opts: staff() the team list, newStaffId() a number never given before (a removed artist's payments stay theirs), country() the studio's country code, log(entry) the activity log.
 export function installAssessment(app, sqlite, opts = {}) {
   for (const s of ASSESSMENT_TABLES) sqlite.exec(s);
   const staff = opts.staff || (() => []);
@@ -279,7 +279,7 @@ export function installAssessment(app, sqlite, opts = {}) {
     const gate = gateOf(c);
     if (!gate.ok) return res.status(409).json({ error: 'The minimum standard is not met', gate });
     const team = staff();
-    const member = { id: team.length ? Math.max(...team.map((s) => Number(s.id) || 0)) + 1 : 1, name: c.name, email: c.email || '', phone: c.phone || '',
+    const member = { id: opts.newStaffId(), name: c.name, email: c.email || '', phone: c.phone || '',
       role: 'artist', title: 'Trial', specialties: [], bio: '', notes: '', certifications: [], active: true, created_at: new Date().toISOString() };
     team.push(member);
     sqlite.prepare("UPDATE candidates SET status = 'trial', trial_stage = 'observe', staff_id = ?, trial_ends_on = COALESCE(?, trial_ends_on), next_checkpoint_on = COALESCE(?, next_checkpoint_on) WHERE id = ?")

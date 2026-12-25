@@ -85,10 +85,10 @@ app.use((req, res, next) => {
   next();
 });
 // New-artist assessment (Settings, New artists): its own tables in the SQLite file; the team list is staff above.
-installAssessment(app, sqlite, { staff: () => staff, country: () => { try { return JSON.parse(appData.poli_studio_profile || '{}').studioCountry; } catch (e) { return ''; } }, log: (e) => logActivity({ user: 'Admin Manager', badgeColor: 'purple', ...e }) });
+installAssessment(app, sqlite, { staff: () => staff, newStaffId: () => newId('staff', staff), country: () => { try { return JSON.parse(appData.poli_studio_profile || '{}').studioCountry; } catch (e) { return ''; } }, log: (e) => logActivity({ user: 'Admin Manager', badgeColor: 'purple', ...e }) });
 // Enquiries (1.0.66): before a person is a client; their own table. A booking made from one makes them a client.
 const enquiries = installEnquiries(app, sqlite, {
-  clients: () => clients, newClientId: () => (clients.length ? Math.max(...clients.map((c) => c.id)) + 1 : 1), appointments: () => appointments,
+  clients: () => clients, newClientId: () => newId('clients', clients), appointments: () => appointments,
   ctx: () => { const p = studioProfile(); return { studio: p.studioName || '', phone: p.studioPhone || '', lang: emailSettings.lang, link: (emailSettings.deposit || {}).link || '', money }; },
   log: (e) => logActivity({ user: 'Admin Manager', ...e }), save: () => scheduleStateSave(),
 });
@@ -98,7 +98,7 @@ const sales = installSales(app, sqlite, {
   studio: () => { const p = studioProfile(); return { name: p.studioName || '', address: p.studioAddress || '', phone: p.studioPhone || '' }; },
   currency: () => studioProfile().currency, lang: () => emailSettings.lang, log: (e) => logActivity({ user: 'Admin Manager', ...e }),
   save: () => saveAll(),   // at once: the sale's row is already in its table, its payment and stock must not wait
-  nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),
+  nextPaymentId: () => newId('financial', financial),
 });
 // Booth rent ledger and pay terms (1.0.68): their own tables; a rent payment also goes into the money ledger.
 // AI with the studio's own key (1.0.70): asleep until a key is saved; the key never reaches a browser
@@ -109,7 +109,7 @@ installAiFeatures(app, { ai, sqlite, inventory: () => inventory, appointments: (
   aftercareTemplates: () => aftercareTemplates });
 const rent = installRent(app, sqlite, {
   staff: () => staff, financial: () => financial, today: () => studioDay(), log: (e) => logActivity({ user: 'Admin Manager', ...e }),
-  save: () => saveAll(), nextPaymentId: () => (financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1),
+  save: () => saveAll(), nextPaymentId: () => newId('financial', financial),
 });
 app.use(express.urlencoded({ extended: true }));
 
@@ -1286,7 +1286,7 @@ app.post('/api/clients', (req, res) => {
   }
   const newClient = {
     ...req.body,
-    id: clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1,   // after the body: a client sent with an id must not replace another
+    id: newId('clients', clients),   // after the body: a client sent with an id must not replace another
     assigned_staff_id: assignedId,
     assigned_staff_name: assignedName,
     created_at: new Date().toISOString()
@@ -1589,13 +1589,13 @@ app.get('/api/clients/:id/profile', (req, res) => {
 app.get('/api/clients/:id/export', (req, res) => {
   const client = clients.find((c) => c.id === Number(req.params.id));
   if (!client) return res.status(404).json({ error: 'Client not found' });
-  const mine = belongsTo(client), named = nameIs(client.name);
+  const mine = belongsTo(client);
   const data = {
     exported_at: new Date().toISOString(), studio: studioProfile().studioName || '',
     note: 'Everything Studio CRM holds on this person. Photos and scanned pages are listed by file name: the studio can send the files with this one.',
     client, appointments: appointments.filter(mine), piercings: piercingsOf(client.id, appointments), payments: financial.filter(mine),
     waivers: waivers.filter(mine), consent_forms: clientConsentForms(client.id), scans: clientScans(client.id),
-    work: clientTattooWork.filter(mine), gallery: galleryWorks.filter(mine), incidents: incidents.filter((i) => named(i.client_name)),
+    work: clientTattooWork.filter(mine), gallery: galleryWorks.filter(mine), incidents: incidents.filter(mine),   // by number: a namesake's were in the file (1.0.99)
     enquiries: enquiries.ofClient(client.id), counter_sales: sales.ofClient(client.id),
   };
   logActivity({ category: 'client', action: 'CLIENT_DATA_EXPORTED', title: `Data exported: ${client.name}`, details: 'One file with everything held on this person', badgeColor: 'purple' });
@@ -1818,11 +1818,13 @@ app.post('/api/appointments', (req, res) => {
     if (st) sName = st.name;
   }
   if (!sName) sName = 'Unassigned Professional';
+  // the booking window sends the artist's name: only an edit linked the artist, and the deposit was nobody's (1.0.99)
+  const artist = req.body.staff_id ? null : staff.find((s) => s.name === sName);
 
   const newApp = {
     id: newId('appointments', appointments),
     client_id: req.body.client_id ? parseInt(req.body.client_id) : null,
-    staff_id: req.body.staff_id ? parseInt(req.body.staff_id) : null,
+    staff_id: req.body.staff_id ? parseInt(req.body.staff_id) : artist ? artist.id : null,
     service_type: req.body.service_type || 'Tattoo / Piercing Session',
     datetime: when,
     duration_minutes: parseInt(req.body.duration_minutes || 60),
@@ -2209,7 +2211,7 @@ app.post('/api/financial', (req, res) => {
   if (appt && /^\d{4}-\d\d-\d\d$/.test(String(req.body.balance_due || ''))) appt.balance_due = String(req.body.balance_due);
 
   const newTransaction = {
-    id: financial.length ? Math.max(...financial.map(f => f.id)) + 1 : 1,
+    id: newId('financial', financial),
     client_id: clientId,
     staff_id: staffId,
     appointment_id: appt ? appt.id : null,
@@ -2244,7 +2246,7 @@ app.post('/api/financial', (req, res) => {
 function recordDeposit(appt, before = 0) {
   const diff = Math.round((Number(appt.deposit_paid || 0) - Number(before || 0)) * 100) / 100;
   if (!diff) return;
-  financial.push({ id: financial.length ? Math.max(...financial.map((f) => f.id)) + 1 : 1, client_id: appt.client_id, staff_id: appt.staff_id,
+  financial.push({ id: newId('financial', financial), client_id: appt.client_id, staff_id: appt.staff_id,
     appointment_id: appt.id, amount: Math.abs(diff), method: 'Deposit', type: diff > 0 ? 'payment' : 'refund', transaction_date: studioDay(),
     status: 'completed', source: 'deposit', client_name: appt.client_name || '' });
   logActivity({ category: 'financial', action: diff > 0 ? 'DEPOSIT_RECORDED' : 'DEPOSIT_REDUCED', title: `${diff > 0 ? 'Deposit' : 'Deposit refunded'}: ${money(Math.abs(diff))}`,
@@ -2340,25 +2342,24 @@ app.get('/api/accounting/export/csv', (req, res) => {
   res.send('\uFEFF' + ['Date,Client,Payment or refund,Method,Amount,Currency', ...lines].join('\r\n') + '\r\n');   // BOM: Excel reads the accents
 });
 
-// GET QuickBooks CSV/IIF Export
+// GET QuickBooks Desktop import file (IIF): columns separated by tabs and dates as month/day/year, as Intuit asks. It had commas,
+// so a client named "Moore, Al" moved every column after it (1.0.99). The two accounts come first with their type: QuickBooks
+// makes a bank account of any account it does not know, the revenue too.
 app.get('/api/accounting/export/quickbooks', (req, res) => {
-  const header = `!TRNS,TRNSID,TRNSTYPE,DATE,ACCNT,AMOUNT,DOCNUM,MEMO\n!SPL,SPLID,TRNSTYPE,DATE,ACCNT,AMOUNT,DOCNUM,MEMO\n!ENDTRNS\n`;
-  let rows = '';
-
-  ledgerFor(req.query).forEach((f, idx) => {
-    const trnsId = `TRNS-QB-${f.id || idx + 1}`;
-    const dateStr = f.transaction_date || studioDay();
-    const amount = signedAmount(f).toFixed(2);   // a refund takes the cash out again: negative
-    const memo = `${f.type === 'refund' ? 'POS Refund' : 'POS Payment'} - ${f.client_name || 'Client'} (${f.method || 'Card'})`;
-
-    rows += `TRNS,${trnsId},PAYMENT,${dateStr},1000 - Primary Studio Operating Cash,${amount},POS-${f.id},${memo}\n`;
-    rows += `SPL,${trnsId}-SPL,PAYMENT,${dateStr},4000 - Tattoo & Body Art Service Revenue,${(-Number(amount)).toFixed(2)},POS-${f.id},Service Revenue Split\n`;
-    rows += `ENDTRNS\n`;
-  });
-
-  res.setHeader('Content-Type', 'text/csv');
+  const line = (...cells) => cells.map((v) => String(v).replace(/[\t\r\n"]+/g, ' ').trim()).join('\t');
+  const CASH = '1000 - Primary Studio Operating Cash', REVENUE = '4000 - Tattoo & Body Art Service Revenue';
+  const out = [line('!ACCNT', 'NAME', 'ACCNTTYPE'), line('ACCNT', CASH, 'BANK'), line('ACCNT', REVENUE, 'INC'),
+    line('!TRNS', 'TRNSTYPE', 'DATE', 'ACCNT', 'AMOUNT', 'DOCNUM', 'MEMO'), line('!SPL', 'TRNSTYPE', 'DATE', 'ACCNT', 'AMOUNT', 'DOCNUM', 'MEMO'), '!ENDTRNS'];
+  for (const f of ledgerFor(req.query)) {
+    const [y, m, d] = String(f.transaction_date || studioDay()).slice(0, 10).split('-');
+    const amount = signedAmount(f);   // a refund takes the cash out again: negative
+    const row = (kind, account, n) => line(kind, 'GENERAL JOURNAL', `${m}/${d}/${y}`, account, n.toFixed(2), 'POS-' + f.id,
+      `${f.type === 'refund' ? 'Refund' : 'Payment'} - ${f.client_name || 'Walk-in client'} (${f.method || 'Card'})`);
+    out.push(row('TRNS', CASH, amount), row('SPL', REVENUE, -amount), 'ENDTRNS');
+  }
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="QuickBooks_General_Ledger_Export.iif"');
-  res.send(header + rows);
+  res.send(out.join('\r\n') + '\r\n');
 });
 
 // GET Sage CSV Export
@@ -2369,12 +2370,12 @@ app.get('/api/accounting/export/sage', (req, res) => {
     const dateStr = f.transaction_date || studioDay();
     const amount = Math.abs(signedAmount(f));
     const ref = `SAGE-POS-${f.id || idx + 1}`;
-    const client = f.client_name || 'Walk-in Client';
+    const client = sheetCell(f.client_name || 'Walk-in Client');   // a quote in a name broke the line (1.0.99)
     const cols = (debit) => (debit ? `${amount.toFixed(2)},0.00` : `0.00,${amount.toFixed(2)}`);
     const refund = f.type === 'refund';   // the other way round: cash goes out, revenue goes down
 
-    csv += `"${dateStr}","${ref}","1000","Primary Studio Operating Cash",${cols(!refund)},"${ref}","${refund ? 'Tattoo Service Refund' : 'Tattoo Service Payment'}","${client}"\n`;
-    csv += `"${dateStr}","${ref}","4000","Tattoo Service Revenue",${cols(refund)},"${ref}","${refund ? 'Revenue Reversal' : 'Revenue Recognition'}","${client}"\n`;
+    csv += `"${dateStr}","${ref}","1000","Primary Studio Operating Cash",${cols(!refund)},"${ref}","${refund ? 'Tattoo Service Refund' : 'Tattoo Service Payment'}",${client}\n`;
+    csv += `"${dateStr}","${ref}","4000","Tattoo Service Revenue",${cols(refund)},"${ref}","${refund ? 'Revenue Reversal' : 'Revenue Recognition'}",${client}\n`;
   });
 
   res.setHeader('Content-Type', 'text/csv');
@@ -3852,7 +3853,7 @@ app.post('/api/clients/import-csv', (req, res) => {
     if (r.name && onFile(r)) skipped++;
     else if (r.name) {
       clients.push({
-        id: clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1,
+        id: newId('clients', clients),
         name: r.name,
         email: r.email || '',
         phone: r.phone || '',
@@ -4422,11 +4423,13 @@ app.get('/api/staff/commissions', (req, res) => {
   // 1.0.68: a booth renter keeps their takings (no split); an artist with their own percent in Booth rent and pay uses it
   const report = staff.filter((s) => (rent.termsOf(s.id) || {}).pay_type !== 'booth_rent').map(s => {
     const terms = rent.termsOf(s.id);
-    const artistTransactions = financial.filter(f => Number(f.staff_id) === Number(s.id));
-    const grossRevenue = artistTransactions.reduce((sum, f) => sum + signedAmount(f), 0);   // a refund was counted as income
+    const cents = (n) => Math.round(n * 100) / 100;
+    // completed only, as the month report counts them (1.0.99)
+    const artistTransactions = financial.filter(f => f.status === 'completed' && Number(f.staff_id) === Number(s.id));
+    const grossRevenue = cents(artistTransactions.reduce((sum, f) => sum + signedAmount(f), 0));   // a refund was counted as income
     const splitPercent = terms && terms.pay_type === 'commission' ? terms.commission_percent : (s.role === 'artist' ? 60 : (s.role === 'piercer' ? 50 : (s.role === 'apprentice' ? 40 : 100)));
-    const artistCommission = (grossRevenue * splitPercent) / 100;
-    const studioShare = grossRevenue - artistCommission;
+    const artistCommission = cents((grossRevenue * splitPercent) / 100);
+    const studioShare = cents(grossRevenue - artistCommission);
 
     return {
       staff_id: s.id,
@@ -5764,6 +5767,11 @@ recordsToTables(restoreState() > 0);
   try { booked = sqlite.prepare('SELECT appointment_id FROM enquiries').all(); } catch (e) { /* no table yet */ }
   top('appointments', [...financial, ...procedureConsumptions, ...booked, ...clients.flatMap((c) => c.aftercare_given || []), ...appointments.flatMap((a) => a.deposit_from || [])].map((x) => x.appointment_id));
   top('staff', [...appointments, ...financial].map((x) => x.staff_id));
+  // 1.0.99: bookings saved with the artist's name only. Payments already recorded stay as they are.
+  for (const a of appointments) {
+    const named = a.staff_id ? [] : staff.filter((s) => s.name === a.staff_name);
+    if (named.length === 1) a.staff_id = named[0].id;
+  }
   const n = unlinkOldAftercare(clients, appointments);
   if (n) console.log(`[aftercare] ${n} sheet(s) of a deleted appointment taken off the one that got its number`);
 }

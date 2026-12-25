@@ -552,8 +552,8 @@ class FormPreview {
                             <canvas id="sig-canvas-${field.id}" class="signature-pad-canvas"></canvas>
                         </div>
                         <div class="signature-toolbar">
-                            <span class="sig-instructions"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-pen></use></svg> Sign inside the box using mouse, stylus, or fingertip</span>
-                            <button type="button" class="btn-clear-sig" id="clear-sig-${field.id}">Clear Signature</button>
+                            <span class="sig-instructions"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-pen></use></svg> ${window.i18n ? window.i18n.t('preview.sign_inside', {}, 'Sign inside the box with a finger, a pen or the mouse') : 'Sign inside the box with a finger, a pen or the mouse'}</span>
+                            <button type="button" class="btn-clear-sig" id="clear-sig-${field.id}">${window.i18n ? window.i18n.t('preview.clear_signature', {}, 'Clear Signature') : 'Clear Signature'}</button>
                         </div>
                         <div class="sig-verification-badge" id="sig-verification-${field.id}" style="display:none;"></div>
                     </div>
@@ -1201,7 +1201,7 @@ class FormPreview {
         // the studio's own details (sections studio_artist_info, studio_piercer_info...) are not the client's to know
         const sec = this.getKioskSections()[this.currentKioskStep];
         if (sec && /^studio_/.test(sec.id || '')) { const old = document.getElementById('kiosk-missing-note'); if (old) old.remove(); return false; }
-        (modal ? [...modal.querySelectorAll('.preview-field-group[data-required="true"]')] : []).forEach((group) => {
+        (modal ? [...modal.querySelectorAll('.preview-field-group')] : []).forEach((group) => {
             if (!group.offsetParent) return;   // a question hidden by a condition
             const id = group.dataset.fieldId, type = group.dataset.type, val = this.responses[id];
             const labelEl = group.querySelector('.preview-field-label, .preview-checkbox-label span');
@@ -1210,7 +1210,15 @@ class FormPreview {
             if (type === 'signature') { const m = this.signatureManagers[id]; empty = !m || m.isEmpty(); }
             else if (Array.isArray(val)) empty = val.length === 0;
             else empty = val === undefined || val === null || val === false || String(val).trim() === '';
-            if (empty) { missing.push({ fieldLabel }); this.markFieldError(group, t('kiosk.required', 'Required')); }
+            if (empty) {
+                if (group.dataset.required === 'true') { missing.push({ fieldLabel }); this.markFieldError(group, t('kiosk.required', 'Required')); }
+                return;
+            }
+            // what is written must be an email, a phone number, a date, as at the desk; nobody signs in the future (1.0.99)
+            const rule = group.dataset.validation;
+            let wrong = ['email', 'phone', 'date'].includes(rule) ? this.validateFieldPattern(val, rule).message : '';
+            if (!wrong && type === 'date' && /^sig|sign/i.test(id) && String(val) > new Date().toLocaleDateString('en-CA')) wrong = t('messages.v_date', 'Please enter a valid date');
+            if (wrong) { missing.push({ fieldLabel }); this.markFieldError(group, wrong); }
         });
         const old = document.getElementById('kiosk-missing-note');
         if (old) old.remove();

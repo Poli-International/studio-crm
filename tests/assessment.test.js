@@ -11,7 +11,7 @@ beforeAll(async () => {
   sqlite = new Database(':memory:');
   const app = express();
   app.use(express.json());
-  installAssessment(app, sqlite, { staff: () => team, country: () => country });
+  installAssessment(app, sqlite, { staff: () => team, newStaffId: () => team.reduce((m, s) => Math.max(m, s.id), 0) + 1, country: () => country });
   server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${server.address().port}/api/assessment`;

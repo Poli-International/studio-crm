@@ -2305,6 +2305,13 @@ const INVENTORY_FIELDS = [
 let inventoryItems = [];
 let editingInventoryId = null;
 
+// An edit sends only what this person changed (1.0.99). Every field was sent, as it stood when the window was opened: at two
+// computers, the second to save undid the first (an allergy written on the tablet, a deposit, the stock after a sale).
+function changedFields(was, now) {
+    return Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify((was || {})[k])));
+}
+window.changedFields = changedFields;
+
 async function renderInventoryItems() {
     const tbody = document.getElementById("inventory-items-tbody");
     if (!tbody) return;
@@ -2329,7 +2336,8 @@ async function renderInventoryItems() {
 window.renderInventoryItems = renderInventoryItems;
 document.addEventListener("DOMContentLoaded", renderInventoryItems);
 
-function openInventoryItemForm(id) {
+async function openInventoryItemForm(id) {
+    if (id) await renderInventoryItems();   // the stock as it is now, sales at the other computers included
     const item = id ? inventoryItems.find((i) => Number(i.id) === Number(id)) : null;
     editingInventoryId = item ? item.id : null;
     let overlay = document.getElementById("inventory-item-modal-overlay");
@@ -2359,27 +2367,34 @@ function openInventoryItemForm(id) {
         const v = key === "category" ? (item.category || item.item_type) : item[key];
         if (el && v != null) el.value = v;
     }
+    inventoryFormWas = item ? readInventoryForm() : null;
     forceShowModal("inventory-item-modal-overlay");
     document.getElementById("inventory-item-name").focus();
 }
 window.openInventoryItemForm = openInventoryItemForm;
 
-async function saveInventoryItem(event) {
-    event.preventDefault();
+let inventoryFormWas = null;
+function readInventoryForm() {
     const body = {};
     for (const [key, , type] of INVENTORY_FIELDS) {
         const v = document.getElementById("inventory-item-" + key).value.trim();
-        if (v !== "") body[key] = type === "number" ? Number(v) : v;
+        if (v !== "" || editingInventoryId) body[key] = type === "number" && v !== "" ? Number(v) : v;   // a field emptied in an edit is emptied (1.0.99)
     }
-    if (body.category) body.item_type = body.category;
+    if (body.category !== undefined) body.item_type = body.category;
+    return body;
+}
+async function saveInventoryItem(event) {
+    event.preventDefault();
+    const name = document.getElementById("inventory-item-name").value.trim();
     const editedId = editingInventoryId;
+    const body = editedId ? changedFields(inventoryFormWas, readInventoryForm()) : readInventoryForm();
     try {
         const res = await fetch(editedId ? "/api/inventory/" + editedId : "/api/inventory", { method: editedId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
     } catch (e) { showStudioToast("Could not save the item: the server did not answer"); return; }
     forceHideModal("inventory-item-modal-overlay");
-    showStudioToast(editedId ? "Item updated: " + body.name : "Item added: " + body.name);
+    showStudioToast((editedId ? "Item updated: " : "Item added: ") + name);
     renderInventoryItems();
     if (window.reloadLots) window.reloadLots();   // its lot is in Lots and recall
 }
@@ -5763,6 +5778,7 @@ function setClientFormMode(client) {
     const lang = document.getElementById("new-client-language"), emailOk = document.getElementById("new-client-email-ok");
     if (lang) lang.value = client.language || "";
     if (emailOk) emailOk.checked = client.email_ok !== false;
+    clientFormWas = readClientForm();
 }
 
 function openNewClientModal() {
@@ -5785,8 +5801,8 @@ function closeNewClientModal() {
 }
 window.closeNewClientModal = closeNewClientModal;
 
-async function handleSaveNewClient(event) {
-    if (event) event.preventDefault();
+let clientFormWas = null;
+function readClientForm() {
     const nameInput = document.getElementById("new-client-name");
     const emailInput = document.getElementById("new-client-email");
     const phoneInput = document.getElementById("new-client-phone");
@@ -5796,7 +5812,7 @@ async function handleSaveNewClient(event) {
     const allergiesInput = document.getElementById("new-client-allergies");
     const vipInput = document.getElementById("new-client-vip");
 
-    let newClient = {
+    return {
         name: nameInput ? nameInput.value.trim() : "New Client",
         email: emailInput ? emailInput.value.trim() : "",
         phone: phoneInput ? phoneInput.value.trim() : "",
@@ -5809,6 +5825,10 @@ async function handleSaveNewClient(event) {
         language: (document.getElementById("new-client-language") || {}).value || "",
         email_ok: !!(document.getElementById("new-client-email-ok") || { checked: true }).checked,
     };
+}
+async function handleSaveNewClient(event) {
+    if (event) event.preventDefault();
+    let newClient = readClientForm();
 
     if (!newClient.name) {
         showStudioToast("Please enter the client's name");
@@ -5826,7 +5846,7 @@ async function handleSaveNewClient(event) {
         const res = await fetch(editedId ? "/api/clients/" + editedId : "/api/clients", {
             method: editedId ? "PATCH" : "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(newClient)
+            body: JSON.stringify(editedId ? changedFields(clientFormWas, newClient) : newClient)
         });
         if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -6090,6 +6110,7 @@ function setAppointmentFormMode(appt) {
     set("new-appt-price", appt.estimated_price);
     set("new-appt-deposit", appt.deposit_paid);
     set("new-appt-notes", appt.notes);
+    appointmentFormWas = readAppointmentForm();
 }
 
 // Henry: see and change a booked appointment (deposit, time, artist...) from the Calendar
@@ -6109,8 +6130,8 @@ function closeNewAppointmentModal() {
 }
 window.closeNewAppointmentModal = closeNewAppointmentModal;
 
-async function handleSaveNewAppointment(event) {
-    if (event) event.preventDefault();
+let appointmentFormWas = null;
+function readAppointmentForm() {
     const clientInput = document.getElementById("new-appt-client");
     const serviceInput = document.getElementById("new-appt-service");
     const artistInput = document.getElementById("new-appt-artist");
@@ -6133,21 +6154,25 @@ async function handleSaveNewAppointment(event) {
         estimated_price: priceInput ? parseFloat(priceInput.value) : 0,
         deposit_paid: depositInput ? parseFloat(depositInput.value) : 0,
         notes: notesInput ? notesInput.value.trim() : "",
-        status: "Confirmed"
     };
-
+    const when = new Date(newAppt.date + "T" + (newAppt.time || "00:00"));
+    return Object.assign(newAppt, {
+        staff_name: newAppt.artist_name,
+        client_id: (document.getElementById("new-appt-client-id") || {}).value || undefined, // a client picked from the list: the booking is theirs
+        datetime: isNaN(when.getTime()) ? undefined : when.toISOString(),
+    });
+}
+async function handleSaveNewAppointment(event) {
+    if (event) event.preventDefault();
+    const newAppt = readAppointmentForm();
     const editedId = editingAppointmentId;
-    const pickedClient = (document.getElementById("new-appt-client-id") || {}).value || "";
     try {
-        const when = new Date(newAppt.date + "T" + (newAppt.time || "00:00"));
-        const payload = Object.assign({}, newAppt, {
-            staff_name: newAppt.artist_name,
-            client_id: pickedClient || undefined, // a client picked from the list: the booking is theirs
-            enquiry_id: editedId ? undefined : (window.bookingEnquiryId || undefined), // booked from an enquiry (1.0.66)
-            datetime: isNaN(when.getTime()) ? undefined : when.toISOString(),
-            use_credit: !editedId && !!(document.getElementById("new-appt-use-credit") || {}).checked,
-            status: editedId ? undefined : "scheduled"
+        const payload = editedId ? changedFields(appointmentFormWas, newAppt) : Object.assign({}, newAppt, {
+            enquiry_id: window.bookingEnquiryId || undefined, // booked from an enquiry (1.0.66)
+            use_credit: !!(document.getElementById("new-appt-use-credit") || {}).checked,
+            status: "scheduled"
         });
+        if (payload.client_name) payload.client_id = newAppt.client_id;   // a name alone unlinks the client
         const send = (extra) => fetch(editedId ? "/api/appointments/" + editedId : "/api/appointments", {
             method: editedId ? "PATCH" : "POST",
             headers: { "Content-Type": "application/json" },
@@ -6170,7 +6195,7 @@ async function handleSaveNewAppointment(event) {
     if (window.bookingEnquiryId && !editedId && typeof window.loadEnquiries === "function") window.loadEnquiries();
 
     if (typeof showStudioToast === "function") {
-        showStudioToast(`Appointment booked: ${newAppt.client_name} (${newAppt.date})`);
+        showStudioToast(`${editedId ? "Appointment updated" : "Appointment booked"}: ${newAppt.client_name} (${newAppt.date})`);
     }
     closeNewAppointmentModal();
     if (event && event.target && typeof event.target.reset === "function") {

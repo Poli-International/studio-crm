@@ -1969,7 +1969,7 @@ await flow('For your accountant: one month of completed payments and refunds, as
     check(rows.some((r) => r.includes('"Refund"') && r.includes(',-20.00,')), 'the refund is not negative: ' + rows[2]);
     check(!csv.t.includes('December Dan') && !csv.t.includes('Pending Pat'), 'another month or a pending payment is in the file');
     const qb = await download('quickbooks');
-    check(qb.name === 'QuickBooks-2027-11.iif' && (qb.t.match(/^TRNS,/gm) || []).length === 2, 'the QuickBooks file does not hold the 2 lines of November: ' + qb.name);
+    check(qb.name === 'QuickBooks-2027-11.iif' && (qb.t.match(/^TRNS\t/gm) || []).length === 2, 'the QuickBooks file does not hold the 2 lines of November: ' + qb.name);
     const sage = await download('sage');
     check(sage.name === 'Sage-2027-11.csv' && sage.t.trim().split('\n').length === 5 && !sage.t.includes('December Dan'), 'the Sage file does not hold the 2 lines of November (4 rows)');
   } finally {
@@ -3953,6 +3953,72 @@ await flow('Client profile (1.0.98): every tab translated, a waiver without a si
   const tall = await b.evaluate(`Math.max(0, ...[...document.querySelectorAll('.appointment-row')].map((e) => e.offsetHeight))`);
   check(tall < 170, 'a row of the appointment list is ' + tall + ' px high on a phone');
   await b.desktop();
+});
+
+await flow('Two computers (1.0.99): saving a window opened earlier keeps what others changed since; a field emptied is emptied', async () => {
+  const send = (p, m, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: ${JSON.stringify(m)}, headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const when = (d) => new Date(Date.now() + d * 864e5).toISOString();
+  const c = await send('/api/clients', 'POST', { name: 'Two Desks', phone: '1' });
+  const item = await send('/api/inventory', 'POST', { name: 'Two Desks Balm', quantity: 10, price: 3, exp_date: '2031-05-05' });
+  const appt = await send('/api/appointments', 'POST', { client_id: c.id, datetime: when(45), duration_minutes: 60, service_type: 'Two Desks', estimated_price: 100, force: true });
+  await reloadPage();
+  await b.evaluate(`(openClientProfileModal(${c.id}), true)`);
+  await sleep(800);
+  await b.evaluate(`(openEditClientModal(), true)`);
+  await send('/api/clients/' + c.id, 'PATCH', { allergies: 'Latex' });          // the client, on the tablet
+  await b.type('#new-client-phone', '222');
+  await b.evaluate(`(handleSaveNewClient(), true)`);
+  let now;
+  await eventually(async () => { now = (await api('/api/clients')).find((x) => x.id === c.id); return now.phone === '222'; }, 'the new phone was not saved');
+  check(now.allergies === 'Latex', 'the allergy written on the tablet was erased by the desk');
+  await b.evaluate(`(closeClientProfileModal(), openInventoryItemForm(${item.id}), true)`);
+  await sleep(600);
+  await send('/api/sales', 'POST', { lines: [{ item_id: item.id, qty: 4, price: 3 }], method: 'Cash' });
+  await b.evaluate(`(document.getElementById('inventory-item-exp_date').value = '', document.getElementById('inventory-item-form').requestSubmit(), true)`);
+  await eventually(async () => { now = (await api('/api/inventory')).find((x) => x.id === item.id); return !now.exp_date; }, 'the expiry date emptied in the form is still there');
+  check(now.quantity === 6, 'the stock after 4 sold is ' + now.quantity + ', not 6');
+  await b.evaluate(`(openEditAppointment(${appt.id}), true)`);
+  await sleep(600);
+  await send('/api/appointments/' + appt.id, 'PATCH', { deposit_paid: 30, force: true });
+  await b.evaluate(`(document.getElementById('new-appt-notes').value = 'noted', handleSaveNewAppointment(), true)`);
+  await eventually(async () => { now = (await api('/api/appointments')).find((x) => x.id === appt.id); return now.notes === 'noted'; }, 'the note was not saved');
+  check(now.deposit_paid === 30, 'the deposit taken at the other computer is now ' + now.deposit_paid);
+  check((await api('/api/financial')).filter((f) => f.appointment_id === appt.id).length === 1, 'Finance shows a refund nobody made');
+});
+
+await flow('Tablet form (1.0.99): an email that is not one, or a signing date in the future, keeps the client on the page', async () => {
+  await b.goto(url + 'tools/form-builder/index.html');
+  await eventually(async () => b.evaluate(`!!(window.FormBuilderApp && FormBuilderApp.currentForm)`), 'the form builder did not open');
+  await b.clickText('Preview Form');
+  await eventually(async () => b.evaluate(`!!window.ActiveFormPreview`), 'the preview did not open');
+  const said = JSON.parse(await b.evaluate(`(() => {
+    const p = window.ActiveFormPreview, box = document.createElement('div');
+    box.innerHTML = [['email', 'email', 'email', 'false'], ['phone', 'tel', 'phone', 'true'], ['sig_date', 'date', 'none', 'true'], ['spare', 'text', 'none', 'false']]
+      .map(([id, type, rule, req]) => '<div class="preview-field-group" data-field-id="' + id + '" data-type="' + type + '" data-validation="' + rule + '" data-required="' + req + '"><span class="preview-field-label">' + id + '</span><span class="field-error-msg"></span></div>').join('');
+    const old = document.getElementById('tablet-kiosk-modal'); if (old) old.remove();
+    box.id = 'tablet-kiosk-modal'; document.body.append(box);
+    const keep = [p.responses, p.getKioskSections]; p.getKioskSections = () => [{ id: 'x' }];
+    const ask = (r) => { p.responses = r; box.querySelectorAll('.field-error-msg').forEach((e) => { e.textContent = ''; }); const stopped = p.kioskMissing(); return [stopped, [...box.querySelectorAll('.preview-field-group')].filter((g) => g.querySelector('.field-error-msg').textContent).map((g) => g.dataset.fieldId).join()]; };
+    const today = new Date().toLocaleDateString('en-CA');
+    const out = [ask({ email: 'not an email', phone: 'abc', sig_date: '2099-01-01' }), ask({ phone: '+66 81 234 5678', sig_date: today }), ask({ email: 'a@b.co', sig_date: today })];
+    [p.responses, p.getKioskSections] = keep; box.remove();
+    return JSON.stringify(out);
+  })()`));
+  check(JSON.stringify(said) === '[[true,"email,phone,sig_date"],[false,""],[true,"phone"]]', 'the tablet page answered ' + JSON.stringify(said));
+});
+
+await flow('The CRM computer does not answer (1.0.99): a bar says so, and goes green when it answers again', async () => {
+  await b.goto(url);
+  await sleep(800);
+  const bar = () => b.evaluate(`(document.getElementById('crm-lost-bar') || {}).innerText || ''`);
+  await b.offline(true);
+  await b.evaluate(`(fetch('/api/clients').catch(() => 0), true)`);
+  await eventually(async () => (await bar()).startsWith('The CRM does not answer'), 'nothing says that the CRM does not answer', 12);
+  await b.offline(false);
+  await eventually(async () => (await bar()).startsWith('The CRM answers again'), 'the bar does not say that the CRM is back', 12);
+  await b.clickText('Load the page again');
+  await eventually(async () => (await bar()) === '', 'the bar is still there after loading the page again', 12);
+  b.seen.errors = b.seen.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(JSON.stringify(e)));
 });
 
 await stop();

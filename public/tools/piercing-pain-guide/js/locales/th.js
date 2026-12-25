@@ -13,6 +13,8 @@
     "app.title": "คู่มือระดับความเจ็บจากการสักและการเจาะ",
     "aria.body_map": "แผนภาพกายวิภาคแบบโต้ตอบ",
     "aria.breadcrumb": "เส้นทางนำทาง",
+    "aria.close_anatomy": "ปิดส่วนกายวิภาค",
+    "aria.close_friction": "ปิดส่วนการเสียดสี",
     "aria.close_compare": "ปิดส่วนเปรียบเทียบ",
     "aria.close_prep": "ปิดส่วนการเตรียมตัว",
     "aria.close_quiz": "ปิดส่วนแบบทดสอบ",

@@ -3423,5 +3423,6 @@
  "Choose the consultation date and time first.": "Kies eerst de datum en tijd van het consult.",
  "Enter the amount first.": "Vul eerst het bedrag in.",
  "The date and time cannot be in the future": "De datum en tijd kunnen niet in de toekomst liggen",
- "Check the temperature, the pressure and the minutes of the cycle": "Controleer de temperatuur, de druk en de minuten van de cyclus"
+ "Check the temperature, the pressure and the minutes of the cycle": "Controleer de temperatuur, de druk en de minuten van de cyclus",
+ "Not imported, check their figures: {0}": "Niet geïmporteerd, controleer de cijfers: {0}"
 }

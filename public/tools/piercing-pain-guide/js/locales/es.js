@@ -8,6 +8,8 @@ window.i18nLocales.es = {
   "app.title": "Guía de Dolor de Tatuajes y Piercings",
   "aria.body_map": "Mapa anatómico interactivo",
   "aria.breadcrumb": "Ruta de navegación",
+  "aria.close_anatomy": "Cerrar la sección de anatomía",
+  "aria.close_friction": "Cerrar la sección de fricción",
   "aria.close_compare": "Cerrar panel de comparación",
   "aria.close_prep": "Cerrar panel de preparación",
   "aria.close_quiz": "Cerrar panel del test de tolerancia",

@@ -3423,5 +3423,6 @@
  "Choose the consultation date and time first.": "Scegli prima la data e l'ora della consulenza.",
  "Enter the amount first.": "Inserisci prima l'importo.",
  "The date and time cannot be in the future": "La data e l'ora non possono essere nel futuro",
- "Check the temperature, the pressure and the minutes of the cycle": "Controlla la temperatura, la pressione e i minuti del ciclo"
+ "Check the temperature, the pressure and the minutes of the cycle": "Controlla la temperatura, la pressione e i minuti del ciclo",
+ "Not imported, check their figures: {0}": "Non importati, controlla le cifre: {0}"
 }

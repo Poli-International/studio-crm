@@ -1372,6 +1372,7 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
     if (!activeProfile) return;
 
     manageProfileNameInput.value = activeProfile.name;
+    document.getElementById('delete-profile-warning-text').textContent = t('profile.deleteWarning', { count: loadRecords().length });
     profileManageModal.style.display = 'flex';
     manageProfileNameInput.focus();
   });
@@ -1416,7 +1417,7 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
 
     openConfirmModal(
       t('profile.deleteHeading'),
-      t('profile.deleteWarning', { name: profile.name }),
+      t('profile.deleteWarning', { count: loadRecords().length }),
       () => {
         const remainingProfiles = profiles.filter(p => p.id !== activeId);
         saveProfiles(remainingProfiles);
@@ -1518,7 +1519,7 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
         }
 
         restorePreviewCountText.textContent = t('importModal.previewCount', {
-          records: totalRecords,
+          count: totalRecords,
           profiles: totalProfiles
         });
         restorePreviewSection.style.display = 'block';
@@ -1557,6 +1558,7 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
 
     const mode = document.querySelector('input[name="restore-mode"]:checked').value;
     const backup = parsedRestoreData;
+    let restored = 0;
 
     if (mode === 'replace') {
       // Replace all profiles and datasets
@@ -1565,6 +1567,7 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
       }
       Object.keys(backup.data).forEach(pid => {
         saveRecordsForProfile(pid, backup.data[pid]);
+        restored += backup.data[pid].length;
       });
       if (backup.studioNames) {
         Object.keys(backup.studioNames).forEach(pid => {
@@ -1576,15 +1579,16 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
       // Merge mode: merge into current active profile
       const current = loadRecords();
       const incoming = backup.data[backup.activeProfileId] || Object.values(backup.data)[0] || [];
-      const merged = [...current, ...incoming];
-      saveRecords(merged);
+      const fresh = incoming.filter(r => !current.some(c => c.id === r.id)); // the same backup twice doubled everyone
+      restored = fresh.length;
+      saveRecords([...current, ...fresh]);
     }
 
     closeRestoreModal();
     renderProfileOptions();
     renderTable();
     updateDatalistSuggestions();
-    showToast(t('toasts.restoreSuccess'));
+    showToast(t('toasts.restoreSuccess', { count: restored }));
   });
 
   // --- Inspection Audit Readiness Checklist Engine ---
@@ -1644,7 +1648,7 @@ ${t('toasts.icsFilingRef')}: ${rec.filingRef || t('toasts.icsNA')}`;
         id: 'chk-studio',
         title: t('audit.checkStudioTitle'),
         passed: studioName.length > 0,
-        desc: studioName.length > 0 ? t('audit.checkStudioPass', { name: studioName }) : t('audit.checkStudioWarn'),
+        desc: studioName.length > 0 ? t('audit.checkStudioPass', { studio: studioName }) : t('audit.checkStudioWarn'),
         actionKey: studioName.length === 0 ? 'focusStudio' : null,
         actionLabel: t('audit.actionSetStudio')
       },

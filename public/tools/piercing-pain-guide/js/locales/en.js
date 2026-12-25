@@ -14,6 +14,8 @@
     "app.title": "Tattoo & Piercing Pain Level Guide",
     "aria.body_map": "Interactive Anatomical Diagram",
     "aria.breadcrumb": "Breadcrumb",
+    "aria.close_anatomy": "Close anatomy section",
+    "aria.close_friction": "Close friction section",
     "aria.close_compare": "Close comparison section",
     "aria.close_prep": "Close preparation section",
     "aria.close_quiz": "Close quiz section",

@@ -454,6 +454,12 @@ Found by playing a busy sample studio (four weeks of visits, awkward names, ever
 - **Compliance**: an autoclave cycle with an impossible temperature, pressure or time, and an incident in the future, are refused.
 - **Phones**: the window rule in `01-base.css` matched every "...-modal-body" too and squeezed what was inside; the client's timeline keeps its size and scrolls.
 - **Removed**: buttons that did nothing (voice dictation, Today / 7 Days on the activity chart, Macros, Alt+V), and "Schedule Recurring Email Report", which nothing ever sent (`public/js/07-scheduled-reports.js`).
+- **Lists from Excel or another program**: `public/js/csv-rows.js` reads a pasted client or stock list: `,` `;` or tabs, line breaks in
+  quotes, and the usual column names in the 8 languages. A birth date whose day and month cannot be told apart is not guessed: it goes
+  into the client's notes. Stock prices: `priceFrom` in `server.js` ("€2,50", "1.250,00"); refused lines are named on the screen.
+- **Tools**: missing names and `{codes}` in the stencil calculator, jewellery sizes, material checker, pain guide and training tracker;
+  the tracker's backup restored twice no longer doubles the staff; the coverage calculator puts its area into the ink form.
+- Tests: `tests/csv-rows-1098.test.js` and the flow "Lists and tools (1.0.98)".
 
 ### 1.0.97
 

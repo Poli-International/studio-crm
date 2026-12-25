@@ -9,6 +9,8 @@ window.i18nLocales.fr = {
   "app.title": "Guide des niveaux de douleur des piercings et tatouages",
   "aria.body_map": "Schéma anatomique interactif",
   "aria.breadcrumb": "Fil d'Ariane",
+  "aria.close_anatomy": "Fermer la section anatomie",
+  "aria.close_friction": "Fermer la section frottements",
   "aria.close_compare": "Fermer la section de comparaison",
   "aria.close_prep": "Fermer la section de préparation",
   "aria.close_quiz": "Fermer la section du questionnaire",

@@ -3423,5 +3423,6 @@
  "Choose the consultation date and time first.": "เลือกวันและเวลานัดปรึกษาก่อน",
  "Enter the amount first.": "กรอกจำนวนเงินก่อน",
  "The date and time cannot be in the future": "วันและเวลาต้องไม่เป็นอนาคต",
- "Check the temperature, the pressure and the minutes of the cycle": "ตรวจสอบอุณหภูมิ ความดัน และจำนวนนาทีของรอบนึ่ง"
+ "Check the temperature, the pressure and the minutes of the cycle": "ตรวจสอบอุณหภูมิ ความดัน และจำนวนนาทีของรอบนึ่ง",
+ "Not imported, check their figures: {0}": "ไม่ได้นำเข้า โปรดตรวจสอบตัวเลข: {0}"
 }

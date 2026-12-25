@@ -1622,7 +1622,7 @@ function renderD3ClientAppointmentTimeline(appointments) {
             .attr('fill', '#F3F4F6')
             .attr('font-size', '11px')
             .attr('font-weight', '700')
-            .text((a.service_type || a.service || 'Tattoo').substring(0, 16));
+            .text((() => { const s = a.service_type || a.service || 'Tattoo', room = Math.max(16, Math.floor(step / 7)); return s.length > room ? s.slice(0, room - 1) + '…' : s; })());
     });
 }
 
@@ -5665,13 +5665,12 @@ function validateCsvInRealTime() {
     const box = document.getElementById("csv-validation-preview");
     const btn = document.getElementById("import-csv-submit-btn");
     const lines = text ? text.split(/\r?\n/).filter((l) => l.trim()) : [];
-    const head = (lines[0] || "").toLowerCase().split(",").map((h) => h.trim());
-    const need = ["name"];
-    const missing = need.filter((h) => !head.includes(h));
+    const ready = parseCsvRows(text).length;   // js/csv-rows.js: what will really be imported
+    const missing = lines.length > 1 && !ready ? ["name"] : [];
     let msg = "";
     if (!lines.length) msg = "";
     else if (missing.length) msg = "Missing column: " + missing.join(", ");
-    else msg = (lines.length - 1) + " rows ready to import";
+    else msg = ready + " rows ready to import";
     if (box) { box.textContent = msg; box.style.color = missing.length ? "#FCA5A5" : "#6EE7B7"; }
     if (btn) btn.disabled = !lines.length || missing.length > 0 || lines.length < 2;
 }
@@ -6604,30 +6603,6 @@ function handleSaveVatSettings(event) {
 }
 window.handleSaveVatSettings = handleSaveVatSettings;
 
-// ponytail: commas inside "quotes" are handled, a line break inside quotes is not
-function parseCsvRows(text) {
-    const split = (line) => {
-        const out = []; let cur = "", quoted = false;
-        for (let i = 0; i < line.length; i++) {
-            const c = line[i];
-            if (quoted) {
-                if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') quoted = false; else cur += c;
-            } else if (c === '"') quoted = true;
-            else if (c === ",") { out.push(cur.trim()); cur = ""; } else cur += c;
-        }
-        out.push(cur.trim());
-        return out;
-    };
-    const lines = text.split(/\r?\n/).filter((l) => l.trim());
-    if (lines.length < 2) return [];
-    const head = split(lines[0]).map((h) => h.toLowerCase());
-    return lines.slice(1).map((l) => {
-        const cells = split(l), row = {};
-        head.forEach((h, i) => { row[h] = cells[i] || ""; });
-        return row;
-    }).filter((r) => r.name);
-}
-
 async function submitCSVImport(event) {
     if (event) event.preventDefault();
     const target = (document.getElementById("import-target-select") || {}).value === "inventory" ? "inventory" : "clients";
@@ -6648,6 +6623,9 @@ async function submitCSVImport(event) {
     }
     const n = result.count != null ? result.count : (result.imported != null ? result.imported : rows.length);
     showStudioToast(pdfLabel("Imported " + n + (target === "inventory" ? " stock items" : " clients")) + (result.skipped ? ". " + pdfLabel("{0} already on file were left out").replace("{0}", result.skipped) : ""));
+    // refused stock lines vanished without a word (1.0.98)
+    const refused = [...new Set((result.validationErrors || []).map((e) => (rows[e.row - 1] || {}).name || "#" + e.row))];
+    if (refused.length) showStudioToast(pdfLabel("Not imported, check their figures: {0}").replace("{0}", refused.slice(0, 5).join(", ") + (refused.length > 5 ? " +" + (refused.length - 5) : "")));
     if (box) box.value = "";
     validateCsvInRealTime();
     renderClientsTable();

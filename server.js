@@ -3876,6 +3876,13 @@ app.post('/api/clients/import-csv', (req, res) => {
   res.json({ success: true, count: importedCount, skipped });
 });
 
+// "$2.50", "€2,50", "1,250.00" and "1.250,00": the last mark with one or two digits after it is the decimal one (1.0.98)
+const priceFrom = (v) => {
+  const s = String(v).replace(/[\s\u00a0$€£฿]|THB|USD|EUR|GBP/gi, '');
+  const m = /^(\d[\d.,]*)[.,](\d{1,2})$/.exec(s);
+  if (m) return Number(m[1].replace(/[.,]/g, '') + '.' + m[2]);
+  return Number(/^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s || NaN);
+};
 app.post('/api/inventory/import-csv', (req, res) => {
   const { rows, mode = 'upsert' } = req.body;
   if (!Array.isArray(rows) || !rows.length) {
@@ -3925,8 +3932,7 @@ app.post('/api/inventory/import-csv', (req, res) => {
     if (rawPrice === '' || rawPrice === null || rawPrice === undefined) {
       unitPrice = null;
     } else {
-      const cleanPriceStr = rawPrice.toString().replace('$', '').trim();
-      const parsedPrice = Number(cleanPriceStr);
+      const parsedPrice = priceFrom(rawPrice);
       if (isNaN(parsedPrice) || parsedPrice < 0) {
         rowErrors.push({ row: rowNum, field: 'UnitCost', error: `UnitCost '${rawPrice}' must be a non-negative numeric value (e.g. 18.50)` });
       } else {
@@ -4128,7 +4134,8 @@ function parseCSVText(csvText) {
     return result;
   };
 
-  const headers = parseLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, '_'));
+  const known = { phone_number: 'phone', mobile_phone: 'phone', cell_phone: 'phone', e_mail: 'email', email_address: 'email' };
+  const headers = parseLine(lines[0].replace(/^\ufeff/, '')).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, '_')).map(h => known[h] || h);
   const rows = [];
 
   for (let i = 1; i < lines.length; i++) {

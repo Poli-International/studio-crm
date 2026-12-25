@@ -3886,6 +3886,46 @@ await flow('A busy studio (1.0.98): the Activity list once each and translated, 
   check(!/chart active/.test(await b.evaluate(`document.getElementById('d3-inventory-trend-chart').textContent`)), 'Running out shows a placeholder');
 });
 
+await flow('Lists and tools (1.0.98): an Excel list, refused stock lines named, no {codes} in the tools, a backup restored once', async () => {
+  await b.clickText('Settings');
+  await b.clickText('Import Data');
+  await b.type('#import-csv-text', 'Nom;Prénom;Téléphone;Date de naissance\nExcel;Anne;0612345678;25/12/1980');
+  check((await text('#csv-validation-preview')).startsWith('1 '), 'a list with semicolons is not counted: ' + await text('#csv-validation-preview'));
+  await b.clickText('Import CSV Rows');
+  let anne;
+  await eventually(async () => { anne = (await api('/api/clients')).find((c) => c.name === 'Anne Excel'); return !!anne; }, 'a list from Excel (semicolons) was not imported');
+  check(anne.phone === '0612345678' && anne.dob === '1980-12-25', 'the phone or birth date was lost: ' + JSON.stringify(anne));
+  const said = await b.evaluate(`(async () => { const T = [], o = window.showStudioToast; window.showStudioToast = (m) => T.push(m);
+    document.getElementById('import-target-select').value = 'inventory'; document.getElementById('import-csv-text').value = 'name;quantity;price\\nEuro Ink;4;€2,50\\nBig Machine;1;1.250,00\\nBad Ink;-2;3';
+    await submitCSVImport(); window.showStudioToast = o; return T.join(' | '); })()`);
+  check(said.includes('Bad Ink'), 'a refused stock line is not named: ' + said);
+  const stock = await api('/api/inventory'), price = (n) => (stock.find((i) => i.name === n) || {}).price;
+  check(price('Euro Ink') === 2.5 && price('Big Machine') === 1250, 'prices read wrong: ' + price('Euro Ink') + ', ' + price('Big Machine'));
+  // the tools, each opened for real
+  const open = async (t) => { await b.goto(url + 'tools/' + t + '/index.html'); await sleep(700); };
+  const codes = () => b.evaluate(`(document.body.innerText.match(/.{0,30}(undefined|\\{\\w+\\}).{0,30}/g) || []).join(' | ')`);
+  await open('jewelry-size-visualizer');
+  check(await b.evaluate(`/\\d/.test(document.getElementById('load-more-btn').textContent)`) && !(await codes()), 'jewellery: ' + await codes());
+  await open('material-certification-checker');
+  await b.evaluate(`(() => { const s = document.getElementById('compare-1'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+  check(!/undefined/.test(await b.evaluate(`document.querySelector('.compare-notice-badge').textContent`)), 'the material comparison says "undefined"');
+  await open('coverage-calculator');
+  await b.evaluate(`(document.querySelector('.coverage__tab[data-tab="inventory"]').click(), document.querySelector('.coverage__preset-btn[data-sqin="25"]').click(), document.getElementById('converter-apply-active').click(), 1)`);
+  check(Number(await b.evaluate(`document.getElementById('ink-area').value`)) > 0, 'the converted area did not reach the ink form');
+  await open('stencil-calculator');
+  check(!/bp_/.test(await b.evaluate(`document.body.textContent`)), 'the stencil calculator lists body parts by their code');
+  await open('bbp-training-tracker');
+  const restore = () => b.evaluate(`(async () => { const wait = (n) => new Promise((r) => setTimeout(r, n)); document.getElementById('restore-json-btn').click();
+    const data = { format: 'poli-bbp-tracker-backup', profiles: [{ id: 'default', name: 'S' }], activeProfileId: 'default', studioNames: { default: 'S' }, data: { default: [{ id: 'r1', name: 'Rita Once', role: 'Piercer', trainingDate: '2026-01-05', renewalDate: '2027-01-05' }] } };
+    const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'b.json', { type: 'application/json' })); const i = document.getElementById('restore-file-input'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await wait(400);
+    const says = document.getElementById('restore-preview-count-text').textContent; document.getElementById('restore-confirm-btn').click(); await wait(300);
+    return says + ' / ' + (document.body.innerText.match(/Rita Once/g) || []).length; })()`);
+  const one = await restore(), two = await restore();
+  check(/^1 .*\/ 1$/.test(one), 'the training backup: ' + one);
+  check(two === one, 'the same backup restored twice doubles the staff: ' + two);
+  check(!(await codes()), 'the training tracker shows a code: ' + await codes());
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

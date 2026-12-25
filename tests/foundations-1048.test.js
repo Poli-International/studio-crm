@@ -133,6 +133,23 @@ describe('a refund is taken off the totals, not left out of them', () => {
     expect(JSON.parse((await call('GET', '/api/app-data')).body.studio_tip_records).map((r) => r.id).sort()).toEqual([1, 2, 3]);
   });
 
+  it('the same visit is not paid twice unawares, and what was paid ahead is taken off (1.0.99)', async () => {
+    const [one, two] = [(await call('POST', '/api/clients', { name: 'Twin Name' })).body, (await call('POST', '/api/clients', { name: 'Twin Name' })).body];
+    const day = new Date(); day.setHours(23, 0, 0, 0);
+    const a = (await call('POST', '/api/appointments', { client_id: two.id, datetime: day.toISOString(), estimated_price: 100, force: true })).body;
+    const pay = (amount, owed, force) => call('POST', '/api/financial', { client_id: one.id, client_name: 'Twin Name', appointment_id: a.id, amount, owed, force, method: 'Cash', transaction_date: '2026-01-02' });
+    const first = await pay(40, 100);
+    expect([first.status, first.body.client_id]).toEqual([201, two.id]);
+    const today = async () => (await call('GET', '/api/today')).body;
+    const row = JSON.stringify(await today()).match(new RegExp('"id":' + a.id + ',"datetime".*?"to_pay":(\\d+)'));
+    expect(row && row[1]).toBe('60');
+    const again = await pay(100, 100);
+    expect([again.status, again.body.left]).toEqual([409, 60]);
+    expect((await pay(60, 60)).status).toBe(201);
+    expect((await pay(100, 100, true)).status).toBe(201);
+    expect((await call('PATCH', `/api/appointments/${a.id}/status`, { status: 'completed' })).body.to_pay).toBe(0);
+  });
+
   it('no total anywhere drops refunds instead of subtracting them (server and screens)', () => {
     for (const f of ['server.js', 'public/app-features.js']) expect(read(f), f).not.toMatch(/type\s*!==\s*['"]refund['"]/);
   });

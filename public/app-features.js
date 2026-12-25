@@ -2841,8 +2841,14 @@ async function saveQuickPayment(event) {
     const typed = document.getElementById('record-payment-client').value.trim();
     const found = paymentClients.find((c) => String(c.name || '').trim().toLowerCase() === typed.toLowerCase());
     try {
-        const res = await fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ appointment_id: paymentFor ? paymentFor.appointmentId : null, balance_due: paymentRest() > 0 ? document.getElementById('record-payment-due').value || null : null, client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+        const send = (force) => fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force, owed: paymentFor ? paymentFor.owed : 0, appointment_id: paymentFor ? paymentFor.appointmentId : null, balance_due: paymentRest() > 0 ? document.getElementById('record-payment-due').value || null : null, client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+        let res = await send();
+        if (res.status === 409) {
+            const left = Number((await res.json()).left) || 0;
+            if (!window.confirm(pdfLabel('This visit already has another payment. Still to pay: {0}. Record this one too?').replace('{0}', studioMoney(left)))) { forceHideModal('record-payment-modal-overlay'); refreshBalances(); return; }
+            res = await send(true);
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
     } catch (e) { showStudioToast('Could not save the payment: the server did not answer'); return; }
     forceHideModal('record-payment-modal-overlay');
@@ -5893,6 +5899,9 @@ function apptStatusButtons(id, status, deposit) {
 window.apptStatusButtons = apptStatusButtons;
 
 // --- Calendar: every booked appointment, the coming ones first ---
+// Of the earlier ones, the last 200 until "Show all": 4,000 rows held the page for two seconds at each opening (1.0.99)
+let allEarlierAppts = false;
+window.showAllEarlierAppts = () => { allEarlierAppts = true; renderAppointmentsList(); };
 async function renderAppointmentsList() {
     const tbody = document.getElementById("schedule-appointments-tbody");
     if (!tbody) return;
@@ -5930,7 +5939,8 @@ async function renderAppointmentsList() {
             + `<button type="button" onclick="removeAppointment(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">Remove</button></td></tr>`;
     };
     tbody.innerHTML = coming.map(row).join("")
-        + (earlier.length ? '<tr><td colspan="9" style="padding:10px 8px 4px;color:var(--ti-muted, #94A3B8);font-size:0.75rem;font-weight:700;">Earlier</td></tr>' + earlier.map(row).join("") : "");
+        + (earlier.length ? '<tr><td colspan="9" style="padding:10px 8px 4px;color:var(--ti-muted, #94A3B8);font-size:0.75rem;font-weight:700;">Earlier</td></tr>' + (allEarlierAppts ? earlier : earlier.slice(0, 200)).map(row).join("")
+            + (!allEarlierAppts && earlier.length > 200 ? `<tr><td colspan="9" style="padding:10px 8px;"><button type="button" onclick="showAllEarlierAppts()" style="${btn}background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">${escapeHtml(pdfLabel("Show all earlier appointments ({0})").replace("{0}", earlier.length))}</button></td></tr>` : "") : "");
 }
 window.renderAppointmentsList = renderAppointmentsList;
 document.addEventListener("DOMContentLoaded", renderAppointmentsList);
@@ -5978,7 +5988,10 @@ async function setAppointmentStatus(id, status) {
         showStudioToast("The time is free again.");
         if (appt && Number(appt.deposit_paid) > 0) openDepositChoice(id);
     }
-    if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: Math.max(0, price - Number(appt.deposit_paid || 0)) });
+    if (status !== "completed" || !appt || !appt.id || !(price > 0)) return;
+    // less what was paid ahead for this visit; nothing left: nothing to ask (1.0.99)
+    const left = appt.to_pay == null ? Math.max(0, price - Number(appt.deposit_paid || 0)) : appt.to_pay;
+    if (left > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: left });
 }
 window.setAppointmentStatus = setAppointmentStatus;
 

@@ -1690,6 +1690,7 @@ app.delete('/api/clients/:id/tattoo-work/:workId', (req, res) => {
 // Appointments & Calendar API
 app.get('/api/appointments', (req, res) => {
   const paid = paidByVisit();
+  const nameOf = new Map(clients.map((c) => [c.id, c.name]));   // a search of every client per appointment took long in a big studio
   const enriched = appointments.map(a => {
     let sName = a.staff_name;
     if (a.staff_id) {
@@ -1698,8 +1699,7 @@ app.get('/api/appointments', (req, res) => {
     }
     let cName = a.client_name;
     if (a.client_id) {
-      const cl = clients.find(c => c.id === parseInt(a.client_id));
-      if (cl) cName = cl.name;
+      cName = nameOf.get(parseInt(a.client_id)) || cName;
     }
     return {
       ...a,
@@ -1940,7 +1940,7 @@ app.patch('/api/appointments/:id/status', (req, res) => {
     user: targetApp.staff_name || 'Admin Manager',
     badgeColor: targetApp.status === 'completed' ? 'green' : (targetApp.status === 'cancelled' ? 'red' : 'blue')
   });
-  res.json(targetApp);
+  res.json({ ...targetApp, to_pay: toPay(targetApp, paidByVisit().get(targetApp.id)) });
 });
 
 // The deposit of a cancelled or missed appointment: kept, refunded, left as a credit, or moved (1.0.93, src/deposits.js)
@@ -2214,7 +2214,13 @@ app.post('/api/financial', (req, res) => {
   let staffId = req.body.staff_id ? parseInt(req.body.staff_id) : null;
   // the visit it pays for, and the day the rest is promised when it is not all paid (Henry, 2026-12-20)
   const appt = req.body.appointment_id ? appointments.find((a) => a.id === Number(req.body.appointment_id)) : null;
-  if (appt) appt.balance_tracked = true;   // judged from now on, even if this payment is deleted later
+  if (appt) {
+    // two people took the same payment and nobody was told (1.0.99). owed: what the window showed as still to pay
+    const left = toPay(appt, paidByVisit().get(appt.id)), shown = Number(req.body.owed) || 0;
+    if (req.body.force !== true && shown > 0 && left !== null && left < shown - 0.005 && paymentAmount(req.body.amount) > left + 0.005) return res.status(409).json({ error: 'This visit already has another payment.', left });
+    if (appt.client_id && cName === appt.client_name) clientId = appt.client_id;   // of two clients with one name, the visit's own
+    appt.balance_tracked = true;   // judged from now on, even if this payment is deleted later
+  }
   if (appt && /^\d{4}-\d\d-\d\d$/.test(String(req.body.balance_due || ''))) appt.balance_due = String(req.body.balance_due);
 
   const newTransaction = {

@@ -89,12 +89,17 @@ document.addEventListener('focusin', function (e) { nameUnlabelledField(e.target
       asking = setTimeout(ask, 4000);
     });
   }
-  window.fetch = function (input) {
+  window.fetch = function (input, init) {
     var url = String((input && input.url) || input || '');
     return realFetch.apply(this, arguments).catch(function (e) {
       if (url.indexOf('/api/') !== -1 && e.name !== 'AbortError' && !asking) asking = setTimeout(ask, 1500);
       throw e;
     }).then(function (res) {
+      // what is being saved was removed meanwhile: the screens said "the server did not answer" (1.0.99)
+      var method = String((init && init.method) || 'GET').toUpperCase();
+      if (res.status === 404 && url.indexOf('/api/') !== -1 && /^(PUT|PATCH|DELETE)$/.test(method) && typeof showStudioToast === 'function') {
+        setTimeout(function () { showStudioToast('This was removed meanwhile, perhaps at another computer. Load the page again.'); }, 50);
+      }
       if (res.status === 403) {
         res.clone().json().then(function (body) {
           if (body && body.level && typeof showStudioToast === 'function') showStudioToast(body.error);

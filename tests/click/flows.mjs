@@ -4038,6 +4038,26 @@ await flow('Shared lists (1.0.99): a record added at another computer stays when
   b.seen.errors = b.seen.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(JSON.stringify(e)));
 });
 
+await flow('Two people take the same payment (1.0.99): the second is asked first; "no" saves nothing, "yes" saves it', async () => {
+  const send = (p, m, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: ${JSON.stringify(m)}, headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await send('/api/clients', 'POST', { name: 'Paid Twice' });
+  const a = await send('/api/appointments', 'POST', { client_id: c.id, datetime: new Date(Date.now() + 50 * 864e5).toISOString(), service_type: 'Paid Twice', estimated_price: 100, force: true });
+  const count = async () => (await api('/api/financial')).filter((f) => f.appointment_id === a.id).length;
+  const open = async () => { await b.evaluate(`openQuickRecordPaymentModal({ clientId: ${c.id}, appointmentId: ${a.id}, amount: 100 }).then(() => true)`); };
+  await open();
+  await send('/api/financial', 'POST', { client_id: c.id, appointment_id: a.id, amount: 100, method: 'Cash' });   // the other computer
+  await b.evaluate(`(window.__asked = '', window.__real = window.confirm, window.confirm = (t) => { window.__asked = t; return false; }, true)`);
+  await b.clickText('Save payment', '#record-payment-modal-overlay');
+  await eventually(async () => (await b.evaluate('window.__asked')).startsWith('This visit already has another payment'), 'the second payment was not questioned');
+  check((await count()) === 1, '"no" saved the payment');
+  await sleep(1600);   // the same form again within 1.5 s is taken for a double click
+  await open();
+  await b.evaluate(`(window.confirm = () => true, true)`);
+  await b.clickText('Save payment', '#record-payment-modal-overlay');
+  await eventually(async () => (await count()) === 2, '"yes" did not save the payment');
+  await b.evaluate(`(window.confirm = window.__real, true)`);
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

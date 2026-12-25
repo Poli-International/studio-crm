@@ -55,7 +55,12 @@ async function press(rowSel, rowText, label) {
   check(t && !t.covered, `"${label}" for ${rowText} ` + (t ? 'is covered by ' + t.covered : 'is not on the screen'));
 }
 
+// FLOW_RANGE=0-38: only those flows, so the parts can run side by side
+const [flowFrom, flowTo] = (process.env.FLOW_RANGE || '0-9999').split('-').map(Number);
+let flowNumber = -1;
 async function flow(name, fn) {
+  flowNumber++;
+  if (flowNumber < flowFrom || flowNumber > flowTo) return;
   if (process.env.FLOW && !name.includes(process.env.FLOW)) return;
   b.reset();
   try {

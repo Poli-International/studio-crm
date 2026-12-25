@@ -44,7 +44,7 @@
       .then(function (j) { visit.piercings = j.piercings; $('piercing-form').reset(); window.renderVisitPiercings(visit); toast('Piercing recorded'); }, function (err) { toast(err.message); });
   };
   window.removePiercing = function (n) {
-    send('DELETE', '/api/appointments/' + visit.id + '/piercings/' + n).then(function (j) { visit.piercings = j.piercings; window.renderVisitPiercings(visit); }, function (err) { toast(err.message); });
+    send('DELETE', '/api/appointments/' + visit.id + '/piercings/' + n + '?of=' + (visit.piercings || []).length).then(function (j) { visit.piercings = j.piercings; window.renderVisitPiercings(visit); }, function (err) { toast(err.message); });
   };
 
   // the client record's Piercings tab (app-features.js switchClientProfileTab)

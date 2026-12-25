@@ -150,6 +150,8 @@ export function installLots(app, { inventory, lots, appointments, consumptions, 
   app.delete('/api/appointments/:id/used/:n', (req, res) => {
     const a = apptOf(req.params.id);
     const n = Number(req.params.n);
+    // of: how many lines the page showed. A double click, or another computer, took out the next line too (1.0.99)
+    if (a && req.query.of !== undefined && Number(req.query.of) !== (a.used || []).length) return res.json({ used: a.used || [] });
     if (!a || !a.used || !a.used[n]) return res.status(404).json({ error: 'That line was not found' });
     const [entry] = a.used.splice(n, 1);
     const item = itemOf(entry.item_id);

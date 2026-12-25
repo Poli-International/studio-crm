@@ -118,7 +118,7 @@
       .then(function (j) { visit.used = j.used; $('visit-qty').value = 1; renderVisit(); if (window.renderVisitPiercings) window.renderVisitPiercings(visit); load(); }, function (err) { toast(err.message); });
   };
   window.removeLotUsed = function (n) {
-    send('DELETE', '/api/appointments/' + visit.id + '/used/' + n).then(function (j) { visit.used = j.used; renderVisit(); if (window.renderVisitPiercings) window.renderVisitPiercings(visit); load(); }, function (err) { toast(err.message); });
+    send('DELETE', '/api/appointments/' + visit.id + '/used/' + n + '?of=' + (visit.used || []).length).then(function (j) { visit.used = j.used; renderVisit(); if (window.renderVisitPiercings) window.renderVisitPiercings(visit); load(); }, function (err) { toast(err.message); });
   };
 
   document.addEventListener('DOMContentLoaded', function () {

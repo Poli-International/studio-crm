@@ -3652,6 +3652,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- Finance summary: these four figures used to be typed into the page ($24,850, "42 completed
 // appointments"...) and showed in every studio, even an empty one. Now worked out from the studio's records. ---
+let recentPaymentsShown = 20;
+window.showMorePayments = () => { recentPaymentsShown += 100; renderFinanceSummary(); };
+// A payment typed by mistake (1.0.99): no screen could take it out. What goes with it is said first; the server does it.
+async function deletePayment(id) {
+    const p = (await fetch('/api/financial').then((r) => (r.ok ? r.json() : [])).catch(() => [])).find((x) => Number(x.id) === Number(id));
+    if (!p) { showStudioToast('This was removed meanwhile, perhaps at another computer. Load the page again.'); return; }
+    const also = isRefund(p) ? '' : { counter: 'Its counter sale is removed too, and the items go back in stock.', booth_rent: 'The booth rent will be shown as owed again.', deposit: 'The appointment will no longer show this deposit as paid.' }[p.source];
+    const what = [String(p.transaction_date || '').slice(0, 10), p.client_name || pdfLabel('Walk-in'), studioMoney(signedPayment(p))].join(', ');
+    if (!window.confirm(pdfLabel('Delete this payment? {0}').replace('{0}', what) + '\n\n' + (also ? pdfLabel(also) + ' ' : '')
+        + pdfLabel('Only for a mistake: it disappears from Finance and from the reports.'))) return;
+    try {
+        const res = await fetch('/api/financial/' + Number(id), { method: 'DELETE' });
+        if (res.status === 409) { showStudioToast(pdfLabel((await res.json()).error)); return; }
+        if (res.status === 404 || res.status === 403) return;   // said already (01-boot.js)
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    } catch (e) { showStudioToast('Could not save: the server did not answer'); return; }
+    showStudioToast('Payment deleted');
+    refreshAppointmentViews();   // Finance with it
+    renderClientsTable();
+    if (typeof window.loadRent === 'function') window.loadRent();
+    if (typeof renderInventoryItems === 'function') renderInventoryItems();
+}
+window.deletePayment = deletePayment;
 async function renderFinanceSummary() {
     refreshBalances();
     const el = (id) => document.getElementById(id);
@@ -3668,8 +3691,10 @@ async function renderFinanceSummary() {
         set('paid', money(inMonth.reduce((t, p) => t + signedPayment(p), 0)), paid.length + ' ' + pdfLabel(paid.length === 1 ? 'payment' : 'payments'));
         const rows = el('recent-payments-rows');
         if (rows) {
-            const last = payments.slice().sort((x, y) => String(y.transaction_date || '').localeCompare(String(x.transaction_date || '')) || y.id - x.id).slice(0, 20);
-            rows.innerHTML = last.length ? last.map((p) => `<tr style="border-bottom:1px solid var(--ti-panel2, #1F2937);"><td style="padding:6px 8px;white-space:nowrap;">${escapeHtml(String(p.transaction_date || '').slice(0, 10))}</td><td style="padding:6px 8px;">${escapeHtml(p.client_name || pdfLabel('Walk-in'))}</td><td style="padding:6px 8px;">${escapeHtml(pdfLabel(p.method || ''))}</td><td style="padding:6px 8px;text-align:right;font-weight:800;white-space:nowrap;">${money(signedPayment(p))}</td></tr>`).join('')
+            const sorted = payments.slice().sort((x, y) => String(y.transaction_date || '').localeCompare(String(x.transaction_date || '')) || y.id - x.id);
+            const last = sorted.slice(0, recentPaymentsShown);
+            rows.innerHTML = last.length ? last.map((p) => `<tr style="border-bottom:1px solid var(--ti-panel2, #1F2937);"><td style="padding:6px 8px;white-space:nowrap;">${escapeHtml(String(p.transaction_date || '').slice(0, 10))}</td><td style="padding:6px 8px;">${escapeHtml(p.client_name || pdfLabel('Walk-in'))}<div style="color:var(--ti-muted, #94A3B8);font-size:0.78rem;">${escapeHtml(pdfLabel(p.method || ''))}</div></td><td style="padding:6px 8px;text-align:right;font-weight:800;"><span style="white-space:nowrap;margin-right:8px;">${money(signedPayment(p))}</span><button type="button" onclick="deletePayment(${Number(p.id)})" aria-label="${escapeHtml(pdfLabel('Delete payment'))}" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">${escapeHtml(pdfLabel('Delete'))}</button></td></tr>`).join('')
+                    + (sorted.length > last.length ? `<tr><td colspan="3" style="padding:8px;"><button type="button" onclick="showMorePayments()" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">${escapeHtml(pdfLabel('Show more payments'))}</button></td></tr>` : '')
                 : `<tr><td style="padding:8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('No payments yet.'))}</td></tr>`;
         }
     } else set('paid', '—', pdfLabel('Administrators only'));

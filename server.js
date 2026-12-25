@@ -2324,7 +2324,7 @@ app.delete('/api/financial/:id', (req, res) => {
     category: 'financial',
     action: 'PAYMENT_VOIDED',
     title: `Payment Voided: ${money(removed.amount)}`,
-    details: `Voided transaction #${removed.id} (${money(removed.amount)} via ${removed.method}).`,
+    details: [removed.client_name, removed.method, removed.transaction_date, '#' + removed.id].filter(Boolean).join(' · '),
     user: 'Admin Manager',
     badgeColor: 'red'
   });

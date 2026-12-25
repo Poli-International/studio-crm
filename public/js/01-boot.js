@@ -89,7 +89,21 @@ document.addEventListener('focusin', function (e) { nameUnlabelledField(e.target
       asking = setTimeout(ask, 4000);
     });
   }
+  // a double click: the same new record, change or removal while the first is on its way is one action (1.0.99)
+  var running = {};
   window.fetch = function (input, init) {
+    var method = String((init && init.method) || 'GET').toUpperCase();
+    if (typeof input !== 'string' || !/^(POST|PUT|PATCH|DELETE)$/.test(method)) return checkedFetch.apply(this, arguments);
+    var body = (init && init.body) || '', last = running[method + input];
+    // only the newest one counts: changed and changed back is two changes
+    if (!last || last.body !== body) {
+      last = running[method + input] = { body: body, sent: checkedFetch.apply(this, arguments) };
+      var free = function () { if (running[method + input] === last) delete running[method + input]; };
+      last.sent.then(free, free);
+    }
+    return last.sent.then(function (res) { return res.clone(); });
+  };
+  function checkedFetch(input, init) {
     var url = String((input && input.url) || input || '');
     return realFetch.apply(this, arguments).catch(function (e) {
       if (url.indexOf('/api/') !== -1 && e.name !== 'AbortError' && !asking) asking = setTimeout(ask, 1500);
@@ -107,7 +121,7 @@ document.addEventListener('focusin', function (e) { nameUnlabelledField(e.target
       }
       return res;
     });
-  };
+  }
 })();
 
 // Opened from another device (http://the-server:3000) the browser gives the page no

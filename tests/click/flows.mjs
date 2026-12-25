@@ -4058,6 +4058,57 @@ await flow('Two people take the same payment (1.0.99): the second is asked first
   await b.evaluate(`(window.confirm = window.__real, true)`);
 });
 
+await flow('Finance: Delete payment (1.0.99): "no" keeps it, "yes" takes it out, with its counter sale back in stock', async () => {
+  const send = (p, m, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: ${JSON.stringify(m)}, headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const item = await send('/api/inventory', 'POST', { name: 'Delete Me Balm', quantity: 5, price: 7 });
+  await send('/api/sales', 'POST', { lines: [{ item_id: item.id, qty: 2, price: 7 }], method: 'Cash' });
+  const wrong = await send('/api/financial', 'POST', { client_name: 'Typo Payment', amount: 1000, method: 'Cash' });
+  await b.clickText('Finance');
+  const press1 = (id) => b.evaluate(`(document.querySelector('#recent-payments-rows button[onclick="deletePayment(${id})"]').click(), true)`);
+  const there = async (id) => (await api('/api/financial')).some((f) => f.id === id);
+  await eventually(async () => (await text('#recent-payments-rows')).includes('Typo Payment'), 'the payment is not in the list');
+  await b.evaluate(`(window.__real = window.confirm, window.confirm = (t) => { window.__asked = t; return false; }, true)`);
+  await press1(wrong.id);
+  await eventually(async () => b.evaluate(`(window.__asked || '').includes('Typo Payment')`), 'the question does not name the payment');
+  check(await there(wrong.id), '"no" deleted the payment');
+  await b.evaluate(`(window.confirm = (t) => { window.__asked = t; return true; }, true)`);
+  await press1(wrong.id);
+  await eventually(async () => !(await there(wrong.id)), '"yes" did not delete the payment');
+  await eventually(async () => !(await text('#recent-payments-rows')).includes('Typo Payment'), 'the list still shows it');
+  const sale = (await api('/api/financial')).filter((f) => f.source === 'counter').sort((x, y) => y.id - x.id)[0];
+  await press1(sale.id);
+  await eventually(async () => (await api('/api/inventory')).find((i) => i.id === item.id).quantity === 5, 'the items of the deleted sale are not back in stock');
+  check((await b.evaluate('window.__asked')).includes('back in stock'), 'the question does not say that the items come back');
+  await b.evaluate(`(window.confirm = window.__real, true)`);
+});
+
+await flow('A double click (1.0.99): Remove on a visit takes out one lot, not two', async () => {
+  const send = (p, m, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: ${JSON.stringify(m)}, headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await send('/api/clients', 'POST', { name: 'Double Click' });
+  const a = await send('/api/appointments', 'POST', { client_id: c.id, datetime: new Date(Date.now() + 55 * 864e5).toISOString(), service_type: 'Double Click', force: true });
+  const ids = [];
+  for (const n of ['A', 'B', 'C']) {
+    const item = await send('/api/inventory', 'POST', { name: 'Double ' + n, quantity: 5, price: 1, lot_number: 'DBL-' + n });
+    ids.push(item.id);
+    await send(`/api/appointments/${a.id}/used`, 'POST', { item_id: item.id, qty: 1 });
+  }
+  const used = async () => ((await api('/api/appointments')).find((x) => x.id === a.id).used || []).map((u) => u.item_id);
+  check((await used()).length === 3, 'the three items were not recorded on the visit');
+  await b.evaluate(`(openVisit(${a.id}), true)`);
+  await eventually(async () => b.evaluate(`!!document.querySelector('#visit-used button')`), 'the visit does not list what was used');
+  await b.evaluate(`(() => { const x = document.querySelector('#visit-used button'); x.click(); x.click(); return true; })()`);
+  await sleep(1200);
+  check(JSON.stringify(await used()) === JSON.stringify(ids.slice(1)), 'left on the visit: ' + JSON.stringify(await used()));
+  // changed and changed back at once is two changes; the same new record twice at once is one
+  await b.evaluate(`Promise.all(['one', 'two', 'one'].map((notes) => fetch('/api/appointments/${a.id}', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes }) }))).then(() => true)`);
+  check((await api('/api/appointments')).find((x) => x.id === a.id).notes === 'one', 'the last of three quick changes was lost');
+  await b.evaluate(`Promise.all([1, 2].map(() => fetch('/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Pressed Twice' }) }).then((r) => r.json()))).then(() => true)`);
+  check((await api('/api/clients')).filter((x) => x.name === 'Pressed Twice').length === 1, 'a double click made two clients');
+  // the next line of a list shown before another computer changed it
+  const r = await b.evaluate(`fetch('/api/appointments/${a.id}/used/0?of=3', { method: 'DELETE' }).then((r) => r.json())`);
+  check(r.used.length === 2, 'a list out of date took out a line');
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

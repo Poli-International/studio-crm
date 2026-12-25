@@ -3874,7 +3874,9 @@ await flow('A busy studio (1.0.98): the Activity list once each and translated, 
   await eventually(async () => b.evaluate(`document.getElementById('modal-shift-overview-grid').children.length === 7`), 'the 7-day grid stays on Loading');
   await b.evaluate(`(forceHideModal('session-duration-report-modal-overlay'), true)`);
   // a phone: the client's timeline keeps its height, and the healing groups are not small boxes that scroll
-  const phoneClient = (await api('/api/appointments')).find((a) => a.client_id);
+  // its own appointment: by now the flows before may have removed every other one
+  const phoneClient = { client_id: (await api('/api/clients')).find((c) => c.name === 'Once Only').id };
+  await post('/api/appointments', { client_id: phoneClient.client_id, datetime: new Date(Date.now() + 40 * 864e5).toISOString(), duration_minutes: 60, service_type: 'Timeline', force: true });
   await b.size(390, 800);
   await b.evaluate(`(openClientProfileModal(${phoneClient.client_id}), true)`);
   await eventually(async () => b.evaluate(`((document.querySelector('#client-profile-modal-body #d3-client-appointment-timeline svg') || document.body).getBoundingClientRect().height | 0) === 120`), 'the timeline is squeezed on a phone');
@@ -3929,8 +3931,13 @@ await flow('Lists and tools (1.0.98): an Excel list, refused stock lines named, 
 await flow('Client profile (1.0.98): every tab translated, a waiver without a signature says so, no order for minus three', async () => {
   const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.status)`);
   check((await post('/api/inventory/purchase-orders', { supplier: 'X', items: [{ name: 'Ink', qty: -3, price: 2 }] })) === 400, 'an order for minus three items is accepted');
-  await post('/api/waivers', { client_id: 1, client_name: 'Alex Rivera', service_type: 'Test' });
-  await b.evaluate(`(switchStudioLanguage('th'), openClientProfileModal(1), true)`);
+  // a client of its own, with one appointment and one unsigned waiver
+  await post('/api/clients', { name: 'Tabs Client' });
+  const id = (await api('/api/clients')).find((c) => c.name === 'Tabs Client').id;
+  await post('/api/appointments', { client_id: id, datetime: new Date(Date.now() + 41 * 864e5).toISOString(), duration_minutes: 60, service_type: 'Tabs', force: true });
+  await post('/api/waivers', { client_id: id, client_name: 'Tabs Client', service_type: 'Test' });
+  await reloadPage();
+  await b.evaluate(`(switchStudioLanguage('th'), openClientProfileModal(${id}), true)`);
   await sleep(900);
   for (const tab of ['notes', 'appointments', 'waivers', 'tattoo-work']) {
     await b.evaluate(`(switchClientProfileTab(${JSON.stringify(tab)}), true)`);

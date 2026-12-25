@@ -2449,18 +2449,24 @@ function openSupplierForm(id) {
     document.getElementById("supplier-form-title").textContent = sp ? "Edit supplier" : "Add a supplier";
     document.getElementById("supplier-save-btn").textContent = sp ? "Save changes" : "Add supplier";
     if (sp) for (const [key] of SUPPLIER_FIELDS) { const el = document.getElementById("supplier-" + key); if (el && sp[key] != null) el.value = sp[key]; }
+    supplierFormWas = sp ? readSupplierForm() : null;
     forceShowModal("supplier-modal-overlay");
     document.getElementById("supplier-name").focus();
 }
 window.openSupplierForm = openSupplierForm;
 
-async function saveSupplier(event) {
-    event.preventDefault();
+let supplierFormWas = null;
+function readSupplierForm() {
     const body = {};
     for (const [key, , type] of SUPPLIER_FIELDS) body[key] = type === "number" ? (document.getElementById("supplier-" + key).value === "" ? undefined : Number(document.getElementById("supplier-" + key).value)) : document.getElementById("supplier-" + key).value.trim();
+    return body;
+}
+async function saveSupplier(event) {
+    event.preventDefault();
+    const body = readSupplierForm();
     const editedId = editingSupplierId;
     try {
-        const res = await fetch(editedId ? "/api/inventory/suppliers/" + editedId : "/api/inventory/suppliers", { method: editedId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const res = await fetch(editedId ? "/api/inventory/suppliers/" + editedId : "/api/inventory/suppliers", { method: editedId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editedId ? changedFields(supplierFormWas, body) : body) });
         if (!res.ok) throw new Error("HTTP " + res.status);
     } catch (e) { showStudioToast("Could not save the supplier: the server did not answer"); return; }
     forceHideModal("supplier-modal-overlay");

@@ -4021,6 +4021,23 @@ await flow('The CRM computer does not answer (1.0.99): a bar says so, and goes g
   b.seen.errors = b.seen.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(JSON.stringify(e)));
 });
 
+await flow('Shared lists (1.0.99): a record added at another computer stays when this page saves its own; a save made while the CRM slept arrives', async () => {
+  const KEY = 'studio_tip_records';
+  const ids = () => b.evaluate(`fetch('/api/app-data').then((r) => r.json()).then((x) => JSON.parse(x['${KEY}'] || '[]').map((r) => r.id).filter((i) => i > 99000).sort().join())`);
+  const add = (id) => b.evaluate(`(() => { const l = JSON.parse(localStorage.getItem('${KEY}') || '[]'); l.push({ id: ${id}, artist: 'x', amount: 1 }); localStorage.setItem('${KEY}', JSON.stringify(l)); return true; })()`);
+  // the other computer: straight to the CRM, this page does not know
+  await b.evaluate(`fetch('/api/app-data').then((r) => r.json()).then((x) => { const was = x['${KEY}'] || '[]'; return fetch('/api/app-data/${KEY}', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: was, value: JSON.stringify([...JSON.parse(was), { id: 99001, artist: 'x', amount: 1 }]) }) }); }).then(() => true)`);
+  await add(99002);
+  await eventually(async () => (await ids()) === '99001,99002', async () => 'the CRM kept only ' + await ids());
+  await b.offline(true);
+  await add(99003);
+  await sleep(500);
+  await b.offline(false);
+  await eventually(async () => (await ids()) === '99001,99002,99003', async () => 'after the CRM slept it has ' + await ids(), 15);
+  await b.evaluate(`(localStorage.setItem('${KEY}', JSON.stringify(JSON.parse(localStorage.getItem('${KEY}')).filter((r) => r.id < 99000))), true)`);
+  b.seen.errors = b.seen.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(JSON.stringify(e)));
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

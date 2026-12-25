@@ -440,6 +440,8 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 ### 1.0.99
 - An edit sends only what this person changed (`changedFields` in app-features.js; client, stock item, appointment, artist, enquiry). Every field was sent as it stood when the window was opened: the second computer to save undid the first (an allergy, a deposit, the stock after a sale). A stock field emptied in an edit is emptied.
 - `POST /api/appointments` links the artist by name (only a PATCH did); saved bookings are linked at start, payments are left alone.
+- `PUT /api/app-data/:key` takes `base` (what the page knew) and merges (`src/merge-lists.js`): the shared lists and tool logs no longer lose the other computer's records. app-data-sync.js sends one save at a time per key and tries again when the CRM did not answer.
+- `renameIn` (server.js): a new client, artist or station name goes to the bookings that carry it.
 - Accountant files: QuickBooks IIF has tabs, MM/DD/YYYY dates and the type of its two accounts; a quote in a name no longer breaks a Sage line. Commissions count completed payments only, in whole cents.
 - Client, payment and trial-artist numbers come from `newId` and are never given twice. The export of a person picks incidents by client number.
 - Tablet form: email, phone and date formats are checked on each page; a signing date cannot be in the future. The signature box is translated.

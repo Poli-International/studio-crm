@@ -8,7 +8,8 @@
  * Loaded first, before any app script: it copies the server's values into localStorage
  * (synchronously, so the app reads them on start-up), then mirrors every later write back.
  * Values that exist only in this browser (from before this sync existed) are uploaded once.
- * ponytail: last write wins per key; per-record merging if two desks edit the same list at once.
+ * Each save also says what this page last knew the CRM had (base): the server adds only the difference, so two
+ * computers keep each other's records (src/merge-lists.js, 1.0.99).
  */
 (function () {
   'use strict';
@@ -29,18 +30,40 @@
   // A form design is saved under two keys at once; with a logo or a long form they pass that
   // limit together. Use keepalive only while the page is closing.
   var leaving = false;
-  addEventListener('pagehide', function () { leaving = true; });
+  addEventListener('pagehide', function () { leaving = true; Object.keys(waiting).forEach(pump); });
   addEventListener('pageshow', function () { leaving = false; });
 
+  var known = {};     // what the CRM has, as far as this page knows
+  var waiting = {};   // key -> the newest value not sent yet (null: removed)
+  var busy = {};      // one save at a time per key, in order
+
   function send(method, key, value) {
+    waiting[key] = method === 'PUT' ? value : null;
+    pump(key);
+  }
+  function pump(key) {
+    if (!(key in waiting) || (busy[key] && !leaving)) return;
+    var value = waiting[key];
+    delete waiting[key];
+    busy[key] = true;
+    var body = value === null ? undefined : JSON.stringify({ value: value, base: known[key] || '' });
+    // too long for a closing page with its base: the value alone, as before 1.0.99
+    if (leaving && body && body.length >= 60000 && value.length < 50000) body = JSON.stringify({ value: value });
+    function done(sent) {
+      busy[key] = false;
+      if (sent) { if (value === null) delete known[key]; else known[key] = value; pump(key); return; }
+      // the CRM did not answer: tried again while the page is open, unless something newer waits
+      if (!(key in waiting)) waiting[key] = value;
+      setTimeout(function () { pump(key); }, 5000);
+    }
     try {
       fetch('/api/app-data/' + encodeURIComponent(key), {
-        method: method,
+        method: value === null ? 'DELETE' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: method === 'PUT' ? JSON.stringify({ value: value }) : undefined,
-        keepalive: leaving && (method !== 'PUT' || value.length < 60000)
-      }).catch(function () {});
-    } catch (e) {}
+        body: body,
+        keepalive: leaving && (!body || body.length < 60000)
+      }).then(function (res) { if (res.ok) done(true); else { busy[key] = false; pump(key); } }, function () { done(false); });
+    } catch (e) { busy[key] = false; }
   }
 
   // Two lists of records as one: the first one's record wins when both have it (same id, or the same record).
@@ -66,6 +89,7 @@
   } catch (e) {}
 
   if (server && typeof server === 'object') {
+    Object.keys(server).forEach(function (k) { known[k] = server[k]; });
     // A tool's records saved in this browser before 1.0.58 were never on the CRM computer. The first time
     // the CRM computer already has that tool's records from another device, the two are put together (a
     // list: every record of both, the CRM computer's copy when both have it) or, if they cannot be, this

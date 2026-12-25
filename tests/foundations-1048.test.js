@@ -116,6 +116,23 @@ describe('a refund is taken off the totals, not left out of them', () => {
     expect((await call('GET', '/api/financial')).body.find((f) => f.appointment_id === a.id).staff_id).toBe(artist.id);
   });
 
+  it('a new name reaches the bookings; two computers keep each other\'s records (1.0.99)', async () => {
+    const st = (await call('POST', '/api/stations', { name: 'Room A' })).body, who = (await call('POST', '/api/staff', { name: 'Ann Old', role: 'artist' })).body;
+    const at = { datetime: '2032-02-05T10:00:00.000Z', client_id: client.id };
+    const a = (await call('POST', '/api/appointments', { ...at, staff_name: 'Ann Old', station: 'Room A' })).body;
+    await call('PATCH', '/api/stations/' + st.id, { name: 'Room B' });
+    await call('PATCH', '/api/staff/' + who.id, { name: 'Ann New' });
+    expect((await call('PATCH', '/api/staff/' + who.id, { name: ' ' })).status).toBe(400);
+    const now = (await call('GET', '/api/appointments')).body.find((x) => x.id === a.id);
+    expect([now.station, now.staff_name]).toEqual(['Room B', 'Ann New']);
+    expect((await call('POST', '/api/appointments', { ...at, station: 'Room B' })).status).toBe(409);
+    const key = '/api/app-data/studio_tip_records', put = (value, base) => call('PUT', key, { value: JSON.stringify(value), base });
+    expect((await put([{ id: 1 }], '')).status).toBe(200);
+    expect((await put([{ id: 1 }, { id: 2 }], '[{"id":1}]')).status).toBe(200);
+    expect((await put([{ id: 1 }, { id: 3 }], '[{"id":1}]')).status).toBe(200);
+    expect(JSON.parse((await call('GET', '/api/app-data')).body.studio_tip_records).map((r) => r.id).sort()).toEqual([1, 2, 3]);
+  });
+
   it('no total anywhere drops refunds instead of subtracting them (server and screens)', () => {
     for (const f of ['server.js', 'public/app-features.js']) expect(read(f), f).not.toMatch(/type\s*!==\s*['"]refund['"]/);
   });

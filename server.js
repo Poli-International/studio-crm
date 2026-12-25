@@ -25,6 +25,7 @@ import { RECORD_TABLES, recordTables } from './src/record-tables.js';
 import { reorderAt, runningOut } from './src/stock.js';
 import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
+import { mergeText } from './src/merge-lists.js';
 import { installEmail } from './src/email.js';
 import { installEnquiries } from './src/enquiries.js';
 import { installSales } from './src/sales.js';
@@ -1318,6 +1319,11 @@ app.get('/api/clients/:id', (req, res) => {
   });
 });
 
+// A new name goes to the records that carry the old one (1.0.99): a renamed station could be booked twice at one time,
+// "Still owed", Finance and the profile kept the old name. Signed forms and counter receipts stay as they were written.
+function renameIn(lists, key, name, is) {
+  for (const list of lists) for (const r of list) if (r[key] !== name && is(r)) r[key] = name;
+}
 app.patch('/api/clients/:id', (req, res) => {
   const client = clients.find(c => c.id === parseInt(req.params.id));
   if (!client) return res.status(404).json({ error: 'Client not found' });
@@ -1336,6 +1342,7 @@ app.patch('/api/clients/:id', (req, res) => {
     client.assigned_staff_id = null;
     client.assigned_staff_name = 'Unassigned';
   }
+  if (edits.name !== undefined) renameIn([appointments, financial], 'client_name', client.name, (r) => !r.erased && Number(r.client_id) === client.id);
 
   logActivity({
     category: 'client',
@@ -2462,7 +2469,15 @@ app.patch('/api/staff/:id', (req, res) => {
     req.body.specialties = [];
   }
   delete req.body.calendar_token;   // set only by its own route (src/calendar-feed.js)
+  if (req.body.name !== undefined && !String(req.body.name).trim()) return res.status(400).json({ error: 'A name is required' });
+  const oldName = member.name;
   Object.assign(member, req.body);
+  if (member.name !== oldName) {
+    member.name = String(member.name).trim();
+    renameIn([appointments, monthlySchedules], 'staff_name', member.name, (r) => Number(r.staff_id) === member.id);
+    renameIn([clients], 'assigned_staff_name', member.name, (r) => Number(r.assigned_staff_id) === member.id);
+    if (!staff.some((s) => s.name === oldName)) renameIn([studioStations], 'assignedStaff', member.name, (r) => r.assignedStaff === oldName);
+  }
 
   logActivity({
     category: 'staff',
@@ -5146,7 +5161,9 @@ app.post('/api/stations', (req, res) => {
 app.patch('/api/stations/:id', (req, res) => {
   const st = studioStations.find((s) => s.id === Number(req.params.id));
   if (!st) return res.status(404).json({ error: 'Station not found' });
+  const oldName = st.name;
   stationFields(req.body || {}, st);
+  if (st.name !== oldName) renameIn([appointments, monthlySchedules], 'station', st.name, (r) => r.station === oldName);
   res.json(st);
 });
 app.delete('/api/stations/:id', (req, res) => {
@@ -5460,16 +5477,19 @@ app.put('/api/app-data/:key', (req, res) => {
     if (c && !c.photo && isPhotoData(req.body.value)) c.photo = c.avatar = c.avatar_url = req.body.value;
     return res.json({ ok: true });
   }
-  let value = req.body.value;
   // a tool's photos (the healing log's daily pictures) become files, as the clients' did in 1.0.47
-  if (isToolData(req.params.key) && value.includes('data:image/')) {
-    try { const tree = JSON.parse(value); if (photosToFiles(PHOTO_DIR, tree, { flush: !TRIAL }).moved) value = JSON.stringify(tree); } catch (e) { /* not a list: kept as it came */ }
-  }
-  appData[req.params.key] = value;
+  const photosOut = (value) => {
+    if (!isToolData(req.params.key) || !value.includes('data:image/')) return value;
+    try { const tree = JSON.parse(value); if (photosToFiles(PHOTO_DIR, tree, { flush: !TRIAL }).moved) return JSON.stringify(tree); } catch (e) { /* not a list: kept as it came */ }
+    return value;
+  };
+  const value = photosOut(req.body.value);
+  // with its base: what another computer saved meanwhile stays (1.0.99)
+  appData[req.params.key] = typeof req.body.base === 'string' ? mergeText(photosOut(req.body.base), value, appData[req.params.key]) : value;
   // a browser that still has the Autoclave tool's invented records sends them back: they stay out (1.0.62)
   removeInvented(appData);
-  value = appData[req.params.key];
-  res.json({ ok: true, value: value === req.body.value ? undefined : value });
+  const kept = appData[req.params.key];
+  res.json({ ok: true, value: kept === req.body.value ? undefined : kept });
 });
 app.delete('/api/app-data/:key', (req, res) => {
   // the same keys as PUT: the lists with their own routes (fire log, documents, own checks, record keeping) cannot be

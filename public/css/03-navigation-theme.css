@@ -80,5 +80,5 @@
   #main-topbar > div:last-child { justify-content: flex-end; row-gap: 6px; }
   #topbar-search-btn span:nth-child(2), #topbar-search-btn kbd { display: none; }
   /* a phone rule elsewhere stretches every select to the full width */
-  #global-studio-language-select { flex: 0 0 auto; width: auto !important; max-width: 140px; }
+  #global-studio-language-select { flex: 0 0 auto; width: auto !important; max-width: 140px; height: 34px !important; padding: 0 6px !important; }
 }

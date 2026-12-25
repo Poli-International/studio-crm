@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
 import { aftercareText, UNCHECKED } from './aftercare-texts.js';
+import { isConsultation } from './bookings.js';
 
 export const KINDS = ['reminder', 'aftercare', 'checkin', 'deposit', 'downsize', 'balance'];
 export const LANGS = ['en', 'fr', 'it', 'de', 'es', 'nl', 'pt', 'th'];
@@ -295,7 +296,7 @@ export function windowOf(kind, a, s, owed = 0) {
     const d = downsizeOf(a);
     return d ? [d - s.downsize.days * D, d + 3 * D] : null;
   }
-  if (status !== 'completed') return null;
+  if (status !== 'completed' || isConsultation(a)) return null;   // nothing to heal after a consultation (1.0.98)
   const end = start + (Number(a.duration_minutes) || 60) * 60 * 1000;
   if (kind === 'aftercare') return [end + s.aftercare.hours * H, end + s.aftercare.hours * H + 3 * D];
   if (kind === 'checkin') return [start + s.checkin.days * D, start + (s.checkin.days + 3) * D];
@@ -336,7 +337,9 @@ export function due(s, appointments, clientOf, now = Date.now(), owedOf = () => 
   return out;
 }
 
-const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (v[k] === undefined ? m : v[k]));
+// no phone in Settings: the sentence goes without it, not "or call ." (1.0.98)
+const CALL = / (?:You can also call|Vous pouvez aussi appeler le|Sie können auch|También puede llamar al|Puoi anche chiamare il|U kunt ook|Também pode ligar para) \{phone\}[^.]*\.| ?(?:or call|ou appelez le|oder rufen Sie|o llame al|o chiama il|of bel|ou ligue para|หรือโทร) \{phone\}(?: an(?=\.))?/g;
+export const fill = (t, v) => (v.phone ? t : t.replace(CALL, '')).replace(/\{(\w+)\}/g, (m, k) => (v[k] === undefined ? m : v[k]));
 
 // The message for one due item, in the client's language (or the studio's).
 export function messageFor({ kind, appointment: a, client: c, owed }, ctx) {

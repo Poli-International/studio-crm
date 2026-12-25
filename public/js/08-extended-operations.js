@@ -192,11 +192,14 @@ window.renderPrintableQrTagSheet = renderPrintableQrTagSheet;
 let inventorySearchDebounceTimer = null;
 
 
-function renderD3InventoryTrendChart() {
+// What will be used up within 30 days, at the pace of the last 30: it only said that a chart was "active" (1.0.98)
+async function renderD3InventoryTrendChart() {
     const cont = document.getElementById("d3-inventory-trend-chart");
-    if (cont) {
-        cont.innerHTML = "<div style='color:var(--ti-blue, #38BDF8);'>D3 30-day stockout risk trend chart active</div>";
-    }
+    if (!cont) return;
+    let list = [];
+    try { list = (await fetchJson("/api/inventory/usage-heatmap")).running_out || []; } catch (e) { /* shown as nothing */ }
+    cont.innerHTML = list.length ? list.map((i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--ti-panel2, #1E293B);font-size:0.82rem;"><strong data-no-phrase>${escapeHtml(i.name)}</strong><span style="color:var(--ti-gold, #FBBF24);font-weight:700;">${escapeHtml(pdfLabel("{0} days left").replace("{0}", i.days))}</span></div>`).join("")
+        : `<div style="color:var(--ti-muted, #94A3B8);font-size:0.82rem;">${escapeHtml(pdfLabel("Nothing, at the pace of the last 30 days."))}</div>`;
 }
 window.renderD3InventoryTrendChart = renderD3InventoryTrendChart;
 
@@ -243,9 +246,6 @@ window.addEventListener("keydown", function(e) {
         } else if (e.key.toLowerCase() === 'a') {
             e.preventDefault();
             openAutoSchedulerModal();
-        } else if (e.key.toLowerCase() === 'v') {
-            e.preventDefault();
-            openStationHeatmapModal();
         } else if (e.key.toLowerCase() === 'e') {
             e.preventDefault();
             openQuickTableExportModal();
@@ -327,6 +327,22 @@ window.filterPortalHistoryList = filterPortalHistoryList;
 function openSessionDurationReportModal() {
     forceShowModal("session-duration-report-modal-overlay");
     renderSessionDurationReport();
+    renderShiftCoverage();
+}
+
+// Who works where in the next 7 days, from the shift rota: it stayed on "Loading" (1.0.98)
+async function renderShiftCoverage() {
+    const grid = document.getElementById("modal-shift-overview-grid");
+    if (!grid) return;
+    let shifts = [];
+    try { shifts = await fetchJson("/api/staff/monthly-schedule"); } catch (e) { /* shown as no shift */ }
+    grid.innerHTML = [...Array(7)].map((_, i) => {
+        const d = new Date(); d.setDate(d.getDate() + i);
+        const mine = (Array.isArray(shifts) ? shifts : []).filter((s) => s.date === d.toLocaleDateString("en-CA")).sort((a, b) => String(a.start_time).localeCompare(String(b.start_time)));
+        return `<div style="background:var(--ti-panel2, #1F2937);border-radius:8px;padding:8px;font-size:0.75rem;"><strong>${escapeHtml(d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }))}</strong>`
+            + (mine.length ? mine.map((s) => `<div style="margin-top:6px;" data-no-phrase><b>${escapeHtml(s.staff_name || "")}</b><br>${escapeHtml(s.start_time + " - " + s.end_time)}${s.station ? "<br>" + escapeHtml(s.station) : ""}</div>`).join("")
+                : `<div style="margin-top:6px;color:var(--ti-alert-ink, #FCA5A5);">${escapeHtml(pdfLabel("Nobody planned"))}</div>`) + "</div>";
+    }).join("");
 }
 
 // The report window: the chart, and one line per service and artist.
@@ -336,6 +352,14 @@ async function renderSessionDurationReport() {
     if (!table) return;
     const groups = {};
     const rows = await sessionDurationRows();
+    // the filter offers the services really done: it listed five made-up ones (1.0.98)
+    const pick = document.getElementById("sd-procedure-filter");
+    if (pick) {
+        const was = pick.value;
+        [...pick.options].slice(1).forEach((o) => o.remove());
+        [...new Set(rows.map((r) => r[1]))].sort().forEach((s) => pick.add(new Option(s, s)));
+        pick.value = [...pick.options].some((o) => o.value === was) ? was : "all";
+    }
     // the four figures above the table used to be typed into the page (148.5 hrs, Maya Lin 98.4%...): worked out here
     const hours = rows.reduce((t, r) => t + Number(r[4]), 0), billed = rows.reduce((t, r) => t + Number(r[5]), 0);
     const byArtist = {};
@@ -366,11 +390,6 @@ function openInventoryExportConfirmModal() {
     openQuickTableExportModal("inventory-catalog-table");
 }
 window.openInventoryExportConfirmModal = openInventoryExportConfirmModal;
-
-function openMessengerMacroModal() {
-    openTeamMessengerModal();
-}
-window.openMessengerMacroModal = openMessengerMacroModal;
 
 // =========================================================================
 // EXTENDED STUDIO OPERATIONS HANDLERS & MODAL UTILITIES

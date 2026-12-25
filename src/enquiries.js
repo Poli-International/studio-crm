@@ -4,7 +4,7 @@
 // the person becomes a client (the same client when the email or phone is already on file) and the enquiry
 // keeps the link. Each stage has a message in the 8 languages (src/email.js TEXTS e_*); the CRM prepares it,
 // the studio sends it from its own email, WhatsApp or LINE (public/js/compose-message.js).
-import { TEXTS, LANGS } from './email.js';
+import { TEXTS, LANGS, fill } from './email.js';
 
 export const STAGES = ['enquiry', 'consultation', 'quote', 'deposit', 'booked', 'lost'];
 
@@ -61,7 +61,6 @@ export function cleanEnquiry(body, old = null) {
   return { changes: out };
 }
 
-const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (v[k] === undefined ? m : v[k]));
 
 // The message for the enquiry's stage, in their language (or the studio's). Lost: none.
 export function stageMessage(e, ctx, appointment = null) {
@@ -127,6 +126,9 @@ export function installEnquiries(app, sqlite, deps) {
   app.post('/api/enquiries/:id/message', (req, res) => {
     const e = get(req.params.id);
     if (!e) return res.status(404).json({ error: 'Enquiry not found' });
+    // a message with a hole in it: say what is missing (1.0.98)
+    if (e.stage === 'consultation' && !e.consultation_at) return res.status(400).json({ error: 'Choose the consultation date and time first.' });
+    if ({ quote: e.quote, deposit: e.deposit }[e.stage] === null) return res.status(400).json({ error: 'Enter the amount first.' });
     const m = stageMessage(e, deps.ctx(), apptOf(e));
     if (!m) return res.status(400).json({ error: 'There is no message for a lost enquiry.' });
     res.json({ compose: m });

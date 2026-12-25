@@ -139,11 +139,15 @@ function closeClientProfileModal() {
 }
 
 // A client is never deleted: the profile button archives (or, for an archived client, restores).
-function confirmDeleteActiveClient() {
+async function confirmDeleteActiveClient() {
     const client = currentActiveProfileClient && (currentActiveProfileClient.client || currentActiveProfileClient);
     if (!client) return;
     if (client.archived) return restoreClientById(client.id, client.name, true);
-    if (!window.confirm(pdfLabel('Archive {0}? They leave the client list. Their appointments, payments and signed forms are kept. You can restore them at any time from Archived clients.').replace('{0}', client.name))) return;
+    // a coming booking stays in the Calendar: say how many (1.0.98)
+    const appts = await fetch('/api/appointments').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const coming = appts.filter((a) => Number(a.client_id) === Number(client.id) && window.apptOpen(a) && new Date(a.datetime).getTime() > Date.now()).length;
+    if (!window.confirm(pdfLabel('Archive {0}? They leave the client list. Their appointments, payments and signed forms are kept. You can restore them at any time from Archived clients.').replace('{0}', () => client.name)
+        + (coming ? '\n\n' + pdfLabel('Coming appointments still booked: {0}. Cancel them in the Calendar if the client is not coming.').replace('{0}', coming) : ''))) return;
     fetch(`/api/clients/${client.id}`, { method: 'DELETE' }).then((res) => {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         closeClientProfileModal();
@@ -383,7 +387,7 @@ function switchClientProfileTab(tabName) {
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-trend-up></use></svg> Procedure & Session Progression Timeline
                         </h4>
                     </div>
-                    <div id="d3-client-appointment-timeline" style="width:100%;min-height:120px;display:flex;align-items:center;justify-content:center;overflow-x:auto;"></div>
+                    <div id="d3-client-appointment-timeline" style="width:100%;min-height:120px;overflow-x:auto;"></div>
                 </div>
 
                 <!-- Client Demographics & Health Profile -->
@@ -454,7 +458,7 @@ function switchClientProfileTab(tabName) {
                             <div style="background:var(--ti-panel, #111827);padding:0.75rem;border-radius:8px;border:1px solid var(--ti-line, #374151);">
                                 <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;font-weight:700;">Medical History / Sensitivities</div>
                                 <div style="font-weight:600;color:var(--ti-text, #F3F4F6);margin-top:2px;">
-                                    ${escapeHtml(client.medical_history || 'None Reported')}
+                                    ${escapeHtml(client.medical_history || 'Not recorded')}
                                 </div>
                             </div>
 
@@ -540,10 +544,6 @@ function switchClientProfileTab(tabName) {
                         <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                                 <label style="display:block;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-weight:600;margin:0;">NOTE DETAILS</label>
-                                <button type="button" id="btn-dictate-sn-note" onclick="toggleVoiceDictation('sn-note-text', this)" class="dictate-speech-btn" style="padding:0.25rem 0.6rem;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.4);border-radius:6px;color:var(--ti-blue-ink, #A5B4FC);font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.2s;" title="Dictate procedure notes hands-free with Web Speech API during tattoo session">
-                                    <span class="dictate-mic-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mic></use></svg></span>
-                                    <span class="dictate-btn-label">Voice-to-Text (Web Speech API)</span>
-                                </button>
                             </div>
                             <!-- Speech API Live Recording Indicator Box -->
                             <div id="voice-dictate-indicator-sn-note-text" style="display:none;align-items:center;gap:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);padding:0.35rem 0.65rem;border-radius:6px;font-size:0.75rem;color:var(--ti-alert-ink, #FCA5A5);margin-bottom:6px;">
@@ -1561,8 +1561,8 @@ function renderD3ClientAppointmentTimeline(appointments) {
 
     const svg = d3.select(container)
         .append('svg')
-        .attr('width', width + margin.left + margin.right)
-        .attr('height', height + margin.top + margin.bottom)
+        // its real size, scrolled sideways: the general svg style squeezed it flat on a phone (1.0.98)
+        .attr('style', `width:${width + margin.left + margin.right}px !important;height:${height + margin.top + margin.bottom}px !important;max-width:none !important;`)
         .append('g')
         .attr('transform', `translate(${margin.left},${margin.top})`);
 
@@ -2162,11 +2162,11 @@ async function fetchAndRenderSterileAuditDashboardWidget() {
             if (expiredCount > 0) {
                 previewContainer.style.background = 'rgba(239, 68, 68, 0.15)';
                 previewContainer.style.borderColor = 'rgba(239, 68, 68, 0.45)';
-                alertMsgEl.innerHTML = `<strong style="color:var(--ti-alert, #EF4444);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-siren></use></svg> Expired:</strong> <span>${expiredCount === 1 ? '1 sterile item is past its expiry date.' : expiredCount + ' sterile items are past their expiry date.'}</span> (${warningItems.slice(0, 2).join('; ')})`;
+                alertMsgEl.innerHTML = `<strong style="color:var(--ti-alert, #EF4444);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-siren></use></svg> Expired:</strong> <span>${expiredCount === 1 ? '1 sterile item is past its expiry date.' : expiredCount + ' sterile items are past their expiry date.'}</span> (${warningItems.slice(0, 2).join('; ')}${warningItems.length > 2 ? '; …' : ''})`;
             } else if (expiringSoonCount > 0) {
                 previewContainer.style.background = 'rgba(245, 158, 11, 0.15)';
                 previewContainer.style.borderColor = 'rgba(245, 158, 11, 0.45)';
-                alertMsgEl.innerHTML = `<strong style="color:var(--ti-gold, #FBBF24);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> Expiring soon:</strong> <span>${expiringSoonCount} item(s) expiring within 30 days.</span> (${warningItems.slice(0, 2).join('; ')})`;
+                alertMsgEl.innerHTML = `<strong style="color:var(--ti-gold, #FBBF24);"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> Expiring soon:</strong> <span>${expiringSoonCount} item(s) expiring within 30 days.</span> (${warningItems.slice(0, 2).join('; ')}${warningItems.length > 2 ? '; …' : ''})`;
             } else {
                 previewContainer.style.background = 'rgba(16, 185, 129, 0.12)';
                 previewContainer.style.borderColor = 'rgba(16, 185, 129, 0.35)';
@@ -2382,6 +2382,7 @@ async function saveInventoryItem(event) {
     const editedId = editingInventoryId;
     try {
         const res = await fetch(editedId ? "/api/inventory/" + editedId : "/api/inventory", { method: editedId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
     } catch (e) { showStudioToast("Could not save the item: the server did not answer"); return; }
     forceHideModal("inventory-item-modal-overlay");
@@ -2481,7 +2482,7 @@ async function openAftercarePipelineModal() {
     try { appts = await ledgerJson('/api/appointments'); } catch (e) { body.innerHTML = LEDGER_ERROR; return; }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const days = (a) => Math.floor((today - new Date(new Date(a.datetime).setHours(0, 0, 0, 0))) / 86400000);
-    const done = (Array.isArray(appts) ? appts : []).filter((a) => a && a.status === 'completed' && a.datetime && days(a) >= 0 && days(a) <= 90);
+    const done = (Array.isArray(appts) ? appts : []).filter((a) => a && a.status === 'completed' && !/consul|beratung|ปรึกษา/i.test(a.service_type || '') && a.datetime && days(a) >= 0 && days(a) <= 90);
     pipelineGroups = PIPELINE_GROUPS.map((g) => ({ label: g.label, items: done.filter((a) => days(a) >= g.from && days(a) <= g.to)
         .sort((a, b) => new Date(b.datetime) - new Date(a.datetime)).map((a) => Object.assign({ days: days(a) }, a)) }));
     if (!done.length) {
@@ -2493,7 +2494,7 @@ async function openAftercarePipelineModal() {
         + pipelineGroups.map((g) => '<div class="pipeline-group" style="background:var(--ti-bg2, #0F172A);padding:12px;border-radius:8px;border:1px solid var(--ti-line, #334155);margin-bottom:10px;">'
             + '<div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px;"><span>' + escapeHtml(g.label) + '</span><span style="color:var(--ti-blue, #38BDF8);">' + g.items.length + '</span></div>'
             + (g.items.length ? g.items.map((a) => '<div class="pipeline-client" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ti-panel2, #1E293B);">'
-                + '<div><strong>' + escapeHtml(a.client_name || '') + '</strong><div style="font-size:0.78rem;color:var(--ti-muted, #94A3B8);">' + escapeHtml([a.service_type, a.staff_name, new Date(a.datetime).toLocaleDateString(), 'day ' + a.days].filter(Boolean).join(' · ')) + '</div></div>'
+                + '<div><strong>' + escapeHtml(a.client_name || '') + '</strong><div style="font-size:0.78rem;color:var(--ti-muted, #94A3B8);">' + escapeHtml([pdfLabel(a.service_type || ''), a.staff_name, new Date(a.datetime).toLocaleDateString(), pdfLabel('Day') + ' ' + a.days].filter(Boolean).join(' · ')) + '</div></div>'
                 + (a.client_id ? '<button type="button" onclick="forceHideModal(\'aftercare-pipeline-modal-overlay\'); openClientProfileModal(' + Number(a.client_id) + ')" style="' + btn + '">View Profile</button>' : '')
                 + '</div>').join('') : '<div style="font-size:0.8rem;color:var(--ti-faint, #64748B);">Nobody in this group.</div>')
             + '</div>').join('');
@@ -2511,7 +2512,7 @@ function downloadPipelinePdf() {
         doc.setFontSize(10);
         for (const a of g.items) {
             if (y > 280) { doc.addPage(); y = 18; }
-            doc.text([a.client_name, a.service_type, a.staff_name, new Date(a.datetime).toLocaleDateString(), pdfLabel('day ' + a.days)].filter(Boolean).join('  |  '), 18, y); y += 6;
+            doc.text([a.client_name, a.service_type, a.staff_name, new Date(a.datetime).toLocaleDateString(), pdfLabel('Day') + ' ' + a.days].filter(Boolean).join('  |  '), 18, y); y += 6;
         }
         y += 4;
     }
@@ -2536,7 +2537,7 @@ async function ledgerJson(url) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
 }
-const ledgerMoney = (n) => Number(n || 0).toFixed(2);
+const ledgerMoney = (n) => studioMoney(n || 0);
 
 async function openAutoclaveVaultModal() {
     forceShowModal('autoclave-vault-modal-overlay');
@@ -2634,7 +2635,7 @@ async function openCommissionModal() {
     try {
         const report = await ledgerJson('/api/staff/commissions');
         ledgerList(body, (Array.isArray(report) ? report : []).filter((r) => r.completedJobs > 0).map((r) => ledgerRow(
-            r.name, r.completedJobs + ' payments recorded', ledgerMoney(r.grossRevenue))),
+            r.name, pdfLabel('Takings') + ' ' + ledgerMoney(r.grossRevenue) + ' · ' + pdfLabel('Artist') + ' ' + r.splitPercent + '% · ' + pdfLabel('Studio') + ' ' + ledgerMoney(r.studioShare), ledgerMoney(r.artistCommission))),
             'No payments are recorded against a staff member yet.');
     } catch (e) { body.innerHTML = LEDGER_ERROR; }
 }
@@ -2654,7 +2655,7 @@ async function openDepositLedgerModal() {
         const appts = await ledgerJson('/api/appointments');
         const withDeposit = (Array.isArray(appts) ? appts : []).filter((a) => Number(a.deposit_paid || a.deposit || 0) > 0);
         ledgerList(body, withDeposit.map((a) => ledgerRow(
-            a.client_name || '', [a.service_type, a.datetime ? new Date(a.datetime).toLocaleDateString() : '', a.status].filter(Boolean).join(' · '),
+            a.client_name || '', [pdfLabel(a.service_type || ''), a.datetime ? new Date(a.datetime).toLocaleDateString() : '', pdfLabel(a.status || '')].filter(Boolean).join(' · '),
             ledgerMoney(a.deposit_paid || a.deposit))), 'No deposits are recorded on an appointment yet.');
     } catch (e) { body.innerHTML = LEDGER_ERROR; }
 }
@@ -2861,12 +2862,6 @@ function openStaffMessagingChannelsModal() {
 }
 window.openStaffMessagingChannelsModal = openStaffMessagingChannelsModal;
 
-function openStationHeatmapModal() {
-    forceShowModal('station-heatmap-modal-overlay');
-}
-window.openStationHeatmapModal = openStationHeatmapModal;
-
-
 // The sterile lot audit: every stock item with its lot and expiry, expired first. Open Audit (Alt+O) and
 // Audit Lot Expirations opened the waiver audit window, which nothing ever filled (Henry, 2026-10-22).
 async function openSterileAuditModal() {
@@ -3038,8 +3033,6 @@ window.closeSkinToneVisualizerModal = closeSkinToneVisualizerModal;
 function closeStaffMessagingChannelsModal() { forceHideModal('staff-messaging-modal-overlay'); }
 window.closeStaffMessagingChannelsModal = closeStaffMessagingChannelsModal;
 
-function closeStationHeatmapModal() { forceHideModal('station-heatmap-modal-overlay'); }
-window.closeStationHeatmapModal = closeStationHeatmapModal;
 
 function closeTipCalculatorModal() { forceHideModal('tip-calculator-modal-overlay'); }
 window.closeTipCalculatorModal = closeTipCalculatorModal;
@@ -3151,26 +3144,6 @@ function toggleShortcutsHelpTooltip() {
 window.toggleShortcutsHelpTooltip = toggleShortcutsHelpTooltip;
 
 
-let isVoiceDictating = false;
-function toggleVoiceDictation() {
-    isVoiceDictating = !isVoiceDictating;
-    const btn = document.getElementById('btn-dictate-drawer-note');
-    if (isVoiceDictating) {
-        if (btn) btn.style.color = '#EF4444';
-        showStudioToast('Voice dictation active (Listening...)');
-    } else {
-        if (btn) btn.style.color = '#94A3B8';
-        showStudioToast('Voice dictation stopped');
-    }
-}
-window.toggleVoiceDictation = toggleVoiceDictation;
-
-function stopVoiceDictation() {
-    isVoiceDictating = false;
-    const btn = document.getElementById('btn-dictate-drawer-note');
-    if (btn) btn.style.color = '#94A3B8';
-}
-window.stopVoiceDictation = stopVoiceDictation;
 
 // =========================================================================
 // 4. EXPORT & PDF FUNCTIONS (7)
@@ -3250,7 +3223,8 @@ window.setVatPreset = setVatPreset;
 // =========================================================================
 
 function copyDailySummaryToClipboard() {
-    const text = 'Poli Studio OS Daily Summary\nDate: ' + new Date().toLocaleDateString() + '\nProcedures: 12 Completed\nGross Studio Revenue: $1,840.00\nSterilization Integrity: 100% Validated';
+    // the window's own figures: it copied invented ones (1.0.98)
+    const text = [document.getElementById('summary-report-timestamp').textContent, ...[...document.querySelectorAll('#daily-summary-modal-body .summary-card')].map((c) => [...c.children].map((x) => x.textContent).join(': '))].join('\n');
     navigator.clipboard.writeText(text).then(() => {
         showStudioToast('Daily summary copied to clipboard');
     }).catch(() => {
@@ -3468,14 +3442,16 @@ async function fetchAndRenderDailyStudioSummary() {
     if (!body) return;
     try {
         const [appts, clients, stock] = await Promise.all(['/api/appointments', '/api/clients', '/api/inventory'].map(ledgerJson));
-        const today = new Date().toLocaleDateString('en-CA');
+        const pick = document.getElementById('daily-summary-date-input');
+        if (pick && !pick.value) pick.value = new Date().toLocaleDateString('en-CA');
+        const today = pick ? pick.value : new Date().toLocaleDateString('en-CA');
         // the footer said "Report generated for 2026-07-29" whatever the day
         const stamp = document.getElementById('summary-report-timestamp');
         if (stamp) stamp.textContent = pdfLabel('Report generated for') + ' ' + today;
         const items = Array.isArray(stock) ? stock : (stock.items || []);
         const card = (label, value) => '<div class="summary-card" style="background:var(--ti-bg2, #0F172A);padding:12px;border-radius:8px;border:1px solid var(--ti-line, #334155);"><div style="font-size:0.75rem;color:var(--ti-muted, #94A3B8);">' + label + '</div><div style="font-size:1.3rem;font-weight:800;color:var(--ti-blue, #38BDF8);">' + value + '</div></div>';
         body.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:12px;">'
-            + card('Appointments today', appts.filter((a) => a.datetime && apptOn(a) && new Date(a.datetime).toLocaleDateString('en-CA') === today).length)
+            + card('Appointments', appts.filter((a) => a.datetime && apptOn(a) && new Date(a.datetime).toLocaleDateString('en-CA') === today).length)
             + card('Clients on file', clients.length)
             + card('Stock items', items.length)
             + card('Low stock', items.filter(isLow).length)
@@ -3744,7 +3720,7 @@ async function renderClientsTable() {
         const minor = typeof c.age === "number" && c.age < 18;
         const html = `<tr class="client-directory-row" style="border-bottom:1px solid var(--ti-panel2, #1F2937);">
           <td style="padding:10px;font-weight:700;color:#FFF;"><div style="display:flex;align-items:center;gap:8px;">
-            <span style="width:30px;height:30px;border-radius:50%;background:var(--ti-blue, #3B82F6);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${escapeHtml(initials)}</span>
+            <span style="width:30px;height:30px;flex-shrink:0;border-radius:50%;background:var(--ti-blue, #3B82F6);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${escapeHtml(initials)}</span>
             <div><div>${escapeHtml(c.name || "")}</div>${c.is_vip ? '<span style="font-size:0.7rem;background:rgba(234,179,8,0.2);color:var(--ti-gold-ink, #FDE047);padding:1px 6px;border-radius:6px;font-weight:800;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-star></use></svg> VIP</span>' : ""}${minor ? `<span class="client-minor-tag" style="font-size:0.7rem;background:rgba(239,68,68,0.2);color:var(--ti-alert-ink, #FCA5A5);padding:1px 6px;border-radius:6px;font-weight:800;margin-left:4px;">${escapeHtml(pdfLabel("Under 18"))}</span>` : ""}</div></div></td>
           <td style="padding:10px;color:var(--ti-muted, #9CA3AF);">${escapeHtml(c.email || "")}<br><span style="font-size:0.75rem;">${escapeHtml(c.phone || "")}</span></td>
           <td style="padding:10px;">${health ? `<span style="color:var(--ti-alert-ink, #FCA5A5);font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> ${health}</span>` : healthKnown ? '<span style="color:var(--ti-green, #34D399);font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-check></use></svg> None</span>' : `<span style="color:var(--ti-gold-ink, #FDE047);font-weight:700;">${escapeHtml(pdfLabel("Not recorded: ask the client"))}</span>`}</td>
@@ -3965,14 +3941,20 @@ window.renderStationStripAndSessions = renderStationStripAndSessions;
 document.addEventListener("DOMContentLoaded", renderStationStripAndSessions);
 
 // --- Activity feed: renders allActivities (loaded and kept live by js/06-modals-tabs.js) ---
+// "Payment Received: $65.00": the words before the colon in the device's language, the rest as it is
+function activityTitle(title) {
+    const t = String(title || ""), i = t.indexOf(": ");
+    return i > 0 ? pdfLabel(t.slice(0, i)) + t.slice(i) : pdfLabel(t);
+}
+window.addEventListener("studioLanguageChanged", () => renderActivityFeed());
 function renderActivityFeed() {
     const list = document.getElementById("activity-feed-list");
     if (!list || typeof allActivities === "undefined") return;
     const cat = typeof currentCategoryFilter === "undefined" ? "all" : currentCategoryFilter;
     const rows = allActivities.filter((a) => cat === "all" || a.category === cat).slice(0, 100);
     list.innerHTML = rows.length ? rows.map((a) => `<div class="activity-stream-item" data-category="${escapeHtml(a.category || "")}" style="display:flex;gap:10px;align-items:flex-start;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:10px 12px;">
-        <div style="flex:1;min-width:0;"><div style="font-weight:700;color:var(--ti-text, #F9FAFB);font-size:0.88rem;">${escapeHtml(a.title || "")}</div>
-        <div style="color:var(--ti-muted, #9CA3AF);font-size:0.8rem;margin-top:2px;">${escapeHtml(a.details || "")}</div></div>
+        <div style="flex:1;min-width:0;"><div style="font-weight:700;color:var(--ti-text, #F9FAFB);font-size:0.88rem;" data-no-phrase>${escapeHtml(activityTitle(a.title))}</div>
+        <div style="color:var(--ti-muted, #9CA3AF);font-size:0.8rem;margin-top:2px;" data-no-phrase>${escapeHtml(String(a.details || "").split(" · ").map(pdfLabel).join(" · "))}</div></div>
         <div style="color:var(--ti-faint, #6B7280);font-size:0.72rem;white-space:nowrap;text-align:right;">${escapeHtml(a.user || "")}<br>${a.timestamp ? escapeHtml(new Date(a.timestamp).toLocaleString()) : ""}</div></div>`).join("")
         : '<div style="padding:16px;color:var(--ti-muted, #94A3B8);text-align:center;">No activity yet.</div>';
 }
@@ -5211,6 +5193,7 @@ async function executeAutoSchedulerBooking() {
                 showStudioToast(pdfLabel("Booked {0} of {1} sessions. The next one clashes with another appointment: book it from the Calendar.").replace("{0}", saved).replace("{1}", sessions));
                 return;
             }
+            if (r.status === 400) { showStudioToast(pdfLabel((await r.json()).error)); return; }
             if (!r.ok) throw new Error();
             saved++;
         }
@@ -5595,6 +5578,7 @@ window.downloadLowStockManifest = downloadLowStockManifest;
 
 // --- Purchase order modal: the studio's suppliers and their low-stock items ---
 const poState = { suppliers: [], items: [], number: "" };
+const poSupplier = (item) => poState.suppliers.find((s) => String(s.name || "").trim().toLowerCase() === String(item.supplier || "").trim().toLowerCase());
 async function openPOModal() {
     forceShowModal("po-modal");
     const [suppliers, inv] = await Promise.all([fetchJson("/api/inventory/suppliers"), fetchJson("/api/inventory")]);
@@ -5606,6 +5590,9 @@ async function openPOModal() {
     if (sel) sel.innerHTML = poState.suppliers.length
         ? poState.suppliers.map((s) => `<option value="${Number(s.id)}">${escapeHtml(s.name || "")}</option>`).join("")
         : '<option value="">No suppliers yet</option>';
+    // opens on a supplier who has something to reorder: it opened on the first one, with another supplier's items (1.0.98)
+    const first = poState.suppliers.find((s) => poState.all.some((i) => poSupplier(i) === s));
+    if (sel && first) sel.value = String(first.id);
     const meta = document.getElementById("po-meta-display");
     if (meta) meta.textContent = poState.number + " · " + new Date().toLocaleDateString();
     const shipTo = document.querySelector("#po-modal [data-po-ship-to]");
@@ -5618,8 +5605,7 @@ function onPOSupplierChange() {
     const sup = poState.suppliers.find((s) => String(s.id) === (sel ? sel.value : "")) || {};
     const email = document.getElementById("po-supplier-email");
     if (email) email.value = sup.order_email || sup.email || "";
-    const mine = (poState.all || []).filter((i) => sup.name && String(i.supplier || "").toLowerCase() === String(sup.name).toLowerCase());
-    poState.items = (mine.length ? mine : (poState.all || [])).map((i) => {
+    poState.items = (poState.all || []).filter((i) => !poSupplier(i) || poSupplier(i) === sup).map((i) => {
         const qty = Math.max(1, reorderAt(i) * 2 - Number(i.quantity || 0));
         const unit = Number(i.unit_cost || i.price || 0);
         return { name: i.name, sku: i.sku || "", qty, unit, total: qty * unit };
@@ -5723,7 +5709,7 @@ function drawBarChart(el, labels, values) {
     el.innerHTML = `<svg width="${w}" height="${h}" role="img">` + values.map((v, i) => {
         const bh = (h - pad - 4) * (v / max);
         return `<rect x="${pad + i * bw + 2}" y="${h - pad - bh}" width="${Math.max(2, bw - 4)}" height="${bh}" rx="2" fill="#38BDF8"><title>${escapeHtml(labels[i])}: ${Math.round(v * 10) / 10}</title></rect>` +
-            (labels.length <= 14 ? `<text x="${pad + i * bw + bw / 2}" y="${h - 4}" font-size="9" fill="#94A3B8" text-anchor="middle">${escapeHtml(String(labels[i]).slice(0, 10))}</text>` : "");
+            (labels.length <= 14 ? `<text x="${pad + i * bw + bw / 2}" y="${h - 4}" font-size="9" fill="#94A3B8" text-anchor="middle">${escapeHtml(String(labels[i]).slice(0, Math.max(10, Math.floor(bw / 5))))}</text>` : "");
     }).join("") + "</svg>";
 }
 
@@ -5850,6 +5836,7 @@ async function handleSaveNewClient(event) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(newClient)
         });
+        if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
         newClient = await res.json();
     } catch (e) {
@@ -5959,6 +5946,7 @@ async function setAppointmentStatus(id, status) {
             if (!(await askBookAnyway(res))) return;
             res = await send({ force: true });
         }
+        if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
         appt = await res.json().catch(() => null);
     } catch (e) { showStudioToast("Could not save: the server did not answer"); return; }
@@ -6091,6 +6079,7 @@ function setAppointmentFormMode(appt) {
     if (appt && appt.client_id) flagClientDebt(document.getElementById('new-appt-debt'), { clientId: appt.client_id });
     const title = document.getElementById("new-appt-title");
     if (title) title.textContent = appt ? "Edit Appointment" : "Book Appointment";
+    if (title && title.nextElementSibling) title.nextElementSibling.style.display = appt ? "none" : "";   // "Adds a confirmed booking"
     const statusBox = document.getElementById("new-appt-status-actions");
     if (statusBox) statusBox.innerHTML = appt ? apptStatusButtons(appt.id, appt.status, appt.deposit_paid) : "";
     const save = document.getElementById("new-appt-save-btn");
@@ -6178,6 +6167,7 @@ async function handleSaveNewAppointment(event) {
             if (!(await askBookAnyway(res))) return;
             res = await send({ force: true });
         }
+        if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
     } catch (e) {
         if (typeof showStudioToast === "function") showStudioToast("Could not save the appointment: the server did not answer");
@@ -6226,36 +6216,6 @@ function triggerExportCSV() {
     }
 }
 window.triggerExportCSV = triggerExportCSV;
-
-function setChartDateFilter(filterRange, btnElement) {
-    if (btnElement && btnElement.parentElement) {
-        btnElement.parentElement.querySelectorAll("button").forEach(b => {
-            b.style.background = "#1F2937";
-            b.style.color = "#9CA3AF";
-            b.style.borderColor = "#374151";
-        });
-        btnElement.style.background = "#374151";
-        btnElement.style.color = "#38BDF8";
-        btnElement.style.borderColor = "#38BDF8";
-    }
-    if (typeof renderD3InventoryTrendChart === "function") {
-        renderD3InventoryTrendChart(filterRange);
-    }
-    if (typeof showStudioToast === "function") {
-        showStudioToast(`Chart window filtered to: ${filterRange}`);
-    }
-}
-window.setChartDateFilter = setChartDateFilter;
-
-function clearChartDateFilter() {
-    setChartDateFilter("30days", null);
-}
-window.clearChartDateFilter = clearChartDateFilter;
-
-function removeChartDateFilter() {
-    setChartDateFilter("all", null);
-}
-window.removeChartDateFilter = removeChartDateFilter;
 
 function filterActivityStream(category, btnElement) {
     if (btnElement && btnElement.parentElement) {
@@ -6343,54 +6303,6 @@ function toggleAudioAlerts() {
 }
 window.toggleAudioAlerts = toggleAudioAlerts;
 
-function toggleScheduleFields() {
-    const freq = document.getElementById("sched-frequency-select");
-    const dayWrap = document.getElementById("sched-day-select-wrapper");
-    if (freq && dayWrap) {
-        dayWrap.style.display = (freq.value === "weekly" || freq.value === "monthly") ? "block" : "none";
-    }
-}
-window.toggleScheduleFields = toggleScheduleFields;
-
-function toggleScheduleDaySelect() {
-    toggleScheduleFields();
-}
-window.toggleScheduleDaySelect = toggleScheduleDaySelect;
-
-function saveScheduledReport(event) {
-    if (event) event.preventDefault();
-    const titleInput = document.getElementById("sched-report-title");
-    const freqInput = document.getElementById("sched-frequency-select");
-    const emailInput = document.getElementById("sched-recipient-email");
-    const formatInput = document.getElementById("sched-format-select");
-
-    const report = {
-        id: Date.now(),
-        title: titleInput ? titleInput.value.trim() : "Daily Studio Financial & Compliance Summary",
-        frequency: freqInput ? freqInput.value : "daily",
-        recipient: emailInput ? emailInput.value.trim() : "manager@studio.com",
-        format: formatInput ? formatInput.value : "csv",
-        created_at: new Date().toISOString()
-    };
-
-    let reports = [];
-    try {
-        const stored = localStorage.getItem("studio_scheduled_reports");
-        if (stored) reports = JSON.parse(stored);
-    } catch (e) {}
-    reports.push(report);
-    try {
-        localStorage.setItem("studio_scheduled_reports", JSON.stringify(reports));
-    } catch (e) {}
-
-    if (typeof showStudioToast === "function") {
-        showStudioToast(`Automated report scheduled: ${report.title}`);
-    }
-    const modal = document.getElementById("auto-scheduler-modal-overlay");
-    if (modal) modal.style.display = "none";
-}
-window.saveScheduledReport = saveScheduledReport;
-
 function triggerManualSync() {
     const indicator = document.getElementById("inventory-remote-sync-indicator");
     if (indicator) {
@@ -6410,9 +6322,6 @@ window.triggerManualSync = triggerManualSync;
 function switchStudioLanguage(lang) {
     if (window.i18n && typeof window.i18n.setLanguage === "function") {
         window.i18n.setLanguage(lang);
-    }
-    if (typeof showStudioToast === "function") {
-        showStudioToast(`Studio locale switched: ${(lang || "en").toUpperCase()}`);
     }
 }
 window.switchStudioLanguage = switchStudioLanguage;

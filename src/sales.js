@@ -145,6 +145,16 @@ export function installSales(app, sqlite, deps) {
   });
 
   return {
+    // its payment was deleted in Finance: the sale goes, and its items are back in stock
+    paymentRemoved: (paymentId) => {
+      const s = row(sqlite.prepare('SELECT * FROM sales WHERE payment_id = ?').get(Number(paymentId)));
+      if (!s) return;
+      sqlite.prepare('DELETE FROM sales WHERE id = ?').run(s.id);
+      for (const l of s.lines) {
+        const item = deps.inventory().find((i) => Number(i.id) === l.item_id);
+        if (item) item.quantity = (Number(item.quantity) || 0) + l.qty;
+      }
+    },
     ofClient: (clientId) => sqlite.prepare('SELECT * FROM sales WHERE client_id = ?').all(Number(clientId)).map(row),
     eraseClient: (clientId) => sqlite.prepare("UPDATE sales SET client_id = NULL, client_name = 'Erased client' WHERE client_id = ?").run(Number(clientId)),
   };

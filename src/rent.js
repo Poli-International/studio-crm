@@ -164,5 +164,7 @@ export function installRent(app, sqlite, deps) {
   });
 
   // the commission report keeps the role's split unless the artist has their own; renters keep their takings
-  return { termsOf };
+  // its payment was deleted in Finance: the rent is owed again
+  const paymentRemoved = (paymentId) => sqlite.prepare("DELETE FROM rent_ledger WHERE payment_id = ? AND kind = 'payment'").run(Number(paymentId));
+  return { termsOf, paymentRemoved };
 }

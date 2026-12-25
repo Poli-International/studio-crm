@@ -1704,13 +1704,13 @@ await flow('New artists: a typed note is kept, the minimum standard gates the tr
 
 await flow('Team board: a message is saved and still there after a reload', async () => {
   await b.clickText('Team');
-  await b.clickText('Open M Board');
+  await b.clickText('Open team messages');
   await b.type('#mboard-chat-input', 'Flow message for the team');
   await b.clickText('Send', '#team-messenger-overlay');
   await eventually(async () => (await text('#mboard-messages-stream')).includes('Flow message for the team'), 'the message is not on the board');
   await b.goto(url);
   await b.clickText('Team');
-  await b.clickText('Open M Board');
+  await b.clickText('Open team messages');
   await eventually(async () => (await text('#mboard-messages-stream')).includes('Flow message for the team'), 'the message was gone after a reload');
 });
 
@@ -3845,6 +3845,40 @@ await flow('Duration Report: Quick Export opens in front of the report, can be c
   await eventually(async () => b.evaluate(`[...document.querySelectorAll('#quick-table-export-modal-overlay button')].every((x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`), 'the export window is behind the report');
   check((await b.evaluate(`document.getElementById('quick-export-target-select').value`)) === 'session-duration-breakdown-table', 'the report is not the list chosen');
   await b.evaluate(`(closeQuickTableExportModal(), forceHideModal('session-duration-report-modal-overlay'), true)`);
+});
+
+await flow('A busy studio (1.0.98): the Activity list once each and translated, orders for the right supplier, no empty windows', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  await post('/api/clients', { name: 'Once Only' });
+  const suppliers = (await api('/api/inventory/suppliers')), names = (Array.isArray(suppliers) ? suppliers : suppliers.suppliers).map((s) => s.name);
+  await post('/api/inventory', { name: 'Nearly gone', quantity: 1, reorder_point: 5, supplier: names[names.length - 1] });
+  await reloadPage();
+  const line = (t) => b.evaluate(`[...document.querySelectorAll('#activity-feed-list .activity-stream-item')].filter((e) => e.textContent.includes(${JSON.stringify(t)})).length`);
+  await eventually(async () => (await line('New Client: Once Only')) === 1, 'a new client is not in the Activity list exactly once');
+  const newest = (await api('/api/activity-logs?limit=1'))[0];
+  check(Math.abs(Date.now() - Date.parse(newest.timestamp)) < 120000, 'the newest activity has the wrong time: ' + newest.timestamp);
+  await b.evaluate(`(switchStudioLanguage('fr'), true)`);
+  await eventually(async () => (await line('Nouveau client: Once Only')) === 1, 'the Activity list stays in English');
+  await b.evaluate(`(switchStudioLanguage('en'), true)`);
+  // a supplier's order holds that supplier's items, or items with no known supplier
+  await b.evaluate(`(openPOModal(), true)`);
+  await eventually(async () => b.evaluate(`poState.items.length > 0`), 'the order window opens without anything to order');
+  const wrong = await b.evaluate(`[...document.getElementById('po-supplier-select').options].filter((o) => { document.getElementById('po-supplier-select').value = o.value; onPOSupplierChange(); const s = poState.suppliers.find((x) => String(x.id) === o.value); return poState.items.some((i) => { const it = poState.all.find((a) => a.name === i.name); return poSupplier(it) && poSupplier(it) !== s; }); }).map((o) => o.textContent)`);
+  check(!wrong.length, "an order lists another supplier's items: " + wrong);
+  await b.evaluate(`(forceHideModal('po-modal'), openSessionDurationReportModal(), true)`);
+  await eventually(async () => b.evaluate(`document.getElementById('modal-shift-overview-grid').children.length === 7`), 'the 7-day grid stays on Loading');
+  await b.evaluate(`(forceHideModal('session-duration-report-modal-overlay'), true)`);
+  // a phone: the client's timeline keeps its height, and the healing groups are not small boxes that scroll
+  const phoneClient = (await api('/api/appointments')).find((a) => a.client_id);
+  await b.size(390, 800);
+  await b.evaluate(`(openClientProfileModal(${phoneClient.client_id}), true)`);
+  await eventually(async () => b.evaluate(`((document.querySelector('#client-profile-modal-body #d3-client-appointment-timeline svg') || document.body).getBoundingClientRect().height | 0) === 120`), 'the timeline is squeezed on a phone');
+  await b.evaluate(`(closeClientProfileModal(), openAftercarePipelineModal(), true)`);
+  await sleep(600);
+  check(await b.evaluate(`[...document.querySelectorAll('.pipeline-group')].every((e) => e.scrollHeight <= e.clientHeight + 1)`), 'a healing group is squeezed on a phone');
+  await b.evaluate(`(forceHideModal('aftercare-pipeline-modal-overlay'), true)`);
+  await b.desktop();
+  check(!/chart active/.test(await b.evaluate(`document.getElementById('d3-inventory-trend-chart').textContent`)), 'Running out shows a placeholder');
 });
 
 await stop();

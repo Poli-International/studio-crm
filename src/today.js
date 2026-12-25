@@ -22,7 +22,8 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
       // ponytail: judged by the day, so two visits on one day share a form; a form linked to its visit would tell them apart
       const lastVisit = appointments.reduce((m, b) => (b !== a && Number(b.client_id) === cid && b.status === 'completed' && dayOf(b.datetime) < day && dayOf(b.datetime) > m ? dayOf(b.datetime) : m), '');
       const price = Number(a.estimated_price || a.price || 0);
-      const paidToday = financial.some((f) => Number(f.client_id) === cid && f.transaction_date === day && f.type !== 'refund' && f.status !== 'refunded' && f.source !== 'deposit');   // a deposit taken today is not the session paid
+      // a payment recorded for another of the client's visits is not this one's (1.0.98)
+      const paidToday = financial.some((f) => Number(f.client_id) === cid && (!f.appointment_id || Number(f.appointment_id) === Number(a.id)) && f.transaction_date === day && f.type !== 'refund' && f.status !== 'refunded' && f.source !== 'deposit');   // a deposit taken today is not the session paid
       const steps = {
         arrived: !!a.arrived_at || a.status === 'completed',
         form: forms.some((f) => Number(f.client_id) === cid && f.signed && new Date(f.at).getTime() >= start - 30 * DAY && dayOf(f.at) > lastVisit),

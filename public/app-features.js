@@ -493,7 +493,7 @@ function switchClientProfileTab(tabName) {
             </div>
         `;
 
-        renderD3ClientAppointmentTimeline(appointments);
+        renderD3ClientAppointmentTimeline([...appointments].sort((x, y) => new Date(x.datetime || x.date) - new Date(y.datetime || y.date)));
         renderClientAftercareCard(bodyEl.firstElementChild, client, appointments);
 
     } else if (tabName === 'notes') {

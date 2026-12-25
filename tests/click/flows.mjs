@@ -2738,6 +2738,9 @@ await flow('Calendar grid and Today: a booking shows in its artist column; a fre
     // the Calendar, day view, a column per artist
     await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-calendar').click(); document.querySelector('[data-cal-view=day]').click(); return !!document.querySelector('#cal-grid [data-appt="${booked.id}"]'); })()`), 'the booking is not on the grid');
     const col = await b.evaluate(`document.querySelector('#cal-grid [data-appt="${booked.id}"]').parentElement.dataset.calCol`);
+    // 1.0.98: a block is as tall as its session is long (the general button style made them all one line)
+    const tall = await b.evaluate(`(() => { const e = document.querySelector('#cal-grid [data-appt="${booked.id}"]'); return [e.getBoundingClientRect().height, parseFloat(e.style.height)].join(); })()`);
+    check(Math.abs(tall.split(',')[0] - tall.split(',')[1]) < 1, 'the calendar block is not as long as the session: ' + tall);
     const title = await b.evaluate(`document.getElementById('cal-grid')._cols[${col}].title`);
     check(title === artist.name, 'the booking is in the column of ' + title + ', not ' + artist.name);
     // a click on 14:00 in that column: the form opens with today, 14:00 and the artist

@@ -5,7 +5,7 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import { AsyncLocalStorage } from 'async_hooks';
 import { formatMoney } from './src/money.js';
-import { STATUSES, toTimestamp, findClash, blocksTime, toPay } from './src/bookings.js';
+import { STATUSES, toTimestamp, findClash, blocksTime, toPay, badFigures } from './src/bookings.js';
 import { creditOn, useCredit, settleDeposit, takeOffDeposit } from './src/deposits.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
 import { studioDay, dayOf, utcTime } from './src/studio-day.js';
@@ -22,7 +22,7 @@ import { docIdFor, saveScanFiles, scanPagesOf, scanFileName } from './src/scan-f
 import { PHOTO_NAME, isPhotoData, countPhotos, photosToFiles, copyPhotos } from './src/photo-files.js';
 import { mergeMedicalInto } from './src/utils/crm-utils.js';
 import { RECORD_TABLES, recordTables } from './src/record-tables.js';
-import { reorderAt } from './src/stock.js';
+import { reorderAt, runningOut } from './src/stock.js';
 import { ERASED, mentions, scrubRecord, photosIn, removeFiles, scanFilesOf, removeExpiredForms } from './src/erase.js';
 import { MONEY_DATA, isToolData, eraseFromToolData } from './src/tool-data.js';
 import { installEmail } from './src/email.js';
@@ -43,7 +43,7 @@ const __dirname = path.dirname(__filename);
 
 export function safeIsoDate(val, fallback = new Date().toISOString()) {
   if (!val || val === 'CURRENT_TIMESTAMP') return fallback;
-  const d = new Date(val);
+  const d = new Date(utcTime(val));   // the Activity list was hours off (1.0.98)
   return isNaN(d.getTime()) ? fallback : d.toISOString();
 }
 
@@ -230,8 +230,9 @@ function logActivity({ category, action, title, details, user = 'Admin Manager',
 
   // the full history stays in the activity_logs table (the list above keeps the last 200)
   try {
-    sqlite.prepare('INSERT INTO activity_logs (category, action, title, details, user, badge_color) VALUES (?, ?, ?, ?, ?, ?)')
+    const r = sqlite.prepare('INSERT INTO activity_logs (category, action, title, details, user, badge_color) VALUES (?, ?, ?, ?, ?, ?)')
       .run(String(newEntry.category ?? ''), String(newEntry.action ?? ''), String(newEntry.title ?? ''), String(newEntry.details ?? ''), newEntry.user || null, newEntry.badgeColor || null);
+    newEntry.id = Number(r.lastInsertRowid);   // one number for both lists
   } catch (e) { console.warn('[activity] not written to the database:', e.message); }
 
   // Broadcast to all connected SSE clients (both legacy format and delta format)
@@ -828,7 +829,7 @@ app.get('/api/activity-logs/stream', (req, res) => {
 
 app.get('/api/activity-logs', async (req, res) => {
   let rows = [];
-  try { rows = sqlite.prepare('SELECT id, timestamp, category, action, title, details, user, badge_color AS badgeColor FROM activity_logs ORDER BY timestamp DESC LIMIT 100').all(); }
+  try { rows = sqlite.prepare('SELECT id, timestamp, category, action, title, details, user, badge_color AS badgeColor FROM activity_logs ORDER BY id DESC LIMIT 100').all(); }
   catch (e) { console.warn('[activity] could not be read from the database:', e.message); }
   const dbLogs = rows.map(r => ({
     id: r.id,
@@ -841,16 +842,11 @@ app.get('/api/activity-logs', async (req, res) => {
     badgeColor: r.badgeColor || 'blue'
   }));
 
-  // Combine DB logs and in-memory activityLogs avoiding duplicates by title/details or timestamp
-  const combinedMap = new Map();
-  [...dbLogs, ...activityLogs].forEach(item => {
-    const key = item.id ? `id_${item.id}` : `${item.title}_${item.timestamp}`;
-    if (!combinedMap.has(key)) {
-      combinedMap.set(key, item);
-    }
-  });
-
-  let result = Array.from(combinedMap.values());
+  // the lines in memory that the database does not have (the demo's own, or a write that failed). Both lists used to be
+  // joined by number, and the numbers did not match: lines came twice and out of order (1.0.98)
+  const time = (a) => new Date(a.timestamp).getTime() || 0;
+  const same = (a, b) => a.title === b.title && a.details === b.details && Math.abs(time(a) - time(b)) < 2000;
+  let result = [...dbLogs, ...activityLogs.filter((m) => !dbLogs.some((d) => same(d, m)))].sort((a, b) => time(b) - time(a));
   if (req.may && !req.may('finance')) result = result.filter((a) => a.category !== 'financial');   // as /api/app-data (security audit 2026-12-20)
   if (req.query.category && req.query.category !== 'all') {
     result = result.filter(a => a.category === req.query.category);
@@ -1266,7 +1262,19 @@ app.get('/api/clients', (req, res) => {
   res.json(enriched);
 });
 
+// a client needs a name, and a date of birth that has been (1.0.98). whole: a new record, not a change
+function clientError(b, whole) {
+  if ((whole || b.name !== undefined) && !String(b.name || '').trim()) return 'Enter the name of the person';
+  return String(b.dob || '').slice(0, 10) > studioDay() ? 'The date of birth cannot be in the future' : null;
+}
+function itemError(b, whole) {
+  if ((whole || b.name !== undefined) && !String(b.name || '').trim()) return 'Enter the name of each new item';
+  return ['quantity', 'price', 'unit_cost', 'reorder_point'].some((f) => Number(b[f]) < 0) ? 'An amount must be a number of 0 or more.' : null;
+}
+
 app.post('/api/clients', (req, res) => {
+  const bad = clientError(req.body || {}, true);
+  if (bad) return res.status(400).json({ error: bad });
   let assignedName = req.body.assigned_staff_name || '';
   let assignedId = req.body.assigned_staff_id !== undefined && req.body.assigned_staff_id !== null && req.body.assigned_staff_id !== ''
     ? parseInt(req.body.assigned_staff_id)
@@ -1291,7 +1299,7 @@ app.post('/api/clients', (req, res) => {
     category: 'client',
     action: 'CREATED',
     title: `New Client: ${newClient.name}`,
-    details: `Client profile created with email ${newClient.email || 'N/A'}${assignedName ? ` — Assigned to ${assignedName}` : ''}`,
+    details: [newClient.email, assignedName].filter(Boolean).join(' · '),
     user: 'Admin Manager',
     badgeColor: 'purple'
   });
@@ -1313,7 +1321,9 @@ app.get('/api/clients/:id', (req, res) => {
 app.patch('/api/clients/:id', (req, res) => {
   const client = clients.find(c => c.id === parseInt(req.params.id));
   if (!client) return res.status(404).json({ error: 'Client not found' });
-  
+  const bad = clientError(req.body || {});
+  if (bad) return res.status(400).json({ error: bad });
+
   // notes have their own route, and the id is the record's (security audit 2026-12-20: a note id written here ended in an onclick)
   const { archived: _a, archived_at: _at, staff_notes: _n, id: _id, id_check: _ic, ...edits } = req.body || {};   // the ID check: its own route
   Object.assign(client, edits);
@@ -1743,7 +1753,7 @@ app.post('/api/appointments/propose-slots', (req, res) => {
         return (slotStartMs < aEnd && slotEndMs > aStart);
       });
 
-      if (!hasConflict) {
+      if (!hasConflict && slotStartMs > Date.now()) {   // today: not a time already past (1.0.98)
         const isPeak = (hourInt >= 13 && hourInt <= 16);
         proposedSlots.push({
           time: timeStr,
@@ -1785,11 +1795,16 @@ const clashAnswer = (clash) => ({ error: clash.same === 'artist' ? 'That artist 
 // newest one, and with it the aftercare, payments and lots recorded for it; a new artist did the same with a removed one's visits.
 let lastIds = {};
 const newId = (name, list) => (lastIds[name] = Math.max(lastIds[name] || 0, ...list.map((x) => Number(x.id) || 0)) + 1);
+// activity lines: parts with " · " between them, so each device shows them in its own language
+const visitTime = (a) => new Date(a.datetime).toLocaleString('sv').slice(0, 16);
+
 app.post('/api/appointments', (req, res) => {
   const when = toTimestamp(req.body.datetime);
   if (!when) return res.status(400).json({ error: 'Choose a date and time for the appointment' });
   const status = req.body.status || 'scheduled';
   if (!STATUSES.includes(status)) return res.status(400).json({ error: 'The status must be one of: ' + STATUSES.join(', ') });
+  const bad = badFigures(req.body);
+  if (bad) return res.status(400).json({ error: bad });
   let cName = req.body.client_name || '';
   if (req.body.client_id) {
     const client = clients.find(c => c.id === parseInt(req.body.client_id));
@@ -1826,13 +1841,11 @@ app.post('/api/appointments', (req, res) => {
   recordDeposit(newApp);
   if (req.body.use_credit === true) useCredit(newApp, appointments);   // after the deposit typed in: a credit is no new money
 
-  const appDate = new Date(newApp.datetime);
-  const appDateStr = !isNaN(appDate.getTime()) ? appDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : (newApp.datetime || 'Scheduled Time');
   logActivity({
     category: 'appointment',
     action: 'BOOKED',
     title: `Appointment Booked: ${cName}`,
-    details: `${newApp.service_type} scheduled for ${appDateStr} w/ ${sName}`,
+    details: `${newApp.service_type} · ${visitTime(newApp)} · ${sName}`,
     user: sName !== 'Unassigned Professional' ? sName : 'Admin Manager',
     badgeColor: 'blue'
   });
@@ -1846,6 +1859,8 @@ app.patch('/api/appointments/:id', (req, res) => {
   if (!appt) return res.status(404).json({ error: 'Appointment not found' });
   const b = req.body || {};
   if (b.datetime !== undefined && !toTimestamp(b.datetime)) return res.status(400).json({ error: 'The date and time are not a valid date' });
+  const bad = badFigures(b);
+  if (bad) return res.status(400).json({ error: bad });
   const next = { ...appt };   // changed on a copy: a clash saves nothing
   if (b.client_id) {
     const client = clients.find((c) => c.id === parseInt(b.client_id, 10));
@@ -1876,7 +1891,7 @@ app.patch('/api/appointments/:id', (req, res) => {
   Object.assign(appt, next);
   if (b.deposit_paid !== undefined) recordDeposit(appt, depositBefore);
   logActivity({ category: 'appointment', action: 'UPDATED', title: `Appointment Changed: ${appt.client_name}`,
-    details: `${appt.service_type} on ${appt.datetime}`, user: 'Admin Manager', badgeColor: 'blue' });
+    details: `${appt.service_type} · ${visitTime(appt)} · ${appt.staff_name}`, user: 'Admin Manager', badgeColor: 'blue' });
   res.json(appt);
 });
 
@@ -1912,7 +1927,7 @@ app.patch('/api/appointments/:id/status', (req, res) => {
     category: 'appointment',
     action: 'STATUS_CHANGE',
     title: `Appointment Status Changed: ${targetApp.client_name || 'Client'}`,
-    details: `Status set to "${targetApp.status}" for ${targetApp.service_type} w/ ${targetApp.staff_name}`,
+    details: `${targetApp.status} · ${targetApp.service_type} · ${targetApp.staff_name}`,
     user: targetApp.staff_name || 'Admin Manager',
     badgeColor: targetApp.status === 'completed' ? 'green' : (targetApp.status === 'cancelled' ? 'red' : 'blue')
   });
@@ -2027,6 +2042,8 @@ app.get('/api/inventory', (req, res) => {
 app.post('/api/inventory', (req, res) => {
   // the id is the server's: length + 1 repeated an id after a deletion, and the body could set one
   const { id: _ignored, ...fields } = req.body || {};
+  const bad = itemError(fields, true);
+  if (bad) return res.status(400).json({ error: bad });
   const newItem = { ...fields, id: nextItemId(inventory, stockLots) };
   inventory.push(newItem);
   keepItemLot(newItem, stockLots);
@@ -2048,6 +2065,8 @@ app.patch('/api/inventory/:id', (req, res) => {
   if (!item) return res.status(404).json({ error: 'Item not found' });
   const oldQty = item.quantity;
   const { id: _keep, ...changes } = req.body || {};
+  const bad = itemError(changes);
+  if (bad) return res.status(400).json({ error: bad });
   Object.assign(item, changes);
   keepItemLot(item, stockLots);
 
@@ -2208,7 +2227,7 @@ app.post('/api/financial', (req, res) => {
     category: 'financial',
     action: 'PAYMENT_RECORDED',
     title: `Payment Received: ${money(newTransaction.amount)}`,
-    details: `Transaction #${newTransaction.id} completed via ${newTransaction.method} (${newTransaction.source})${cName ? ` for ${cName}` : ''}`,
+    details: [cName, newTransaction.method, '#' + newTransaction.id].filter(Boolean).join(' · '),
     user: 'Admin Manager',
     badgeColor: 'green'
   });
@@ -2272,6 +2291,9 @@ app.delete('/api/financial/:id', (req, res) => {
   const idx = financial.findIndex(f => f.id === idNum);
   if (idx === -1) return res.status(404).json({ error: 'Transaction record not found' });
   const removed = financial.splice(idx, 1)[0];
+  // its counter sale or booth rent goes with it: the sale stayed in the day's list and the rent stayed paid (1.0.98)
+  sales.paymentRemoved(removed.id);
+  rent.paymentRemoved(removed.id);
   // a deposit's payment deleted: the appointment no longer says it was paid (1.0.92)
   if (removed.source === 'deposit') {
     const visit = appointments.find((a) => a.id === removed.appointment_id), amount = signedAmount(removed);
@@ -2363,6 +2385,7 @@ app.get('/api/accounting/export/sage', (req, res) => {
 // Compliance & Vault API
 app.get('/api/compliance', (req, res) => res.json(compliance));
 app.post('/api/compliance', (req, res) => {
+  if (!(req.body || {}).type) return res.status(400).json({ error: 'Choose a check' });
   const newLog = { id: compliance.length + 1, ...req.body, log_date: studioDay(), status: 'pass' };
   compliance.push(newLog);
 
@@ -2458,6 +2481,9 @@ app.delete('/api/staff/:id', (req, res) => {
   if (idx === -1) return res.status(404).json({ error: 'Professional not found' });
   const removed = staff.splice(idx, 1)[0];
   access.forgetStaff(removed.id);   // their login and sessions go with them (security audit 2026-12-20)
+  // and their coming shifts and usual station: the rota kept them for weeks (1.0.98)
+  for (let i = monthlySchedules.length - 1; i >= 0; i--) if (monthlySchedules[i].staff_id === removed.id && monthlySchedules[i].date >= studioDay()) monthlySchedules.splice(i, 1);
+  for (const s of studioStations) if (s.assignedStaff === removed.name) s.assignedStaff = '';
 
   logActivity({
     category: 'staff',
@@ -2862,6 +2888,15 @@ app.delete('/api/clients/:id/staff-notes/:noteId', (req, res) => {
 });
 
 // D3.js Supply Usage Density Heatmap by Day of the Week & Shift Endpoint
+// What left the stock in the last days, by item number: used on visits and sold at the counter
+function usedSince(days) {
+  const from = studioDay(new Date(Date.now() - days * 864e5)), used = {};
+  const add = (id, qty) => { used[id] = (used[id] || 0) + (Number(qty) || 0); };
+  procedureConsumptions.filter((l) => l.date >= from).forEach((l) => (l.items || []).forEach((i) => add(i.id, i.qty)));
+  for (const s of sqlite.prepare('SELECT lines FROM sales WHERE day >= ?').all(from)) JSON.parse(s.lines).forEach((l) => add(l.item_id, l.qty));
+  return used;
+}
+
 app.get('/api/inventory/usage-heatmap', (req, res) => {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const shifts = [
@@ -2910,6 +2945,7 @@ app.get('/api/inventory/usage-heatmap', (req, res) => {
     shifts: shifts.map(({ key, label, hours }) => ({ key, label, hours })),
     matrix,
     day_totals: dayTotals,
+    running_out: runningOut(inventory, usedSince(30)),
     summary: {
       total_weekly_units: unitsTotal,
       total_weekly_procedures: procedureConsumptions.length,
@@ -3665,6 +3701,9 @@ app.post('/api/inventory/purchase-orders', (req, res) => {
   let shippingMethod = body.shipping_method || 'FedEx Express Freight';
   let deliveryDate = body.delivery_date || body.expected_delivery || studioDay(new Date(Date.now() + 3*86400000));
 
+  if (Array.isArray(body.items) && body.items.some((i) => parseInt(i.order_qty || i.quantity || i.qty || i.orderQty) < 0 || parseFloat(i.unit_cost || i.price || i.unitCost || i.cost) < 0)) {
+    return res.status(400).json({ error: 'An order needs quantities and prices of 0 or more.' });
+  }
   if (Array.isArray(body.items) && body.items.length > 0) {
     itemsToReorder = body.items.map(item => {
       const orderQty = parseInt(item.order_qty || item.quantity || item.qty || item.orderQty) || 20;
@@ -3841,6 +3880,13 @@ app.post('/api/clients/import-csv', (req, res) => {
   res.json({ success: true, count: importedCount, skipped });
 });
 
+// "$2.50", "€2,50", "1,250.00" and "1.250,00": the last mark with one or two digits after it is the decimal one (1.0.98)
+const priceFrom = (v) => {
+  const s = String(v).replace(/[\s\u00a0$€£฿]|THB|USD|EUR|GBP/gi, '');
+  const m = /^(\d[\d.,]*)[.,](\d{1,2})$/.exec(s);
+  if (m) return Number(m[1].replace(/[.,]/g, '') + '.' + m[2]);
+  return Number(/^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s || NaN);
+};
 app.post('/api/inventory/import-csv', (req, res) => {
   const { rows, mode = 'upsert' } = req.body;
   if (!Array.isArray(rows) || !rows.length) {
@@ -3890,8 +3936,7 @@ app.post('/api/inventory/import-csv', (req, res) => {
     if (rawPrice === '' || rawPrice === null || rawPrice === undefined) {
       unitPrice = null;
     } else {
-      const cleanPriceStr = rawPrice.toString().replace('$', '').trim();
-      const parsedPrice = Number(cleanPriceStr);
+      const parsedPrice = priceFrom(rawPrice);
       if (isNaN(parsedPrice) || parsedPrice < 0) {
         rowErrors.push({ row: rowNum, field: 'UnitCost', error: `UnitCost '${rawPrice}' must be a non-negative numeric value (e.g. 18.50)` });
       } else {
@@ -4093,7 +4138,8 @@ function parseCSVText(csvText) {
     return result;
   };
 
-  const headers = parseLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, '_'));
+  const known = { phone_number: 'phone', mobile_phone: 'phone', cell_phone: 'phone', e_mail: 'email', email_address: 'email' };
+  const headers = parseLine(lines[0].replace(/^\ufeff/, '')).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, '_')).map(h => known[h] || h);
   const rows = [];
 
   for (let i = 1; i < lines.length; i++) {
@@ -5067,7 +5113,7 @@ app.delete('/api/flash-sheets/:id', (req, res) => {
 // Studio Stations & Sanitization Data
 let studioStations = [
   { id: 1, name: 'Station 1 — Main Studio', type: 'Tattoo Booth', status: 'ready', assignedStaff: 'Jaxon Vance', currentClient: 'Elena Rostova', lastSanitized: new Date(Date.now() - 45*60000).toISOString(), autoclaveCycle: 'CYCLE-8041-PASSED' },
-  { id: 2, name: 'Station 2 — VIP Private Suite', type: 'Custom Art Suite', status: 'in_use', assignedStaff: 'Kai Thorne', currentClient: 'Marcus Aurelius Vance', lastSanitized: new Date(Date.now() - 120*60000).toISOString(), autoclaveCycle: 'CYCLE-8040-PASSED' },
+  { id: 2, name: 'Station 2 — VIP Private Suite', type: 'Custom Art Suite', status: 'in_use', assignedStaff: '', currentClient: 'Marcus Aurelius Vance', lastSanitized: new Date(Date.now() - 120*60000).toISOString(), autoclaveCycle: 'CYCLE-8040-PASSED' },
   { id: 3, name: 'Station 3 — Piercing Suite B', type: 'Aseptic Piercing Suite', status: 'ready', assignedStaff: 'Maya Lin', currentClient: null, lastSanitized: new Date(Date.now() - 15*60000).toISOString(), autoclaveCycle: 'CYCLE-8042-PASSED' },
   { id: 4, name: 'Station 4 — Fine-Line Studio', type: 'Fine-Line Tattoo', status: 'sanitizing', assignedStaff: 'Soren Frost', currentClient: null, lastSanitized: new Date().toISOString(), autoclaveCycle: 'CYCLE-8043-IN_PROGRESS' }
 ];
@@ -5157,6 +5203,8 @@ app.post('/api/compliance/autoclave-logs', (req, res) => {
   const result = ['PASS', 'FAIL'].includes(text(spore_test_result).toUpperCase()) ? text(spore_test_result).toUpperCase() : null;
   const given = [autoclave_id, station, cycle_number, temperature_c, pressure_bar, duration_minutes, spore_test_result, indicator_strip, technician, notes].some((v) => text(v) !== '');
   if (!given) return res.status(400).json({ error: 'Enter the details of the cycle' });
+  // a slip of the finger must not become a safe cycle in the inspector's pack (1.0.98)
+  if ([[temperature_c, 250], [pressure_bar, 10], [duration_minutes, 1440]].some(([v, max]) => num(v) !== null && !(num(v) >= 0 && num(v) <= max))) return res.status(400).json({ error: 'Check the temperature, the pressure and the minutes of the cycle' });
 
   const newLog = {
     id: Date.now(),
@@ -5210,6 +5258,7 @@ app.post('/api/incidents', (req, res) => {
   const txt = (v, n) => String(v ?? '').trim().slice(0, n);
   const at = txt(b.occurred_at, 16);
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at) || Number.isNaN(Date.parse(at))) return res.status(400).json({ error: 'Give the date and time' });
+  if (at > new Date(Date.now() + 864e5).toLocaleString('sv').replace(' ', 'T')) return res.status(400).json({ error: 'The date and time cannot be in the future' });
   if (!INCIDENT_KINDS.includes(b.kind)) return res.status(400).json({ error: 'Choose what kind of incident it was' });
   const what = txt(b.what_happened, 4000), done = txt(b.action_taken, 4000);
   if (!what) return res.status(400).json({ error: 'Say what happened' });

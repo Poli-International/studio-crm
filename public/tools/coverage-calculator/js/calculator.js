@@ -3927,12 +3927,16 @@ function initializeUnitConverter() {
             const sqcmVal = sqcmInput ? parseFloat(sqcmInput.value) : (sqinVal * 6.4516);
 
             if (!sqinVal || sqinVal <= 0) {
-                alert('Please enter a valid area value in the converter first.');
+                if (sqinInput) sqinInput.focus();
                 return;
             }
 
             const activeTab = document.querySelector('.coverage__tab--active');
-            const tabName = activeTab ? activeTab.getAttribute('data-tab') : 'coverage';
+            let tabName = activeTab ? activeTab.getAttribute('data-tab') : 'coverage';
+            if (!['ink', 'pricing', 'session'].includes(tabName)) { // no area field there: the ink form gets it
+                tabName = 'ink';
+                document.querySelector('.coverage__tab[data-tab="ink"]').click();
+            }
             const targetVal = isMetric ? sqcmVal.toFixed(1) : sqinVal.toFixed(1);
 
             if (tabName === 'ink') {
@@ -3953,8 +3957,6 @@ function initializeUnitConverter() {
                 const h = document.getElementById('tattoo-height');
                 if (w) { w.value = dim; flashElement(w); }
                 if (h) { h.value = dim; flashElement(h); }
-            } else {
-                alert(`Value (${targetVal} ${isMetric ? 'cm²' : 'sq in'}) ready! Selected active tab is '${tabName}'.`);
             }
         });
     }

@@ -1691,7 +1691,7 @@ function handleCompare1Change() {
   const categoryKey = typeof getMaterialCategoryKey === 'function' ? getMaterialCategoryKey(selectedKey) : 'metals';
   const group = (typeof materialClassificationGroups !== 'undefined' && materialClassificationGroups[categoryKey])
     ? materialClassificationGroups[categoryKey]
-    : { title: 'Compatible Class', materials: Object.keys(materialDatabase) };
+    : { defaultName: 'Compatible Class', materials: Object.keys(materialDatabase) };
 
   // Filter compare-2 and compare-3
   [compare2, compare3].forEach(select => {
@@ -1727,7 +1727,7 @@ function handleCompare1Change() {
         <span class="compare-notice-icon"><svg class=ti-i width=1.15em height=1.15em aria-hidden=true style=vertical-align:-.18em;flex:none><use href=../shared/icons.svg#i-lock></use></svg></span>
         <span>
           <strong>${t('comparison.category_locked_title') || 'Category Locked:'}</strong>
-          ${group.title} - ${t('comparison.category_locked_desc') || 'Selections 2 & 3 are filtered to matching classification materials to prevent invalid cross-category comparisons.'}
+          ${(group.nameKey && t(group.nameKey)) || group.defaultName} - ${t('comparison.category_locked_desc') || 'Selections 2 & 3 are filtered to matching classification materials to prevent invalid cross-category comparisons.'}
         </span>
       </div>
     `;

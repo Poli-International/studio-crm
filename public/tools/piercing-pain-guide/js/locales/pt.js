@@ -8,6 +8,8 @@ window.i18nLocales.pt = {
   "app.title": "Guia de Níveis de Dor em Tatuagens e Piercings",
   "aria.body_map": "Mapa corporal anatômico interativo",
   "aria.breadcrumb": "Navegação estrutural",
+  "aria.close_anatomy": "Fechar a seção de anatomia",
+  "aria.close_friction": "Fechar a seção de atrito",
   "aria.close_compare": "Fechar painel de comparação",
   "aria.close_prep": "Fechar painel de preparação",
   "aria.close_quiz": "Fechar painel do teste de tolerância",

@@ -565,7 +565,8 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ro
         }
 
         /* Modals & Dialog Windows Fit Viewport Safely */
-        div[id*="modal"] > div, .modal-card, .modal-content {
+        /* the window itself only: "*=modal" also squeezed every box inside a "...-modal-body" (1.0.98) */
+        div[id$="modal"] > div, div[id$="modal-overlay"] > div, .modal-card, .modal-content {
             width: 95% !important;
             max-width: 95vw !important;
             max-height: 90vh !important;
@@ -1533,3 +1534,6 @@ div[id$="-modal-overlay"] > div[style*="max-height:90vh"], div[id$="-modal"] > d
     .print-hide { display: none !important; }
     .print-this, .print-this * { max-height: none !important; overflow: visible !important; }
 }
+
+/* the list of appointments on a phone: six buttons in one narrow column made each row a screen high (1.0.98) */
+@media (max-width: 640px) { #schedule-appointments-tbody .appointment-row td:last-child { min-width: 300px; text-align: left !important; } }

@@ -9,6 +9,8 @@ window.i18nLocales.it = {
   "app.title": "Guida ai livelli di dolore per tatuaggi e piercing",
   "aria.body_map": "Mappa anatomica interattiva",
   "aria.breadcrumb": "Percorso di navigazione",
+  "aria.close_anatomy": "Chiudi la sezione anatomia",
+  "aria.close_friction": "Chiudi la sezione attrito",
   "aria.close_compare": "Chiudi la sezione di confronto",
   "aria.close_prep": "Chiudi la sezione di preparazione",
   "aria.close_quiz": "Chiudi la sezione del test",

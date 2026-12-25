@@ -77,6 +77,13 @@ describe('1.0.97', () => {
     expect(form([visit(1, day, 'completed'), now], day)).toBe(true);                           // two visits on one day
   });
 
+  it('a payment for one visit does not mark the client\'s other visit that day as paid (1.0.98)', () => {
+    const day = '2026-12-20', visit = (id, hh) => ({ id, client_id: 1, datetime: at(day, hh), status: 'scheduled', estimated_price: 180 });
+    const paid = (appointment_id) => todayList({ appointments: [visit(1, '09'), visit(2, '14')], clientOf: () => ({ id: 1 }), forms: [], day, financial: [{ client_id: 1, appointment_id, transaction_date: day, type: 'payment' }] }).map((t) => t.steps.paid);
+    expect(paid(1)).toEqual([true, false]);
+    expect(paid(null)).toEqual([true, true]);   // not linked to a visit: as before
+  });
+
   it('aftercare inherited from a deleted appointment is unlinked, a real one is not', () => {
     const appts = [{ id: 6, client_id: 1, datetime: at('2026-12-24', '19') }, { id: 7, client_id: 1, datetime: at('2026-12-20', '12') }];
     const g = (appointment_id, d, named) => ({ appointment_id, given_at: at(d, '15'), procedure: 'Custom Tattoo, ' + named });

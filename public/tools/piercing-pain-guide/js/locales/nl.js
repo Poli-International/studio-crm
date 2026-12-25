@@ -8,6 +8,8 @@ window.i18nLocales.nl = {
   "app.title": "Pijnschaal voor Tattoos & Piercings",
   "aria.body_map": "Interactieve anatomische kaart",
   "aria.breadcrumb": "Kruimelpadnavigatie",
+  "aria.close_anatomy": "Anatomiegedeelte sluiten",
+  "aria.close_friction": "Wrijvingsgedeelte sluiten",
   "aria.close_compare": "Vergelijkingspaneel sluiten",
   "aria.close_prep": "Voorbereidingspaneel sluiten",
   "aria.close_quiz": "Tolerantietestpaneel sluiten",

@@ -17,5 +17,6 @@ export function paymentError(b) {
   if (paymentAmount(b.amount) === null) return 'The amount must be a number above 0';
   if (typeof b.method !== 'string' || !b.method.trim()) return 'Say how it was paid';
   if (b.type !== undefined && !PAYMENT_TYPES.includes(b.type)) return 'The type must be payment or refund';
+  if (b.transaction_date && !(/^\d{4}-\d\d-\d\d/.test(b.transaction_date) && Date.parse(b.transaction_date))) return 'The date and time are not a valid date';
   return null;
 }

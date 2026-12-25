@@ -259,7 +259,7 @@ const Visualizer = {
         // Add "Load More" button if there are more items
         if (hasMore) {
             const remaining = this.allItems.length - endIndex;
-            const loadMoreText = t('visualizer.loadMore', `Load More (${remaining} remaining)`, { count: remaining });
+            const loadMoreText = t('visualizer.loadMore', `Load More (${remaining} remaining)`, { remaining });
             html += `
                 <div class="gallery-load-more">
                     <button class="btn btn--secondary btn--large" id="load-more-btn">

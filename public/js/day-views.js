@@ -98,7 +98,7 @@
             var a = it.a, w = 100 / it.lanes;
             var label = hhmm(new Date(a.datetime)) + ' ' + (a.client_name || '') + (a.service_type ? ', ' + a.service_type : '') + (view === 'week' && a.staff_name ? ' (' + a.staff_name + ')' : '');
             return '<button type="button" data-appt="' + Number(a.id) + '" title="' + esc(label + ' - ' + tr(a.status || 'scheduled') + (it.clash ? ' - ' + tr('Clash: booked twice at this time') : '')) + '"'
-              + ' style="position:absolute;top:' + ((it.s / 60 - from) * PX) + 'px;height:' + Math.max(18, (it.e - it.s) / 60 * PX - 2) + 'px;left:calc(' + (it.lane * w) + '% + 2px);width:calc(' + w + '% - 4px);'
+              + ' style="position:absolute;top:' + ((it.s / 60 - from) * PX) + 'px;height:' + Math.max(18, (it.e - it.s) / 60 * PX - 2) + 'px !important;left:calc(' + (it.lane * w) + '% + 2px);width:calc(' + w + '% - 4px);'
               + 'background:' + (COLOURS[a.status] || COLOURS.scheduled) + ';opacity:' + (it.free ? '0.55' : '1') + ';color:#FFF;border:' + (it.clash ? '2px solid #F87171' : 'none') + ';border-radius:6px;padding:2px 5px;font-size:0.72rem;text-align:left;overflow:hidden;cursor:pointer;line-height:1.25;' + (it.free ? 'text-decoration:line-through;' : '') + '">'
               + (it.clash ? '<strong>! </strong>' : '') + esc(label) + '</button>';
           }).join('') + '</div>';

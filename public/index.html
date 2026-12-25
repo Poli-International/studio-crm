@@ -58,7 +58,7 @@
             <div style="font-weight:900;font-size:0.92rem;color:var(--ti-text, #F8FAFC);letter-spacing:0.02em;display:flex;align-items:center;gap:5px;">
               <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> STUDIO CRM
             </div>
-            <div id="studio-tagline" style="font-size:0.65rem;line-height:1.3;color:var(--ti-muted, #94A3B8);font-weight:600;max-width:170px;">Bookings, consent forms, sterilisation records and stock for tattoo and piercing studios.</div>
+            <div id="studio-tagline" style="font-size:0.65rem;line-height:1.5;color:var(--ti-muted, #94A3B8);font-weight:600;max-width:170px;">Bookings, consent forms, sterilisation records and stock for tattoo and piercing studios.</div>
           </div>
         </div>
         <button id="sidebar-close-btn" class="mobile-only" onclick="toggleSidebar(false)" style="display:none;background:none;border:none;color:var(--ti-muted, #94A3B8);font-size:1.2rem;cursor:pointer;padding:2px 6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-x></use></svg></button>
@@ -66,57 +66,57 @@
 
       <!-- The 8 Required Navigation Destinations in EXACT Order -->
       <nav class="sidebar-nav" style="display:flex;flex-direction:column;gap:5px;flex:1;overflow-y:auto;">
-        <button id="nav-dest-dashboard" class="nav-item active" onclick="navigateToDestination('dashboard')" data-i18n="nav.dashboard" title="Dashboard - Today's numbers, station status, alerts, activity feed">
+        <button id="nav-dest-dashboard" class="nav-item active" onclick="navigateToDestination('dashboard')" data-i18n="nav.dashboard">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg></span>
           <span class="nav-label">Dashboard</span>
         </button>
 
-        <button id="nav-dest-clients" class="nav-item" onclick="navigateToDestination('clients')" data-i18n="nav.clients" title="Clients - Client list & profile, documents, consent forms, history, client portal">
+        <button id="nav-dest-clients" class="nav-item" onclick="navigateToDestination('clients')" data-i18n="nav.clients">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg></span>
           <span class="nav-label">Clients</span>
         </button>
 
-        <button id="nav-dest-enquiries" class="nav-item" onclick="navigateToDestination('enquiries')" title="Enquiries: from the first message to the booking">
+        <button id="nav-dest-enquiries" class="nav-item" onclick="navigateToDestination('enquiries')">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg></span>
           <span class="nav-label">Enquiries</span>
         </button>
 
-        <button id="nav-dest-calendar" class="nav-item" onclick="navigateToDestination('calendar')" data-i18n="nav.calendar" title="Calendar - Appointments, scheduling, auto scheduler, shifts, rota">
+        <button id="nav-dest-calendar" class="nav-item" onclick="navigateToDestination('calendar')" data-i18n="nav.calendar">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg></span>
           <span class="nav-label">Calendar</span>
         </button>
 
-        <button id="nav-dest-inventory" class="nav-item" onclick="navigateToDestination('inventory')" data-i18n="nav.inventory" title="Inventory - Stock, needle & pigment lots, restock, procurement, scanner">
+        <button id="nav-dest-inventory" class="nav-item" onclick="navigateToDestination('inventory')" data-i18n="nav.inventory">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-box></use></svg></span>
           <span class="nav-label">Inventory</span>
         </button>
 
-        <button id="nav-dest-counter" class="nav-item" onclick="navigateToDestination('counter')" title="Counter sales: sell at the desk, the receipt, the cash count">
+        <button id="nav-dest-counter" class="nav-item" onclick="navigateToDestination('counter')">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-receipt></use></svg></span>
           <span class="nav-label">Counter sales</span>
         </button>
 
-        <button id="nav-dest-compliance" class="nav-item" onclick="navigateToDestination('compliance')" data-i18n="nav.compliance" title="Compliance - Sterilisation & autoclave logs, certifications, waivers, expiry audit">
+        <button id="nav-dest-compliance" class="nav-item" onclick="navigateToDestination('compliance')" data-i18n="nav.compliance">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-shield></use></svg></span>
           <span class="nav-label">Compliance</span>
         </button>
 
-        <button id="nav-dest-finance" class="nav-item" onclick="navigateToDestination('finance')" data-i18n="nav.finance" title="Finance: payments, margins, commissions, deposits, tax">
+        <button id="nav-dest-finance" class="nav-item" onclick="navigateToDestination('finance')" data-i18n="nav.finance">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg></span>
           <span class="nav-label">Finance</span>
         </button>
 
-        <button id="nav-dest-team" class="nav-item" onclick="navigateToDestination('team')" title="Team: the people, logins and roles, shifts, training, new artists">
+        <button id="nav-dest-team" class="nav-item" onclick="navigateToDestination('team')">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-users></use></svg></span>
           <span class="nav-label">Team</span>
         </button>
 
-        <button id="nav-dest-tools" class="nav-item" onclick="navigateToDestination('tools')" data-i18n="nav.tools" title="Tools - Integrated Poli tools, Consent Form Builder, calculators">
+        <button id="nav-dest-tools" class="nav-item" onclick="navigateToDestination('tools')" data-i18n="nav.tools">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-wrench></use></svg></span>
           <span class="nav-label">Tools</span>
         </button>
 
-        <button id="nav-dest-settings" class="nav-item" onclick="navigateToDestination('settings')" data-i18n="nav.settings" title="Settings - Studio details, staff accounts, preferences, theme, language">
+        <button id="nav-dest-settings" class="nav-item" onclick="navigateToDestination('settings')" data-i18n="nav.settings">
           <span class="nav-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-gear></use></svg></span>
           <span class="nav-label">Settings</span>
         </button>
@@ -367,11 +367,7 @@
               <!-- D3 Visual Activity Distribution Chart -->
               <div style="background:var(--ti-panel, #111827);padding:1rem;border-radius:10px;border:1px solid var(--ti-line, #374151);margin-bottom:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                  <span style="font-size:0.78rem;font-weight:700;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg> Activity Volume (24h Trend)</span>
-                  <div id="chart-date-filter-pill-container" style="display:flex;gap:4px;">
-                    <span class="chart-pill active" onclick="setChartDateFilter('today', this)" style="padding:2px 8px;background:var(--ti-blue, #3B82F6);color:#FFF;border-radius:12px;font-size:0.7rem;font-weight:700;cursor:pointer;">Today</span>
-                    <span class="chart-pill" onclick="setChartDateFilter('7days', this)" style="padding:2px 8px;background:var(--ti-panel2, #1F2937);color:var(--ti-muted, #9CA3AF);border-radius:12px;font-size:0.7rem;font-weight:700;cursor:pointer;">7 Days</span>
-                  </div>
+                  <span style="font-size:0.78rem;font-weight:700;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg> Activity, last 14 days</span>
                 </div>
                 <div id="d3-activity-chart" style="width:100%;height:100px;"></div>
               </div>
@@ -560,7 +556,7 @@
 
             <!-- Client Search & Table View -->
             <div style="display:flex;gap:10px;margin-bottom:1rem;">
-              <input type="text" id="clients-main-search" placeholder="Search clients by name, phone, email, or loyalty tier..." oninput="filterClientDirectoryList(this.value)" style="flex:1;padding:0.6rem 0.9rem;background:var(--ti-bg2, #0F172A);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line, #374151);border-radius:8px;font-size:0.85rem;" />
+              <input type="text" id="clients-main-search" placeholder="Search clients by name, phone or email..." oninput="filterClientDirectoryList(this.value)" style="flex:1;padding:0.6rem 0.9rem;background:var(--ti-bg2, #0F172A);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line, #374151);border-radius:8px;font-size:0.85rem;" />
             </div>
 
             <div style="overflow-x:auto;">
@@ -817,7 +813,7 @@
               <h4 style="margin:0 0 0.75rem 0;font-size:0.85rem;font-weight:800;color:var(--ti-muted, #94A3B8);text-transform:uppercase;">
                 Running out in the next 30 days
               </h4>
-              <div id="d3-inventory-trend-chart" style="width:100%;height:120px;"></div>
+              <div id="d3-inventory-trend-chart" style="width:100%;"></div>
             </div>
           </div>
         </section>
@@ -1557,8 +1553,7 @@
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-blue, #38BDF8);">Team Chat & Macros</h3>
                 <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Internal studio shift communications, canned message snippets & templates.</p>
                 <div style="display:flex;gap:6px;">
-                  <button onclick="openTeamMessengerModal()" style="padding:0.45rem 0.8rem;background:var(--ti-blue, #0284C7);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Open M Board</button>
-                  <button onclick="openMessengerMacroModal()" style="padding:0.45rem 0.8rem;background:var(--ti-panel2, #1E293B);color:var(--ti-blue, #38BDF8);border:1px solid var(--ti-line, #374151);border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Macros</button>
+                  <button onclick="openTeamMessengerModal()" style="padding:0.45rem 0.8rem;background:var(--ti-blue, #0284C7);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.8rem;cursor:pointer;">Open team messages</button>
                 </div>
               </div>
 
@@ -1976,11 +1971,6 @@ docker compose up -d</pre>
             <form onsubmit="addQuickNote(event)" style="display:flex;gap:6px;align-items:center;">
                 <input type="text" id="quick-note-input" placeholder="Pin a reminder or quick update..." required
                     style="flex:1;padding:0.45rem 0.65rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.8rem;outline:none;" />
-                <button type="button" id="btn-dictate-drawer-note" onclick="toggleVoiceDictation('quick-note-input', this)"
-                    style="padding:0.45rem 0.6rem;background:rgba(99,102,241,0.22);color:var(--ti-blue-ink, #C7D2FE);border:1px solid rgba(99,102,241,0.45);border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:3px;"
-                    title="Dictate note via Web Speech API">
-                    <span class="dictate-mic-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mic></use></svg></span>
-                </button>
                 <button type="submit" style="padding:0.45rem 0.65rem;background:var(--ti-gold, #F59E0B);color:var(--ti-panel, #111827);border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;" title="Pin note to drawer">
                     <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-pin></use></svg> Pin
                 </button>
@@ -2126,10 +2116,10 @@ docker compose up -d</pre>
                         <button type="button" onclick="startQrOnboardingTour()" style="padding:0.45rem 0.75rem;background:var(--ti-purple, #8B5CF6);color:#ffffff;border:none;border-radius:6px;font-size:0.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(139,92,246,0.3);" title="Start guided tour of the QR scanner features">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-spark></use></svg> Tour / Guide
                         </button>
-                        <button type="button" id="btn-toggle-qr-scanner" onclick="toggleQrScanner()" data-i18n="scanner.open_camera"
+                        <button type="button" id="btn-toggle-qr-scanner" onclick="toggleQrScanner()"
                             style="padding:0.45rem 0.85rem;background:var(--ti-blue, #3B82F6);color:#ffffff;border:none;border-radius:6px;font-size:0.82rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;"
                             title="Open Camera Scanner (Shortcut: Alt + S)">
-                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-camera></use></svg> Open Camera Scanner</span>
+                            <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-camera></use></svg> <span data-i18n="scanner.open_camera">Open Camera Scanner</span></span>
                             <kbd style="background:rgba(255,255,255,0.22);color:#fff;padding:1px 5px;border-radius:4px;font-size:0.7rem;font-weight:700;font-family:monospace;">Alt+S</kbd>
                         </button>
                     </div>
@@ -2329,31 +2319,10 @@ docker compose up -d</pre>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
                         <label style="font-size:0.85rem;color:var(--ti-muted, #9CA3AF);font-weight:500;">Action Details / Procedure Notes</label>
                         <div style="display:flex;align-items:center;gap:6px;">
-                            <button type="button" id="btn-dictate-speech-quick-log" onclick="toggleVoiceDictation('log-details-input', this)" data-i18n="scanner.voice_dictation"
-                                style="padding:4px 10px;background:rgba(99,102,241,0.22);color:var(--ti-blue-ink, #C7D2FE);border:1px solid rgba(99,102,241,0.45);border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;"
-                                title="Dictate procedure notes hands-free using Web Speech API">
-                                <span class="dictate-mic-icon"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mic></use></svg></span>
-                                <span class="dictate-btn-label">Voice-to-Text</span>
-                            </button>
                         </div>
                     </div>
 
                     <!-- LIVE VOICE TRANSCRIPTION FEEDBACK BANNER -->
-                    <div id="voice-dictate-indicator-log-details-input" style="display:none;background:var(--ti-bg2, #0F172A);border:1px solid var(--ti-purple-ink, #6366F1);border-radius:8px;padding:8px 12px;margin-bottom:8px;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 12px rgba(99,102,241,0.25);">
-                        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-                            <div style="display:flex;align-items:center;gap:3px;">
-                                <span style="width:3px;height:12px;background:var(--ti-alert, #EF4444);border-radius:2px;animation:micWaveBar 0.8s infinite ease-in-out;"></span>
-                                <span style="width:3px;height:18px;background:var(--ti-alert, #F87171);border-radius:2px;animation:micWaveBar 0.8s infinite ease-in-out 0.15s;"></span>
-                                <span style="width:3px;height:10px;background:var(--ti-alert, #EF4444);border-radius:2px;animation:micWaveBar 0.8s infinite ease-in-out 0.3s;"></span>
-                            </div>
-                            <div style="flex:1;min-width:0;">
-                                <div style="font-size:0.72rem;font-weight:800;color:var(--ti-alert-ink, #FCA5A5);text-transform:uppercase;letter-spacing:0.5px;"><i class=ti-dot-red></i> Listening (Web Speech API)...</div>
-                                <div id="voice-dictate-preview-log-details-input" style="font-size:0.8rem;color:var(--ti-blue-ink, #E0E7FF);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">Speak procedure notes now...</div>
-                            </div>
-                        </div>
-                        <button type="button" onclick="stopVoiceDictation()" style="background:var(--ti-alert, #EF4444);color:#FFF;border:none;border-radius:5px;padding:3px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-stop></use></svg> Stop</button>
-                    </div>
-
                     <textarea id="log-details-input" rows="3" placeholder="Provide extra details, procedure notes, needle configurations, or item codes..."
                         style="width:100%;padding:0.6rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;outline:none;resize:vertical;"></textarea>
 
@@ -2449,58 +2418,6 @@ docker compose up -d</pre>
                     </div>
                 </div>
 
-                <!-- Recurring Schedule Section -->
-                <div style="border-top:1px solid var(--ti-line, #374151);padding-top:0.85rem;margin-top:0.25rem;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                        <label style="font-size:0.85rem;color:var(--ti-gold, #FBBF24);font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;">
-                            <input type="checkbox" id="export-schedule-enable" onchange="toggleScheduleFields()" style="accent-color:var(--ti-gold, #F59E0B);width:16px;height:16px;" />
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Schedule Recurring Email Report
-                        </label>
-                    </div>
-                    
-                    <div id="export-schedule-fields" style="display:none;flex-direction:column;gap:0.75rem;background:var(--ti-panel, #111827);padding:0.85rem;border-radius:8px;border:1px solid var(--ti-line, #374151);">
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
-                            <div>
-                                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Frequency</label>
-                                <select id="export-schedule-freq" onchange="toggleScheduleDaySelect()" style="width:100%;padding:0.5rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.825rem;outline:none;">
-                                    <option value="daily" selected>Daily</option>
-                                    <option value="weekly">Weekly</option>
-                                </select>
-                            </div>
-                            <div id="export-schedule-day-container" style="display:none;">
-                                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Day of Week</label>
-                                <select id="export-schedule-day" style="width:100%;padding:0.5rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.825rem;outline:none;">
-                                    <option value="Monday">Every Monday</option>
-                                    <option value="Tuesday">Every Tuesday</option>
-                                    <option value="Wednesday">Every Wednesday</option>
-                                    <option value="Thursday">Every Thursday</option>
-                                    <option value="Friday" selected>Every Friday</option>
-                                    <option value="Saturday">Every Saturday</option>
-                                    <option value="Sunday">Every Sunday</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Delivery Time</label>
-                                <input type="time" id="export-schedule-time" value="08:00" style="width:100%;padding:0.45rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.825rem;outline:none;" />
-                            </div>
-                        </div>
-                        <div>
-                            <label style="display:block;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;">Recipient Email Address</label>
-                            <input type="email" id="export-schedule-email" placeholder="manager@studio.com" style="width:100%;padding:0.5rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#fff;font-size:0.825rem;outline:none;" />
-                        </div>
-                        <button type="button" onclick="saveScheduledReport()" style="padding:0.55rem 1rem;background:var(--ti-gold, #F59E0B);color:var(--ti-panel, #111827);border:none;border-radius:6px;font-weight:700;font-size:0.825rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> Save and schedule email
-                        </button>
-                    </div>
-
-                    <!-- Scheduled Reports List -->
-                    <div id="scheduled-reports-section" style="margin-top:0.75rem;display:none;">
-                        <span style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);font-weight:600;display:block;margin-bottom:4px;">ACTIVE RECURRING SCHEDULES</span>
-                        <div id="scheduled-reports-list" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;">
-                        </div>
-                    </div>
-                </div>
-
                 <div style="background:var(--ti-panel, #111827);padding:0.75rem 1rem;border-radius:8px;border:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
                     <span style="font-size:0.85rem;color:var(--ti-muted, #9CA3AF);">Matching Log Entries:</span>
                     <span id="export-preview-count" style="font-size:0.95rem;font-weight:700;color:var(--ti-green, #10B981);">0 entries</span>
@@ -2535,7 +2452,7 @@ docker compose up -d</pre>
                         <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> Session Duration Analysis & Procedure Efficiency Report
                     </h2>
                     <p style="margin:4px 0 0 0;font-size:0.85rem;color:var(--ti-muted, #9CA3AF);">
-                        D3-visualized average session times, procedure duration benchmarks, and artist productivity metrics
+                        Average session length and hours worked, per service and artist
                     </p>
                 </div>
                 <div class="no-print" style="display:flex;align-items:center;gap:8px;">
@@ -2610,7 +2527,7 @@ docker compose up -d</pre>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
                     <div>
                         <h3 style="margin:0;font-size:1.05rem;font-weight:700;color:var(--ti-text, #F9FAFB);display:flex;align-items:center;gap:8px;">
-                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg> D3 Average Session Duration by Procedure & Artist
+                            <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-chart></use></svg> Average Session Duration by Procedure
                         </h3>
                         <p style="margin:2px 0 0 0;font-size:0.78rem;color:var(--ti-muted, #9CA3AF);">
                             Grouped duration breakdown comparing logged needle time against standard studio estimates
@@ -2620,12 +2537,7 @@ docker compose up -d</pre>
                         <div>
                             <select id="sd-procedure-filter" aria-label="Procedure" onchange="renderD3SessionDurationChart()" style="padding:0.45rem 0.75rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.8rem;outline:none;">
                                 <option value="all">All Procedures</option>
-                                <option value="Full Back Tattoo">Full Back Tattoo</option>
-                                <option value="Custom Sleeve">Custom Sleeve</option>
-                                <option value="Fine Line Piercing">Fine Line Piercing</option>
-                                <option value="Color Touch-Up">Color Touch-Up</option>
-                                <option value="Consultation & Stencil">Consultation & Stencil</option>
-                            </select>
+                                </select>
                         </div>
                         <div>
                             <select id="sd-artist-filter" aria-label="Artist" onchange="renderD3SessionDurationChart()" style="padding:0.45rem 0.75rem;background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.8rem;outline:none;">
@@ -2653,7 +2565,7 @@ docker compose up -d</pre>
                         <button onclick="openQuickTableExportModal('session-duration-breakdown-table')" style="background:rgba(245, 158, 11, 0.15);color:var(--ti-gold, #FBBF24);border:1px solid rgba(245, 158, 11, 0.35);padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Quick Export Table (Hotkey: Alt+E)">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-bolt></use></svg> Quick Export (Alt+E)
                         </button>
-                        <span style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">Drag headers (⠿) to reorder columns</span>
+                        
                     </div>
                 </div>
                 <div style="overflow-x:auto;">
@@ -3295,7 +3207,7 @@ docker compose up -d</pre>
             <!-- Footer Actions -->
             <div style="padding:1rem 1.5rem;background:var(--ti-panel, #111827);border-top:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <span id="summary-report-timestamp" style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);"></span>
-                <div style="display:flex;gap:10px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
                     <button onclick="copyDailySummaryToClipboard()" style="padding:0.6rem 1.1rem;background:var(--ti-line, #374151);color:var(--ti-text, #F3F4F6);border:none;border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clipboard></use></svg> Copy Text Summary</button>
                     <button onclick="printWindowOf(this)" style="padding:0.6rem 1.25rem;background:var(--ti-green, #10B981);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> Print / Export Summary (PDF)</button>
                 </div>
@@ -3961,24 +3873,6 @@ docker compose up -d</pre>
                 <button onclick="closeAutoclaveVaultModal()" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.5rem;cursor:pointer;">&times;</button>
             </div>
             <div style="padding:1.25rem;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;" id="autoclave-vault-modal-body">
-                <!-- Content loaded dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. Artist Station & Chair Capacity Matrix Heatmap Modal -->
-    <div id="station-heatmap-modal-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);z-index:2000013;align-items:center;justify-content:center;padding:1rem;">
-        <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:16px;width:95%;max-width:920px;color:var(--ti-text, #F9FAFB);box-shadow:0 25px 50px -12px rgba(0,0,0,0.7);overflow:hidden;max-height:90vh;display:flex;flex-direction:column;">
-            <div style="padding:1.25rem 1.5rem;background:var(--ti-panel2, #1F2937);border-bottom:1px solid var(--ti-line, #374151);display:flex;justify-content:space-between;align-items:center;">
-                <div>
-                    <h3 style="margin:0;font-size:1.25rem;font-weight:800;color:var(--ti-alert-ink, #F87171);display:flex;align-items:center;gap:8px;">
-                        <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-flame></use></svg> Busy times per station
-                    </h3>
-                    <p style="margin:3px 0 0 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Hourly chair utilization across all studio stations to eliminate booth double-booking.</p>
-                </div>
-                <button onclick="closeStationHeatmapModal()" style="background:none;border:none;color:var(--ti-muted, #9CA3AF);font-size:1.5rem;cursor:pointer;">&times;</button>
-            </div>
-            <div style="padding:1.25rem;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;" id="station-heatmap-modal-body">
                 <!-- Content loaded dynamically -->
             </div>
         </div>
@@ -5144,7 +5038,6 @@ docker compose up -d</pre>
 <script src="./js/04-navigation.js"></script>
 <script src="./js/05-iframe-sync.js"></script>
 <script src="./js/06-modals-tabs.js"></script>
-<script src="./js/07-scheduled-reports.js"></script>
 <script src="./js/08-extended-operations.js"></script>
 <script src="./js/staff.js"></script>
 <script src="./js/assessment.js"></script>
@@ -5154,6 +5047,7 @@ docker compose up -d</pre>
 <script src="./js/fire-log.js"></script>
 <script src="./js/documents.js"></script>
 <script src="./js/client-messages.js"></script>
+<script src="./js/csv-rows.js"></script>
 <script src="./js/day-views.js"></script>
 <script src="./js/lots.js"></script>
 <script src="./js/piercings.js"></script>
@@ -5363,7 +5257,7 @@ docker compose up -d</pre>
                     <div id="client-profile-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;font-size:0.78rem;color:var(--ti-muted, #94A3B8);"></div>
                 </div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <select id="client-profile-tool" aria-label="Open a tool for this client" onchange="openToolForActiveClient(this)" style="padding:8px 10px;background:var(--ti-panel, #111827);color:var(--ti-text, #F8FAFC);border:1px solid var(--ti-line, #334155);border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;max-width:200px;">
                     <option value="">Tools for this client</option>
                     <option value="aftercare-schedule-generator">Aftercare Schedule Generator</option>
@@ -5489,7 +5383,7 @@ docker compose up -d</pre>
                 <div><label for="new-appt-station" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Station</label><select id="new-appt-station" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"><option value="">No station</option></select></div>
                 <div><label for="new-appt-date" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Date</label><input type="date" id="new-appt-date" required style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 <div><label for="new-appt-time" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Time</label><input type="time" id="new-appt-time" value="14:00" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
-                <div><label for="new-appt-duration" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Duration, minutes</label><input type="number" id="new-appt-duration" value="120" min="15" step="15" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
+                <div><label for="new-appt-duration" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Duration, minutes</label><input type="number" id="new-appt-duration" value="120" max="1440" min="15" step="15" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 <div><label for="new-appt-price" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Estimated price</label><input type="number" id="new-appt-price" value="0" min="0" step="0.01" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 <div><label for="new-appt-deposit" style="display:block;font-size:0.75rem;font-weight:700;color:var(--ti-muted, #94A3B8);margin-bottom:4px;">Deposit paid</label><input type="number" id="new-appt-deposit" value="0" min="0" step="0.01" style="width:100%;padding:9px 12px;background:var(--ti-panel2, #1E293B);border:1px solid var(--ti-line2, #475569);border-radius:8px;color:var(--ti-text, #F8FAFC);font-size:0.875rem;box-sizing:border-box;"></div>
                 </div>

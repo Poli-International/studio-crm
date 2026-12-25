@@ -9,6 +9,8 @@ window.i18nLocales.de = {
   "app.title": "Schmerzskala für Tattoos & Piercings",
   "aria.body_map": "Interaktive anatomische Übersicht",
   "aria.breadcrumb": "Brotkrumennavigation",
+  "aria.close_anatomy": "Anatomiebereich schließen",
+  "aria.close_friction": "Reibungsbereich schließen",
   "aria.close_compare": "Vergleichsbereich schließen",
   "aria.close_prep": "Vorbereitungsbereich schließen",
   "aria.close_quiz": "Quizbereich schließen",

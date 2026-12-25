@@ -12,6 +12,19 @@ export function toTimestamp(x) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+// A length or an amount that cannot be right: the message to show, or null. A slip of the finger in the length kept the
+// artist busy for weeks (1.0.98). Left out or empty: the usual values are used.
+export function badFigures(b) {
+  const given = (v) => v !== undefined && v !== null && v !== '';
+  const m = Number(b.duration_minutes);
+  if (given(b.duration_minutes) && !(m >= 1 && m <= 24 * 60)) return 'The length must be between 1 minute and 24 hours';
+  if (['estimated_price', 'deposit_paid'].some((f) => given(b[f]) && Number(b[f]) < 0)) return 'The price and the deposit cannot be below 0';
+  return null;
+}
+
+// A talk only: no form to sign, no lots, no aftercare, nothing to heal (1.0.98). By the service's name, in the CRM's languages.
+export const isConsultation = (a) => /consul|beratung|ปรึกษา/i.test(String((a && (a.service_type || a.service)) || ''));
+
 const text = (s) => String(s || '').trim().toLowerCase();
 const span = (a) => {
   const start = new Date(a.datetime).getTime();

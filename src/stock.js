@@ -13,3 +13,9 @@ export function reorderAt(item, settings = {}) {
   const studio = number(settings && settings.reorderThreshold);
   return studio !== null ? studio : 10;
 }
+
+// The items that will be used up within 30 days, at the pace of the last 30 (1.0.98). used: { item number: how many }
+export function runningOut(items, used) {
+  return items.map((i) => ({ name: i.name, quantity: Number(i.quantity) || 0, days: Math.floor((Number(i.quantity) || 0) / ((used[i.id] || 0) / 30)) }))
+    .filter((i) => i.days <= 30).sort((a, b) => a.days - b.days);   // nothing used: Infinity or NaN, not listed
+}

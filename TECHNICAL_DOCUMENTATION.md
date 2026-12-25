@@ -437,6 +437,32 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.0.98
+
+Found by playing a busy sample studio (four weeks of visits, awkward names, every status, odd figures). Tests: `tests/play-1098.test.js`, `tests/numbers-times-1097.test.js`, and the flows "A busy studio (1.0.98)" and "Calendar grid and Today".
+
+- **Calendar**: a block is as tall as its session. The general button style (`height: auto !important` in `01-base.css`) overrode it.
+- **Today**: a payment linked to one visit no longer marks the client's other visit paid. A consultation needs no form, lots or aftercare (`isConsultation` in `src/bookings.js`, by the service's name).
+- **Emails**: no aftercare sheet and no healing check-in after a consultation.
+- **Activity list**: `/api/activity-logs` joined the database's lines and the ones in memory by number, and the numbers did not match: lines came twice, out of order, and the database's times were read as local time (`safeIsoDate` now uses `utcTime`). A new line takes its number from the database. Titles are translated before the colon (`activityTitle`), details part by part around " · ".
+- **Bookings**: `badFigures` refuses a length over 24 hours or under 1 minute, and a price or deposit below 0. The Multi-session planner no longer offers times already past today.
+- **Records**: a client needs a name and a date of birth that has been; a stock item needs a name and figures of 0 or more; a payment day must be a day. The screens show the reason. Archiving a client says how many coming appointments they have. Removing an artist also removes their coming shifts and frees their station.
+- **Purchase orders**: open on a supplier with something to reorder, and list only that supplier's items and those with no known supplier.
+- **Reports**: Artist Commission shows the split, not only the takings; the duration report shows who works in the next 7 days and filters on the services really done; Running out in the next 30 days is worked out from what was used and sold (`runningOut` in `src/stock.js`); Copy Text Summary copies the window's own figures.
+- **Finance**: deleting the payment of a counter sale removes the sale and puts its items back in stock; of a booth rent, the rent is owed again (`paymentRemoved` in `src/sales.js` and `src/rent.js`).
+- **Messages**: without a phone number in Settings the sentence goes without "or call" (`fill` in `src/email.js`); an enquiry message needs its date or amount first.
+- **Compliance**: an autoclave cycle with an impossible temperature, pressure or time, and an incident in the future, are refused.
+- **Phones**: the window rule in `01-base.css` matched every "...-modal-body" too and squeezed what was inside; the client's timeline keeps its size and scrolls.
+- **Removed**: buttons that did nothing (voice dictation, Today / 7 Days on the activity chart, Macros, Alt+V), and "Schedule Recurring Email Report", which nothing ever sent (`public/js/07-scheduled-reports.js`).
+- **Lists from Excel or another program**: `public/js/csv-rows.js` reads a pasted client or stock list: `,` `;` or tabs, line breaks in
+  quotes, and the usual column names in the 8 languages. A birth date whose day and month cannot be told apart is not guessed: it goes
+  into the client's notes. Stock prices: `priceFrom` in `server.js` ("€2,50", "1.250,00"); refused lines are named on the screen.
+- **Tools**: missing names and `{codes}` in the stencil calculator, jewellery sizes, material checker, pain guide and training tracker;
+  the tracker's backup restored twice no longer doubles the staff; the coverage calculator puts its area into the ink form.
+- **Client profile**: the Notes, Appointments, Waivers and Work tabs had never been in the language lists (98 texts added in 7 languages).
+  A waiver saved without a signature says "not signed". Orders refuse quantities or prices below 0. The appointment list fits a phone.
+- Tests: `tests/csv-rows-1098.test.js` and the flows "Lists and tools (1.0.98)" and "Client profile (1.0.98)".
+
 ### 1.0.97
 
 **Numbers are never given twice, times are the studio's, a date of birth is quick to fill in** (Henry, 2026-12-24).

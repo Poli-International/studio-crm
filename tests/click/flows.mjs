@@ -55,7 +55,12 @@ async function press(rowSel, rowText, label) {
   check(t && !t.covered, `"${label}" for ${rowText} ` + (t ? 'is covered by ' + t.covered : 'is not on the screen'));
 }
 
+// FLOW_RANGE=0-38: only those flows, so the parts can run side by side
+const [flowFrom, flowTo] = (process.env.FLOW_RANGE || '0-9999').split('-').map(Number);
+let flowNumber = -1;
 async function flow(name, fn) {
+  flowNumber++;
+  if (flowNumber < flowFrom || flowNumber > flowTo) return;
   if (process.env.FLOW && !name.includes(process.env.FLOW)) return;
   b.reset();
   try {
@@ -1704,13 +1709,13 @@ await flow('New artists: a typed note is kept, the minimum standard gates the tr
 
 await flow('Team board: a message is saved and still there after a reload', async () => {
   await b.clickText('Team');
-  await b.clickText('Open M Board');
+  await b.clickText('Open team messages');
   await b.type('#mboard-chat-input', 'Flow message for the team');
   await b.clickText('Send', '#team-messenger-overlay');
   await eventually(async () => (await text('#mboard-messages-stream')).includes('Flow message for the team'), 'the message is not on the board');
   await b.goto(url);
   await b.clickText('Team');
-  await b.clickText('Open M Board');
+  await b.clickText('Open team messages');
   await eventually(async () => (await text('#mboard-messages-stream')).includes('Flow message for the team'), 'the message was gone after a reload');
 });
 
@@ -2738,6 +2743,9 @@ await flow('Calendar grid and Today: a booking shows in its artist column; a fre
     // the Calendar, day view, a column per artist
     await eventually(async () => b.evaluate(`(() => { document.getElementById('nav-dest-calendar').click(); document.querySelector('[data-cal-view=day]').click(); return !!document.querySelector('#cal-grid [data-appt="${booked.id}"]'); })()`), 'the booking is not on the grid');
     const col = await b.evaluate(`document.querySelector('#cal-grid [data-appt="${booked.id}"]').parentElement.dataset.calCol`);
+    // 1.0.98: a block is as tall as its session is long (the general button style made them all one line)
+    const tall = await b.evaluate(`(() => { const e = document.querySelector('#cal-grid [data-appt="${booked.id}"]'); return [e.getBoundingClientRect().height, parseFloat(e.style.height)].join(); })()`);
+    check(Math.abs(tall.split(',')[0] - tall.split(',')[1]) < 1, 'the calendar block is not as long as the session: ' + tall);
     const title = await b.evaluate(`document.getElementById('cal-grid')._cols[${col}].title`);
     check(title === artist.name, 'the booking is in the column of ' + title + ', not ' + artist.name);
     // a click on 14:00 in that column: the form opens with today, 14:00 and the artist
@@ -3842,6 +3850,109 @@ await flow('Duration Report: Quick Export opens in front of the report, can be c
   await eventually(async () => b.evaluate(`[...document.querySelectorAll('#quick-table-export-modal-overlay button')].every((x) => { const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`), 'the export window is behind the report');
   check((await b.evaluate(`document.getElementById('quick-export-target-select').value`)) === 'session-duration-breakdown-table', 'the report is not the list chosen');
   await b.evaluate(`(closeQuickTableExportModal(), forceHideModal('session-duration-report-modal-overlay'), true)`);
+});
+
+await flow('A busy studio (1.0.98): the Activity list once each and translated, orders for the right supplier, no empty windows', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  await post('/api/clients', { name: 'Once Only' });
+  const suppliers = (await api('/api/inventory/suppliers')), names = (Array.isArray(suppliers) ? suppliers : suppliers.suppliers).map((s) => s.name);
+  await post('/api/inventory', { name: 'Nearly gone', quantity: 1, reorder_point: 5, supplier: names[names.length - 1] });
+  await reloadPage();
+  const line = (t) => b.evaluate(`[...document.querySelectorAll('#activity-feed-list .activity-stream-item')].filter((e) => e.textContent.includes(${JSON.stringify(t)})).length`);
+  await eventually(async () => (await line('New Client: Once Only')) === 1, 'a new client is not in the Activity list exactly once');
+  const newest = (await api('/api/activity-logs?limit=1'))[0];
+  check(Math.abs(Date.now() - Date.parse(newest.timestamp)) < 120000, 'the newest activity has the wrong time: ' + newest.timestamp);
+  await b.evaluate(`(switchStudioLanguage('fr'), true)`);
+  await eventually(async () => (await line('Nouveau client: Once Only')) === 1, 'the Activity list stays in English');
+  await b.evaluate(`(switchStudioLanguage('en'), true)`);
+  // a supplier's order holds that supplier's items, or items with no known supplier
+  await b.evaluate(`(openPOModal(), true)`);
+  await eventually(async () => b.evaluate(`poState.items.length > 0`), 'the order window opens without anything to order');
+  const wrong = await b.evaluate(`[...document.getElementById('po-supplier-select').options].filter((o) => { document.getElementById('po-supplier-select').value = o.value; onPOSupplierChange(); const s = poState.suppliers.find((x) => String(x.id) === o.value); return poState.items.some((i) => { const it = poState.all.find((a) => a.name === i.name); return poSupplier(it) && poSupplier(it) !== s; }); }).map((o) => o.textContent)`);
+  check(!wrong.length, "an order lists another supplier's items: " + wrong);
+  await b.evaluate(`(forceHideModal('po-modal'), openSessionDurationReportModal(), true)`);
+  await eventually(async () => b.evaluate(`document.getElementById('modal-shift-overview-grid').children.length === 7`), 'the 7-day grid stays on Loading');
+  await b.evaluate(`(forceHideModal('session-duration-report-modal-overlay'), true)`);
+  // a phone: the client's timeline keeps its height, and the healing groups are not small boxes that scroll
+  // its own appointment: by now the flows before may have removed every other one
+  const phoneClient = { client_id: (await api('/api/clients')).find((c) => c.name === 'Once Only').id };
+  await post('/api/appointments', { client_id: phoneClient.client_id, datetime: new Date(Date.now() + 40 * 864e5).toISOString(), duration_minutes: 60, service_type: 'Timeline', force: true });
+  await b.size(390, 800);
+  await b.evaluate(`(openClientProfileModal(${phoneClient.client_id}), true)`);
+  await eventually(async () => b.evaluate(`((document.querySelector('#client-profile-modal-body #d3-client-appointment-timeline svg') || document.body).getBoundingClientRect().height | 0) === 120`), 'the timeline is squeezed on a phone');
+  await b.evaluate(`(closeClientProfileModal(), openAftercarePipelineModal(), true)`);
+  await sleep(600);
+  check(await b.evaluate(`[...document.querySelectorAll('.pipeline-group')].every((e) => e.scrollHeight <= e.clientHeight + 1)`), 'a healing group is squeezed on a phone');
+  await b.evaluate(`(forceHideModal('aftercare-pipeline-modal-overlay'), true)`);
+  await b.desktop();
+  check(!/chart active/.test(await b.evaluate(`document.getElementById('d3-inventory-trend-chart').textContent`)), 'Running out shows a placeholder');
+});
+
+await flow('Lists and tools (1.0.98): an Excel list, refused stock lines named, no {codes} in the tools, a backup restored once', async () => {
+  await b.clickText('Settings');
+  await b.clickText('Import Data');
+  await b.type('#import-csv-text', 'Nom;Prénom;Téléphone;Date de naissance\nExcel;Anne;0612345678;25/12/1980');
+  check((await text('#csv-validation-preview')).startsWith('1 '), 'a list with semicolons is not counted: ' + await text('#csv-validation-preview'));
+  await b.clickText('Import CSV Rows');
+  let anne;
+  await eventually(async () => { anne = (await api('/api/clients')).find((c) => c.name === 'Anne Excel'); return !!anne; }, 'a list from Excel (semicolons) was not imported');
+  check(anne.phone === '0612345678' && anne.dob === '1980-12-25', 'the phone or birth date was lost: ' + JSON.stringify(anne));
+  const said = await b.evaluate(`(async () => { const T = [], o = window.showStudioToast; window.showStudioToast = (m) => T.push(m);
+    document.getElementById('import-target-select').value = 'inventory'; document.getElementById('import-csv-text').value = 'name;quantity;price\\nEuro Ink;4;€2,50\\nBig Machine;1;1.250,00\\nBad Ink;-2;3';
+    await submitCSVImport(); window.showStudioToast = o; return T.join(' | '); })()`);
+  check(said.includes('Bad Ink'), 'a refused stock line is not named: ' + said);
+  const stock = await api('/api/inventory'), price = (n) => (stock.find((i) => i.name === n) || {}).price;
+  check(price('Euro Ink') === 2.5 && price('Big Machine') === 1250, 'prices read wrong: ' + price('Euro Ink') + ', ' + price('Big Machine'));
+  // the tools, each opened for real
+  const open = async (t) => { await b.goto(url + 'tools/' + t + '/index.html'); await sleep(700); };
+  const codes = () => b.evaluate(`(document.body.innerText.match(/.{0,30}(undefined|\\{\\w+\\}).{0,30}/g) || []).join(' | ')`);
+  await open('jewelry-size-visualizer');
+  check(await b.evaluate(`/\\d/.test(document.getElementById('load-more-btn').textContent)`) && !(await codes()), 'jewellery: ' + await codes());
+  await open('material-certification-checker');
+  await b.evaluate(`(() => { const s = document.getElementById('compare-1'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+  check(!/undefined/.test(await b.evaluate(`document.querySelector('.compare-notice-badge').textContent`)), 'the material comparison says "undefined"');
+  await open('coverage-calculator');
+  await b.evaluate(`(document.querySelector('.coverage__tab[data-tab="inventory"]').click(), document.querySelector('.coverage__preset-btn[data-sqin="25"]').click(), document.getElementById('converter-apply-active').click(), 1)`);
+  check(Number(await b.evaluate(`document.getElementById('ink-area').value`)) > 0, 'the converted area did not reach the ink form');
+  await open('stencil-calculator');
+  check(!/bp_/.test(await b.evaluate(`document.body.textContent`)), 'the stencil calculator lists body parts by their code');
+  await open('bbp-training-tracker');
+  const restore = () => b.evaluate(`(async () => { const wait = (n) => new Promise((r) => setTimeout(r, n)); document.getElementById('restore-json-btn').click();
+    const data = { format: 'poli-bbp-tracker-backup', profiles: [{ id: 'default', name: 'S' }], activeProfileId: 'default', studioNames: { default: 'S' }, data: { default: [{ id: 'r1', name: 'Rita Once', role: 'Piercer', trainingDate: '2026-01-05', renewalDate: '2027-01-05' }] } };
+    const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'b.json', { type: 'application/json' })); const i = document.getElementById('restore-file-input'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await wait(400);
+    const says = document.getElementById('restore-preview-count-text').textContent; document.getElementById('restore-confirm-btn').click(); await wait(300);
+    return says + ' / ' + (document.body.innerText.match(/Rita Once/g) || []).length; })()`);
+  const one = await restore(), two = await restore();
+  check(/^1 .*\/ 1$/.test(one), 'the training backup: ' + one);
+  check(two === one, 'the same backup restored twice doubles the staff: ' + two);
+  check(!(await codes()), 'the training tracker shows a code: ' + await codes());
+});
+
+await flow('Client profile (1.0.98): every tab translated, a waiver without a signature says so, no order for minus three', async () => {
+  const post = (p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.status)`);
+  check((await post('/api/inventory/purchase-orders', { supplier: 'X', items: [{ name: 'Ink', qty: -3, price: 2 }] })) === 400, 'an order for minus three items is accepted');
+  // a client of its own, with one appointment and one unsigned waiver
+  await post('/api/clients', { name: 'Tabs Client' });
+  const id = (await api('/api/clients')).find((c) => c.name === 'Tabs Client').id;
+  await post('/api/appointments', { client_id: id, datetime: new Date(Date.now() + 41 * 864e5).toISOString(), duration_minutes: 60, service_type: 'Tabs', force: true });
+  await post('/api/waivers', { client_id: id, client_name: 'Tabs Client', service_type: 'Test' });
+  await reloadPage();
+  await b.evaluate(`(switchStudioLanguage('th'), openClientProfileModal(${id}), true)`);
+  await sleep(900);
+  for (const tab of ['notes', 'appointments', 'waivers', 'tattoo-work']) {
+    await b.evaluate(`(switchClientProfileTab(${JSON.stringify(tab)}), true)`);
+    await sleep(500);
+    const english = await b.evaluate(`(document.getElementById('client-profile-modal-body').innerText.match(/Staff Note|STAFF|CATEGORY|Oldest|VERIFIED|Artist:|Receipt|View waiver|not signed|Upload|Session Title|Technique|Client Gallery|Archive/g) || []).join(', ')`);
+    check(!english, 'the ' + tab + ' tab is still English in Thai: ' + english);
+    if (tab === 'waivers') check(await b.evaluate(`document.querySelectorAll('.cp-waiver-unsigned').length`) === 1, 'a waiver without a signature is shown as signed');
+  }
+  await b.evaluate(`(closeClientProfileModal(), switchStudioLanguage('en'), true)`);
+  await b.phone();
+  await b.evaluate(`(navigateToDestination('calendar'), document.querySelector('.appointment-row') || renderAppointmentsList(), true)`);
+  await sleep(500);
+  const tall = await b.evaluate(`Math.max(0, ...[...document.querySelectorAll('.appointment-row')].map((e) => e.offsetHeight))`);
+  check(tall < 170, 'a row of the appointment list is ' + tall + ' px high on a phone');
+  await b.desktop();
 });
 
 await stop();

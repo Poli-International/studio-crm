@@ -12,7 +12,8 @@ const st = (a) => String(a.status || '').toLowerCase();
 export function monthReport(month, { appointments = [], financial = [], staff = [], purchaseOrders = [] }) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month || ''))) return { error: 'Choose a month.' };
   const inMonth = (d) => dayOf(d).slice(0, 7) === month;   // the studio's month, not the UTC one (1.0.92)
-  const nameOf = (id) => (staff.find((p) => Number(p.id) === Number(id)) || {}).name || 'No artist';
+  const nameOf = (id) => (staff.find((p) => Number(p.id) === Number(id)) || {}).name
+    || (appointments.find((a) => Number(a.staff_id) === Number(id) && a.staff_name) || {}).staff_name || 'No artist';   // someone who left keeps their name (1.0.99)
   const appts = appointments.filter((a) => !a.archived && inMonth(a.datetime || a.date));
   const pays = financial.filter((f) => f.status === 'completed' && inMonth(f.transaction_date));   // as For your accountant counts them
 

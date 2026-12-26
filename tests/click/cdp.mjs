@@ -346,6 +346,8 @@ export async function launchBrowser() {
       await evaluate('document.fonts.ready.then(() => true)').catch(() => {});
       await settle();
     },
+    // a studio in another part of the world
+    async zone(id) { await cdp('Emulation.setTimezoneOverride', { timezoneId: id }); },
     // a tablet held upright, used with fingers
     async tablet() {
       await cdp('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: true });

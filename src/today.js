@@ -2,7 +2,7 @@
 // The steps of a visit, in order: arrived, form signed, lots used (1.0.61), session done, paid, aftercare given,
 // follow-up booked (or not needed: `no_followup`, 1.0.94). A studio that keeps no lots has nothing to record there: that step counts as done.
 import { studioDay, dayOf } from './studio-day.js';
-import { isConsultation } from './bookings.js';
+import { isConsultation, toPay } from './bookings.js';
 
 export const STEPS = ['arrived', 'form', 'lots', 'done', 'paid', 'aftercare', 'followup'];
 const OFF = ['cancelled', 'no-show'];
@@ -26,12 +26,15 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
       // a payment recorded for another of the client's visits is not this one's (1.0.98)
       const paidToday = financial.some((f) => Number(f.client_id) === cid && (!f.appointment_id || Number(f.appointment_id) === Number(a.id)) && f.transaction_date === day && f.type !== 'refund' && f.status !== 'refunded' && f.source !== 'deposit');   // a deposit taken today is not the session paid
       const talk = isConsultation(a);
+      // what was paid for this visit on any day: paid ahead, it was asked again in full (1.0.99)
+      const mine = financial.filter((f) => Number(f.appointment_id) === Number(a.id) && f.source !== 'deposit' && f.status !== 'pending');
+      const left = toPay(a, mine.length ? mine.reduce((s, f) => s + (f.type === 'refund' ? -1 : 1) * Number(f.amount || 0), 0) : undefined);
       const steps = {
         arrived: !!a.arrived_at || a.status === 'completed',
         form: talk || forms.some((f) => Number(f.client_id) === cid && f.signed && new Date(f.at).getTime() >= start - 30 * DAY && dayOf(f.at) > lastVisit),
         lots: talk || !lotsKept || (a.used || []).length > 0,
         done: a.status === 'completed',
-        paid: paidToday || (talk && !(price > 0)) || (price > 0 && Number(a.deposit_paid || 0) >= price),
+        paid: paidToday || (talk && !(price > 0)) || (price > 0 && (left === null ? Number(a.deposit_paid || 0) >= price : left === 0)),
         aftercare: talk || (client.aftercare_given || []).some((g) => String(g.appointment_id) === String(a.id)),
         followup: !!a.no_followup || appointments.some((b) => b !== a && Number(b.client_id) === cid && t(b) > start && !OFF.includes(b.status) && !b.archived),
       };
@@ -39,7 +42,7 @@ export function todayList({ appointments, clientOf, forms, financial, lotsKept =
       return {
         id: a.id, datetime: a.datetime, duration_minutes: a.duration_minutes || 60, status: a.status || 'scheduled',
         client_id: a.client_id, client_name: client.name || a.client_name || '', staff_id: a.staff_id || null, staff_name: a.staff_name || '', station: a.station || '',
-        service_type: a.service_type || '', price, deposit_paid: Number(a.deposit_paid || 0), no_followup: !!a.no_followup,
+        service_type: a.service_type || '', price, deposit_paid: Number(a.deposit_paid || 0), to_pay: left, no_followup: !!a.no_followup,
         steps, next: off ? null : (STEPS.find((s) => !steps[s]) || null),
       };
     });

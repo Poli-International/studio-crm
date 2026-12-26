@@ -147,9 +147,9 @@ describe('Erase this person\'s data', () => {
     expect(w.client_id == null).toBe(true);
   });
 
-  it('the next new client gets the same number and none of the kept records', async () => {
+  it('the next new client gets a new number and none of the kept records', async () => {
     const n = (await call('POST', '/api/clients', { name: 'New Person' })).body;
-    expect(n.id).toBe(z.id);
+    expect(n.id).toBeGreaterThan(z.id);   // a number is given once (1.0.99)
     const p = (await call('GET', `/api/clients/${n.id}/profile`)).body;
     expect([p.appointments.length, p.waivers.length, p.consent_forms.length, p.scans.length, p.tattoo_work.length, p.stats.totalSpend]).toEqual([0, 0, 0, 0, 0, 0]);
     // and a new client with their name does not get them either

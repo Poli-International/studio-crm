@@ -2305,6 +2305,13 @@ const INVENTORY_FIELDS = [
 let inventoryItems = [];
 let editingInventoryId = null;
 
+// An edit sends only what this person changed (1.0.99). Every field was sent, as it stood when the window was opened: at two
+// computers, the second to save undid the first (an allergy written on the tablet, a deposit, the stock after a sale).
+function changedFields(was, now) {
+    return Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify((was || {})[k])));
+}
+window.changedFields = changedFields;
+
 async function renderInventoryItems() {
     const tbody = document.getElementById("inventory-items-tbody");
     if (!tbody) return;
@@ -2329,7 +2336,8 @@ async function renderInventoryItems() {
 window.renderInventoryItems = renderInventoryItems;
 document.addEventListener("DOMContentLoaded", renderInventoryItems);
 
-function openInventoryItemForm(id) {
+async function openInventoryItemForm(id) {
+    if (id) await renderInventoryItems();   // the stock as it is now, sales at the other computers included
     const item = id ? inventoryItems.find((i) => Number(i.id) === Number(id)) : null;
     editingInventoryId = item ? item.id : null;
     let overlay = document.getElementById("inventory-item-modal-overlay");
@@ -2359,27 +2367,34 @@ function openInventoryItemForm(id) {
         const v = key === "category" ? (item.category || item.item_type) : item[key];
         if (el && v != null) el.value = v;
     }
+    inventoryFormWas = item ? readInventoryForm() : null;
     forceShowModal("inventory-item-modal-overlay");
     document.getElementById("inventory-item-name").focus();
 }
 window.openInventoryItemForm = openInventoryItemForm;
 
-async function saveInventoryItem(event) {
-    event.preventDefault();
+let inventoryFormWas = null;
+function readInventoryForm() {
     const body = {};
     for (const [key, , type] of INVENTORY_FIELDS) {
         const v = document.getElementById("inventory-item-" + key).value.trim();
-        if (v !== "") body[key] = type === "number" ? Number(v) : v;
+        if (v !== "" || editingInventoryId) body[key] = type === "number" && v !== "" ? Number(v) : v;   // a field emptied in an edit is emptied (1.0.99)
     }
-    if (body.category) body.item_type = body.category;
+    if (body.category !== undefined) body.item_type = body.category;
+    return body;
+}
+async function saveInventoryItem(event) {
+    event.preventDefault();
+    const name = document.getElementById("inventory-item-name").value.trim();
     const editedId = editingInventoryId;
+    const body = editedId ? changedFields(inventoryFormWas, readInventoryForm()) : readInventoryForm();
     try {
         const res = await fetch(editedId ? "/api/inventory/" + editedId : "/api/inventory", { method: editedId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
     } catch (e) { showStudioToast("Could not save the item: the server did not answer"); return; }
     forceHideModal("inventory-item-modal-overlay");
-    showStudioToast(editedId ? "Item updated: " + body.name : "Item added: " + body.name);
+    showStudioToast((editedId ? "Item updated: " : "Item added: ") + name);
     renderInventoryItems();
     if (window.reloadLots) window.reloadLots();   // its lot is in Lots and recall
 }
@@ -2434,18 +2449,24 @@ function openSupplierForm(id) {
     document.getElementById("supplier-form-title").textContent = sp ? "Edit supplier" : "Add a supplier";
     document.getElementById("supplier-save-btn").textContent = sp ? "Save changes" : "Add supplier";
     if (sp) for (const [key] of SUPPLIER_FIELDS) { const el = document.getElementById("supplier-" + key); if (el && sp[key] != null) el.value = sp[key]; }
+    supplierFormWas = sp ? readSupplierForm() : null;
     forceShowModal("supplier-modal-overlay");
     document.getElementById("supplier-name").focus();
 }
 window.openSupplierForm = openSupplierForm;
 
-async function saveSupplier(event) {
-    event.preventDefault();
+let supplierFormWas = null;
+function readSupplierForm() {
     const body = {};
     for (const [key, , type] of SUPPLIER_FIELDS) body[key] = type === "number" ? (document.getElementById("supplier-" + key).value === "" ? undefined : Number(document.getElementById("supplier-" + key).value)) : document.getElementById("supplier-" + key).value.trim();
+    return body;
+}
+async function saveSupplier(event) {
+    event.preventDefault();
+    const body = readSupplierForm();
     const editedId = editingSupplierId;
     try {
-        const res = await fetch(editedId ? "/api/inventory/suppliers/" + editedId : "/api/inventory/suppliers", { method: editedId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const res = await fetch(editedId ? "/api/inventory/suppliers/" + editedId : "/api/inventory/suppliers", { method: editedId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editedId ? changedFields(supplierFormWas, body) : body) });
         if (!res.ok) throw new Error("HTTP " + res.status);
     } catch (e) { showStudioToast("Could not save the supplier: the server did not answer"); return; }
     forceHideModal("supplier-modal-overlay");
@@ -2820,8 +2841,14 @@ async function saveQuickPayment(event) {
     const typed = document.getElementById('record-payment-client').value.trim();
     const found = paymentClients.find((c) => String(c.name || '').trim().toLowerCase() === typed.toLowerCase());
     try {
-        const res = await fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ appointment_id: paymentFor ? paymentFor.appointmentId : null, balance_due: paymentRest() > 0 ? document.getElementById('record-payment-due').value || null : null, client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+        const send = (force) => fetch('/api/financial', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force, owed: paymentFor ? paymentFor.owed : 0, appointment_id: paymentFor ? paymentFor.appointmentId : null, balance_due: paymentRest() > 0 ? document.getElementById('record-payment-due').value || null : null, client_id: found ? found.id : null, client_name: found ? found.name : (typed || null), staff_id: document.getElementById('record-payment-artist').value || null, amount, method: document.getElementById('record-payment-method').value, type: 'payment', source: 'in-studio' }) });
+        let res = await send();
+        if (res.status === 409) {
+            const left = Number((await res.json()).left) || 0;
+            if (!window.confirm(pdfLabel('This visit already has another payment. Still to pay: {0}. Record this one too?').replace('{0}', studioMoney(left)))) { forceHideModal('record-payment-modal-overlay'); refreshBalances(); return; }
+            res = await send(true);
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
     } catch (e) { showStudioToast('Could not save the payment: the server did not answer'); return; }
     forceHideModal('record-payment-modal-overlay');
@@ -3625,6 +3652,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- Finance summary: these four figures used to be typed into the page ($24,850, "42 completed
 // appointments"...) and showed in every studio, even an empty one. Now worked out from the studio's records. ---
+let recentPaymentsShown = 20;
+window.showMorePayments = () => { recentPaymentsShown += 100; renderFinanceSummary(); };
+// A payment typed by mistake (1.0.99): no screen could take it out. What goes with it is said first; the server does it.
+async function deletePayment(id) {
+    const p = (await fetch('/api/financial').then((r) => (r.ok ? r.json() : [])).catch(() => [])).find((x) => Number(x.id) === Number(id));
+    if (!p) { showStudioToast('This was removed meanwhile, perhaps at another computer. Load the page again.'); return; }
+    const also = isRefund(p) ? '' : { counter: 'Its counter sale is removed too, and the items go back in stock.', booth_rent: 'The booth rent will be shown as owed again.', deposit: 'The appointment will no longer show this deposit as paid.' }[p.source];
+    const what = [String(p.transaction_date || '').slice(0, 10), p.client_name || pdfLabel('Walk-in'), studioMoney(signedPayment(p))].join(', ');
+    if (!window.confirm(pdfLabel('Delete this payment? {0}').replace('{0}', what) + '\n\n' + (also ? pdfLabel(also) + ' ' : '')
+        + pdfLabel('Only for a mistake: it disappears from Finance and from the reports.'))) return;
+    try {
+        const res = await fetch('/api/financial/' + Number(id), { method: 'DELETE' });
+        if (res.status === 409) { showStudioToast(pdfLabel((await res.json()).error)); return; }
+        if (res.status === 404 || res.status === 403) return;   // said already (01-boot.js)
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    } catch (e) { showStudioToast('Could not save: the server did not answer'); return; }
+    showStudioToast('Payment deleted');
+    refreshAppointmentViews();   // Finance with it
+    renderClientsTable();
+    if (typeof window.loadRent === 'function') window.loadRent();
+    if (typeof renderInventoryItems === 'function') renderInventoryItems();
+}
+window.deletePayment = deletePayment;
 async function renderFinanceSummary() {
     refreshBalances();
     const el = (id) => document.getElementById(id);
@@ -3641,8 +3691,10 @@ async function renderFinanceSummary() {
         set('paid', money(inMonth.reduce((t, p) => t + signedPayment(p), 0)), paid.length + ' ' + pdfLabel(paid.length === 1 ? 'payment' : 'payments'));
         const rows = el('recent-payments-rows');
         if (rows) {
-            const last = payments.slice().sort((x, y) => String(y.transaction_date || '').localeCompare(String(x.transaction_date || '')) || y.id - x.id).slice(0, 20);
-            rows.innerHTML = last.length ? last.map((p) => `<tr style="border-bottom:1px solid var(--ti-panel2, #1F2937);"><td style="padding:6px 8px;white-space:nowrap;">${escapeHtml(String(p.transaction_date || '').slice(0, 10))}</td><td style="padding:6px 8px;">${escapeHtml(p.client_name || pdfLabel('Walk-in'))}</td><td style="padding:6px 8px;">${escapeHtml(pdfLabel(p.method || ''))}</td><td style="padding:6px 8px;text-align:right;font-weight:800;white-space:nowrap;">${money(signedPayment(p))}</td></tr>`).join('')
+            const sorted = payments.slice().sort((x, y) => String(y.transaction_date || '').localeCompare(String(x.transaction_date || '')) || y.id - x.id);
+            const last = sorted.slice(0, recentPaymentsShown);
+            rows.innerHTML = last.length ? last.map((p) => `<tr style="border-bottom:1px solid var(--ti-panel2, #1F2937);"><td style="padding:6px 8px;white-space:nowrap;">${escapeHtml(String(p.transaction_date || '').slice(0, 10))}</td><td style="padding:6px 8px;">${escapeHtml(p.client_name || pdfLabel('Walk-in'))}<div style="color:var(--ti-muted, #94A3B8);font-size:0.78rem;">${escapeHtml(pdfLabel(p.method || ''))}</div></td><td style="padding:6px 8px;text-align:right;font-weight:800;"><span style="white-space:nowrap;margin-right:8px;">${money(signedPayment(p))}</span><button type="button" onclick="deletePayment(${Number(p.id)})" aria-label="${escapeHtml(pdfLabel('Delete payment'))}" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">${escapeHtml(pdfLabel('Delete'))}</button></td></tr>`).join('')
+                    + (sorted.length > last.length ? `<tr><td colspan="3" style="padding:8px;"><button type="button" onclick="showMorePayments()" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">${escapeHtml(pdfLabel('Show more payments'))}</button></td></tr>` : '')
                 : `<tr><td style="padding:8px;color:var(--ti-muted, #94A3B8);">${escapeHtml(pdfLabel('No payments yet.'))}</td></tr>`;
         }
     } else set('paid', '—', pdfLabel('Administrators only'));
@@ -5763,6 +5815,7 @@ function setClientFormMode(client) {
     const lang = document.getElementById("new-client-language"), emailOk = document.getElementById("new-client-email-ok");
     if (lang) lang.value = client.language || "";
     if (emailOk) emailOk.checked = client.email_ok !== false;
+    clientFormWas = readClientForm();
 }
 
 function openNewClientModal() {
@@ -5785,8 +5838,8 @@ function closeNewClientModal() {
 }
 window.closeNewClientModal = closeNewClientModal;
 
-async function handleSaveNewClient(event) {
-    if (event) event.preventDefault();
+let clientFormWas = null;
+function readClientForm() {
     const nameInput = document.getElementById("new-client-name");
     const emailInput = document.getElementById("new-client-email");
     const phoneInput = document.getElementById("new-client-phone");
@@ -5796,7 +5849,7 @@ async function handleSaveNewClient(event) {
     const allergiesInput = document.getElementById("new-client-allergies");
     const vipInput = document.getElementById("new-client-vip");
 
-    let newClient = {
+    return {
         name: nameInput ? nameInput.value.trim() : "New Client",
         email: emailInput ? emailInput.value.trim() : "",
         phone: phoneInput ? phoneInput.value.trim() : "",
@@ -5809,6 +5862,10 @@ async function handleSaveNewClient(event) {
         language: (document.getElementById("new-client-language") || {}).value || "",
         email_ok: !!(document.getElementById("new-client-email-ok") || { checked: true }).checked,
     };
+}
+async function handleSaveNewClient(event) {
+    if (event) event.preventDefault();
+    let newClient = readClientForm();
 
     if (!newClient.name) {
         showStudioToast("Please enter the client's name");
@@ -5826,7 +5883,7 @@ async function handleSaveNewClient(event) {
         const res = await fetch(editedId ? "/api/clients/" + editedId : "/api/clients", {
             method: editedId ? "PATCH" : "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(newClient)
+            body: JSON.stringify(editedId ? changedFields(clientFormWas, newClient) : newClient)
         });
         if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -5867,6 +5924,9 @@ function apptStatusButtons(id, status, deposit) {
 window.apptStatusButtons = apptStatusButtons;
 
 // --- Calendar: every booked appointment, the coming ones first ---
+// Of the earlier ones, the last 200 until "Show all": 4,000 rows held the page for two seconds at each opening (1.0.99)
+let allEarlierAppts = false;
+window.showAllEarlierAppts = () => { allEarlierAppts = true; renderAppointmentsList(); };
 async function renderAppointmentsList() {
     const tbody = document.getElementById("schedule-appointments-tbody");
     if (!tbody) return;
@@ -5904,7 +5964,8 @@ async function renderAppointmentsList() {
             + `<button type="button" onclick="removeAppointment(${Number(a.id)})" style="${btn}background:transparent;color:var(--ti-alert-ink, #FCA5A5);border:1px solid rgba(239,68,68,0.5);">Remove</button></td></tr>`;
     };
     tbody.innerHTML = coming.map(row).join("")
-        + (earlier.length ? '<tr><td colspan="9" style="padding:10px 8px 4px;color:var(--ti-muted, #94A3B8);font-size:0.75rem;font-weight:700;">Earlier</td></tr>' + earlier.map(row).join("") : "");
+        + (earlier.length ? '<tr><td colspan="9" style="padding:10px 8px 4px;color:var(--ti-muted, #94A3B8);font-size:0.75rem;font-weight:700;">Earlier</td></tr>' + (allEarlierAppts ? earlier : earlier.slice(0, 200)).map(row).join("")
+            + (!allEarlierAppts && earlier.length > 200 ? `<tr><td colspan="9" style="padding:10px 8px;"><button type="button" onclick="showAllEarlierAppts()" style="${btn}background:transparent;color:var(--ti-blue, #38BDF8);border:1px solid rgba(56,189,248,0.4);">${escapeHtml(pdfLabel("Show all earlier appointments ({0})").replace("{0}", earlier.length))}</button></td></tr>` : "") : "");
 }
 window.renderAppointmentsList = renderAppointmentsList;
 document.addEventListener("DOMContentLoaded", renderAppointmentsList);
@@ -5952,7 +6013,10 @@ async function setAppointmentStatus(id, status) {
         showStudioToast("The time is free again.");
         if (appt && Number(appt.deposit_paid) > 0) openDepositChoice(id);
     }
-    if (status === "completed" && appt && appt.id && price > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: Math.max(0, price - Number(appt.deposit_paid || 0)) });
+    if (status !== "completed" || !appt || !appt.id || !(price > 0)) return;
+    // less what was paid ahead for this visit; nothing left: nothing to ask (1.0.99)
+    const left = appt.to_pay == null ? Math.max(0, price - Number(appt.deposit_paid || 0)) : appt.to_pay;
+    if (left > 0) openQuickRecordPaymentModal({ clientId: appt.client_id, staffId: appt.staff_id, appointmentId: appt.id, amount: left });
 }
 window.setAppointmentStatus = setAppointmentStatus;
 
@@ -6090,6 +6154,7 @@ function setAppointmentFormMode(appt) {
     set("new-appt-price", appt.estimated_price);
     set("new-appt-deposit", appt.deposit_paid);
     set("new-appt-notes", appt.notes);
+    appointmentFormWas = readAppointmentForm();
 }
 
 // Henry: see and change a booked appointment (deposit, time, artist...) from the Calendar
@@ -6109,8 +6174,8 @@ function closeNewAppointmentModal() {
 }
 window.closeNewAppointmentModal = closeNewAppointmentModal;
 
-async function handleSaveNewAppointment(event) {
-    if (event) event.preventDefault();
+let appointmentFormWas = null;
+function readAppointmentForm() {
     const clientInput = document.getElementById("new-appt-client");
     const serviceInput = document.getElementById("new-appt-service");
     const artistInput = document.getElementById("new-appt-artist");
@@ -6133,21 +6198,25 @@ async function handleSaveNewAppointment(event) {
         estimated_price: priceInput ? parseFloat(priceInput.value) : 0,
         deposit_paid: depositInput ? parseFloat(depositInput.value) : 0,
         notes: notesInput ? notesInput.value.trim() : "",
-        status: "Confirmed"
     };
-
+    const when = new Date(newAppt.date + "T" + (newAppt.time || "00:00"));
+    return Object.assign(newAppt, {
+        staff_name: newAppt.artist_name,
+        client_id: (document.getElementById("new-appt-client-id") || {}).value || undefined, // a client picked from the list: the booking is theirs
+        datetime: isNaN(when.getTime()) ? undefined : when.toISOString(),
+    });
+}
+async function handleSaveNewAppointment(event) {
+    if (event) event.preventDefault();
+    const newAppt = readAppointmentForm();
     const editedId = editingAppointmentId;
-    const pickedClient = (document.getElementById("new-appt-client-id") || {}).value || "";
     try {
-        const when = new Date(newAppt.date + "T" + (newAppt.time || "00:00"));
-        const payload = Object.assign({}, newAppt, {
-            staff_name: newAppt.artist_name,
-            client_id: pickedClient || undefined, // a client picked from the list: the booking is theirs
-            enquiry_id: editedId ? undefined : (window.bookingEnquiryId || undefined), // booked from an enquiry (1.0.66)
-            datetime: isNaN(when.getTime()) ? undefined : when.toISOString(),
-            use_credit: !editedId && !!(document.getElementById("new-appt-use-credit") || {}).checked,
-            status: editedId ? undefined : "scheduled"
+        const payload = editedId ? changedFields(appointmentFormWas, newAppt) : Object.assign({}, newAppt, {
+            enquiry_id: window.bookingEnquiryId || undefined, // booked from an enquiry (1.0.66)
+            use_credit: !!(document.getElementById("new-appt-use-credit") || {}).checked,
+            status: "scheduled"
         });
+        if (payload.client_name) payload.client_id = newAppt.client_id;   // a name alone unlinks the client
         const send = (extra) => fetch(editedId ? "/api/appointments/" + editedId : "/api/appointments", {
             method: editedId ? "PATCH" : "POST",
             headers: { "Content-Type": "application/json" },
@@ -6170,7 +6239,7 @@ async function handleSaveNewAppointment(event) {
     if (window.bookingEnquiryId && !editedId && typeof window.loadEnquiries === "function") window.loadEnquiries();
 
     if (typeof showStudioToast === "function") {
-        showStudioToast(`Appointment booked: ${newAppt.client_name} (${newAppt.date})`);
+        showStudioToast(`${editedId ? "Appointment updated" : "Appointment booked"}: ${newAppt.client_name} (${newAppt.date})`);
     }
     closeNewAppointmentModal();
     if (event && event.target && typeof event.target.reset === "function") {

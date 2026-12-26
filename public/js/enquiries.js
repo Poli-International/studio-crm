@@ -53,6 +53,7 @@
       (list.length ? 'Nothing at this stage.' : 'No enquiries yet. When someone asks about a tattoo or a piercing, add them here with New enquiry.') + '</td></tr>';
   }
 
+  var formWas = null;   // an edit sends only what changed (changedFields in app-features.js)
   function fillForm(e) {
     editing = e || null;
     var f = $('enquiry-form');
@@ -72,6 +73,7 @@
     $('enquiry-book-btn').style.display = e && !['booked', 'lost'].includes(e.stage) ? '' : 'none';
     if (window.refreshAiButtons) window.refreshAiButtons();
     showStageFields();
+    formWas = e ? formData() : null;
     $('enquiry-editor').style.display = '';
     $('enquiry-name').focus();
   }
@@ -104,7 +106,7 @@
   async function save(ev) {
     if (ev) ev.preventDefault();
     try {
-      var e = editing ? await api('/api/enquiries/' + editing.id, 'PATCH', formData()) : await api('/api/enquiries', 'POST', formData());
+      var e = editing ? await api('/api/enquiries/' + editing.id, 'PATCH', changedFields(formWas, formData())) : await api('/api/enquiries', 'POST', formData());
       say(editing ? 'Enquiry saved' : 'Enquiry added');
       await loadEnquiries();
       fillForm(e);

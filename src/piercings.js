@@ -53,6 +53,8 @@ export function installPiercings(app, { appointments, lots, staffName, log }) {
     const a = visit(req, res);
     if (!a) return;
     const n = Number(req.params.n);
+    // as for the lots: a double click took out the next one too (1.0.99)
+    if (req.query.of !== undefined && Number(req.query.of) !== (a.piercings || []).length) return res.json({ ok: true, piercings: a.piercings || [] });
     if (!Number.isInteger(n) || !(a.piercings || [])[n]) return res.status(404).json({ error: 'That piercing is not on this visit.' });
     const [gone] = a.piercings.splice(n, 1);
     // the removal is in the activity log like the recording (security audit 2026-12-20)

@@ -4109,6 +4109,83 @@ await flow('A double click (1.0.99): Remove on a visit takes out one lot, not tw
   check(r.used.length === 2, 'a list out of date took out a line');
 });
 
+await flow('Client record (1.1.0): a photo is edited, sorted and hidden; an important note is red and first; a signed form is deleted', async () => {
+  const send = (p, m, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: ${JSON.stringify(m)}, headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
+  const c = await send('/api/clients', 'POST', { name: 'Record Flow' });
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  for (const [title, category] of [['Sleeve', 'Tattoo Session'], ['Tpyo', 'Reference']]) await send(`/api/clients/${c.id}/tattoo-work`, 'POST', { title, category, image_url: PNG });
+  await send(`/api/clients/${c.id}/consent-forms`, 'POST', { formName: 'Test form', schema: { sections: [{ fields: [{ id: 'sig', type: 'signature', label: 'Signature' }] }] }, responses: { sig: PNG } });
+  await reloadPage();
+  await b.evaluate(`(openClientProfileModal(${c.id}), true)`);
+  await eventually(async () => /Record Flow/.test(await text('#client-profile-name')), 'the profile did not open');
+  const titles = () => b.evaluate(`[...document.querySelectorAll('#cp-work-list [data-work]')].map((e) => e.innerText.match(/Sleeve|Tpyo|Typo/)[0]).join()`);
+  await b.evaluate(`(switchClientProfileTab('tattoo-work'), true)`);
+  await eventually(async () => (await titles()) === 'Tpyo,Sleeve', 'the two photos are not listed');
+  // what is typed in the form above stays while the list changes
+  await b.type('#tw-title-input', 'half typed');
+  await b.clickText('Edit', '#cp-work-list [data-work]');
+  await b.type('#cpw-title', 'Typo');
+  await b.evaluate(`(() => { const s = document.getElementById('cpw-category'); s.value = '+'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  await b.type('#cpw-category-own', 'Cover-ups');
+  await b.clickText('Save changes', '#cp-work-edit');
+  await eventually(async () => (await titles()) === 'Typo,Sleeve' && !(await b.evaluate(`!!document.getElementById('cp-work-edit')`)), 'the corrected title is not shown');
+  check(/Cover-ups/.test(await text('#cp-work-list')), 'the new category is not on the photo');
+  check(await b.evaluate(`document.getElementById('tw-title-input').value`) === 'half typed', 'editing a photo emptied the form above');
+  const choose = (id, v) => b.evaluate(`(() => { const s = document.getElementById(${JSON.stringify(id)}); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  await choose('cp-work-sort', 'category-z');
+  check(await titles() === 'Sleeve,Typo', 'the order by category is wrong: ' + await titles());
+  await choose('cp-work-category', 'Cover-ups');
+  check(await titles() === 'Typo', 'one category only shows: ' + await titles());
+  await b.clickText('Hide', '#cp-work-list [data-work]');
+  await eventually(async () => (await titles()) === 'Sleeve', 'the hidden photo is still in sight');
+  await b.evaluate(`(document.getElementById('cp-work-hidden').click(), true)`);
+  await eventually(async () => (await titles()) === 'Sleeve,Typo', '"Show hidden" does not show it');
+  await b.evaluate(`(openClientProfileModal(${c.id}), true)`);
+  await sleep(800);
+  await b.evaluate(`(switchClientProfileTab('tattoo-work'), true)`);
+  await eventually(async () => (await titles()) === 'Sleeve', 'the hidden photo is in sight when the profile is opened again');
+  // notes
+  await b.evaluate(`(switchClientProfileTab('notes'), true)`);
+  await b.type('#sn-note-text', 'Faints at needles');
+  await b.evaluate(`(document.getElementById('sn-important').click(), true)`);
+  await b.clickText('Save Staff Note', '#client-profile-modal-body');
+  await eventually(async () => /Faints/.test(await text('#cp-notes-list')), 'the note was not saved');
+  await b.type('#sn-note-text', 'Likes tea');
+  await b.clickText('Save Staff Note', '#client-profile-modal-body');
+  await eventually(async () => /Likes tea/.test(await text('#cp-notes-list')), 'the second note was not saved');
+  const first = () => b.evaluate(`document.querySelector('#cp-notes-list .cp-note').innerText`);
+  check(/Faints/.test(await first()) && /Important/.test(await first()), 'the important note is not first');
+  check(await b.evaluate(`getComputedStyle(document.querySelector('.cp-note-important')).borderLeftColor`) === 'rgb(239, 68, 68)', 'the important note has no red bar');
+  await choose('cp-notes-sort', 'newest');
+  check(/Likes tea/.test(await first()), 'Newest first does not list the newest first');
+  await b.clickText('Delete', '#cp-notes-list .cp-note');
+  await sleep(500);   // the question slides in
+  await b.clickText('Delete Note', '#data-deletion-confirm-modal');
+  await eventually(async () => !/Likes tea/.test(await text('#cp-notes-list')), 'Delete did not remove the note');
+  // the signed form
+  await b.evaluate(`(switchClientProfileTab('waivers'), true)`);
+  await b.clickText('Delete', '#client-profile-modal-body .cp-consent-form-row');
+  check(/Test form/.test(await text('#data-deletion-confirm-modal')), 'the question does not name the form');
+  await sleep(500);
+  await b.clickText('Delete this form', '#data-deletion-confirm-modal');
+  await eventually(async () => !(await api('/api/clients/' + c.id + '/profile')).consent_forms.length, 'the form was not deleted');
+  await eventually(async () => b.evaluate(`!document.querySelector('.cp-consent-form-row') && document.getElementById('cp-count-waivers').textContent === '0'`), 'the deleted form is still shown or counted');
+  await b.evaluate(`(closeClientProfileModal(), true)`);
+});
+
+await flow('Ink Color Mixer (1.1.0): every ink name in the inventory is shown in full, on a desk and on a phone', async () => {
+  await b.goto(url + 'tools/ink-mixer/index.html');
+  const cut = `[...document.querySelectorAll('.inventory-card__name')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.offsetWidth < 90).length`;
+  await eventually(async () => b.evaluate(`(() => { const t = [...document.querySelectorAll('button')].find((x) => /inventory/i.test(x.innerText + x.id + (x.dataset.tab || ''))); if (t) t.click(); return document.querySelectorAll('.inventory-card__name').length > 3 && document.querySelector('.inventory-card__name').offsetWidth > 0; })()`), 'the inventory is not shown');
+  check(!(await b.evaluate(cut)), 'names cut on a desk: ' + await b.evaluate(cut));
+  check(await b.evaluate(`getComputedStyle(document.querySelector('.btn-github span')).color !== getComputedStyle(document.querySelector('.btn-github')).backgroundColor`), 'the GitHub button is blank');
+  await b.phone();
+  await sleep(400);
+  check(!(await b.evaluate(cut)), 'names cut on a phone: ' + await b.evaluate(cut));
+  await b.desktop();
+  await b.goto(url);
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

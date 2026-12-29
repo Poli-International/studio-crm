@@ -2559,6 +2559,10 @@ body.embed-mode {
   transition: var(--transition);
 }
 
+.btn-github span {
+  color: inherit; /* "p, span, div..." gave it the colour of the button: a blank button */
+}
+
 .btn-github:hover {
   opacity: 0.9;
   transform: translateY(-1px);
@@ -3470,6 +3474,7 @@ body.embed-mode {
 }
 
 .inventory-card {
+  flex-wrap: wrap; /* the buttons go under the name: they left it 2 or 3 letters */
   background: var(--bg-primary);
   border: 1px solid var(--border-primary);
   border-radius: var(--border-radius);
@@ -3495,7 +3500,7 @@ body.embed-mode {
 }
 
 .inventory-card__info {
-  flex: 1;
+  flex: 1 1 calc(100% - 60px);
   min-width: 0;
 }
 
@@ -3504,9 +3509,7 @@ body.embed-mode {
   font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.25rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .inventory-card__meta {
@@ -3534,6 +3537,7 @@ body.embed-mode {
 }
 
 .inventory-card__actions {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 0.35rem;

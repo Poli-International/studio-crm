@@ -2,7 +2,7 @@
 // The steps of a visit, in order: arrived, form signed, lots used (1.0.61), session done, paid, aftercare given,
 // follow-up booked (or not needed: `no_followup`, 1.0.94). A studio that keeps no lots has nothing to record there: that step counts as done.
 import { studioDay, dayOf } from './studio-day.js';
-import { isConsultation, toPay } from './bookings.js';
+import { isConsultation, toPay, isClosed, withoutMoney } from './bookings.js';
 
 export const STEPS = ['arrived', 'form', 'lots', 'done', 'paid', 'aftercare', 'followup'];
 const OFF = ['cancelled', 'no-show'];
@@ -63,7 +63,16 @@ export function unlinkOldAftercare(clients, appointments) {
 }
 
 export function installToday(app, { appointments, clientOf, forms, financial, lotsKept, log, save }) {
-  app.get('/api/today', (req, res) => res.json(todayList({ appointments: appointments(), clientOf, forms: forms(), financial: financial(), lotsKept: lotsKept() })));
+  app.get('/api/today', (req, res) => {
+    const list = todayList({ appointments: appointments(), clientOf, forms: forms(), financial: financial(), lotsKept: lotsKept() });
+    if (!req.may || req.may('finance')) return res.json(list);
+    // without Money: of a finished visit only what is still to be paid, and a deposit still to be settled (1.1.1)
+    res.json(list.map((t) => {
+      if (!isClosed(t)) return t;
+      const a = appointments().find((x) => x.id === t.id);
+      return { ...t, price: 0, deposit_paid: withoutMoney(a).deposit_paid || 0, to_pay: t.steps.paid ? 0 : t.to_pay === null ? Math.max(0, t.price - t.deposit_paid) : t.to_pay };
+    }));
+  });
   app.post('/api/appointments/:id/arrived', (req, res) => {
     const a = appointments().find((x) => String(x.id) === String(req.params.id));
     if (!a) return res.status(404).json({ error: 'That appointment was not found' });

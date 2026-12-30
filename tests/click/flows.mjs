@@ -4186,6 +4186,68 @@ await flow('Ink Color Mixer (1.1.0): every ink name in the inventory is shown in
   await b.goto(url);
 });
 
+await flow('Without Money and reports (1.1.1): no amounts of finished visits or takings on the screens; the work goes on', async () => {
+  const send = (method, p, body) => b.evaluate(`fetch(${JSON.stringify(p)}, { method: ${JSON.stringify(method)}, headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body || {}))} }).then(r => r.json().catch(() => ({})))`);
+  const inSight = (sel) => b.evaluate(`[...document.querySelectorAll(${JSON.stringify(sel)})].some((e) => e.getClientRects().length > 0)`);
+  const money = (sec) => b.evaluate(`[...document.querySelectorAll('#dest-${sec} .money-only')].filter((e) => getComputedStyle(e).display !== 'none').length`);
+  const c = await send('POST', '/api/clients', { name: 'Hidden Prices' });
+  const visit = async (status) => { const a = await send('POST', '/api/appointments', { client_id: c.id, client_name: c.name, service_type: 'Hidden ' + status, datetime: new Date(Date.now() - 36e5).toISOString(), estimated_price: 777, deposit_paid: 0, force: true });
+    if (status !== 'scheduled') await send('PATCH', '/api/appointments/' + a.id + '/status', { status }); return a; };
+  const done = await visit('completed'), open = await visit('scheduled');
+  const person = (await api('/api/staff'))[0];
+  await send('POST', '/api/access/password', { next: 'studio-test-password' });
+  try {
+    await reloadPage();
+    await eventually(async () => (await money('dashboard')) === 1, 'the administrator does not see the revenue of today');
+    await b.evaluate(`(navigateToDestination('calendar'), document.querySelector('[data-cal-view="list"]').click(), true)`);
+    await eventually(async () => /777\.00/.test(await text('#appointments-table')) && inSight('#appointments-table th.money-only'), 'the administrator does not see the prices');
+    await send('POST', '/api/access/staff-login', { staff_id: person.id, level: 'staff', password: 'staff-pass-123' });
+    await send('POST', '/api/access/login', { staff_id: person.id, password: 'staff-pass-123' });
+    await reloadPage();
+    await eventually(async () => b.evaluate(`document.body.dataset.money === 'no'`), 'the role is not known as one without Money');
+    check(!(await money('dashboard')), 'the revenue of today is shown');
+    await sleep(1500);
+    check(!(await b.evaluate(`[...document.querySelectorAll('body *')].some((e) => !e.children.length && /cannot do this/.test(e.textContent) && e.getClientRects().length)`)), 'opening the Dashboard says that this role cannot do this');
+    for (const sec of ['clients', 'calendar', 'inventory']) {
+      await b.evaluate(`(navigateToDestination('${sec}'), true)`);
+      await sleep(700);
+      check(!(await money(sec)), 'amounts are shown on the screen ' + sec);
+    }
+    await b.evaluate(`(navigateToDestination('calendar'), document.querySelector('[data-cal-view="list"]').click(), true)`);
+    await eventually(async () => /Hidden completed/.test(await text('#appointments-table')), 'the appointments are not listed');
+    check(!/777/.test(await text('#appointments-table')) && !/777/.test(await text('#session-duration-breakdown-table')), 'a price is in the calendar');
+    const field = () => inSight('#new-appt-price');
+    await b.evaluate(`(openEditAppointment(${open.id}), true)`);
+    await eventually(async () => (await field()) && await b.evaluate(`document.getElementById('new-appt-price').value`) === '777', 'the price of a coming visit cannot be seen or changed');
+    await b.evaluate(`(closeNewAppointmentModal(), openEditAppointment(${done.id}), true)`);
+    await eventually(async () => b.evaluate(`document.getElementById('new-appt-service').value === 'Hidden completed'`), 'the finished visit does not open');
+    check(!(await field()) && !(await inSight('#new-appt-deposit')), 'the price of a finished visit is in its window');
+    check(await b.evaluate(`document.getElementById('new-appt-price').value`) === '0', 'the window keeps the price of the visit opened before');
+    await b.type('#new-appt-notes', 'A note by the staff');
+    await b.evaluate(`(document.getElementById('new-appt-save-btn').click(), true)`);
+    await eventually(async () => (await api('/api/appointments')).find((a) => a.id === done.id).notes === 'A note by the staff', 'a finished visit takes no note');
+    await b.evaluate(`(openClientProfileModal(${c.id}).then(() => switchClientProfileTab('appointments')), true)`);
+    await eventually(async () => /Hidden completed/.test(await text('#client-profile-modal-body')), 'the appointments are not in the profile');
+    check(!/777/.test(await text('#client-profile-modal-body')) && !/Spent/.test(await text('#client-profile-modal-overlay')), 'an amount is in the client profile');
+    await b.evaluate(`(closeClientProfileModal(), navigateToDestination('counter'), true)`);
+    await sleep(700);
+    check(!(await text('#counter-cash-taken')), 'the takings of the day are at the counter: ' + await text('#counter-cash-taken'));
+  } finally {
+    await b.goto(url);
+    await send('POST', '/api/access/login', { password: 'studio-test-password' }).catch(() => {});
+    await send('POST', '/api/access/staff-login', { staff_id: person.id, remove: true }).catch(() => {});
+    await send('POST', '/api/access/password', { current: 'studio-test-password', next: '' }).catch(() => {});
+  }
+});
+
+await flow('New files behind the old program (1.1.1): the page says to start the CRM again', async () => {
+  check(!(await b.evaluate(`!!document.getElementById('crm-version-bar')`)), 'the bar shows although the versions are the same');
+  await b.evaluate(`(checkCrmVersion({ version: '1.0.99' }), true)`);
+  check(/close the Studio CRM window/.test(await text('#crm-version-bar')), 'the bar does not say what to do');
+  await b.evaluate(`(document.getElementById('crm-version-bar').remove(), checkCrmVersion({ version: '99.0.0' }), true)`);
+  check(/Load the page again/.test(await text('#crm-version-bar')), 'an old page is not told to load again');
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

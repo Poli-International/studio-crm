@@ -437,6 +437,14 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.1.1
+- A role without `finance` (Money and reports): `withoutMoney()` in `src/bookings.js` takes the price, the deposit and `to_pay` off a closed visit (completed, cancelled, missed) and marks it `money_hidden`, in `/api/appointments`, the client profile and the answers of the appointment routes. A deposit still to settle, or held as a credit, stays. Visits still to come keep their figures: the desk quotes and takes deposits.
+- `PATCH /api/appointments/:id/status` to completed answers with the amounts that one time, for the payment window. Without `finance`: no change of price or deposit on a closed visit, no Undo of a visit completed on an earlier day (403).
+- `/api/today`: a closed visit gives only what is still to pay. `/api/sales` and the cash count: without `finance` no takings and no expected amount, only the difference. AI message drafts: no price of a closed visit.
+- Screens: `class="money-only"` is hidden until `body[data-money="yes"]` (staff.js `loadAccessInfo`). The purchase price in the stock list is hidden on the screen only: who has Stock enters it.
+- `<meta name="crm-version">` in index.html is the page's version (a test compares it with package.json). `checkCrmVersion` (01-boot.js) compares it with the running program: new files behind an old process answered 404 to the new buttons. A bar says to restart the CRM, or to load the page again.
+- Billed per hour in the session report is in the studio's currency.
+
 ### 1.1.0
 - `public/js/client-record.js` draws the lists of the client profile (Work and photos, Scans, Staff notes) under their forms: a choice in a list keeps what is typed above it.
 - `PATCH /api/clients/:id/tattoo-work/:workId`: title, category, notes, image_url (a picture only), hidden; only what is sent changes. The profile answers `work_categories`, the studio's own ones included.

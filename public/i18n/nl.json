@@ -3574,5 +3574,10 @@
  "Delete a signed form": "Ondertekend formulier verwijderen",
  "Delete this form": "Dit formulier verwijderen",
  "Form deleted": "Formulier verwijderd",
- "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Een ondertekend formulier is het bewijs van wat de klant heeft geaccepteerd en moet op veel plaatsen jarenlang worden bewaard. Verwijder het alleen als het een test of een vergissing is. Het kan niet worden teruggehaald. Medische antwoorden die al naar het klantdossier zijn gekopieerd, blijven daar staan."
+ "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Een ondertekend formulier is het bewijs van wat de klant heeft geaccepteerd en moet op veel plaatsen jarenlang worden bewaard. Verwijder het alleen als het een test of een vergissing is. Het kan niet worden teruggehaald. Medische antwoorden die al naar het klantdossier zijn gekopieerd, blijven daar staan.",
+ "The old version of the CRM is still running, so some buttons will not work. On the CRM computer, close the Studio CRM window, start it again, then load this page again.": "De oude versie van het CRM draait nog, dus sommige knoppen werken niet. Sluit op de CRM-computer het venster Studio CRM, start het opnieuw en laad daarna deze pagina opnieuw.",
+ "This page is from an older version of the CRM. Load the page again.": "Deze pagina is van een oudere versie van het CRM. Laad de pagina opnieuw.",
+ "This visit is finished. Changing its money needs \"Money and reports\" in your role.": "Dit bezoek is afgerond. Om de bedragen te wijzigen heeft uw rol „Geld en rapporten” nodig.",
+ "Without \"Money and reports\", a person books, quotes and takes payments as usual, but does not see the prices of finished visits, the totals or the takings.": "Zonder „Geld en rapporten” boekt iemand afspraken, geeft prijzen op en neemt betalingen aan zoals altijd, maar ziet niet de prijzen van afgeronde bezoeken, de totalen of de ontvangsten.",
+ "No phone recorded": "Geen telefoonnummer vastgelegd"
 }

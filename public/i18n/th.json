@@ -3574,5 +3574,10 @@
  "Delete a signed form": "ลบแบบฟอร์มที่ลงนามแล้ว",
  "Delete this form": "ลบแบบฟอร์มนี้",
  "Form deleted": "ลบแบบฟอร์มแล้ว",
- "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "แบบฟอร์มที่ลงนามแล้วเป็นหลักฐานของสิ่งที่ลูกค้ายอมรับ และหลายแห่งกำหนดให้เก็บไว้หลายปี ลบเฉพาะเมื่อเป็นการทดสอบหรือความผิดพลาดเท่านั้น ลบแล้วกู้คืนไม่ได้ คำตอบทางการแพทย์ที่คัดลอกไปยังข้อมูลลูกค้าแล้วจะยังคงอยู่"
+ "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "แบบฟอร์มที่ลงนามแล้วเป็นหลักฐานของสิ่งที่ลูกค้ายอมรับ และหลายแห่งกำหนดให้เก็บไว้หลายปี ลบเฉพาะเมื่อเป็นการทดสอบหรือความผิดพลาดเท่านั้น ลบแล้วกู้คืนไม่ได้ คำตอบทางการแพทย์ที่คัดลอกไปยังข้อมูลลูกค้าแล้วจะยังคงอยู่",
+ "The old version of the CRM is still running, so some buttons will not work. On the CRM computer, close the Studio CRM window, start it again, then load this page again.": "CRM เวอร์ชันเก่ายังทำงานอยู่ ปุ่มบางปุ่มจึงใช้ไม่ได้ ที่คอมพิวเตอร์ของ CRM ให้ปิดหน้าต่าง Studio CRM เปิดใหม่อีกครั้ง แล้วโหลดหน้านี้ใหม่",
+ "This page is from an older version of the CRM. Load the page again.": "หน้านี้มาจาก CRM เวอร์ชันเก่ากว่า กรุณาโหลดหน้านี้ใหม่",
+ "This visit is finished. Changing its money needs \"Money and reports\" in your role.": "นัดหมายนี้เสร็จสิ้นแล้ว การแก้ไขจำนวนเงินต้องมีสิทธิ์ \"การเงินและรายงาน\" ในบทบาทของคุณ",
+ "Without \"Money and reports\", a person books, quotes and takes payments as usual, but does not see the prices of finished visits, the totals or the takings.": "หากไม่มีสิทธิ์ \"การเงินและรายงาน\" ผู้ใช้ยังจองนัด เสนอราคา และรับชำระเงินได้ตามปกติ แต่จะไม่เห็นราคาของนัดหมายที่เสร็จสิ้นแล้ว ยอดรวม และรายรับ",
+ "No phone recorded": "ไม่มีเบอร์โทรศัพท์"
 }

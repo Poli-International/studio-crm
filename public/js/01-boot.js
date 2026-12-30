@@ -89,6 +89,21 @@ document.addEventListener('focusin', function (e) { nameUnlabelledField(e.target
       asking = setTimeout(ask, 4000);
     });
   }
+  // The page and the program behind it are two versions: the files were replaced while the CRM ran, so new buttons found
+  // nothing ("removed meanwhile", Henry, 2026-12-30), or the browser kept an old page. meta: the answer of /api/studio-meta.
+  window.checkCrmVersion = function (meta) {
+    var tag = document.querySelector('meta[name="crm-version"]'), page = tag && tag.content, running = meta && meta.version;
+    if (!page || !running || page === running || document.getElementById('crm-version-bar')) return;
+    var p = page.split('.').map(Number), r = running.split('.').map(Number);
+    var pageIsNewer = (p[0] - r[0] || p[1] - r[1] || p[2] - r[2]) > 0;
+    var bar = document.createElement('div');
+    bar.id = 'crm-version-bar';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:sticky;top:0;z-index:2147483000;padding:10px 16px;background:#B45309;color:#fff;font-weight:700;text-align:center;';
+    bar.textContent = pageIsNewer ? 'The old version of the CRM is still running, so some buttons will not work. On the CRM computer, close the Studio CRM window, start it again, then load this page again.'
+      : 'This page is from an older version of the CRM. Load the page again.';
+    document.body.prepend(bar);
+  };
   // a double click: the same new record, change or removal while the first is on its way is one action (1.0.99)
   var running = {};
   window.fetch = function (input, init) {
@@ -114,7 +129,9 @@ document.addEventListener('focusin', function (e) { nameUnlabelledField(e.target
       if (res.status === 404 && url.indexOf('/api/') !== -1 && /^(PUT|PATCH|DELETE)$/.test(method) && typeof showStudioToast === 'function') {
         setTimeout(function () { showStudioToast('This was removed meanwhile, perhaps at another computer. Load the page again.'); }, 50);
       }
-      if (res.status === 403) {
+      // said for what a person tries to change; a screen that reads something its role may not see says nothing (1.1.1: Staff
+      // got this message at every opening of the Dashboard)
+      if (res.status === 403 && method !== 'GET') {
         res.clone().json().then(function (body) {
           if (body && body.level && typeof showStudioToast === 'function') showStudioToast(body.error);
         }).catch(function () {});

@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { withoutMoney } from './bookings.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LANG_NAMES = { en: 'English', fr: 'French', it: 'Italian', de: 'German', es: 'Spanish', nl: 'Dutch', pt: 'Brazilian Portuguese', th: 'Thai' };
@@ -149,7 +150,7 @@ export function installAiFeatures(app, deps) {
     // who it is for: an enquiry, or a client and their next (or last) appointment
     let person = null, facts = [];
     const staffName = (id) => firstName((deps.staff().find((s) => Number(s.id) === Number(id)) || {}).name);
-    const apptFacts = (a) => [`Appointment: ${localTime(a.datetime)}, ${Number(a.duration_minutes) || 60} min`, a.service_type && `Service: ${a.service_type}`,
+    const apptFacts = (v, a = !req.may || req.may('finance') ? v : withoutMoney(v)) => [`Appointment: ${localTime(a.datetime)}, ${Number(a.duration_minutes) || 60} min`, a.service_type && `Service: ${a.service_type}`,
       a.staff_id && staffName(a.staff_id) && `With: ${staffName(a.staff_id)}`, Number(a.estimated_price || a.price) > 0 && `Price: ${Number(a.estimated_price || a.price)}`,
       Number(a.deposit_paid) > 0 && `Deposit paid: ${Number(a.deposit_paid)}`].filter(Boolean);
     if (b.enquiry_id) {

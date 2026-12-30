@@ -5,7 +5,7 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import { AsyncLocalStorage } from 'async_hooks';
 import { formatMoney } from './src/money.js';
-import { STATUSES, toTimestamp, findClash, blocksTime, toPay, badFigures } from './src/bookings.js';
+import { STATUSES, toTimestamp, findClash, blocksTime, toPay, badFigures, isClosed, withoutMoney } from './src/bookings.js';
 import { creditOn, useCredit, settleDeposit, takeOffDeposit } from './src/deposits.js';
 import { paymentError, paymentAmount, signedAmount } from './src/payments.js';
 import { studioDay, dayOf, utcTime } from './src/studio-day.js';
@@ -1591,7 +1591,7 @@ app.get('/api/clients/:id/profile', (req, res) => {
 
   const mine = belongsTo(clientObj);
   const paid = paidByVisit();
-  const clientApps = appointments.filter(mine).map((a) => ({ ...a, to_pay: toPay(a, paid.get(a.id)) }));
+  const clientApps = appointments.filter(mine).map((a) => visitFor(req, { ...a, to_pay: toPay(a, paid.get(a.id)) }));
   const clientWaivers = waivers.filter(mine);
   const clientWork = clientTattooWork.filter(mine);
   const totalSpend = financial.filter(mine).reduce((sum, t) => sum + signedAmount(t), 0);   // refunds taken off
@@ -1734,6 +1734,9 @@ app.delete('/api/clients/:id/tattoo-work/:workId', (req, res) => {
 });
 
 // Appointments & Calendar API
+const noMoney = (req) => !!req.may && !req.may('finance');
+const visitFor = (req, a) => (noMoney(req) ? withoutMoney(a) : a);
+const CLOSED_VISIT = 'This visit is finished. Changing its money needs "Money and reports" in your role.';
 app.get('/api/appointments', (req, res) => {
   const paid = paidByVisit();
   const nameOf = new Map(clients.map((c) => [c.id, c.name]));   // a search of every client per appointment took long in a big studio
@@ -1747,12 +1750,12 @@ app.get('/api/appointments', (req, res) => {
     if (a.client_id) {
       cName = nameOf.get(parseInt(a.client_id)) || cName;
     }
-    return {
+    return visitFor(req, {
       ...a,
       staff_name: sName || 'Unassigned Professional',
       client_name: cName || 'Guest Client',
       to_pay: toPay(a, paid.get(a.id))
-    };
+    });
   });
   res.json(enriched);
 });
@@ -1913,6 +1916,7 @@ app.patch('/api/appointments/:id', (req, res) => {
   const appt = appointments.find((a) => a.id === parseInt(req.params.id, 10));
   if (!appt) return res.status(404).json({ error: 'Appointment not found' });
   const b = req.body || {};
+  if (noMoney(req) && isClosed(appt) && (b.estimated_price !== undefined || b.deposit_paid !== undefined)) return res.status(403).json({ error: CLOSED_VISIT });
   if (b.datetime !== undefined && !toTimestamp(b.datetime)) return res.status(400).json({ error: 'The date and time are not a valid date' });
   const bad = badFigures(b);
   if (bad) return res.status(400).json({ error: bad });
@@ -1947,7 +1951,7 @@ app.patch('/api/appointments/:id', (req, res) => {
   if (b.deposit_paid !== undefined) recordDeposit(appt, depositBefore);
   logActivity({ category: 'appointment', action: 'UPDATED', title: `Appointment Changed: ${appt.client_name}`,
     details: `${appt.service_type} · ${visitTime(appt)} · ${appt.staff_name}`, user: 'Admin Manager', badgeColor: 'blue' });
-  res.json(appt);
+  res.json(visitFor(req, appt));
 });
 
 app.delete('/api/appointments/:id', (req, res) => {
@@ -1973,6 +1977,9 @@ app.patch('/api/appointments/:id/status', (req, res) => {
   const targetApp = appointments.find(a => a.id === parseInt(req.params.id));
   if (!targetApp) return res.status(404).json({ error: 'Appointment not found' });
   if (!STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'The status must be one of: ' + STATUSES.join(', ') });
+  // Undo is for a slip on the day; later it would show and open the money of a finished visit
+  if (noMoney(req) && targetApp.status === 'completed' && req.body.status !== 'completed' && dayOf(targetApp.datetime) < studioDay()) return res.status(403).json({ error: CLOSED_VISIT });
+  const finishing = !isClosed(targetApp) && req.body.status === 'completed';   // its payment is taken now: the amount is told once
   // a cancelled or no-show appointment that comes back takes its time again: someone may have been booked there since
   const clash = !blocksTime(targetApp.status) && blocksTime(req.body.status) && findClash({ ...targetApp, status: req.body.status }, appointments);
   if (clash && req.body.force !== true) return res.status(409).json(clashAnswer(clash));
@@ -1986,7 +1993,8 @@ app.patch('/api/appointments/:id/status', (req, res) => {
     user: targetApp.staff_name || 'Admin Manager',
     badgeColor: targetApp.status === 'completed' ? 'green' : (targetApp.status === 'cancelled' ? 'red' : 'blue')
   });
-  res.json({ ...targetApp, to_pay: toPay(targetApp, paidByVisit().get(targetApp.id)) });
+  const answer = { ...targetApp, to_pay: toPay(targetApp, paidByVisit().get(targetApp.id)) };
+  res.json(finishing ? answer : visitFor(req, answer));
 });
 
 // The deposit of a cancelled or missed appointment: kept, refunded, left as a credit, or moved (1.0.93, src/deposits.js)
@@ -2002,7 +2010,7 @@ app.post('/api/appointments/:id/deposit', (req, res) => {
   if (choice !== 'refund') logActivity({ category: 'financial', action: 'DEPOSIT_SETTLED', title: `Deposit ${{ keep: 'kept', credit: 'left as a credit', move: 'moved to another appointment' }[choice]}: ${money(before)}`,
     details: `${a.client_name || ''} · appointment #${a.id}${target ? ' to #' + target.id : ''}`, badgeColor: 'green' });
   saveAll();
-  res.json(a);
+  res.json(visitFor(req, a));
 });
 
 // Supplier Configuration & PO Auto-Dispatch Engine

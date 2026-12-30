@@ -6,6 +6,7 @@
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Studio CRM</title>
+    <meta name="crm-version" content="1.1.1">
     <meta name="description" content="Studio CRM: Bookings, consent forms, sterilisation records and stock for tattoo and piercing studios. It runs on your own computer.">
     <meta property="og:title" content="Remix studio-crm Pro">
     <meta property="og:description" content="Professional tattoo studio CRM with inventory cataloging, D3.js supplier procurement analytics, interactive batch CSV validation, automated daily reorder summaries, and supplier communication timelines.">
@@ -33,6 +34,8 @@
     <script type="application/ld+json" src="./js/02-schema-webapp.js"></script>
     <script type="application/ld+json" src="./js/03-schema-faq.js"></script>
 <style>
+  /* amounts and totals, only for a role with Money and reports (staff.js loadAccessInfo sets data-money) */
+  body:not([data-money="yes"]) .money-only { display: none !important; }
   /* until this device's role is known (staff.js loadAccessInfo sets data-level), no screen that needs one is offered */
   body:not([data-level]) #nav-dest-clients, body:not([data-level]) #nav-dest-enquiries, body:not([data-level]) #nav-dest-calendar, body:not([data-level]) #nav-dest-inventory, body:not([data-level]) #nav-dest-counter,
   body:not([data-level]) #nav-dest-compliance, body:not([data-level]) #nav-dest-finance, body:not([data-level]) #nav-dest-team, body:not([data-level]) #nav-dest-settings { display: none !important; }
@@ -234,7 +237,7 @@
             <!-- 4 Key Performance Metric KPI Cards -->
             <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:1rem;margin-bottom:1.2rem;">
               <!-- Metric 1: Daily Revenue -->
-              <div class="card stat-card" style="background:var(--ti-panel2, #1F2937);padding:1rem;border-radius:12px;border:1px solid var(--ti-line, #374151);box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+              <div class="card stat-card money-only" style="background:var(--ti-panel2, #1F2937);padding:1rem;border-radius:12px;border:1px solid var(--ti-line, #374151);box-shadow:0 4px 12px rgba(0,0,0,0.2);">
                 <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-weight:700;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Today's Revenue</span>
                   <span style="color:var(--ti-green, #10B981);font-weight:800;font-size:0.75rem;" id="kpi-revenue-badge"></span>
@@ -567,7 +570,7 @@
                     <th style="padding:10px;">Contact</th>
                     <th style="padding:10px;">Health & Allergies</th>
                     <th style="padding:10px;">Signed Waivers</th>
-                    <th style="padding:10px;">Total Spent</th>
+                    <th class="money-only" style="padding:10px;">Total Spent</th>
                     <th style="padding:10px;text-align:right;">Actions</th>
                   </tr>
                 </thead>
@@ -635,7 +638,7 @@
               <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;font-weight:800;color:var(--ti-text, #F8FAFC);">Appointments</h4>
               <table id="appointments-table" style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;">
                 <thead>
-                  <tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">When</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Client</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Service</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Artist</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Price</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Deposit</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">To pay</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Status</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;"></th></tr>
+                  <tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">When</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Client</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Service</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Artist</th><th class="money-only" style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Price</th><th class="money-only" style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Deposit</th><th class="money-only" style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">To pay</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;">Status</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-size:0.75rem;"></th></tr>
                 </thead>
                 <tbody id="schedule-appointments-tbody"></tbody>
               </table>
@@ -670,8 +673,8 @@
                       <th style="padding:8px;">Session Type</th>
                       <th style="padding:8px;">Client</th>
                       <th style="padding:8px;">Duration</th>
-                      <th style="padding:8px;">Billed Amount</th>
-                      <th style="padding:8px;">Hourly Realized</th>
+                      <th class="money-only" style="padding:8px;">Billed Amount</th>
+                      <th class="money-only" style="padding:8px;">Hourly Realized</th>
                     </tr>
                   </thead>
                   <tbody id="session-duration-table-body">
@@ -729,7 +732,7 @@
             </div>
             <div style="overflow-x:auto;">
               <table style="width:100%;border-collapse:collapse;font-size:0.85rem;color:var(--ti-text, #E2E8F0);">
-                <thead><tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Category</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item code</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">In stock</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Reorder at</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Price</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Lot</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Expires</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Supplier</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;"></th></tr></thead>
+                <thead><tr style="border-bottom:1px solid var(--ti-line, #334155);"><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Category</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Item code</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">In stock</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Reorder at</th><th class="money-only" style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Price</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Lot</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Expires</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;">Supplier</th><th style="padding:8px;text-align:left;color:var(--ti-muted, #94A3B8);font-weight:700;"></th></tr></thead>
                 <tbody id="inventory-items-tbody"><tr><td colspan="10" style="padding:10px;color:var(--ti-muted, #94A3B8);">Loading...</td></tr></tbody>
               </table>
             </div>
@@ -1582,6 +1585,7 @@
               <div id="roles-card" style="display:none;grid-column:1/-1;background:var(--ti-bg2, #0F172A);padding:1.25rem;border-radius:12px;border:1px solid var(--ti-panel2, #1E293B);">
                 <h3 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:var(--ti-gold, #FBBF24);">Roles</h3>
                 <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">What each role may open and change. Give a person a role in the staff list (Edit, Access level). A role without an area does not see its screen, and the CRM refuses its changes there.</p>
+                <p style="margin:0 0 12px 0;font-size:0.8rem;color:var(--ti-muted, #9CA3AF);">Without &quot;Money and reports&quot;, a person books, quotes and takes payments as usual, but does not see the prices of finished visits, the totals or the takings.</p>
                 <div id="roles-list" style="display:flex;flex-direction:column;gap:10px;"></div>
                 <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
                   <button type="button" onclick="addRole()" style="padding:8px 16px;background:transparent;color:var(--ti-blue-ink, #C7D2FE);border:1px solid var(--ti-purple-ink, #6366F1);border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-plus></use></svg> Add role</button>
@@ -2479,7 +2483,7 @@ docker compose up -d</pre>
                     <div id="sd-kpi-avg-duration" style="font-size:1.6rem;font-weight:800;color:var(--ti-purple-ink, #A78BFA);margin-top:2px;">—</div>
                     <div style="font-size:0.725rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">per completed session</div>
                 </div>
-                <div style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
+                <div class="money-only" style="background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:10px;padding:1rem;">
                     <div style="font-size:0.75rem;font-weight:700;color:var(--ti-muted, #9CA3AF);text-transform:uppercase;">Billed per hour</div>
                     <div id="sd-kpi-efficiency" style="font-size:1.6rem;font-weight:800;color:var(--ti-green, #10B981);margin-top:2px;">—</div>
                     <div style="font-size:0.725rem;color:var(--ti-green, #34D399);margin-top:2px;">across completed sessions</div>

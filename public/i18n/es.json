@@ -3574,5 +3574,10 @@
  "Delete a signed form": "Eliminar un formulario firmado",
  "Delete this form": "Eliminar este formulario",
  "Form deleted": "Formulario eliminado",
- "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Un formulario firmado es la prueba de lo que el cliente aceptó, y en muchos lugares hay que conservarlo durante años. Elimínelo solo si es una prueba o un error. No se puede recuperar. Las respuestas médicas ya copiadas en la ficha del cliente se quedan allí."
+ "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Un formulario firmado es la prueba de lo que el cliente aceptó, y en muchos lugares hay que conservarlo durante años. Elimínelo solo si es una prueba o un error. No se puede recuperar. Las respuestas médicas ya copiadas en la ficha del cliente se quedan allí.",
+ "The old version of the CRM is still running, so some buttons will not work. On the CRM computer, close the Studio CRM window, start it again, then load this page again.": "La versión anterior del CRM sigue en marcha, por eso algunos botones no funcionarán. En el ordenador del CRM, cierre la ventana Studio CRM, vuelva a abrirlo y luego recargue esta página.",
+ "This page is from an older version of the CRM. Load the page again.": "Esta página es de una versión anterior del CRM. Vuelva a cargar la página.",
+ "This visit is finished. Changing its money needs \"Money and reports\" in your role.": "Esta visita está terminada. Para cambiar sus importes, su rol necesita «Dinero e informes».",
+ "Without \"Money and reports\", a person books, quotes and takes payments as usual, but does not see the prices of finished visits, the totals or the takings.": "Sin «Dinero e informes», una persona reserva citas, da precios y cobra como siempre, pero no ve los precios de las visitas terminadas, ni los totales, ni la recaudación.",
+ "No phone recorded": "Sin teléfono registrado"
 }

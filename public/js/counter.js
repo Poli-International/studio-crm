@@ -103,17 +103,18 @@
         esc(money(s.total)) + '</td><td>' + esc(tr(s.method)) + '</td><td><button type="button" class="counter-reprint" data-id="' + s.id + '">' + esc(tr('Receipt')) + '</button></td></tr>';
     }).join('') : '<tr><td colspan="5" style="color:var(--ti-muted, #9CA3AF);">' + esc(tr('No counter sales today.')) + '</td></tr>';
     var c = d.cash;
-    $('counter-cash-taken').textContent = tr('Cash payments today: {0}', money(c.taken)) + (c.refunded ? ' · ' + tr('cash refunds: {0}', money(c.refunded)) : '');
+    // no amounts come to a role without Money (1.1.1)
+    $('counter-cash-taken').textContent = c.taken === undefined ? '' : tr('Cash payments today: {0}', money(c.taken)) + (c.refunded ? ' · ' + tr('cash refunds: {0}', money(c.refunded)) : '');
     if (c.count) {
       $('counter-float').value = c.count.float || 0;
       $('counter-counted').value = c.count.counted;
-      showCount(c.count.counted - c.count.expected, c.count.expected);
+      showCount(c.taken === undefined ? c.difference : c.count.counted - c.count.expected, c.count.expected);
     } else $('counter-count-result').textContent = '';
   }
 
   function showCount(diff, expected) {
     diff = Math.round(diff * 100) / 100;
-    $('counter-count-result').textContent = tr('Expected in the drawer: {0}', money(expected)) + '. ' +
+    $('counter-count-result').textContent = (expected === undefined ? '' : tr('Expected in the drawer: {0}', money(expected)) + '. ') +
       (diff === 0 ? tr('It matches.') : diff > 0 ? tr('Over by {0}.', money(diff)) : tr('Short by {0}.', money(-diff)));
   }
   async function saveCount(ev) {

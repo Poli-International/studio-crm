@@ -80,8 +80,10 @@ export function installSales(app, sqlite, deps) {
   app.get('/api/sales', (req, res) => {
     const day = dayOk(req.query.day) ? req.query.day : deps.today();
     const count = sqlite.prepare('SELECT * FROM cash_counts WHERE day = ?').get(day) || null;
-    res.json({ day, sales: sqlite.prepare('SELECT * FROM sales WHERE day = ? ORDER BY id DESC').all(day).map(row),
-      cash: { ...cashExpected(day, deps.financial(), count ? count.float : 0), count } });
+    // without Money: not the takings of the day, only the count someone made (Henry, 2026-12-30)
+    const cash = !req.may || req.may('finance') ? { ...cashExpected(day, deps.financial(), count ? count.float : 0), count }
+      : { count: count && { float: count.float, counted: count.counted }, difference: count ? round(count.counted - count.expected) : null };
+    res.json({ day, sales: sqlite.prepare('SELECT * FROM sales WHERE day = ? ORDER BY id DESC').all(day).map(row), cash });
   });
 
   app.post('/api/sales', (req, res) => {
@@ -141,7 +143,7 @@ export function installSales(app, sqlite, deps) {
     const diff = round(counted - exp.expected);
     deps.log({ category: 'financial', action: 'CASH_COUNT', title: `Cash counted: ${formatMoney(counted, deps.currency())}`,
       details: diff ? `${diff > 0 ? 'Over' : 'Short'} by ${formatMoney(Math.abs(diff), deps.currency())}` : 'Matches the cash taken', badgeColor: diff ? 'amber' : 'green' });
-    res.json({ ...exp, counted: round(counted), difference: diff });
+    res.json({ ...(money ? exp : {}), counted: round(counted), difference: diff });
   });
 
   return {

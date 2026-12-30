@@ -88,6 +88,8 @@ describe('what a request needs', () => {
     ['DELETE', '/api/clients/:id', ['clients', 'delete']],
     ['DELETE', '/api/appointments/:id', ['clients', 'delete']],
     ['DELETE', '/api/clients/:id/tattoo-work/:workId', ['clients', 'delete']],
+    ['DELETE', '/api/consent-forms/:id', ['admin', 'delete']],
+    ['DELETE', '/api/waivers/:id', ['admin', 'delete']],
     ['DELETE', '/api/inventory/:id', ['stock', 'delete']],
     ['DELETE', '/api/staff/monthly-schedule/:id', ['rota', 'delete']],
     ['DELETE', '/api/financial/:id', ['finance', 'delete']],

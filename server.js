@@ -1484,7 +1484,7 @@ app.post('/api/clients/:id/restore', (req, res) => {
 // The client's Scans tab (Henry, 2026-11-01): every page scanned with a Scanner field on the client's saved forms,
 // newest form first. Only the details: each picture is fetched from its url at full size.
 function clientScans(clientId) {
-  const name = (clients.find((c) => c.id === clientId) || {}).name;
+  const { name, hidden_scans: hidden = [] } = clients.find((c) => c.id === clientId) || {};
   try {
     return sqlite.prepare("SELECT id, description, content, uploaded_at FROM documents WHERE entity_type = 'client' AND entity_id = ? AND type = 'consent_form' ORDER BY id DESC").all(clientId)
       .flatMap((row) => {
@@ -1492,7 +1492,7 @@ function clientScans(clientId) {
         try { content = JSON.parse(row.content) || {}; } catch (e) {}
         const docId = docIdFor(row.id, row.uploaded_at);
         return scanPagesOf(content.schema, content.responses).map((p, n) => ({
-          form_id: row.id, form_name: row.description, saved_at: utcTime(row.uploaded_at), doc_id: docId, label: p.label, page: p.page,
+          hidden: hidden.includes(`${row.id}-${n}`), form_id: row.id, form_name: row.description, saved_at: utcTime(row.uploaded_at), doc_id: docId, label: p.label, page: p.page,
           url: `/api/consent-forms/${row.id}/scans/${n}`, file_name: scanFileName(utcTime(row.uploaded_at), name, docId, p) }));
       });
   } catch (e) { return []; }
@@ -1507,6 +1507,19 @@ app.get('/api/consent-forms/:id/scans/:n', (req, res) => {
   const p = scanPagesOf(content.schema, content.responses)[Number(req.params.n)];
   if (!p) return res.status(404).json({ error: 'Scan not found' });
   res.set('Cache-Control', 'private, no-store').type(p.mime).send(Buffer.from(p.base64, 'base64'));
+});
+
+// A scan out of the client's sight (1.1.0). The signed form itself never changes: the mark is on the client's record.
+app.patch('/api/consent-forms/:id/scans/:n', (req, res) => {
+  const row = sqlite.prepare("SELECT entity_id, content FROM documents WHERE id = ? AND type = 'consent_form' AND entity_type = 'client'").get(Number(req.params.id));
+  const client = row && clients.find((c) => c.id === row.entity_id);
+  let content = {};
+  try { content = JSON.parse((row && row.content) || '{}') || {}; } catch (e) {}
+  const n = Number(req.params.n);
+  if (!client || !scanPagesOf(content.schema, content.responses)[n]) return res.status(404).json({ error: 'Scan not found' });
+  const key = `${Number(req.params.id)}-${n}`;
+  client.hidden_scans = (client.hidden_scans || []).filter((k) => k !== key).concat(req.body.hidden ? [key] : []);
+  res.json({ success: true, scans: clientScans(client.id) });
 });
 
 // Consent forms saved from the form builder, newest first (answers are fetched one at a time).
@@ -1545,6 +1558,22 @@ app.get('/api/consent-forms/:id', (req, res) => {
   res.json({ id: row.id, docId: docIdFor(row.id, row.uploaded_at), client_id: row.entity_id, name: row.description, saved_at: utcTime(row.uploaded_at), ...content });
 });
 
+// A form signed by mistake or as a test (Henry, 2026-12-29). Administrators only (src/access.js); the activity log keeps
+// which form went and who removed it.
+app.delete('/api/consent-forms/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const row = sqlite.prepare("SELECT entity_id, description, uploaded_at FROM documents WHERE id = ? AND type = 'consent_form' AND entity_type = 'client'").get(id);
+  if (!row) return res.status(404).json({ error: 'Consent form not found' });
+  const docId = docIdFor(id, row.uploaded_at), scanDir = path.join(STORAGE_DIR, 'scans');
+  const client = clients.find((c) => c.id === row.entity_id);
+  sqlite.prepare('DELETE FROM documents WHERE id = ?').run(id);
+  removeFiles(scanDir, scanFilesOf(scanDir, [docId]));
+  if (client && client.hidden_scans) client.hidden_scans = client.hidden_scans.filter((k) => !k.startsWith(id + '-'));
+  logActivity({ category: 'compliance', action: 'CONSENT_FORM_DELETED', title: `Signed form deleted: ${client ? client.name : 'client ' + row.entity_id}`,
+    details: `${row.description} (${docId}), saved ${utcTime(row.uploaded_at)}`, badgeColor: 'red' });
+  res.json({ success: true });
+});
+
 // A record is a client's by their number, or by their exact name on records that carry no number. A name that
 // merely contains theirs belongs to somebody else; a record kept after an Erase belongs to nobody.
 const nameIs = (name) => { const n = String(name || '').trim().toLowerCase(); return (v) => !!n && String(v || '').trim().toLowerCase() === n; };
@@ -1581,6 +1610,7 @@ app.get('/api/clients/:id/profile', (req, res) => {
     consent_forms: clientConsentForms(clientId),
     scans: clientScans(clientId),
     tattoo_work: clientWork,
+    work_categories: [...new Set(clientTattooWork.map((w) => w.category).filter(Boolean))],   // the studio's own ones are offered again (1.1.0)
     stats: {
       totalAppointments: clientApps.length,
       signedWaiversCount: clientWaivers.length,
@@ -1660,6 +1690,7 @@ app.post('/api/clients/:id/tattoo-work', (req, res) => {
     image_url: req.body.image_url,
     notes: req.body.notes || '',
     description: req.body.description || '',
+    hidden: !!req.body.hidden,
     tags: Array.isArray(req.body.tags) ? req.body.tags : []
   };
 
@@ -1676,6 +1707,21 @@ app.post('/api/clients/:id/tattoo-work', (req, res) => {
 
   const updatedWorkList = clientTattooWork.filter(w => w.client_id === clientId);
   res.status(201).json({ success: true, work: newWork, tattoo_work: updatedWorkList });
+});
+
+// Edit and Hide (Henry, 2026-12-29: a typo meant deleting the photo and adding it again). Only what is sent changes.
+app.patch('/api/clients/:id/tattoo-work/:workId', (req, res) => {
+  const clientId = parseInt(req.params.id, 10), b = req.body || {};
+  const work = clientTattooWork.find((w) => w.client_id === clientId && Number(w.id) === Number(req.params.workId));
+  if (!work) return res.status(404).json({ error: 'Photo not found' });
+  if ('title' in b && !String(b.title || '').trim()) return res.status(400).json({ error: 'Write a title' });
+  if ('image_url' in b && !isPhotoData(b.image_url)) return res.status(400).json({ error: 'Take or choose a photo first' });
+  if ('title' in b) work.title = String(b.title).trim();
+  if (String(b.category || '').trim()) work.category = String(b.category).trim().slice(0, 60);
+  if ('notes' in b) { work.notes = String(b.notes || ''); work.description = ''; }   // one text on the screen, in either field before
+  if ('image_url' in b) work.image_url = b.image_url;
+  if ('hidden' in b) work.hidden = !!b.hidden;
+  res.json({ success: true, work, tattoo_work: clientTattooWork.filter((w) => w.client_id === clientId) });
 });
 
 // Delete in Work & Photos called this and found nothing here
@@ -2611,7 +2657,7 @@ app.post('/api/waivers', (req, res) => {
   const ipHash = req.body.ip_hash || '';
   
   const newWaiver = {
-    id: waivers.length ? Math.max(...waivers.map((x) => Number(x.id) || 0)) + 1 : 1, // length + 1 repeated an id after a deletion
+    id: newId('waivers', waivers),
     client_id: req.body.client_id ? parseInt(req.body.client_id) : null,
     client_name: req.body.client_name || 'Guest Client',
     service_type: req.body.service_type || 'Body Art Service Waiver',
@@ -2637,6 +2683,16 @@ app.post('/api/waivers', (req, res) => {
   });
 
   res.status(201).json(newWaiver);
+});
+
+// as DELETE /api/consent-forms/:id
+app.delete('/api/waivers/:id', (req, res) => {
+  const i = waivers.findIndex((w) => Number(w.id) === Number(req.params.id) && !w.erased);
+  if (i < 0) return res.status(404).json({ error: 'Waiver not found' });
+  const [w] = waivers.splice(i, 1);
+  logActivity({ category: 'compliance', action: 'WAIVER_DELETED', title: `Signed form deleted: ${w.client_name || ''}`,
+    details: `${w.title || w.service_type || 'Waiver'} (waiver ${w.id}), signed ${w.signed_at || ''}`, badgeColor: 'red' });
+  res.json({ success: true });
 });
 
 // Staff Shifts & Clock-in/Clock-out Tracking
@@ -2864,6 +2920,7 @@ app.post('/api/clients/:id/staff-notes', (req, res) => {
     author: staffAuthor,
     author_role: staffRole,
     category: category || 'General Staff Note',
+    important: !!req.body.important,
     note: note.trim(),
     timestamp: new Date().toISOString()
   };
@@ -2884,6 +2941,14 @@ app.post('/api/clients/:id/staff-notes', (req, res) => {
     note: newStaffNote, 
     staff_notes: client.staff_notes.slice().sort((a, b) => new Date(b.timestamp || b.createdAt || 0).getTime() - new Date(a.timestamp || a.createdAt || 0).getTime())
   });
+});
+
+app.patch('/api/clients/:id/staff-notes/:noteId', (req, res) => {
+  const client = clients.find((c) => c.id === parseInt(req.params.id));
+  const note = client && (client.staff_notes || []).find((n) => n.id === parseInt(req.params.noteId));
+  if (!note) return res.status(404).json({ error: 'Note not found' });
+  note.important = !!(req.body || {}).important;
+  res.json({ success: true, staff_notes: client.staff_notes });
 });
 
 app.delete('/api/clients/:id/staff-notes/:noteId', (req, res) => {
@@ -4763,7 +4828,7 @@ function moveGalleryIntoClientWork() {
 }
 
 app.get('/api/gallery', (req, res) => {
-  let result = clientTattooWork.map(galleryView);
+  let result = clientTattooWork.filter((w) => !w.hidden).map(galleryView);   // the gallery is shown to clients: a hidden photo is not in it (1.1.0)
   const { staff_id, client_id, search } = req.query;
 
   if (staff_id) {
@@ -4823,7 +4888,7 @@ app.delete('/api/gallery/:id', (req, res) => {
 // A pair whose photo was deleted is no longer listed.
 const galleryPairs = [];
 app.get('/api/gallery-pairs', (req, res) => {
-  const byId = new Map(clientTattooWork.map((w) => [Number(w.id), galleryView(w)]));
+  const byId = new Map(clientTattooWork.filter((w) => !w.hidden).map((w) => [Number(w.id), galleryView(w)]));
   res.json(galleryPairs.filter((p) => byId.has(p.before_id) && byId.has(p.after_id))
     .map((p) => ({ ...p, before: byId.get(p.before_id), after: byId.get(p.after_id) })));
 });

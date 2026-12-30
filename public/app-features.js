@@ -61,6 +61,7 @@ async function openClientProfileModal(clientId) {
     // and the load then jumped back to Overview (click test, 1.0.82)
     currentActiveProfileClient = null;
     currentProfileActiveTab = 'overview';
+    window.resetClientRecordView();
 
     const bodyEl = document.getElementById('client-profile-modal-body');
     if (bodyEl) {
@@ -368,9 +369,6 @@ function switchClientProfileTab(tabName) {
     const client = data.client || data;
     const appointments = data.appointments || [];
     const waivers = data.waivers || [];
-    const tattoo_work = data.tattoo_work || [];
-    // an appointment's note shows here too, marked with where it came from (Henry, 2026-10-17: he looked for it here)
-    const staffNotes = (data.staff_notes || client.staff_notes || []).concat(appointmentNotes(appointments));
 
     if (tabName === 'piercings') { if (window.renderClientPiercings) window.renderClientPiercings(bodyEl, appointments); return; }   // 1.0.64, js/piercings.js
     if (tabName === 'overview') {
@@ -502,9 +500,6 @@ function switchClientProfileTab(tabName) {
 
     } else if (tabName === 'notes') {
         // PRIVATE STAFF NOTES TAB (CHRONOLOGICAL DISPLAY & PERSISTENCE)
-        const sortedNotes = [...staffNotes].sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
-        const fromAppointment = (n) => n.fromAppointment;
-
         let notesHtml = `
             <div style="display:flex;flex-direction:column;gap:1.25rem;">
                 
@@ -548,7 +543,8 @@ function switchClientProfileTab(tabName) {
                             <textarea id="sn-note-text" placeholder="Record confidential artist feedback, skin texture notes, needle preferences, or consultation details..." required rows="3" style="width:100%;padding:0.6rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.85rem;line-height:1.4;outline:none;resize:vertical;"></textarea>
                         </div>
 
-                        <div style="display:flex;justify-content:flex-end;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:700;color:var(--ti-alert-ink, #FCA5A5);cursor:pointer;"><input type="checkbox" id="sn-important" /> <span>Important</span></label>
                             <button type="submit" style="padding:0.55rem 1.25rem;background:linear-gradient(135deg, var(--ti-purple, #6366F1) 0%, var(--ti-purple, #4F46E5) 100%);color:#FFF;border:none;border-radius:8px;font-weight:800;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(99,102,241,0.35);">
                                 <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-save></use></svg> Save Staff Note
                             </button>
@@ -556,78 +552,12 @@ function switchClientProfileTab(tabName) {
                     </form>
                 </div>
 
-                <!-- Chronological Notes List -->
-                <div>
-                    <div style="font-size:0.85rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;">
-                        <span>Notes (${sortedNotes.length}):</span>
-                        <span style="font-size:0.75rem;color:var(--ti-faint, #64748B);">Oldest &rarr; Most Recent</span>
-                    </div>
-        `;
-
-        if (!sortedNotes.length) {
-            notesHtml += `
-                <div style="text-align:center;padding:2.5rem;background:var(--ti-panel2, #1F2937);border:1px dashed var(--ti-line, #374151);border-radius:12px;color:var(--ti-muted, #9CA3AF);">
-                    <div style="font-size:2rem;margin-bottom:6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-lock></use></svg></div>
-                    <div style="font-weight:700;color:var(--ti-text, #E5E7EB);font-size:0.95rem;">No Private Staff Notes Recorded Yet</div>
-                    <div style="font-size:0.8rem;margin-top:4px;color:var(--ti-muted, #9CA3AF);">Use the form above to log observations, skin sensitivities, or booking notes.</div>
-                </div>
-            `;
-        } else {
-            notesHtml += `<div style="display:flex;flex-direction:column;gap:0.75rem;">`;
-            sortedNotes.forEach((n, idx) => {
-                let dateObj = new Date(n.timestamp || Date.now());
-                if (isNaN(dateObj.getTime())) dateObj = new Date();
-                let dateStr = 'Recent';
-                let timeStr = '';
-                try {
-                    dateStr = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-                    timeStr = dateObj.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-                } catch (e) {
-                    try {
-                        dateStr = dateObj.toISOString().slice(0, 10);
-                    } catch (err) {
-                        dateStr = 'Recent';
-                    }
-                }
-                
-                const catColor = n.category === 'Skin Sensitivity' ? '#EF4444' : (n.category === 'Procedure Observation' ? '#8B5CF6' : (n.category === 'Consultation & Deposit' ? '#10B981' : '#38BDF8'));
-
-                notesHtml += `
-                    <div style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-left:4px solid ${catColor};border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:0.5rem;position:relative;">
-                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
-                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <span style="background:var(--ti-panel, #111827);color:var(--ti-text, #F3F4F6);padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:800;border:1px solid var(--ti-line, #374151);">
-                                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-user></use></svg> ${escapeHtml(n.author || 'Staff Member')}
-                                </span>
-                                <span style="font-size:0.72rem;color:var(--ti-muted, #9CA3AF);">
-                                    (${escapeHtml(n.author_role || 'Staff')})
-                                </span>
-                                <span style="background:${catColor}20;color:${catColor};border:1px solid ${catColor}50;padding:1px 8px;border-radius:12px;font-size:0.7rem;font-weight:700;">
-                                    ${escapeHtml(n.category || 'Staff Note')}
-                                </span>
-                            </div>
-                            
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <span style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);font-family:monospace;">
-                                    <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-clock></use></svg> ${dateStr} at ${timeStr}
-                                </span>
-                                ${fromAppointment(n) ? '' : `<button type="button" data-note="${escapeHtml(String(n.id))}" onclick="confirmDeleteClientStaffNote(${Number(client.id)}, this.dataset.note)" style="background:none;border:none;color:var(--ti-alert, #EF4444);font-size:0.85rem;cursor:pointer;padding:2px 6px;" title="Delete Staff Note">&times;</button>`}
-                            </div>
-                        </div>
-
-                        <p style="margin:0;font-size:0.875rem;color:var(--ti-text, #E5E7EB);line-height:1.5;white-space:pre-wrap;">${escapeHtml(n.note || '')}</p>
-                    </div>
-                `;
-            });
-            notesHtml += `</div>`;
-        }
-
-        notesHtml += `
-                </div>
+                <div id="cp-notes-list"></div>
             </div>
         `;
 
         bodyEl.innerHTML = notesHtml;
+        window.renderClientNotes();   // js/client-record.js (1.1.0)
         fillNoteAuthors();
 
     } else if (tabName === 'appointments') {
@@ -689,7 +619,7 @@ function switchClientProfileTab(tabName) {
                         <div style="font-size:0.78rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">${escapeHtml(pdfLabel('Saved {0}').replace('{0}', localTime(f.saved_at)))} &bull; ${escapeHtml(pdfLabel(f.signed ? 'signed' : 'not signed'))}</div>
                         ${f.minor_without_guardian ? `<div class="cp-minor-flag" style="font-size:0.78rem;color:var(--ti-alert-ink, #FCA5A5);font-weight:800;margin-top:4px;">${escapeHtml(pdfLabel('Signed by a client under 18 without a parent or guardian signature'))}</div>` : ''}
                     </div>
-                    <span style="display:flex;gap:8px;"><button type="button" onclick="viewClientConsentForm(${Number(f.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View answers</button>
+                    <span style="display:flex;gap:8px;flex-wrap:wrap;">${window.signedFormDeleteButton('consent-forms', f.id)}<button type="button" onclick="viewClientConsentForm(${Number(f.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #2563EB);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View answers</button>
                     <button type="button" onclick="downloadConsentFormPDF(${Number(f.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-blue, #1E40AF);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> PDF</button></span>
                 </div>`).join('')}
             </div>` : '');
@@ -726,7 +656,7 @@ function switchClientProfileTab(tabName) {
 
                     <div style="display:flex;align-items:center;gap:8px;">
                         ${w.verification_status === 'UNSIGNED' ? `<span class="cp-waiver-unsigned" style="color:var(--ti-alert-ink, #FCA5A5);font-size:0.75rem;font-weight:700;">${escapeHtml(pdfLabel('not signed'))}</span>` : `<span style="background:rgba(16,185,129,0.2);color:var(--ti-green, #34D399);border:1px solid var(--ti-green, #10B981);padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:800;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-check></use></svg> ${escapeHtml(pdfLabel('Signed'))}</span>`}
-                        <button type="button" onclick="viewWaiverRecord(${Number(w.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-line, #374151);color:var(--ti-text, #F3F4F6);border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View waiver</button>
+                        ${window.signedFormDeleteButton('waivers', w.id)}<button type="button" onclick="viewWaiverRecord(${Number(w.id)})" style="padding:0.4rem 0.75rem;background:var(--ti-line, #374151);color:var(--ti-text, #F3F4F6);border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View waiver</button>
                     </div>
                 </div>
             `;
@@ -753,12 +683,7 @@ function switchClientProfileTab(tabName) {
                         </div>
                         <div>
                             <label style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);display:block;margin-bottom:3px;">Category</label>
-                            <select id="tw-category-input" style="width:100%;padding:0.5rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.825rem;outline:none;">
-                                <option value="Tattoo Session">Tattoo Session Work</option>
-                                <option value="Stencil Design">Stencil & Skin Prep</option>
-                                <option value="Piercing Session">Piercing</option>
-                                <option value="Healed Result">Healed Aftercare Progress</option>
-                            </select>
+                            ${window.workCategoryField('tw-category-input')}
                         </div>
                         <div style="grid-column: span 2;">
                             <label for="tw-photo-input" style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);display:block;margin-bottom:3px;">Photo</label>
@@ -771,7 +696,8 @@ function switchClientProfileTab(tabName) {
                             <label style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);display:block;margin-bottom:3px;">Description & Technique Notes</label>
                             <input type="text" id="tw-notes-input" placeholder="e.g. Dynamic Black Ink, 3RL and 7M1 needles, 3.5 hour total session time." style="width:100%;padding:0.5rem;background:var(--ti-panel, #111827);border:1px solid var(--ti-line, #374151);border-radius:6px;color:#FFF;font-size:0.825rem;outline:none;" />
                         </div>
-                        <div style="grid-column: span 2;display:flex;justify-content:flex-end;">
+                        <div style="grid-column: span 2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--ti-text2, #D1D5DB);cursor:pointer;"><input type="checkbox" id="tw-hidden-input" /> <span>Hide it when the client is looking</span></label>
                             <button type="submit" style="padding:0.5rem 1.25rem;background:var(--ti-blue, #3B82F6);color:#FFF;border:none;border-radius:6px;font-weight:700;font-size:0.85rem;cursor:pointer;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-camera></use></svg> Add to Client Gallery</button>
                         </div>
                     </form>
@@ -780,61 +706,17 @@ function switchClientProfileTab(tabName) {
                 <div style="font-size:0.85rem;font-weight:700;color:var(--ti-muted, #9CA3AF);margin-bottom:0.75rem;">Work and photos:</div>
         `;
 
-        if (!tattoo_work || tattoo_work.length === 0) {
-            workHtml += `
-                <div style="text-align:center;padding:2.5rem;background:var(--ti-panel2, #1F2937);border:1px dashed var(--ti-line, #374151);border-radius:12px;color:var(--ti-muted, #9CA3AF);">
-                    <div style="font-size:2rem;margin-bottom:6px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-image></use></svg></div>
-                    <div>No artwork or photos uploaded for this client yet.</div>
-                </div>
-            `;
-        } else {
-            workHtml += `<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:1rem;">`;
-            tattoo_work.forEach(w => {
-                workHtml += `
-                    <div class="gallery-card-interactive" style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
-                        <div style="height:150px;background:var(--ti-panel, #111827);overflow:hidden;position:relative;">
-                            <img src="${escapeHtml(w.image_url)}" alt="${escapeHtml(w.title)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='assets/studio_crm_logo.jpg'" />
-                            <span style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);color:var(--ti-text, #F3F4F6);padding:2px 6px;border-radius:4px;font-size:0.7rem;font-weight:700;">${escapeHtml(w.category || 'Tattoo')}</span>
-                        </div>
-                        <div style="padding:0.75rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-                            <div>
-                                <div style="font-weight:700;font-size:0.85rem;color:var(--ti-text, #F9FAFB);margin-bottom:2px;">${escapeHtml(w.title)}</div>
-                                <div style="font-size:0.75rem;color:var(--ti-muted, #9CA3AF);margin-bottom:4px;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> ${escapeHtml(w.date || localDay(w.created_at))}</div>
-                                <div style="font-size:0.75rem;color:var(--ti-text2, #D1D5DB);line-height:1.3;">${escapeHtml(w.notes || '')}</div>
-                            </div>
-                            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
-                                <button type="button" onclick="openClientWorkLightbox(${Number(w.id)})" style="padding:2px 8px;background:var(--ti-line, #374151);color:var(--ti-blue-ink, #60A5FA);border:none;border-radius:4px;font-size:0.72rem;cursor:pointer;font-weight:600;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-search></use></svg> Zoom</button>
-                                <button type="button" onclick="deleteClientTattooWork(${client.id}, ${w.id})" style="background:none;border:none;color:var(--ti-alert, #EF4444);font-size:0.75rem;cursor:pointer;">Delete</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-            workHtml += `</div>`;
-        }
-
-        workHtml += `</div>`;
+        workHtml += `<div id="cp-work-list"></div></div>`;
         bodyEl.innerHTML = workHtml;
+        window.renderClientWork();   // js/client-record.js (1.1.0)
     } else if (tabName === 'scans') {
         // Henry, 2026-11-01: the pages scanned on the client's forms, at full size, in one place
         const scans = data.scans || [];
         const note = `<div style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);margin-bottom:1rem;line-height:1.4;">Pages scanned with a Scanner field on this client's forms, at full size. A copy of each page is also kept in the folder storage/scans on the CRM computer, named with the DOC ID.</div>`;
         bodyEl.innerHTML = note + (!scans.length
             ? `<div style="text-align:center;padding:2.5rem;background:var(--ti-panel2, #1F2937);border:1px dashed var(--ti-line, #374151);border-radius:12px;color:var(--ti-muted, #9CA3AF);">No scans for this client yet.</div>`
-            : `<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:1rem;">` + scans.map((s, i) => `
-                <div data-scan="${i}" style="background:var(--ti-panel2, #1F2937);border:1px solid var(--ti-line, #374151);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
-                    <button type="button" onclick="openClientScanLightbox(${i})" title="${escapeHtml(s.label)}" style="height:150px;padding:0;border:0;background:var(--ti-panel, #111827);cursor:zoom-in;">
-                        <img src="${escapeHtml(s.url)}" alt="${escapeHtml(s.label + ' ' + s.page)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block;" />
-                    </button>
-                    <div style="padding:0.75rem;display:flex;flex-direction:column;gap:2px;font-size:0.75rem;color:var(--ti-muted, #9CA3AF);">
-                        <div style="font-weight:700;font-size:0.85rem;color:var(--ti-text, #F9FAFB);">${escapeHtml(s.label)}</div>
-                        <div>Page ${Number(s.page)}</div>
-                        <div style="color:var(--ti-text2, #D1D5DB);">${escapeHtml(s.form_name || '')}</div>
-                        <div>${escapeHtml(localDay(s.saved_at))}</div>
-                        <div style="font-family:monospace;color:var(--ti-text2, #D1D5DB);">${escapeHtml(s.doc_id)}</div>
-                        <div style="margin-top:6px;"><a href="${escapeHtml(s.url)}" download="${escapeHtml(s.file_name)}" style="color:var(--ti-blue-ink, #60A5FA);font-weight:700;">Download</a></div>
-                    </div>
-                </div>`).join('') + `</div>`);
+            : '<div id="cp-scans-list"></div>');
+        window.renderClientScans();   // js/client-record.js (1.1.0)
     }
 }
 window.switchClientProfileTab = switchClientProfileTab;
@@ -977,7 +859,7 @@ async function handleStaffNoteSubmit(event, clientId) {
         const res = await fetch(`/api/clients/${clientId}/staff-notes`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ author, author_role, category, note })
+            body: JSON.stringify({ author, author_role, category, note, important: !!(document.getElementById('sn-important') || {}).checked })
         });
 
         if (!res.ok) throw new Error('Failed to save staff note');
@@ -1079,7 +961,7 @@ function openDeletionConfirmModal({ title, message, itemName, itemDetails, confi
         };
     }
 
-    modal.style.display = 'flex';
+    forceShowModal('data-deletion-confirm-modal');   // in front: it could open behind the profile, which had moved up over a message (1.1.0)
 }
 window.openDeletionConfirmModal = openDeletionConfirmModal;
 
@@ -1637,7 +1519,8 @@ async function submitClientTattooWork(event, clientId) {
     if (!clientId) return;
 
     const title = document.getElementById('tw-title-input')?.value || 'Tattoo Session Work';
-    const category = document.getElementById('tw-category-input')?.value || 'Tattoo Session';
+    const category = window.workCategoryOf('tw-category-input');
+    if (!category) { showStudioToast('Name of the new category'); return; }
     // a photo taken or chosen on this device (Henry, 2026-10-19: there was only a box for an image address)
     const image_url = pendingClientWorkPhoto;
     const notes = document.getElementById('tw-notes-input')?.value || '';
@@ -1647,7 +1530,7 @@ async function submitClientTattooWork(event, clientId) {
         const res = await fetch(`/api/clients/${clientId}/tattoo-work`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, category, image_url, notes })
+            body: JSON.stringify({ title, category, image_url, notes, hidden: !!document.getElementById('tw-hidden-input')?.checked })
         });
         if (!res.ok) throw new Error('Upload failed');
         const data = await res.json();

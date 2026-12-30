@@ -437,6 +437,16 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.1.0
+- `public/js/client-record.js` draws the lists of the client profile (Work and photos, Scans, Staff notes) under their forms: a choice in a list keeps what is typed above it.
+- `PATCH /api/clients/:id/tattoo-work/:workId`: title, category, notes, image_url (a picture only), hidden; only what is sent changes. The profile answers `work_categories`, the studio's own ones included.
+- A hidden photo is not in `/api/gallery` nor in `/api/gallery-pairs`. The export of a person keeps it.
+- `PATCH /api/consent-forms/:id/scans/:n` `{hidden}`: the mark is in the client's `hidden_scans`; the signed form is never changed.
+- `PATCH /api/clients/:id/staff-notes/:noteId` `{important}`; POST takes `important` too.
+- `DELETE /api/consent-forms/:id` and `/api/waivers/:id`: administrators only. The scan files go too; the activity log keeps the form, its DOC ID and who removed it. Waiver numbers come from `newId`.
+- The question before a delete always opens in front (`forceShowModal`): it could open behind the client's profile.
+- Ink Color Mixer: the inventory buttons go under the ink's name; the GitHub button is no longer blank. REACH checker: long pigment names in full. Piercing Pain Guide: readable breadcrumb and theme button.
+
 ### 1.0.99
 - An edit sends only what this person changed (`changedFields` in app-features.js; client, stock item, appointment, artist, enquiry). Every field was sent as it stood when the window was opened: the second computer to save undid the first (an allergy, a deposit, the stock after a sale). A stock field emptied in an edit is emptied.
 - `POST /api/appointments` links the artist by name (only a PATCH did); saved bookings are linked at start, payments are left alone.

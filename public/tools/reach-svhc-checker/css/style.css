@@ -416,9 +416,7 @@ textarea.input-field {
   font-weight: 700;
   font-size: 0.95rem;
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .card-name-sub {

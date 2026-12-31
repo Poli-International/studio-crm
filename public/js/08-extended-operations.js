@@ -101,7 +101,7 @@ window.closeQuickTableExportModal = closeQuickTableExportModal;
 // other table is exported as it is shown on the page.
 async function quickExportData(target) {
     if (target === "session-duration-breakdown-table") {
-        return { name: "session_durations", title: "Session durations", head: SESSION_HEAD, rows: await sessionDurationRows() };
+        return { name: "session_durations", title: "Session durations", head: sessionHead(), rows: await sessionDurationRows() };
     }
     if (target === "inventory-catalog-table") {
         const inv = await fetchJson("/api/inventory");
@@ -361,7 +361,7 @@ async function renderSessionDurationReport() {
         pick.value = [...pick.options].some((o) => o.value === was) ? was : "all";
     }
     // the four figures above the table used to be typed into the page (148.5 hrs, Maya Lin 98.4%...): worked out here
-    const hours = rows.reduce((t, r) => t + Number(r[4]), 0), billed = rows.reduce((t, r) => t + Number(r[5]), 0);
+    const hours = rows.reduce((t, r) => t + Number(r[4]), 0), billed = rows.reduce((t, r) => t + Number(r[5] || 0), 0);
     const byArtist = {};
     rows.forEach((r) => { byArtist[r[0]] = (byArtist[r[0]] || 0) + Number(r[4]); });
     const top = Object.entries(byArtist).sort((x, y) => y[1] - x[1])[0];
@@ -369,18 +369,19 @@ async function renderSessionDurationReport() {
     put("sd-kpi-total-hours", hours.toFixed(1) + " h");
     put("sd-kpi-total-sub", rows.length + " " + pdfLabel(rows.length === 1 ? "session" : "sessions"));
     put("sd-kpi-avg-duration", rows.length ? Math.round(hours * 60 / rows.length) + " min" : "—");
-    put("sd-kpi-efficiency", hours ? "$" + (billed / hours).toFixed(2) : "—");
+    put("sd-kpi-efficiency", hours ? studioMoney(billed / hours) : "—");   // in the studio's currency (it always said $)
     put("sd-kpi-top-artist", top && top[0] ? top[0] : "—");
     put("sd-kpi-top-sub", top && top[0] ? top[1].toFixed(1) + " h" : "");
     rows.forEach((r) => {
         const g = groups[r[1] + "|" + r[0]] = groups[r[1] + "|" + r[0]] || { service: r[1], artist: r[0], n: 0, hours: 0, billed: 0 };
-        g.n++; g.hours += Number(r[4]); g.billed += Number(r[5]);
+        g.n++; g.hours += Number(r[4]); g.billed += Number(r[5] || 0);
     });
+    const seen = screenAllowed("finance") ? 5 : 4;   // Billed only with Money
     const cell = (v) => '<td style="padding:8px;">' + escapeHtml(String(v)) + "</td>";
-    table.querySelector("thead").innerHTML = "<tr>" + ["Service", "Artist", "Sessions", "Average hours", "Billed"].map((h) => '<th style="padding:8px;text-align:left;">' + h + "</th>").join("") + "</tr>";
+    table.querySelector("thead").innerHTML = "<tr>" + ["Service", "Artist", "Sessions", "Average hours", "Billed"].slice(0, seen).map((h) => '<th style="padding:8px;text-align:left;">' + h + "</th>").join("") + "</tr>";
     const list = Object.values(groups);
     table.querySelector("tbody").innerHTML = list.length
-        ? list.map((g) => "<tr>" + cell(g.service) + cell(g.artist) + cell(g.n) + cell((g.hours / g.n).toFixed(1)) + cell(g.billed.toFixed(2)) + "</tr>").join("")
+        ? list.map((g) => "<tr>" + cell(g.service) + cell(g.artist) + cell(g.n) + cell((g.hours / g.n).toFixed(1)) + (seen === 5 ? cell(g.billed.toFixed(2)) : "") + "</tr>").join("")
         : '<tr><td colspan="5" style="padding:8px;color:var(--ti-muted, #94A3B8);">No completed sessions yet. Mark an appointment as completed and it appears here.</td></tr>';
 }
 window.renderSessionDurationReport = renderSessionDurationReport;

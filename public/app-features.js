@@ -301,14 +301,14 @@ function renderClientProfileHeader(data) {
         const phone = client.phone || 'No phone recorded';
         const email = client.email || 'No email recorded';
         // null: this login has no Money permission (1.0.89), not a client who spent nothing
-        const totalSpent = data.stats && data.stats.totalSpend === null ? '-' : studioMoney((data.stats && data.stats.totalSpend) || 0);
+        const totalSpent = data.stats && data.stats.totalSpend === null ? '' : studioMoney((data.stats && data.stats.totalSpend) || 0);
 
         tagsEl.innerHTML = `
             <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-mail></use></svg> ${escapeHtml(email)}</span>
             <span><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-phone></use></svg> ${escapeHtml(phone)}</span>
             ${loyaltyTier ? `<span style="background:rgba(99,102,241,0.2);color:var(--ti-blue-ink, #A5B4FC);padding:2px 8px;border-radius:10px;font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-ring></use></svg> ${escapeHtml(loyaltyTier)}</span>` : ''}
             ${isVip ? '<span style="background:rgba(234,179,8,0.2);color:var(--ti-gold-ink, #FDE047);padding:2px 8px;border-radius:10px;font-weight:800;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-star></use></svg> VIP</span>' : ''}
-            <span style="background:rgba(16,185,129,0.2);color:var(--ti-green-ink, #6EE7B7);padding:2px 8px;border-radius:10px;font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Spent: ${totalSpent}</span>
+            ${totalSpent ? `<span style="background:rgba(16,185,129,0.2);color:var(--ti-green-ink, #6EE7B7);padding:2px 8px;border-radius:10px;font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-cash></use></svg> Spent: ${totalSpent}</span>` : ''}
             ${clientAgeBadges(client)}
             ${client.archived ? `<span style="background:rgba(148,163,184,0.2);color:#E2E8F0;padding:2px 8px;border-radius:10px;font-weight:800;">${escapeHtml(pdfLabel('Archived'))}</span>` : ''}
         `;
@@ -585,16 +585,16 @@ function switchClientProfileTab(tabName) {
                         <div style="font-size:0.8rem;color:var(--ti-muted, #9CA3AF);margin-top:2px;">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-calendar></use></svg> <strong>${escapeHtml(a.date || (a.datetime ? new Date(a.datetime).toLocaleDateString() : ''))}</strong> &bull; ${escapeHtml(a.time || (a.datetime ? new Date(a.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))} &bull; ${escapeHtml(pdfLabel('Artist'))}: <strong style="color:var(--ti-blue-ink, #60A5FA);">${escapeHtml(a.staff_name || pdfLabel('Not recorded'))}</strong>
                         </div>
-                        ${Number(a.deposit_paid) > 0 ? `<div class="cp-appt-deposit" style="font-size:0.8rem;color:var(--ti-gold, #FBBF24);margin-top:4px;">${escapeHtml(pdfLabel("Deposit paid"))}: ${studioMoney(a.deposit_paid)}${a.to_pay > 0 ? ` &bull; ${escapeHtml(pdfLabel("Balance"))}: ${studioMoney(a.to_pay)}` : ""}</div>` : ''}
+                        ${Number(a.deposit_paid) > 0 ? `<div class="cp-appt-deposit money-only" style="font-size:0.8rem;color:var(--ti-gold, #FBBF24);margin-top:4px;">${escapeHtml(pdfLabel("Deposit paid"))}: ${studioMoney(a.deposit_paid)}${a.to_pay > 0 ? ` &bull; ${escapeHtml(pdfLabel("Balance"))}: ${studioMoney(a.to_pay)}` : ""}</div>` : ''}
                         ${a.notes ? `<div class="cp-appt-note" style="font-size:0.8rem;color:var(--ti-text2, #CBD5E1);margin-top:4px;white-space:pre-wrap;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-note></use></svg> ${escapeHtml(a.notes)}</div>` : ''}
                     </div>
 
                     <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-weight:800;font-size:1.05rem;color:var(--ti-green, #10B981);">${studioMoney(a.estimated_price || a.price || a.amount || 0)}</span>
+                        <span class="money-only" style="font-weight:800;font-size:1.05rem;color:var(--ti-green, #10B981);">${studioMoney(a.estimated_price || a.price || a.amount || 0)}</span>
                         <span style="background:${statusColor}20;color:${statusColor};border:1px solid ${statusColor}50;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:800;">
                             ${escapeHtml(a.status || '')}
                         </span>
-                        <button type="button" data-appt="${escapeHtml(String(a.id))}" onclick="generateClientAppointmentReceiptPDF(this.dataset.appt)" style="padding:0.4rem 0.75rem;background:linear-gradient(135deg, var(--ti-blue, #3B82F6) 0%, var(--ti-blue, #1D4ED8) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(59,130,246,0.3);" title="A PDF receipt with the tax or VAT">
+                        <button type="button" class="money-only" data-appt="${escapeHtml(String(a.id))}" onclick="generateClientAppointmentReceiptPDF(this.dataset.appt)" style="padding:0.4rem 0.75rem;background:linear-gradient(135deg, var(--ti-blue, #3B82F6) 0%, var(--ti-blue, #1D4ED8) 100%);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(59,130,246,0.3);" title="A PDF receipt with the tax or VAT">
                             <svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-print></use></svg> Receipt PDF
                         </button>
                     </div>
@@ -2207,11 +2207,11 @@ async function renderInventoryItems() {
         tbody.innerHTML = '<tr><td colspan="10" style="padding:10px;color:var(--ti-muted, #94A3B8);">' + (q ? "No item matches." : "No stock items yet. Add the first one with + Add item.") + '</td></tr>';
         return;
     }
-    const cell = (v, style) => '<td style="padding:8px;' + (style || "") + '">' + escapeHtml(String(v == null ? "" : v)) + '</td>';
+    const cell = (v, style, cls) => '<td class="' + (cls || "") + '" style="padding:8px;' + (style || "") + '">' + escapeHtml(String(v == null ? "" : v)) + '</td>';
     tbody.innerHTML = shown.map((i) => {
         const low = isLow(i);
         return '<tr class="inventory-item-row" style="border-bottom:1px solid var(--ti-panel2, #1E293B);">' + cell(i.name, "font-weight:700;color:#FFF;") + cell(i.category || i.item_type) + cell(i.sku)
-            + cell(i.quantity, low ? "color:var(--ti-alert-ink, #FCA5A5);font-weight:800;" : "") + cell(i.reorder_point) + cell(i.price != null && i.price !== "" ? Number(i.price).toFixed(2) : "")
+            + cell(i.quantity, low ? "color:var(--ti-alert-ink, #FCA5A5);font-weight:800;" : "") + cell(i.reorder_point) + cell(i.price != null && i.price !== "" ? Number(i.price).toFixed(2) : "", "", "money-only")
             + cell(i.lot_number) + cell(i.exp_date) + cell(i.supplier)
             + '<td style="padding:8px;text-align:right;"><button type="button" onclick="openInventoryItemForm(' + Number(i.id) + ')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;background:var(--ti-line, #334155);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">Edit</button></td></tr>';
     }).join("");
@@ -3653,7 +3653,7 @@ async function renderClientsTable() {
           <td style="padding:10px;color:var(--ti-muted, #9CA3AF);">${escapeHtml(c.email || "")}<br><span style="font-size:0.75rem;">${escapeHtml(c.phone || "")}</span></td>
           <td style="padding:10px;">${health ? `<span style="color:var(--ti-alert-ink, #FCA5A5);font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-warn></use></svg> ${health}</span>` : healthKnown ? '<span style="color:var(--ti-green, #34D399);font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-check></use></svg> None</span>' : `<span style="color:var(--ti-gold-ink, #FDE047);font-weight:700;">${escapeHtml(pdfLabel("Not recorded: ask the client"))}</span>`}</td>
           <td style="padding:10px;"><button type="button" title="Open the signed forms" onclick="openClientProfileModal(${Number(c.id)}).then(() => switchClientProfileTab('waivers'))" style="border:0;cursor:pointer;background:rgba(16,185,129,0.15);color:var(--ti-green, #34D399);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;"><svg class=ti-i width=16 height=16 aria-hidden=true><use href=#i-consent></use></svg> ${signed} Signed</button></td>
-          <td style="padding:10px;font-weight:800;color:var(--ti-green, #34D399);">${money(spent)}</td>
+          <td class="money-only" style="padding:10px;font-weight:800;color:var(--ti-green, #34D399);">${money(spent)}</td>
           <td style="padding:10px;text-align:right;">
             <button onclick="openClientProfileModal(${Number(c.id)})" style="padding:4px 8px;background:var(--ti-blue, #3B82F6);color:#FFF;border:none;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">View Profile</button>
             ${showArchivedClients
@@ -3861,7 +3861,7 @@ async function renderStationStripAndSessions() {
         body.innerHTML = done.length ? done.map((a) => {
             const hrs = Number(a.duration_minutes || 0) / 60;
             const price = Number(a.estimated_price || a.price || 0);
-            return `<tr style="border-bottom:1px solid var(--ti-panel2, #1E293B);"><td style="padding:8px;font-weight:700;">${escapeHtml(a.staff_name || "")}</td><td style="padding:8px;">${escapeHtml(a.service_type || "")}</td><td style="padding:8px;">${escapeHtml(a.client_name || "")}</td><td style="padding:8px;">${hrs.toFixed(1)} h</td><td style="padding:8px;">${studioMoney(price)}</td><td style="padding:8px;">${hrs ? studioMoney(price / hrs) + "/h" : "-"}</td></tr>`;
+            return `<tr style="border-bottom:1px solid var(--ti-panel2, #1E293B);"><td style="padding:8px;font-weight:700;">${escapeHtml(a.staff_name || "")}</td><td style="padding:8px;">${escapeHtml(a.service_type || "")}</td><td style="padding:8px;">${escapeHtml(a.client_name || "")}</td><td style="padding:8px;">${hrs.toFixed(1)} h</td><td class="money-only" style="padding:8px;">${studioMoney(price)}</td><td class="money-only" style="padding:8px;">${hrs ? studioMoney(price / hrs) + "/h" : "-"}</td></tr>`;
         }).join("") : '<tr><td colspan="6" style="padding:8px;color:var(--ti-muted, #94A3B8);">No completed sessions yet.</td></tr>';
     }
 }
@@ -4855,6 +4855,7 @@ async function showDemoDataBanner() {
     try { const r = await fetch("/api/studio-meta"); meta = r.ok ? await r.json() : null; } catch (e) { return; }
     const version = document.getElementById("app-version-label");
     if (version && meta && meta.version) version.textContent = "v" + meta.version;
+    window.checkCrmVersion(meta);   // js/01-boot.js
     checkStudioUpdate(false);
     if (!meta || !meta.demo) return;
     const dash = document.getElementById("dest-dashboard");
@@ -5441,20 +5442,21 @@ async function sessionDurationRows() {
     const appts = await fetchJson("/api/appointments");
     return (Array.isArray(appts) ? appts : []).filter((a) => a.status === "completed").map((a) => {
         const h = Number(a.duration_minutes || 0) / 60, price = Number(a.estimated_price || a.price || 0);
-        return [a.staff_name || "", a.service_type || "", a.client_name || "", new Date(a.datetime).toLocaleDateString(), h.toFixed(1), price.toFixed(2), h ? (price / h).toFixed(2) : ""];
+        return [a.staff_name || "", a.service_type || "", a.client_name || "", new Date(a.datetime).toLocaleDateString(), h.toFixed(1), price.toFixed(2), h ? (price / h).toFixed(2) : ""].slice(0, sessionHead().length);
     });
 }
-const SESSION_HEAD = ["artist", "service", "client", "date", "hours", "billed", "per hour"];
+// the amounts only with Money (1.1.1)
+const sessionHead = () => ["artist", "service", "client", "date", "hours"].concat(screenAllowed("finance") ? ["billed", "per hour"] : []);
 async function exportSessionDurationCSV() {
     const rows = await sessionDurationRows();
     if (!rows.length) { showStudioToast("No completed sessions yet."); return; }
-    downloadCsv("session_durations.csv", SESSION_HEAD, rows);
+    downloadCsv("session_durations.csv", sessionHead(), rows);
 }
 window.exportSessionDurationCSV = exportSessionDurationCSV;
 async function exportSessionDurationPDF() {
     const rows = await sessionDurationRows();
     if (!rows.length) { showStudioToast("No completed sessions yet."); return; }
-    downloadPdfTable("session_durations.pdf", "Session durations", SESSION_HEAD, rows);
+    downloadPdfTable("session_durations.pdf", "Session durations", sessionHead(), rows);
 }
 window.exportSessionDurationPDF = exportSessionDurationPDF;
 
@@ -5827,17 +5829,17 @@ async function renderAppointmentsList() {
     const time = (a) => new Date(a.datetime).getTime();
     const coming = appts.filter((a) => time(a) >= startOfToday.getTime()).sort((a, b) => time(a) - time(b));
     const earlier = appts.filter((a) => time(a) < startOfToday.getTime()).sort((a, b) => time(b) - time(a));
-    const cell = (v, style) => `<td style="padding:8px;${style || ""}">${escapeHtml(String(v == null ? "" : v))}</td>`;
+    const cell = (v, style, cls) => `<td class="${cls || ""}" style="padding:8px;${style || ""}">${escapeHtml(String(v == null ? "" : v))}</td>`;
     const btn = "padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;";
     const row = (a) => {
         const open = apptOpen(a);
         return `<tr class="appointment-row" style="border-bottom:1px solid var(--ti-panel2, #1E293B);">`
             + cell(new Date(a.datetime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }), "font-weight:700;color:#FFF;")
             + cell(a.client_name || a.client) + cell(a.service_type) + cell(a.staff_name || a.artist_name)
-            + cell(Number(a.estimated_price || a.price || 0).toFixed(2))
+            + cell(Number(a.estimated_price || a.price || 0).toFixed(2), "", "money-only")
             // Henry: the deposit and what is still to pay, at a glance; the server takes off the payments made for it
-            + cell(Number(a.deposit_paid || 0).toFixed(2))
-            + cell(a.to_pay == null ? "\u2013" : Number(a.to_pay).toFixed(2), "font-weight:700;")
+            + cell(Number(a.deposit_paid || 0).toFixed(2), "", "money-only")
+            + cell(a.to_pay == null ? "\u2013" : Number(a.to_pay).toFixed(2), "font-weight:700;", "money-only")
             + cell(a.status || "scheduled")
             + `<td style="padding:8px;text-align:right;">` // may wrap: nowrap pushed Remove off a 768 px tablet
             + `<button type="button" onclick="openEditAppointment(${Number(a.id)})" style="${btn}background:var(--ti-line, #334155);color:var(--ti-text, #E2E8F0);border:1px solid var(--ti-line2, #475569);">Edit</button> `
@@ -5882,7 +5884,7 @@ async function setAppointmentStatus(id, status) {
             if (!(await askBookAnyway(res))) return;
             res = await send({ force: true });
         }
-        if (res.status === 400) { showStudioToast(pdfLabel((await res.json()).error)); return; }
+        if (res.status === 400 || res.status === 403) { showStudioToast(pdfLabel((await res.json()).error)); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
         appt = await res.json().catch(() => null);
     } catch (e) { showStudioToast("Could not save: the server did not answer"); return; }
@@ -6023,6 +6025,8 @@ function setAppointmentFormMode(appt) {
     if (statusBox) statusBox.innerHTML = appt ? apptStatusButtons(appt.id, appt.status, appt.deposit_paid) : "";
     const save = document.getElementById("new-appt-save-btn");
     if (save) save.textContent = appt ? "Save changes" : "Book appointment";
+    // a finished visit, for a role without Money: no price and no deposit to see or change (1.1.1)
+    for (const id of ["new-appt-price", "new-appt-deposit"]) document.getElementById(id).parentElement.style.display = appt && appt.money_hidden ? "none" : "";
     if (!appt) return;
     const when = appt.datetime ? new Date(appt.datetime) : null;
     set("new-appt-client", appt.client_name || "");
@@ -6034,8 +6038,8 @@ function setAppointmentFormMode(appt) {
         set("new-appt-time", when.toTimeString().slice(0, 5));
     }
     set("new-appt-duration", appt.duration_minutes);
-    set("new-appt-price", appt.estimated_price);
-    set("new-appt-deposit", appt.deposit_paid);
+    set("new-appt-price", appt.money_hidden ? 0 : appt.estimated_price);   // not the one opened before it
+    set("new-appt-deposit", appt.money_hidden ? 0 : appt.deposit_paid);
     set("new-appt-notes", appt.notes);
     appointmentFormWas = readAppointmentForm();
 }

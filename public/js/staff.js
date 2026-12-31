@@ -46,6 +46,7 @@ async function loadAccessInfo() {
     accessLoaded = true;
     // a role sees only the screens of its areas (the server refuses the rest anyway)
     document.body.dataset.level = accessInfo.level || 'admin';
+    document.body.dataset.money = screenAllowed('finance') ? 'yes' : 'no';   // shows what has the class money-only (index.html)
     for (const dest of Object.keys(SCREEN_NEEDS)) {
         const el = document.getElementById('nav-dest-' + dest);
         // the nav styles say display:flex !important, so the hiding needs !important too

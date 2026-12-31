@@ -42,6 +42,17 @@ export function toPay(a, paid) {
   return Math.max(0, Math.round((Number(a.estimated_price || a.price || 0) - Number(a.deposit_paid || 0) - (paid || 0)) * 100) / 100);
 }
 
+// A role without Money sees and sets the figures of a visit that is still to come, and no longer sees them once it is
+// completed, cancelled or missed (Henry, 2026-12-30). A deposit still to be settled, or held as a credit, stays: the desk
+// has to do something with it. What a client still owes is told by /api/balances, to everyone, on purpose.
+export const isClosed = (a) => a.status === 'completed' || !blocksTime(a.status);
+export function withoutMoney(a) {
+  if (!isClosed(a)) return a;
+  const { estimated_price: _p, price: _q, amount: _m, deposit_paid, deposit: _d, deposit_from: _f, to_pay: _t, ...rest } = a;
+  const held = !blocksTime(a.status) && Number(deposit_paid) > 0 && a.deposit_choice !== 'keep';
+  return { ...rest, money_hidden: true, ...(held ? { deposit_paid } : {}) };
+}
+
 // The first appointment that is in the way of `cand`, as { same: 'artist' | 'station', with }, or null. The artist is checked first.
 export function findClash(cand, appointments) {
   const [s, e] = span(cand);

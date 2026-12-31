@@ -3574,5 +3574,10 @@
  "Delete a signed form": "Excluir um formulário assinado",
  "Delete this form": "Excluir este formulário",
  "Form deleted": "Formulário excluído",
- "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Um formulário assinado é a prova do que o cliente aceitou, e em muitos lugares é obrigatório guardá-lo por anos. Exclua-o somente se for um teste ou um erro. Não é possível recuperá-lo. As respostas médicas já copiadas para a ficha do cliente continuam lá."
+ "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Um formulário assinado é a prova do que o cliente aceitou, e em muitos lugares é obrigatório guardá-lo por anos. Exclua-o somente se for um teste ou um erro. Não é possível recuperá-lo. As respostas médicas já copiadas para a ficha do cliente continuam lá.",
+ "The old version of the CRM is still running, so some buttons will not work. On the CRM computer, close the Studio CRM window, start it again, then load this page again.": "A versão antiga do CRM ainda está em execução, por isso alguns botões não vão funcionar. No computador do CRM, feche a janela Studio CRM, abra-o de novo e depois recarregue esta página.",
+ "This page is from an older version of the CRM. Load the page again.": "Esta página é de uma versão anterior do CRM. Recarregue a página.",
+ "This visit is finished. Changing its money needs \"Money and reports\" in your role.": "Esta visita está concluída. Para alterar os valores, a sua função precisa de \"Dinheiro e relatórios\".",
+ "Without \"Money and reports\", a person books, quotes and takes payments as usual, but does not see the prices of finished visits, the totals or the takings.": "Sem \"Dinheiro e relatórios\", a pessoa agenda, passa orçamentos e recebe pagamentos normalmente, mas não vê os preços das visitas concluídas, nem os totais, nem o que entrou no caixa.",
+ "No phone recorded": "Nenhum telefone registrado"
 }

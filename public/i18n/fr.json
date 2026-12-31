@@ -3574,5 +3574,10 @@
  "Delete a signed form": "Supprimer un formulaire signé",
  "Delete this form": "Supprimer ce formulaire",
  "Form deleted": "Formulaire supprimé",
- "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Un formulaire signé est la preuve de ce que le client a accepté, et de nombreux pays exigent de le conserver pendant des années. Ne le supprimez que s'il s'agit d'un essai ou d'une erreur. Il ne pourra pas être récupéré. Les réponses médicales déjà copiées dans la fiche du client y restent."
+ "A signed form is the proof of what the client accepted, and many places require it to be kept for years. Delete it only if it is a test or a mistake. It cannot be brought back. Medical answers already copied to the client's record stay there.": "Un formulaire signé est la preuve de ce que le client a accepté, et de nombreux pays exigent de le conserver pendant des années. Ne le supprimez que s'il s'agit d'un essai ou d'une erreur. Il ne pourra pas être récupéré. Les réponses médicales déjà copiées dans la fiche du client y restent.",
+ "The old version of the CRM is still running, so some buttons will not work. On the CRM computer, close the Studio CRM window, start it again, then load this page again.": "L'ancienne version du CRM tourne encore : certains boutons ne marcheront pas. Sur l'ordinateur du CRM, fermez la fenêtre Studio CRM, relancez-le, puis rechargez cette page.",
+ "This page is from an older version of the CRM. Load the page again.": "Cette page vient d'une ancienne version du CRM. Rechargez la page.",
+ "This visit is finished. Changing its money needs \"Money and reports\" in your role.": "Cette visite est terminée. Pour modifier ses montants, votre rôle doit avoir « Argent et rapports ».",
+ "Without \"Money and reports\", a person books, quotes and takes payments as usual, but does not see the prices of finished visits, the totals or the takings.": "Sans « Argent et rapports », une personne prend les rendez-vous, donne les prix et encaisse comme d'habitude, mais ne voit pas les prix des visites terminées, ni les totaux, ni les recettes.",
+ "No phone recorded": "Pas de téléphone enregistré"
 }

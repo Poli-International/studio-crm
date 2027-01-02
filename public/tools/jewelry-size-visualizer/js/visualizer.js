@@ -563,6 +563,8 @@ const Visualizer = {
     openTryOn() {
         if (!this.currentJewelry) return;
 
+        const jewelry = this.currentJewelry; // closing the detail view forgets it
+
         // Close detail view
         this.closeDetailView();
 
@@ -574,10 +576,10 @@ const Visualizer = {
 
         // Set jewelry for try-on
         if (typeof TryOnModule !== 'undefined') {
-            TryOnModule.setJewelry(this.currentJewelry);
+            TryOnModule.setJewelry(jewelry);
         }
 
-        console.log('Opening try-on for:', this.currentJewelry.name);
+        console.log('Opening try-on for:', jewelry.name);
     },
 
     /**

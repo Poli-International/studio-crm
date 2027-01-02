@@ -437,6 +437,12 @@ The application shell and all logic are plain HTML, CSS and JavaScript. The only
 
 ## Version History
 
+### 1.1.2
+- Tattoo Font Previewer: its 107 fonts are in the tool (`fonts/`, WOFF2, licences in `fonts/LICENSES.txt`). Since 1.0.58 the rule `font-src 'self'` refused Google's font files, and every font looked the same. `tests/local-fonts-1112.test.js` keeps every tool from asking Google for a font again. The 16 Japanese and Chinese fonts hold Latin letters and the characters of the tool's sample words only; other characters appear in the computer's own font.
+- Jewelry Size Visualizer: Try on gives the chosen jewel to the try-on screen. `openTryOn` closed the detail window first, and closing forgets the jewel.
+- `src/access.js` refuses a POST, PUT, PATCH or DELETE that another website's page sent (`Sec-Fetch-Site: cross-site`), signed in or not.
+- Sample data of a new installation: six flash designs and the jewellery picture are files in `public/assets/flash/`. A studio that already runs the CRM keeps its own data.
+
 ### 1.1.1
 - A role without `finance` (Money and reports): `withoutMoney()` in `src/bookings.js` takes the price, the deposit and `to_pay` off a closed visit (completed, cancelled, missed) and marks it `money_hidden`, in `/api/appointments`, the client profile and the answers of the appointment routes. A deposit still to settle, or held as a credit, stays. Visits still to come keep their figures: the desk quotes and takes deposits.
 - `PATCH /api/appointments/:id/status` to completed answers with the amounts that one time, for the payment window. Without `finance`: no change of price or deposit on a closed visit, no Undo of a visit completed on an earlier day (403).

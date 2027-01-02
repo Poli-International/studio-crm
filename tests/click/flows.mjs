@@ -4248,6 +4248,21 @@ await flow('New files behind the old program (1.1.1): the page says to start the
   check(/Load the page again/.test(await text('#crm-version-bar')), 'an old page is not told to load again');
 });
 
+await flow('Tools and samples (1.1.2): the chosen jewel is on the try-on ear, the tattoo fonts differ, the sample flash has its pictures', async () => {
+  const flash = await b.evaluate(`fetch('/api/flash').then((r) => r.json()).then((l) => Promise.all(l.map((f) => new Promise((r) => { const i = new Image(); i.onload = () => r(''); i.onerror = () => r(f.title); i.src = f.image_url; })))).then((l) => l.filter(Boolean).join(', '))`);
+  check(!flash, 'designs without a picture: ' + flash);
+  await b.goto(url + 'tools/jewelry-size-visualizer/index.html'); await sleep(900);
+  await b.evaluate(`(document.querySelector('.jewelry-card').click(), 1)`); await sleep(500);
+  await b.evaluate(`(document.getElementById('try-on-button').click(), 1)`); await sleep(300);
+  check(await b.evaluate(`!!(TryOnModule.selectedJewelry && TryOnModule.selectedJewelry.name)`), 'the chosen jewel is lost on the way to the try-on');
+  await b.goto(url + 'tools/tattoo-font-previewer/index.html'); await sleep(900);
+  const same = await b.evaluate(`(async () => { await Promise.all([...document.fonts].map((f) => f.load().catch(() => 0))); const c = document.createElement('canvas').getContext('2d');
+    const w = (n) => { c.font = '60px "' + n + '", monospace'; return c.measureText('Forever Ink').width; }, plain = w('no such font'), names = [...new Set([...document.fonts].map((f) => f.family.replace(/"/g, '')))];
+    return names.length + ' ' + names.filter((n) => w(n) === plain).join(', '); })()`);
+  check(same.trim() === '107', 'fonts that do not show: ' + same);
+  await b.goto(url);
+});
+
 await stop();
 console.log(failures.length ? `\n${failures.length} flow(s) failed` : '\nAll flows passed');
 process.exit(failures.length ? 1 : 0);

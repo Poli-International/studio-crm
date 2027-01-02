@@ -320,6 +320,11 @@ export function installAccess(app, sqlite, getStaff = () => []) {
   // otherwise keep client records at Cloudflare. Photos say "private" themselves (a cache on the way skips them).
   app.use((req, res, next) => { res.set(SECURITY_HEADERS); if (/^\/api(\/|$)/i.test(req.path)) res.set('Cache-Control', 'no-store'); next(); });
 
+  // Another website's page may not send or change anything (1.1.2). The cookie is SameSite=Lax already; this also holds
+  // where a browser sends it anyway. The browser writes Sec-Fetch-Site itself, a page cannot change it.
+  app.use((req, res, next) => (req.headers['sec-fetch-site'] === 'cross-site' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+    ? res.status(403).json({ error: 'This request came from another website' }) : next()));
+
   // The level check sits on each /api route, declared from here on: Express has already chosen the route, so
   // the check judges exactly the route that answers (capitals, a final slash or "3abc" change nothing). Its
   // need comes from ROUTE_RULES; a route that is not there is for administrators only.

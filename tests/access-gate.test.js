@@ -79,6 +79,13 @@ describe('the gate and the level check on a running server', () => {
   });
   afterAll(() => server.close());
 
+  it('another website\'s page may not send anything (1.1.2); the CRM\'s own page and a plain link may', async () => {
+    const cross = { 'sec-fetch-site': 'cross-site' };
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) expect((await call(method, '/api/staff/1', { headers: cross })).text).toContain('another website');
+    expect((await call('GET', '/', { headers: cross })).text).not.toContain('another website');
+    expect((await call('POST', '/api/clients', { headers: { 'sec-fetch-site': 'same-origin' } })).text).not.toContain('another website');
+  });
+
   it('first start: only the CRM computer may go on without a password, and not for another website', async () => {
     expect((await call('GET', '/api/clients')).status).toBe(401);
     expect((await call('POST', '/api/access/skip', { headers: { host: 'attacker.example' } })).status).toBe(401);
